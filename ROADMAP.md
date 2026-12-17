@@ -16,7 +16,7 @@ Status values: `queued` · `in_progress` · `in_review` (PR open) · `done` (mer
 | 10 | لياقة — Liyaqa | `projects/10-liyaqa` | `app/10-liyaqa` | in_review | [#8](https://github.com/ATYA2025798/Apps/pull/8) |
 | 11 | دوائي — Dawai | `projects/11-dawai` | `app/11-dawai` | in_progress | |
 | 12 | إعمار — I'mar | `projects/12-imar` | `app/12-imar` | in_progress | |
-| 13 | مولّدي — Muwalledi | `projects/13-muwalledi` | `app/13-muwalledi` | queued | |
+| 13 | مولّدي — Muwalledi | `projects/13-muwalledi` | `app/13-muwalledi` | in_progress | |
 
 ## Build phases per app (tick in the progress log)
 P1 brand · P2 backend core (models, migrations, policies, seeders) · P3 dashboard (Filament) · P4 API + tests · P5 Flutter app · P6 docs · P7 verification + PR
@@ -47,3 +47,4 @@ P1 brand · P2 backend core (models, migrations, policies, seeders) · P3 dashbo
 - 2026-12-17 · 11-dawai, 12-imar, 13-muwalledi · added to the queue by the owner (research + spec) · next: parallel runs
 - 2026-12-17 22:20 UTC · 11-dawai · claimed by a new run
 - 2026-12-17 22:20 UTC · 12-imar · claimed by a new run
+- 2026-12-17 22:21 UTC · 13-muwalledi · claimed by a new run

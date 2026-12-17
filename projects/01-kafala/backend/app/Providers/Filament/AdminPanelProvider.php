@@ -10,8 +10,9 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
+use App\Filament\Pages\Auth\Login;
+use Filament\FontProviders\LocalFontProvider;
+use Filament\Navigation\NavigationGroup;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -27,20 +28,38 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->login(Login::class)
+            ->brandName('كفالة')
+            ->brandLogo(asset('brand/logo.svg'))
+            ->darkModeBrandLogo(asset('brand/logo-on-dark.svg'))
+            ->brandLogoHeight('2.5rem')
+            ->favicon(asset('favicon.svg'))
+            ->darkMode(true)
+            ->defaultAvatarProvider(\App\Filament\Support\LocalAvatarProvider::class)
+            ->font('IBM Plex Sans Arabic', url: asset('fonts/fonts.css'), provider: LocalFontProvider::class)
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::hex('#0F766E'),
+                'warning' => Color::hex('#B45309'),
+                'danger' => Color::hex('#B91C1C'),
+                'success' => Color::hex('#15803D'),
+                'info' => Color::hex('#1D4ED8'),
+                'gray' => Color::Stone,
             ])
+            ->navigationGroups([
+                NavigationGroup::make('orphans')->label(fn () => __('admin.nav.orphans')),
+                NavigationGroup::make('sponsorships')->label(fn () => __('admin.nav.sponsorships')),
+                NavigationGroup::make('deliveries')->label(fn () => __('admin.nav.deliveries')),
+                NavigationGroup::make('reports')->label(fn () => __('admin.nav.reports')),
+                NavigationGroup::make('settings')->label(fn () => __('admin.nav.settings')),
+            ])
+            ->sidebarCollapsibleOnDesktop()
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->widgets([
-                AccountWidget::class,
-                FilamentInfoWidget::class,
-            ])
+            ->widgets([])
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,

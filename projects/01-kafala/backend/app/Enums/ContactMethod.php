@@ -3,8 +3,10 @@
 namespace App\Enums;
 
 use App\Enums\Concerns\HasLabel;
+use Filament\Support\Contracts\HasColor;
+use Filament\Support\Contracts\HasLabel as HasLabelContract;
 
-enum ContactMethod: string
+enum ContactMethod: string implements HasColor, HasLabelContract
 {
     use HasLabel;
 

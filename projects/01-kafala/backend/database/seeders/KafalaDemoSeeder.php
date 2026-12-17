@@ -157,7 +157,7 @@ class KafalaDemoSeeder extends Seeder
         $samplePath = $this->sampleVideo();
         $review = app(ReviewDelivery::class);
         $viewer = app(RecordShareView::class);
-        $signature = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+        $signature = $this->signaturePng();
 
         foreach ($months as $mi => $month) {
             foreach ($agents as $agent) {
@@ -247,6 +247,27 @@ class KafalaDemoSeeder extends Seeder
                 'created_at' => now()->subDays(mt_rand(1, 80)),
             ]);
         }
+    }
+
+    /** A hand-drawn-looking squiggle (GD) standing in for a guardian's signature. */
+    private function signaturePng(): string
+    {
+        $img = imagecreatetruecolor(360, 140);
+        imagefill($img, 0, 0, imagecolorallocate($img, 255, 255, 255));
+        $ink = imagecolorallocate($img, 20, 40, 90);
+        imagesetthickness($img, 3);
+        $prev = null;
+        for ($x = 20; $x <= 340; $x += 4) {
+            $y = (int) (70 + 30 * sin($x / 18) * cos($x / 53));
+            if ($prev) {
+                imageline($img, $prev[0], $prev[1], $x, $y, $ink);
+            }
+            $prev = [$x, $y];
+        }
+        ob_start();
+        imagepng($img);
+
+        return (string) ob_get_clean();
     }
 
     /** Generates a 6s 360p sample clip with ffmpeg (testsrc) once; returns null if ffmpeg is missing. */

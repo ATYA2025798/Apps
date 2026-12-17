@@ -9,7 +9,7 @@ Status values: `queued` · `in_progress` · `in_review` (PR open) · `done` (mer
 | 03 | حلقات — Halaqat | `projects/03-halaqat` | `app/03-halaqat` | in_review | [#3](https://github.com/ATYA2025798/Apps/pull/3) |
 | 04 | عيادتي — Eyadati | `projects/04-eyadati` | `app/04-eyadati` | in_review | [#4](https://github.com/ATYA2025798/Apps/pull/4) |
 | 05 | نبض — Nabd | `projects/05-nabd` | `app/05-nabd` | in_review | [#5](https://github.com/ATYA2025798/Apps/pull/5) |
-| 06 | دكاني — Dukkani | `projects/06-dukkani` | `app/06-dukkani` | in_progress | |
+| 06 | دكاني — Dukkani | `projects/06-dukkani` | `app/06-dukkani` | in_review | [#9](https://github.com/ATYA2025798/Apps/pull/9) |
 | 07 | وصّل — Wassel | `projects/07-wassel` | `app/07-wassel` | in_progress | |
 | 08 | صيانتي — Siyanati | `projects/08-siyanati` | `app/08-siyanati` | in_review | [#6](https://github.com/ATYA2025798/Apps/pull/6) |
 | 09 | أكاديمية — Academia | `projects/09-academia` | `app/09-academia` | in_review | [#7](https://github.com/ATYA2025798/Apps/pull/7) |
@@ -39,3 +39,4 @@ P1 brand · P2 backend core (models, migrations, policies, seeders) · P3 dashbo
 - 2026-12-17 18:51 UTC · 08-siyanati · done: P1,P2,P3,P4,P5,P6,P7 · PR #6 opened (Pest 114/733 ✔, Pint ✔, Flutter analyze 0, flutter test 27 ✔) · blockers: no Android SDK → no APK; no Docker daemon; thermal printer not tested physically; larastan not installable
 - 2026-12-17 19:01 UTC · 09-academia · done: P1,P2,P3,P4,P5,P6,P7 · PR #7 opened (Pest 124/471 ✔, Pint ✔, Flutter analyze 0, flutter test 25 ✔) · blockers: no Android SDK → no APK, camera scan untested on device; no Docker daemon; MySQL not run; larastan not installable
 - 2026-12-17 19:04 UTC · 10-liyaqa · done: P1,P2,P3,P4,P5,P6,P7 · PR #8 opened (Pest 107/454 ✔, Pint ✔, Flutter analyze 0, flutter test 31 ✔) · blockers: no Android SDK → no APK, camera scan untested on device; no Docker daemon; MySQL not run; larastan not installable
+- 2026-12-17 19:30 UTC · 06-dukkani · done: P1,P2,P3,P4,P5,P6,P7 · PR #9 opened (Pest 109/613 ✔, Pint ✔, Flutter analyze 0, flutter test 35 ✔) · blockers: no Android SDK → no APK; no Docker daemon; Bluetooth ESC/POS deferred; larastan not installable

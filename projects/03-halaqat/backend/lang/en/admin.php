@@ -1,0 +1,50 @@
+<?php
+
+return [
+    'nav' => ['daily' => 'Daily work', 'people' => 'Students & teachers', 'org' => 'Centers & circles', 'reports' => 'Reports'],
+    'resources' => [
+        'center' => ['one' => 'Center', 'many' => 'Centers'],
+        'circle' => ['one' => 'Circle', 'many' => 'Circles'],
+        'student' => ['one' => 'Student', 'many' => 'Students'],
+        'user' => ['one' => 'User', 'many' => 'Users'],
+        'recitation' => ['one' => 'Recitation', 'many' => 'Recitations'],
+        'attendance' => ['one' => 'Attendance', 'many' => 'Attendance'],
+        'plan' => ['one' => 'Plan', 'many' => 'Plans'],
+        'exam' => ['one' => 'Exam', 'many' => 'Exams'],
+    ],
+    'sections' => [
+        'student' => 'Student', 'plan' => 'Memorization & review plan', 'map' => 'Mushaf map',
+        'map_desc' => '604 pages (Madani mushaf). Hover a cell to see the page.', 'recent' => 'Latest recitations',
+        'range' => 'Range', 'grading' => 'Grading', 'schedule' => 'Schedule',
+    ],
+    'fields' => [
+        'name' => 'Name', 'address' => 'Address', 'phone' => 'Mobile', 'email' => 'Email', 'center' => 'Center',
+        'circle' => 'Circle', 'teacher' => 'Teacher', 'starts_at' => 'Starts', 'ends_at' => 'Ends', 'days' => 'Days',
+        'gender' => 'Gender', 'is_active' => 'Active', 'birth_date' => 'Birth date', 'age' => 'Age', 'parent' => 'Parent',
+        'level' => 'Level', 'prior_pages' => 'Memorized before joining (pages)', 'prior_pages_help' => 'Marked memorized in the plan direction on save.',
+        'joined_on' => 'Joined on', 'notes' => 'Notes', 'students' => 'Students', 'student' => 'Student',
+        'type' => 'Type', 'from_surah' => 'From surah', 'from_ayah' => 'From ayah', 'to_surah' => 'To surah', 'to_ayah' => 'To ayah',
+        'range' => 'Range', 'pages' => 'Pages', 'pages_count' => 'Pages', 'grade' => 'Grade', 'mistakes' => 'Mistakes',
+        'note' => 'Note', 'date' => 'Date', 'status' => 'Status', 'recorded_by' => 'Recorded by', 'parent_notified' => 'Parent notified',
+        'daily_new_lines' => 'Daily new (lines)', 'daily_new_lines_help' => '15 lines = one page', 'daily_review_pages' => 'Daily review (pages)',
+        'direction' => 'Direction', 'juz_from' => 'From juz', 'juz_to' => 'To juz', 'score' => 'Score', 'examiner' => 'Examiner',
+        'password' => 'Password', 'password_help' => 'Leave empty to keep.', 'roles' => 'Role', 'memorized_pages' => 'Memorized pages',
+        'due_pages' => 'Due', 'weak_pages' => 'Weak', 'children' => 'Children', 'period_from' => 'From', 'period_to' => 'To',
+        'new_pages' => 'New pages', 'avg_grade' => 'Avg grade', 'attendance_rate' => 'Attendance', 'recitations' => 'Recitations',
+        'teacher_name' => 'Teacher', 'juz' => 'Juz', 'page' => 'Page', 'circles_count' => 'Circles', 'last_recitation' => 'Last recitation',
+    ],
+    'filters' => ['today' => 'Today', 'last_7_days' => 'Last 7 days', 'last_30_days' => 'Last 30 days'],
+    'actions' => ['open_map' => 'Map', 'notify_whatsapp' => 'WhatsApp parent', 'print' => 'Print', 'show' => 'Show', 'download_pdf' => 'Download PDF'],
+    'widgets' => [
+        'attendance_today' => 'Attendance today', 'attendance_today_desc' => 'Present :present · Late :late · Absent :absent · Unmarked :unmarked',
+        'new_pages_month' => 'Pages memorized this month', 'recitations_today' => 'Recitations today', 'active_students' => 'Active students',
+        'circle_comparison' => 'Circle comparison (last 30 days)', 'top_students' => 'Top students (last 30 days)',
+        'pages_chart' => 'New pages per day (last 30 days)',
+    ],
+    'reports' => [
+        'title' => 'Reports', 'circle_report' => 'Circle report', 'generate' => 'Show report',
+        'summary' => 'Period summary', 'per_student' => 'Per student', 'empty' => 'No data in this period.',
+        'present_days' => 'Present days', 'absent_days' => 'Absent days',
+    ],
+    'legend' => 'Legend',
+];

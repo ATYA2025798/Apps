@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Notifications;
+
+use App\Models\Attendance;
+use Illuminate\Notifications\Notification;
+
+/** In-app notification for the parent (database channel, read by the parent app). */
+class StudentAbsent extends Notification
+{
+    public function __construct(public Attendance $attendance) {}
+
+    /** @return list<string> */
+    public function via(object $notifiable): array
+    {
+        return ['database'];
+    }
+
+    /** @return array<string, mixed> */
+    public function toArray(object $notifiable): array
+    {
+        $student = $this->attendance->student;
+
+        return [
+            'kind' => 'absence',
+            'student_id' => $student->id,
+            'student_name' => $student->name,
+            'date' => $this->attendance->date->toDateString(),
+            'circle' => $this->attendance->circle?->name,
+            'title' => __('halaqat.absence.title', ['name' => $student->name], 'ar'),
+            'body' => __('halaqat.absence.body', ['name' => $student->name, 'date' => $this->attendance->date->toDateString(), 'circle' => $this->attendance->circle?->name ?? ''], 'ar'),
+        ];
+    }
+}

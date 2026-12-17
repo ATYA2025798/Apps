@@ -13,7 +13,7 @@ Status values: `queued` · `in_progress` · `in_review` (PR open) · `done` (mer
 | 07 | وصّل — Wassel | `projects/07-wassel` | `app/07-wassel` | in_review | [#10](https://github.com/ATYA2025798/Apps/pull/10) |
 | 08 | صيانتي — Siyanati | `projects/08-siyanati` | `app/08-siyanati` | in_review | [#6](https://github.com/ATYA2025798/Apps/pull/6) |
 | 09 | أكاديمية — Academia | `projects/09-academia` | `app/09-academia` | in_review | [#7](https://github.com/ATYA2025798/Apps/pull/7) |
-| 10 | لياقة — Liyaqa | `projects/10-liyaqa` | `app/10-liyaqa` | in_review | [#8](https://github.com/ATYA2025798/Apps/pull/8) |
+| 10 | لياقة — Liyaqa | `projects/10-liyaqa` | `app/10-liyaqa` | done | [#8](https://github.com/ATYA2025798/Apps/pull/8) |
 | 11 | دوائي — Dawai | `projects/11-dawai` | `app/11-dawai` | in_progress | |
 | 12 | إعمار — I'mar | `projects/12-imar` | `app/12-imar` | in_progress | |
 | 13 | مولّدي — Muwalledi | `projects/13-muwalledi` | `app/13-muwalledi` | in_progress | |
@@ -48,3 +48,4 @@ P1 brand · P2 backend core (models, migrations, policies, seeders) · P3 dashbo
 - 2026-12-17 22:20 UTC · 11-dawai · claimed by a new run
 - 2026-12-17 22:20 UTC · 12-imar · claimed by a new run
 - 2026-12-17 22:21 UTC · 13-muwalledi · claimed by a new run
+- 2026-12-17 22:45 UTC · 10-liyaqa · PR #8 merged by the owner → done

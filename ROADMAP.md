@@ -1,0 +1,21 @@
+# ROADMAP — Portfolio Lab
+
+Status values: `queued` · `in_progress` · `in_review` (PR open) · `done` (merged by owner)
+
+| # | App | Folder | Branch | Status | PR |
+|---|-----|--------|--------|--------|----|
+| 01 | كفالة — Kafala | `projects/01-kafala` | `app/01-kafala` | queued | |
+| 02 | تكية — Takiya | `projects/02-takiya` | `app/02-takiya` | queued | |
+| 03 | حلقات — Halaqat | `projects/03-halaqat` | `app/03-halaqat` | queued | |
+| 04 | عيادتي — Eyadati | `projects/04-eyadati` | `app/04-eyadati` | queued | |
+| 05 | نبض — Nabd | `projects/05-nabd` | `app/05-nabd` | queued | |
+| 06 | دكاني — Dukkani | `projects/06-dukkani` | `app/06-dukkani` | queued | |
+| 07 | وصّل — Wassel | `projects/07-wassel` | `app/07-wassel` | queued | |
+| 08 | صيانتي — Siyanati | `projects/08-siyanati` | `app/08-siyanati` | queued | |
+| 09 | أكاديمية — Academia | `projects/09-academia` | `app/09-academia` | queued | |
+
+## Build phases per app (tick in the progress log)
+P1 brand · P2 backend core (models, migrations, policies, seeders) · P3 dashboard (Filament) · P4 API + tests · P5 Flutter app · P6 docs · P7 verification + PR
+
+## Progress log
+<!-- The agent appends one line per run: date · app · phases done · next step · blockers -->

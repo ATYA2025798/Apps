@@ -14,6 +14,21 @@ projects/
 ```
 
 ## Projects
-| # | Project | Stack | Status |
-|---|---------|-------|--------|
-| — | (first project coming soon) | | |
+| # | Project | الفكرة | Stack | Status |
+|---|---------|-------|-------|--------|
+| 01 | كفالة — Kafala | إدارة كفالات الأيتام مع توثيق التسليم بالفيديو | Laravel · Filament · Flutter | Queued |
+| 02 | تكية — Takiya | المطابخ الخيرية وتوزيع الوجبات بـQR | Laravel · Filament · Flutter | Queued |
+| 03 | حلقات — Halaqat | حلقات التحفيظ وخريطة المصحف للطالب | Laravel · Filament · Flutter | Queued |
+| 04 | عيادتي — Eyadati | مواعيد وطابور موحد للعيادات الصغيرة | Laravel · Filament · Reverb · Flutter | Queued |
+| 05 | نبض — Nabd | شبكة المتبرعين بالدم وطلبات المستشفيات | Laravel · Filament · Flutter | Queued |
+| 06 | دكاني — Dukkani | نقطة بيع ودفتر ديون يعمل بدون إنترنت | Laravel · Filament · Flutter | Queued |
+| 07 | وصّل — Wassel | التوصيل المحلي وتسوية النقد مع السائقين | Laravel · Filament · Reverb · Flutter | Queued |
+| 08 | صيانتي — Siyanati | محلات صيانة الجوالات وتتبع الجهاز بـQR | Laravel · Filament · Flutter | Queued |
+| 09 | أكاديمية — Academia | مراكز التدريب: حضور QR وشهادات موثقة | Laravel · Filament · Flutter | Queued |
+
+## Docs
+- [ROADMAP.md](ROADMAP.md) — build queue and progress
+- [docs/research/](docs/research/) — competitor research per app
+- [docs/specs/](docs/specs/) — full specification per app
+- [docs/STANDARDS.md](docs/STANDARDS.md) — shared stack and conventions
+- [.claude/skills/](.claude/skills/) — agent skills used to build every app

@@ -1,0 +1,56 @@
+# STANDARDS — shared by all apps
+Verified 2026-12-17. Re-check versions at the start of each app; if a newer stable exists, use it and note it in the PR.
+
+## Stack
+| Layer | Choice | Notes |
+|------|--------|------|
+| Backend | **Laravel 13** (PHP ≥ 8.3) | Released Mar 2026, bug fixes to Q3 2027 |
+| Admin dashboard | **Filament 5** | Current stable (Livewire 4). Custom theme per app |
+| Auth API | Laravel Sanctum (token) | |
+| Roles | spatie/laravel-permission | Policies for every model |
+| Audit | spatie/laravel-activitylog | |
+| Tests | Pest | Feature tests for API + policies, Unit tests for business rules |
+| Code style | Laravel Pint, Larastan level 6 | |
+| PDF (Arabic) | mPDF (or spatie/browsershot if Chromium is available) | Must render Arabic ligatures correctly |
+| Realtime | Laravel Reverb (only apps that need it: Eyadati, Wassel) | Always with polling fallback |
+| Resumable upload | tus protocol (e.g. `webwizardsusa/laravel-tus`, Laravel 12/13 + Filament 5) | Kafala videos |
+| DB | MySQL 8 (Docker) · SQLite for tests | |
+| Mobile | **Flutter stable (3.50 / Dart 3.14 at time of writing)** | |
+| Android | `targetSdk 36`, `minSdk 24` | Google Play requires API 36 for new apps since 31 Aug 2026 |
+| State | Riverpod | |
+| Routing | go_router | |
+| HTTP | dio (+ interceptors for token, retry, logging) | |
+| Local DB / offline | Drift (SQLite) with an **outbox table** pattern | Push local changes first, then pull; `client_uuid` on every created record; server endpoints idempotent |
+| Secure storage | flutter_secure_storage | |
+| i18n | flutter_localizations + ARB (ar default, en) | |
+
+## Backend conventions
+- Models/Controllers PascalCase, tables snake_case plural. SoftDeletes on business records.
+- API: `/api/v1`, JSON:API-ish resources via Laravel API Resources, consistent error shape `{message, errors}`.
+- Every list endpoint paginated + `updated_since` for sync.
+- Phones: local stored `05XXXXXXXX`; international stored E.164 `+970...`. Validate both.
+- Money: integer minor units (agorot/cents) + `currency` column (ILS/USD/JOD). Base currency ILS. Exchange rate snapshot stored on each transaction.
+- Dates in UTC in DB, displayed in `Asia/Gaza`.
+- **WhatsApp:** default is `wa.me` deep links with pre-filled Arabic text (free, user taps send). Put sending behind a `MessagingChannel` interface so a WhatsApp Cloud API driver can be added later (Meta charges per delivered message).
+- Seeders: Arabic fictional names (Faker `ar_SA` + curated Palestinian-style names list), realistic distributions, a demo login per role printed in README.
+
+## Flutter conventions
+```
+lib/
+  core/ (theme, router, network, storage, l10n, widgets)
+  features/<feature>/ (data: models, repositories · presentation: screens, widgets, providers)
+  main.dart
+```
+- Theme generated from `brand/tokens.json` → `core/theme/app_theme.dart` (light + dark, Material 3).
+- RTL default; every screen checked in both directions.
+- Loading / empty / error / offline states on every screen.
+- Base URL from `--dart-define=API_BASE_URL=`.
+- `android/app/build.gradle(.kts)`: `applicationId com.atya.<slug>`, no signing config committed (read from `key.properties` if present, else debug).
+
+## Quality bar (Definition of Done)
+- `php artisan test` green · `./vendor/bin/pint --test` clean · `flutter analyze` 0 errors · `flutter test` green.
+- All acceptance criteria in the spec ticked or explicitly explained in the PR.
+- README AR+EN complete, screenshots folder present.
+
+## Build environment (checked 2026-12-17)
+In the cloud agent workspace, PHP and Composer are installed and npm works, but **packagist.org, pub.dev and the Flutter SDK download hosts are blocked** by the network allowlist. Until the owner allows them, the agent cannot install Laravel/Flutter packages there. Required hosts: `repo.packagist.org`, `packagist.org`, `pub.dev`, `storage.googleapis.com`, `github.com` + `codeload.github.com` (package dists, Flutter SDK).

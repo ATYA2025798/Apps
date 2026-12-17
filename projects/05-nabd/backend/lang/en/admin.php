@@ -4,11 +4,19 @@ return [
     'nav' => ['requests' => 'Requests & donations', 'people' => 'Donors & hospitals', 'system' => 'System'],
     'resources' => [
         'request' => ['one' => 'Blood request', 'many' => 'Blood requests'],
-        'response' => ['one' => 'Response', 'many' => 'Donor responses (refreshes every 10 s)'],
+        'response' => ['one' => 'Donor response', 'many' => 'Donor responses', 'title' => 'Donor responses (refreshes every 10 s)'],
         'hospital' => ['one' => 'Hospital', 'many' => 'Hospitals'],
         'donor' => ['one' => 'Donor', 'many' => 'Donors'],
         'donation' => ['one' => 'Donation', 'many' => 'Donations'],
         'user' => ['one' => 'User', 'many' => 'Dashboard users'],
+    ],
+    'empty' => [
+        'request' => ['heading' => 'No blood requests', 'description' => 'Post a request when units are needed and the nearest compatible donors are notified.'],
+        'response' => ['heading' => 'No donor responses yet', 'description' => 'Donors appear here as soon as they accept the request; the list refreshes every 10 seconds.'],
+        'hospital' => ['heading' => 'No hospitals', 'description' => 'Add a hospital, then verify it so its staff can post blood requests.'],
+        'donor' => ['heading' => 'No donors', 'description' => 'Donors register themselves from the Nabd mobile app.'],
+        'donation' => ['heading' => 'No donations recorded', 'description' => 'Confirmed donations appear here; record a walk-in donation with the button above.'],
+        'user' => ['heading' => 'No users', 'description' => 'Add hospital staff and dashboard admins.'],
     ],
     'sections' => ['need' => 'Need', 'patient' => 'Patient (no health data)'],
     'fields' => [

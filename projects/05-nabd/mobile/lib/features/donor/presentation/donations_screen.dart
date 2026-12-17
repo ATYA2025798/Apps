@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/state_views.dart';
 import 'widgets.dart';
@@ -16,6 +15,7 @@ class DonationsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final donations = ref.watch(donationsProvider);
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: Text(t.myDonations)),
       body: switch (donations) {
@@ -27,12 +27,13 @@ class DonationsScreen extends ConsumerWidget {
               if (value.stale) const StaleNote(),
               Card(
                 key: const Key('livesBadge'),
-                color: Theme.of(context).colorScheme.primary,
+                color: scheme.primary,
                 child: Padding(
                   padding: const EdgeInsets.all(20),
                   child: Row(
                     children: [
-                      const Icon(Icons.favorite_rounded, color: Colors.white, size: 44),
+                      // onPrimary, not white: in dark mode primary is a light red and white text fades into it.
+                      Icon(Icons.favorite_rounded, color: scheme.onPrimary, size: 44),
                       const SizedBox(width: 16),
                       Expanded(
                         child: Column(
@@ -40,10 +41,11 @@ class DonationsScreen extends ConsumerWidget {
                           children: [
                             Text(
                               t.livesBadge(value.lives),
-                              style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white),
+                              key: const Key('livesBadgeTitle'),
+                              style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: scheme.onPrimary),
                             ),
-                            Text(t.donationsCount(value.count), style: const TextStyle(color: Colors.white)),
-                            Text(t.livesBadgeHint, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                            Text(t.donationsCount(value.count), style: TextStyle(color: scheme.onPrimary)),
+                            Text(t.livesBadgeHint, style: TextStyle(color: scheme.onPrimary.withValues(alpha: .85), fontSize: 12)),
                           ],
                         ),
                       ),
@@ -59,7 +61,7 @@ class DonationsScreen extends ConsumerWidget {
                   Card(
                     margin: const EdgeInsets.only(bottom: 10),
                     child: ListTile(
-                      leading: const Icon(Icons.water_drop_rounded, color: AppTokens.primary),
+                      leading: Icon(Icons.water_drop_rounded, color: scheme.primary),
                       title: Text(d.hospitalName),
                       subtitle: Text(componentLabel(t, d.component)),
                       trailing: Text(MaterialLocalizations.of(context).formatShortDate(d.donatedOn)),

@@ -49,7 +49,8 @@ void main() {
     await pumpNabd(tester, auth: MockAuthRepository(), restoredUser: donorUser, repo: repo);
     expect(find.text('1'), findsOneWidget);
     await tapKey(tester, 'bell');
-    expect(find.text('مطلوب A+ — حرج'), findsOneWidget);
+    // The blood group is LTR-isolated so the RTL list shows "A+" and not "+A".
+    expect(find.text('مطلوب \u2066A+\u2069 — حرج'), findsOneWidget);
   });
 
   testWidgets('shows an error with retry when the profile cannot load', (tester) async {

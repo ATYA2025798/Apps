@@ -71,7 +71,7 @@ class UserResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table
+        return static::localizedEmptyState($table)
             ->columns([
                 TextColumn::make('name')->label(__('admin.fields.name'))->searchable(),
                 TextColumn::make('phone')->label(__('admin.fields.phone'))->searchable()->extraAttributes(['dir' => 'ltr']),

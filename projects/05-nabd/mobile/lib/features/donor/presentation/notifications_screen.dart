@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/widgets/state_views.dart';
+import '../data/blood.dart';
 
 /// In-app notifications (new matching requests, "no longer needed", donation confirmed).
 class NotificationsScreen extends ConsumerWidget {
@@ -41,8 +42,8 @@ class NotificationsScreen extends ConsumerWidget {
                 n.kind == 'new_request' ? Icons.bloodtype_rounded : Icons.favorite_rounded,
                 color: n.read ? null : Theme.of(context).colorScheme.primary,
               ),
-              title: Text(n.title, style: TextStyle(fontWeight: n.read ? FontWeight.w400 : FontWeight.w700)),
-              subtitle: Text(n.body),
+              title: Text(isolateBloodTypes(n.title), style: TextStyle(fontWeight: n.read ? FontWeight.w400 : FontWeight.w700)),
+              subtitle: Text(isolateBloodTypes(n.body)),
               onTap: n.requestId == null ? null : () => context.go('/requests/${n.requestId}'),
             );
           },

@@ -58,7 +58,7 @@ class HospitalResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table
+        return static::localizedEmptyState($table)
             ->columns([
                 TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->sortable(),
                 TextColumn::make('city')->label(__('admin.fields.city'))->sortable(),

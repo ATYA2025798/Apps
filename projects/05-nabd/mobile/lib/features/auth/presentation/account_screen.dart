@@ -26,7 +26,12 @@ class AccountScreen extends ConsumerWidget {
             ListTile(
               leading: CircleAvatar(
                 radius: 26,
-                child: Text(profile?.bloodType ?? user.name.characters.first, style: const TextStyle(fontWeight: FontWeight.w700)),
+                child: Text(
+                  profile?.bloodType ?? user.name.characters.first,
+                  // A blood group is LTR ("O+"); in an RTL paragraph the sign would jump before the letter.
+                  textDirection: profile != null ? TextDirection.ltr : null,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
               ),
               title: Text(profile?.name ?? user.name),
               subtitle: Text(user.phone, textDirection: TextDirection.ltr, textAlign: TextAlign.start),

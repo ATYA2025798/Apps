@@ -126,7 +126,7 @@ class _EligibilityCard extends StatelessWidget {
               ),
             const SizedBox(height: 8),
             Text(
-              t.youCanGiveTo(redCellRecipients(profile.bloodType).map((x) => '\u2066$x\u2069').join('  ')), // LTR isolates keep "O+" readable in RTL
+              t.youCanGiveTo(redCellRecipients(profile.bloodType).map(ltrIsolate).join('  ')), // LTR isolates keep "O+" readable in RTL
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall,
             ),
@@ -134,7 +134,7 @@ class _EligibilityCard extends StatelessWidget {
             Text(
               t.disclaimer,
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(color: AppTokens.muted),
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ],
         ),

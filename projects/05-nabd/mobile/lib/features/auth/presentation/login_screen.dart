@@ -82,7 +82,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     Text(
                       t.tagline,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: AppTokens.muted),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                     const SizedBox(height: 32),
                     if (expired && _error == null) _ErrorBox(t.errorUnauthorized),
@@ -110,7 +110,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             t.demoCode(_demoCode!),
                             key: const Key('demoCode'),
                             textAlign: TextAlign.center,
-                            style: const TextStyle(color: AppTokens.muted),
+                            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                           ),
                         ),
                       const SizedBox(height: 12),

@@ -2,6 +2,16 @@
 /// ("your blood can go to …"). Matching itself always happens on the server.
 const bloodTypes = ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'];
 
+/// Wraps [text] in Unicode LEFT-TO-RIGHT ISOLATE … POP DIRECTIONAL ISOLATE so a blood group keeps its
+/// order ("O+", not "+O") inside right-to-left Arabic text.
+String ltrIsolate(String text) => '\u2066$text\u2069';
+
+final _bloodTypeInText = RegExp(r'(?<![A-Za-z\u2066])(AB|A|B|O)([+-])(?!\u2069)');
+
+/// Isolates every blood group inside server-written text (e.g. the notification title "مطلوب O+ — حرج"),
+/// so the bidi algorithm doesn't move the sign before the letter in RTL.
+String isolateBloodTypes(String text) => text.replaceAllMapped(_bloodTypeInText, (m) => ltrIsolate('${m[1]}${m[2]}'));
+
 const _redCells = <String, List<String>>{
   'O-': ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'],
   'O+': ['O+', 'A+', 'B+', 'AB+'],

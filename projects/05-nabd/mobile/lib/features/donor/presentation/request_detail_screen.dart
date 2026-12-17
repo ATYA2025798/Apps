@@ -83,7 +83,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                 if (r.department != null) Text(t.department(r.department!), style: theme.textTheme.bodyMedium),
                 Text(
                   t.expiresIn(MaterialLocalizations.of(context).formatShortDate(r.expiresAt.toLocal())),
-                  style: theme.textTheme.bodySmall?.copyWith(color: AppTokens.muted),
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
               ],
             ),
@@ -150,7 +150,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                 t.notEligibleYet,
                 key: const Key('notEligible'),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppTokens.muted),
+                style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
               ),
             ),
           if (r.myResponse != 'declined' && r.myResponse != 'arrived') ...[
@@ -163,7 +163,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
         Text(
           t.disclaimer,
           textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall?.copyWith(color: AppTokens.muted),
+          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
       ],
     );

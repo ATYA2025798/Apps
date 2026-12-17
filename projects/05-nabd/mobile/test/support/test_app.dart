@@ -151,11 +151,12 @@ Future<Prefs> pumpNabd(
   AppUser? restoredUser,
   MockDonorRepository? repo,
   String locale = 'ar',
+  String theme = 'system',
   List<Uri>? launched,
 }) async {
   registerFallbackValue(donorUser);
   registerFallbackValue(<String, dynamic>{});
-  SharedPreferences.setMockInitialValues({'locale': locale});
+  SharedPreferences.setMockInitialValues({'locale': locale, 'theme': theme});
   final prefs = await Prefs.load();
   when(() => auth.restore()).thenAnswer((_) async => restoredUser);
   when(() => auth.refresh()).thenThrow(ApiException(ApiErrorKind.network));

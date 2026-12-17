@@ -4,6 +4,9 @@ import 'app_tokens.dart';
 
 /// Material 3 theme built from the brand tokens (exact primary/accent, not just a seed).
 abstract final class AppTheme {
+  /// Muted text on the dark surface (the brand `muted` token is tuned for light backgrounds: ~2.8:1 on surfaceDark).
+  static const _mutedDark = Color(0xFFC9B2B2);
+
   static ThemeData light() => _build(Brightness.light);
 
   static ThemeData dark() => _build(Brightness.dark);
@@ -19,10 +22,12 @@ abstract final class AppTheme {
       tertiary: AppTokens.success,
       surface: isDark ? AppTokens.surfaceDark : AppTokens.surface,
       onSurface: isDark ? AppTokens.onSurfaceDark : AppTokens.onSurface,
+      onSurfaceVariant: isDark ? _mutedDark : AppTokens.muted, // secondary text: ≥ 5:1 in both modes
       error: AppTokens.danger,
       onError: const Color(0xFFFFFFFF),
     );
     final radius = BorderRadius.circular(AppTokens.radiusMD);
+    final appBarForeground = isDark ? AppTokens.onSurfaceDark : AppTokens.onPrimary;
 
     return ThemeData(
       useMaterial3: true,
@@ -32,9 +37,10 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: scheme.surface,
       appBarTheme: AppBarTheme(
         backgroundColor: isDark ? AppTokens.surfaceDark : AppTokens.primary,
-        foregroundColor: isDark ? AppTokens.onSurfaceDark : AppTokens.onPrimary,
+        foregroundColor: appBarForeground,
         centerTitle: false,
-        titleTextStyle: const TextStyle(fontFamily: AppTokens.fontFamily, fontSize: 20, fontWeight: FontWeight.w600),
+        // A theme titleTextStyle replaces the AppBar default, so it has to carry the foreground colour itself.
+        titleTextStyle: TextStyle(fontFamily: AppTokens.fontFamily, fontSize: 20, fontWeight: FontWeight.w600, color: appBarForeground),
       ),
       cardTheme: CardThemeData(
         elevation: 0,

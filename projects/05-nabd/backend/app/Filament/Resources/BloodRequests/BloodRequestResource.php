@@ -126,7 +126,7 @@ class BloodRequestResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table
+        return static::localizedEmptyState($table)
             ->defaultSort('created_at', 'desc')
             ->poll('30s')
             ->modifyQueryUsing(fn (Builder $query) => $query->with('hospital'))

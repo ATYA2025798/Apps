@@ -110,7 +110,7 @@ class RequestCard extends StatelessWidget {
                         UrgencyChip(item.urgency),
                         Text(
                           item.distanceKm != null ? t.distanceKm(item.distanceKm!.toStringAsFixed(1)) : t.sameCity,
-                          style: theme.textTheme.labelLarge?.copyWith(color: AppTokens.muted),
+                          style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                         ),
                         if (item.myResponse == 'accepted' || item.myResponse == 'arrived')
                           const Icon(Icons.check_circle_rounded, size: 18, color: AppTokens.success),

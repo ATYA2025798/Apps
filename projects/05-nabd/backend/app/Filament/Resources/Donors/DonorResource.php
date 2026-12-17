@@ -53,7 +53,7 @@ class DonorResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table
+        return static::localizedEmptyState($table)
             ->defaultSort('created_at', 'desc')
             ->modifyQueryUsing(fn (Builder $query) => $query->with('confirmedDonations')->withCount('confirmedDonations'))
             ->columns([

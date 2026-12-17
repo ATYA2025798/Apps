@@ -90,7 +90,7 @@ class DonationResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table
+        return static::localizedEmptyState($table)
             ->defaultSort('donated_on', 'desc')
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['donor', 'hospital']))
             ->columns([

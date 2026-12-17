@@ -151,3 +151,26 @@ it('records a walk-in donation by exact phone only', function () {
         ->assertHasNoActionErrors();
     expect($d->confirmedDonations()->count())->toBe(1)->and($d->refresh()->last_donation_at->toDateString())->toBe('2026-12-17');
 });
+
+it('shows an Arabic empty state on the responses board (no class-name fallback)', function () {
+    $this->actingAs($this->h['staff']);
+    $empty = bloodRequest($this->h['hospital'], BloodType::ANeg);
+    Livewire::test(Resources\BloodRequests\RelationManagers\ResponsesRelationManager::class, [
+        'ownerRecord' => $empty, 'pageClass' => Resources\BloodRequests\Pages\ViewBloodRequest::class,
+    ])->assertOk()
+        ->assertSee('لا توجد ردود من المتبرعين بعد')
+        ->assertDontSee('request responses')
+        ->assertDontSee('request response');
+});
+
+it('shows Arabic empty-state headings on resource tables', function () {
+    $this->actingAs($this->admin);
+    Livewire::test(Resources\Donations\Pages\ManageDonations::class)
+        ->assertSee('لا توجد تبرعات مسجّلة');
+});
+
+it('isolates blood groups in chart labels so an RTL canvas keeps "O+"', function (string $widget) {
+    $this->actingAs($this->admin);
+    $data = (fn () => $this->getData())->call(new $widget);
+    expect($data['labels'])->toContain("\u{2066}O+\u{2069}")->not->toContain('O+');
+})->with(['open requests' => [Widgets\OpenRequestsByTypeChart::class], 'eligible donors' => [Widgets\EligibleDonorsByTypeChart::class]]);

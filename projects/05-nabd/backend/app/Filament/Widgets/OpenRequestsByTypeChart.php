@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\BloodType;
 use App\Queries\DashboardStats;
 use Filament\Widgets\ChartWidget;
 
@@ -30,7 +31,8 @@ class OpenRequestsByTypeChart extends ChartWidget
                 ['label' => __('admin.widgets.requests'), 'data' => array_values($open), 'backgroundColor' => '#B91C1C'],
                 ['label' => __('admin.widgets.missing_units'), 'data' => array_values($missing), 'backgroundColor' => '#F43F5E'],
             ],
-            'labels' => array_keys($open),
+            // Chart.js draws on an RTL canvas: isolate each group so the axis reads "O+" and not "+O".
+            'labels' => array_map(BloodType::ltr(...), array_keys($open)),
         ];
     }
 

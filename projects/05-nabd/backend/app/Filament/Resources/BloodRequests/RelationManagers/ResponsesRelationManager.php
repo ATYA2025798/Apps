@@ -28,6 +28,17 @@ class ResponsesRelationManager extends RelationManager
 
     public static function getTitle(Model $ownerRecord, string $pageClass): string
     {
+        return __('admin.resources.response.title');
+    }
+
+    /** Without these Filament derives the label from the relationship's model class ("request responses"). */
+    protected static function getModelLabel(): ?string
+    {
+        return __('admin.resources.response.one');
+    }
+
+    protected static function getPluralModelLabel(): ?string
+    {
         return __('admin.resources.response.many');
     }
 
@@ -49,6 +60,8 @@ class ResponsesRelationManager extends RelationManager
         $can = fn (RequestResponse $r) => auth()->user()->can('update', $r);
 
         return $table
+            ->emptyStateHeading(__('admin.empty.response.heading'))
+            ->emptyStateDescription(__('admin.empty.response.description'))
             ->poll('10s')
             ->modifyQueryUsing(fn (Builder $query) => $query->with('donor')
                 ->orderByRaw("case status when 'arrived' then 0 when 'accepted' then 1 when 'donated' then 2 when 'no_show' then 3 else 4 end")

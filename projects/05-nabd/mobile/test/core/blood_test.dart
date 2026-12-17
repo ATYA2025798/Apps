@@ -39,4 +39,13 @@ void main() {
     expect(waitingProgress(daysLeft: 14, total: 56), closeTo(.75, .001));
     expect(waitingProgress(daysLeft: 3, total: 0), 1);
   });
+
+  test('blood groups inside RTL text are LTR-isolated so "O+" never shows as "+O"', () {
+    expect(ltrIsolate('O+'), '\u2066O+\u2069');
+    expect(isolateBloodTypes('مطلوب O+ — حرج'), 'مطلوب \u2066O+\u2069 — حرج');
+    expect(isolateBloodTypes('AB- needed, then B+'), '\u2066AB-\u2069 needed, then \u2066B+\u2069');
+    // Already isolated text is left as is (no double wrapping).
+    expect(isolateBloodTypes('مطلوب \u2066A-\u2069'), 'مطلوب \u2066A-\u2069');
+    expect(isolateBloodTypes('لا فصيلة هنا'), 'لا فصيلة هنا');
+  });
 }

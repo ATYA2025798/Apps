@@ -2,6 +2,8 @@
 
 namespace App\Filament\Concerns;
 
+use Filament\Tables\Table;
+
 /** Resource labels and navigation group from lang/{ar,en}/admin.php. */
 trait LocalizedResource
 {
@@ -22,6 +24,16 @@ trait LocalizedResource
     public static function getNavigationLabel(): string
     {
         return static::getPluralModelLabel();
+    }
+
+    /** Arabic/English empty-state heading + description (lang/{ar,en}/admin.php → empty.<labelKey>). */
+    public static function localizedEmptyState(Table $table, ?string $key = null): Table
+    {
+        $key ??= static::labelKey();
+
+        return $table
+            ->emptyStateHeading(__("admin.empty.{$key}.heading"))
+            ->emptyStateDescription(__("admin.empty.{$key}.description"));
     }
 
     public static function getNavigationGroup(): ?string

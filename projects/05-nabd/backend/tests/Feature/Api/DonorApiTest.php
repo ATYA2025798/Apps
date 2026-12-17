@@ -153,7 +153,7 @@ it('serves in-app notifications for new matching requests', function () {
 
     $res = $this->getJson('/api/v1/notifications')->assertOk()->assertJsonPath('unread', 1)
         ->assertJsonPath('data.0.data.kind', 'new_request');
-    expect($res->json('data.0.data.title'))->toContain('O+');
+    expect($res->json('data.0.data.title'))->toContain("\u{2066}O+\u{2069}"); // LTR-isolated inside the Arabic title
     $this->postJson('/api/v1/notifications/read-all')->assertOk();
     $this->getJson('/api/v1/notifications')->assertJsonPath('unread', 0);
 });

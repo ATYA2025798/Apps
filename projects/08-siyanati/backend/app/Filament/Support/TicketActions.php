@@ -24,6 +24,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Exceptions\Halt;
@@ -170,19 +171,17 @@ final class TicketActions
             ->fillForm(fn (Ticket $record) => [
                 'labor' => $record->invoice?->labor ?? self::suggestedLabor($record),
                 'discount' => $record->invoice?->discount ?? 0,
-                'parts_info' => Money::format($record->partsTotal()),
-                'deposit_info' => Money::format($record->deposit),
-                'paid_info' => Money::format((int) $record->invoice?->amount_paid),
                 'amount_paid' => null,
                 'payment_method' => $record->invoice?->payment_method?->value ?? PaymentMethod::Cash->value,
             ])
             ->schema(fn (Ticket $record) => [
                 MoneyInput::make('labor')->required(),
-                TextInput::make('parts_info')->label(__('admin.fields.parts_total'))->disabled()->dehydrated(false),
+                // Read-only figures are rendered from the record itself (not as disabled inputs bound to modal
+                // state, which showed up empty in the browser).
+                TextEntry::make('parts_info')->label(__('admin.fields.parts_total'))->state(Money::format($record->partsTotal())),
                 MoneyInput::make('discount'),
-                TextInput::make('deposit_info')->label(__('admin.fields.deposit'))->disabled()->dehydrated(false),
-                TextInput::make('paid_info')->label(__('admin.fields.paid_before'))->disabled()->dehydrated(false)
-                    ->visible((int) $record->invoice?->amount_paid > 0),
+                TextEntry::make('deposit_info')->label(__('admin.fields.deposit'))->state(Money::format($record->deposit)),
+                TextEntry::make('paid_info')->label(__('admin.fields.paid_before'))->state(Money::format((int) $record->invoice?->amount_paid))->visible((int) $record->invoice?->amount_paid > 0),
                 // remaining after this payment = total − deposit − paid before − paid now
                 MoneyInput::make('amount_paid')->helperText(fn (Get $get) => __('admin.fields.remaining').': '.Money::format(max(0,
                     Money::toMinor($get('labor')) + $record->partsTotal() - Money::toMinor($get('discount')) - $record->deposit

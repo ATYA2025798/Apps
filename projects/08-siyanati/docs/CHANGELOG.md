@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — 2026-12-17 (UI fixes)
+- Intake wizard: the signature pad is sized by a ResizeObserver when its (initially hidden) step is shown and on every resize, with devicePixelRatio scaling; strokes already drawn are repainted, pointer capture keeps strokes going past the edge.
+- Invoice modal: parts total, deposit and "paid before" are read-only entries computed from the ticket (they showed as empty disabled inputs).
+- Reports: bars use a flex row with logical sizes so they grow from the inline start in both directions.
+
 ## 1.0.0 — 2026-12-17
 - Brand: logo (phone frame + screwdriver), tokens, icons, contrast report.
 - Backend: customers, devices, tickets (11-status state machine), events, photos, quotes, parts & stock, invoices, warranties; encrypted lock code with logged reveal and wipe on delivery; warranty detection by IMEI/serial; ticket numbering S-YYYY-NNNNN.

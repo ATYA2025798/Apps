@@ -90,3 +90,17 @@ it('rate-limits the public page', function () {
     }
     $this->get($this->url)->assertStatus(429);
 });
+
+// UI review (2026-12-17): progress must fill from the inline start (right in Arabic).
+it('fills the progress steps from the inline start of an RTL page', function () {
+    $html = $this->get($this->url)->assertOk()->getContent();
+    expect($html)->toContain('<html lang="ar" dir="rtl">');
+    preg_match('/<div class="steps"[^>]*>(.*?)<\/div>/s', $html, $m);
+    $classes = [];
+    preg_match_all('/<i class="(on)?"><\/i>/', $m[1], $classes);
+    $on = array_map(fn ($c) => $c === 'on', $classes[1]);
+    expect($on)->toHaveCount(6)->and($on[0])->toBeTrue()          // first segment in DOM order = inline start
+        ->and(array_values(array_filter($on)))->toEqual(array_fill(0, count(array_filter($on)), true))
+        ->and(array_search(false, $on, true))->toBe(count(array_filter($on)));   // filled segments are contiguous from the start
+    expect($html)->not->toMatch('/\.steps\s*\{[^}]*direction\s*:\s*ltr/');
+});

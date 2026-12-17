@@ -41,7 +41,8 @@
                 @forelse ($rows as $label => $v)
                     <div class="text-sm" style="margin-bottom:6px">
                         <div style="display:flex;justify-content:space-between"><span>{{ $label }}</span><b>{{ $fmt($v) }}</b></div>
-                        <div style="height:6px;background:rgba(148,163,184,.25);border-radius:99px"><div style="height:6px;border-radius:99px;background:#06B6D4;width:{{ round($v * 100 / $max) }}%"></div></div>
+                        {{-- flex row + inline-size: the bar grows from the inline start (right in Arabic, left in English) --}}
+                        <div class="sy-bar" style="display:flex;justify-content:flex-start;block-size:6px;background:rgba(148,163,184,.25);border-radius:99px"><div style="flex:none;block-size:6px;border-radius:99px;background:#06B6D4;inline-size:{{ round($v * 100 / $max) }}%"></div></div>
                     </div>
                 @empty
                     <p class="text-sm text-gray-500">—</p>

@@ -12,6 +12,7 @@ use App\Models\Ticket;
 use App\Models\User;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Pages\Dashboard;
 use Livewire\Livewire;
 
@@ -167,7 +168,9 @@ it('pays an invoice in two parts from the ticket page and shows what is already 
     $page()->callAction('deliver')->assertNotified();
     expect($this->t->fresh()->status)->toBe(S::Ready);
 
-    $page()->mountAction('invoice')->assertActionDataSet(['paid_info' => Money::format(10000), 'parts_info' => Money::format(0)]);
+    $page()->mountAction('invoice')
+        ->assertSchemaComponentExists('paid_info', checkComponentUsing: fn ($c) => $c->getState() === Money::format(10000))
+        ->assertSchemaComponentExists('parts_info', checkComponentUsing: fn ($c) => $c->getState() === Money::format(0));
     $page()->callAction('invoice', ['labor' => 300, 'discount' => 0, 'amount_paid' => 200, 'payment_method' => 'cash'])->assertHasNoActionErrors();
     $inv = $this->t->fresh()->invoice;
     expect($inv->amount_paid)->toBe(30000)->and($inv->remaining)->toBe(0)->and($inv->isPaid())->toBeTrue();
@@ -212,4 +215,39 @@ it('shows validation errors in Arabic', function () {
     $this->actingAs($this->s['reception']);
     Livewire::test(IntakeWizard::class)->fillForm(['lock_type' => 'pin'])->call('create')
         ->assertHasFormErrors(['lock_code' => 'required']);
+});
+
+// UI review (2026-12-17): the invoice modal showed empty "parts" and "deposit" boxes (disabled inputs bound to
+// modal state). They are now read-only entries whose text comes straight from the ticket.
+it('shows the parts total and the deposit in the invoice modal', function () {
+    $t = intake(['technician_id' => $this->s['tech']->id, 'deposit' => 5000]);
+    $this->actingAs($this->s['reception']);
+    $page = fn () => Livewire::test(Resources\Tickets\Pages\ViewTicket::class, ['record' => $t->id]);
+    $page()->callAction('changeStatus', ['status' => 'diagnosing']);
+    $page()->callAction('changeStatus', ['status' => 'repairing']);
+    $page()->callAction('addPart', ['part_id' => Part::first()->id, 'quantity' => 1])->assertHasNoActionErrors();
+    $parts = $t->fresh()->partsTotal();
+    expect($parts)->toBeGreaterThan(0);
+
+    $page()->mountAction('invoice')
+        ->assertSchemaComponentExists('parts_info', checkComponentUsing: fn ($c) => $c instanceof TextEntry && $c->getState() === Money::format($parts))
+        ->assertSchemaComponentExists('deposit_info', checkComponentUsing: fn ($c) => $c instanceof TextEntry && $c->getState() === Money::format(5000))
+        ->assertSchemaComponentHidden('paid_info');   // hidden until a first payment exists
+});
+
+// UI review (2026-12-17): the signature pad sat in a hidden wizard step (0 px wide) and never drew.
+it('sizes the signature pad when its wizard step becomes visible', function () {
+    $this->actingAs($this->s['reception']);
+    $this->get(IntakeWizard::getUrl())->assertOk()
+        ->assertSee('data-signature-pad', false)
+        ->assertSee('new ResizeObserver(', false)
+        ->assertSee('window.devicePixelRatio', false)
+        ->assertSee("addEventListener('resize'", false);
+});
+
+it('grows the report bars from the inline start (logical sizes, not a physical width)', function () {
+    $this->actingAs($this->s['owner']);
+    $html = $this->get(Reports::getUrl())->assertOk()->getContent();
+    expect($html)->toContain('class="sy-bar"')->toMatch('/inline-size:\d+%/')
+        ->not->toMatch('/background:#06B6D4;width:/');
 });

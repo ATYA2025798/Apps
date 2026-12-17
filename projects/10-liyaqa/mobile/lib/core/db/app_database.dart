@@ -1,0 +1,137 @@
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+
+part 'app_database.g.dart';
+
+/// Reception mirror of the members (GET /reception/members, delta by updated_since). Used offline by the scanner.
+class Members extends Table {
+  IntColumn get id => integer()();
+  TextColumn get membershipNo => text()();
+  TextColumn get name => text()();
+  TextColumn get phone => text()();
+  TextColumn get gender => text()();
+  IntColumn get sectionId => integer()();
+  TextColumn get qrToken => text()();
+  TextColumn get photoUrl => text().nullable()();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+
+  /// JSON list of subscription snapshots: [{id,status,start_date,end_date,freezes:[[from,to]],plan}]
+  TextColumn get subscriptionsJson => text().withDefault(const Constant('[]'))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Sections with their weekly opening hours (JSON as returned by GET /reception/sections).
+class Sections extends Table {
+  IntColumn get id => integer()();
+  TextColumn get name => text()();
+  TextColumn get kind => text()();
+  TextColumn get hoursJson => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Every scan made on this device. Rows with syncStatus = pending are the outbox pushed to
+/// POST /reception/check-ins/batch (idempotent by client_uuid); the server's own verdict is stored back.
+class CheckIns extends Table {
+  TextColumn get clientUuid => text()();
+  TextColumn get qrToken => text().nullable()();
+  IntColumn get memberId => integer().nullable()();
+  TextColumn get memberName => text().nullable()();
+  IntColumn get sectionId => integer()();
+  DateTimeColumn get checkedAt => dateTime()();
+
+  /// What this device decided offline: allowed | denied (+ reason).
+  TextColumn get localResult => text()();
+  TextColumn get localReason => text().nullable()();
+
+  /// pending → created | duplicate | error.
+  TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
+  TextColumn get serverResult => text().nullable()();
+  TextColumn get serverReason => text().nullable()();
+  BoolColumn get counted => boolean().nullable()();
+  BoolColumn get mismatch => boolean().withDefault(const Constant(false))();
+  IntColumn get attempts => integer().withDefault(const Constant(0))();
+  TextColumn get lastError => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {clientUuid};
+}
+
+@DriftDatabase(tables: [Members, Sections, CheckIns])
+class AppDatabase extends _$AppDatabase {
+  AppDatabase([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'liyaqa'));
+
+  @override
+  int get schemaVersion => 1;
+
+  Stream<int> watchPendingCount() {
+    final c = checkIns.clientUuid.count(filter: checkIns.syncStatus.equals('pending'));
+    return (selectOnly(checkIns)..addColumns([c])).map((r) => r.read(c) ?? 0).watchSingle();
+  }
+
+  Stream<int> watchMembersCount() {
+    final c = members.id.count();
+    return (selectOnly(members)..addColumns([c])).map((r) => r.read(c) ?? 0).watchSingle();
+  }
+
+  Future<Member?> memberByToken(String token) => (select(members)..where((m) => m.qrToken.equals(token))).getSingleOrNull();
+
+  Future<Member?> memberById(int id) => (select(members)..where((m) => m.id.equals(id))).getSingleOrNull();
+
+  Future<List<Member>> searchMembers(String q) {
+    final like = '%${q.trim()}%';
+    return (select(members)
+          ..where((m) => m.name.like(like) | m.phone.like(like) | m.membershipNo.like(like))
+          ..orderBy([(m) => OrderingTerm.asc(m.name)])
+          ..limit(50))
+        .get();
+  }
+
+  Future<void> upsertMembers(List<MembersCompanion> rows) => batch((b) => b.insertAllOnConflictUpdate(members, rows));
+
+  Future<void> deleteMembers(List<int> ids) => (delete(members)..where((m) => m.id.isIn(ids))).go();
+
+  Future<void> replaceSections(List<SectionsCompanion> rows) => transaction(() async {
+    await delete(sections).go();
+    await batch((b) => b.insertAll(sections, rows));
+  });
+
+  Future<List<Section>> allSections() => (select(sections)..orderBy([(s) => OrderingTerm.asc(s.id)])).get();
+
+  Future<Section?> sectionById(int id) => (select(sections)..where((s) => s.id.equals(id))).getSingleOrNull();
+
+  Future<List<CheckIn>> pendingCheckIns(int limit) =>
+      (select(checkIns)
+            ..where((c) => c.syncStatus.equals('pending'))
+            ..orderBy([(c) => OrderingTerm.asc(c.checkedAt)])
+            ..limit(limit))
+          .get();
+
+  /// Has this member already got a counted (allowed) entry on this device since [dayStart]?
+  Future<bool> enteredSince(int memberId, DateTime dayStart) async {
+    final row =
+        await (select(checkIns)
+              ..where((c) => c.memberId.equals(memberId) & c.checkedAt.isBiggerOrEqualValue(dayStart) & c.localResult.equals('allowed'))
+              ..limit(1))
+            .getSingleOrNull();
+    return row != null;
+  }
+
+  /// Today's scans on this device, newest first (counter + recent list).
+  Stream<List<CheckIn>> watchSince(DateTime from) =>
+      (select(checkIns)
+            ..where((c) => c.checkedAt.isBiggerOrEqualValue(from))
+            ..orderBy([(c) => OrderingTerm.desc(c.checkedAt)]))
+          .watch();
+
+  /// Sync queue screen: pending + anything the server disagreed with or refused.
+  Stream<List<CheckIn>> watchQueue() =>
+      (select(checkIns)
+            ..where((c) => c.syncStatus.equals('pending') | c.syncStatus.equals('error') | c.mismatch.equals(true))
+            ..orderBy([(c) => OrderingTerm.desc(c.checkedAt)])
+            ..limit(300))
+          .watch();
+}

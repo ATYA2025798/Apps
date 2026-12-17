@@ -46,8 +46,8 @@ On `main`: ROADMAP status → `in_review`, PR link; root `README.md` projects ta
 ## 7. Report to the owner
 Send a short Arabic message (SendUserMessage if available): app name, what was built, test results, PR link, what to check locally, and which app is next.
 
-## 8. Then continue
-If there is time/context left, start the next app at §0. Otherwise stop.
+## 8. Then stop
+One app per conversation (owner's rule): after the PR is open and main is updated, stop. Never start the next app in the same conversation; the next scheduled run opens a new conversation for it.
 
 ## 9. All apps done
 Send a final Arabic summary of all 9 PRs. If a tool to delete/disable this scheduled task is available, disable it; otherwise tell the owner it can be deleted.

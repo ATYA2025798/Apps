@@ -2,6 +2,7 @@
 @php($s = $r['summary'])
 @php($m = fn ($v) => \App\Filament\Support\Fmt::money((int) $v))
 <x-filament-panels::page>
+    <style>.dk-table th,.dk-table td{text-align:start;padding:.35rem .5rem}.dk-table td[dir=ltr]{text-align:end}</style>
     <div style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:end">
         <label style="display:flex;flex-direction:column;gap:.25rem;font-size:.85rem">{{ __('admin.fields.from') }}
             <input type="date" wire:model.live="from" class="fi-input" style="border:1px solid #d6d3d1;border-radius:.5rem;padding:.4rem .6rem">
@@ -36,7 +37,7 @@
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem">
         <x-filament::section :heading="__('admin.report.by_day')">
-            <table style="width:100%;font-size:.875rem">
+            <table class="dk-table" style="width:100%;font-size:.875rem">
                 <thead><tr style="text-align:start"><th>{{ __('admin.report.date') }}</th><th>{{ __('admin.report.sales_count') }}</th><th>{{ __('admin.report.revenue') }}</th><th>{{ __('admin.report.profit') }}</th></tr></thead>
                 <tbody>
                 @foreach (array_reverse($r['days']) as $d)
@@ -46,7 +47,7 @@
             </table>
         </x-filament::section>
         <x-filament::section :heading="__('admin.report.top_products')">
-            <table style="width:100%;font-size:.875rem">
+            <table class="dk-table" style="width:100%;font-size:.875rem">
                 <thead><tr><th>{{ __('admin.report.product') }}</th><th>{{ __('admin.report.qty') }}</th><th>{{ __('admin.report.revenue') }}</th><th>{{ __('admin.report.profit') }}</th></tr></thead>
                 <tbody>
                 @forelse ($r['top'] as $p)

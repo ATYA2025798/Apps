@@ -1,6 +1,6 @@
 <x-filament-widgets::widget>
     <x-filament::section :heading="__('admin.widgets.top_products')">
-        <table style="width:100%;font-size:.875rem">
+        <style>.dk-table th,.dk-table td{text-align:start;padding:.35rem .5rem}</style><table class="dk-table" style="width:100%;font-size:.875rem">
             <thead><tr><th style="text-align:start">#</th><th style="text-align:start">{{ __('admin.report.product') }}</th><th style="text-align:start">{{ __('admin.report.qty') }}</th><th style="text-align:start">{{ __('admin.report.revenue') }}</th></tr></thead>
             <tbody>
             @forelse ($this->getRows() as $i => $p)

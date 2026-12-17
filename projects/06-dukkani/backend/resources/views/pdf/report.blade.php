@@ -1,9 +1,10 @@
-@php($m = fn ($v) => number_format(((int) $v) / 100, 2).' ₪')
+{{-- Tajawal has no ₪ glyph: the symbol is drawn with DejaVu Sans (bundled with mPDF). --}}
+@php($m = fn ($v) => new \Illuminate\Support\HtmlString(e(number_format(((int) $v) / 100, 2)).' <span style="font-family:dejavusans">₪</span>'))
 <html><head><meta charset="utf-8">@include('pdf._style')</head>
 <body>
 <div class="head">
     <span class="brand">دكاني</span> — <b>{{ $shop->name }}</b><br>
-    <span class="muted">{{ __('admin.report.title') }}: {{ $from }} → {{ $to }} · {{ now('Asia/Gaza')->format('Y-m-d H:i') }}</span>
+    <span class="muted">{{ __('admin.report.title') }}: {{ $from }} {{ __('admin.fields.to') }} {{ $to }} · {{ now('Asia/Gaza')->format('Y-m-d H:i') }}</span>
 </div>
 
 <h2>{{ __('admin.report.summary') }}</h2>

@@ -23,7 +23,8 @@ class SyncController extends Controller
         $request->validate(['since' => ['nullable', 'date']]);
         $user = $request->user();
         $since = $request->filled('since') ? Carbon::parse($request->string('since'))->utc() : null;
-        $serverTime = now();
+        // cursor a few seconds in the past: rows written during this request are sent again next time (upserts are harmless)
+        $serverTime = now()->subSeconds(5);
 
         $products = Product::withTrashed()->forShop($user)
             ->when($since, fn ($q) => $q->where(fn ($w) => $w->where('updated_at', '>', $since)->orWhere('deleted_at', '>', $since)))

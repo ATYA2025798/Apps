@@ -24,6 +24,7 @@ class CustomerController extends Controller
         $request->validate(['since' => ['nullable', 'date'], 'search' => ['nullable', 'string', 'max:100']]);
         $user = $request->user();
         $since = $request->filled('since') ? $request->date('since') : null;
+        $serverTime = now()->subSeconds(5); // overlap window: see SyncController
 
         $q = Customer::withTrashed()->forShop($user)->select('customers.*')->withBalance()->with('shop')
             ->when(! $since, fn ($q) => $q->whereNull('deleted_at'))
@@ -38,7 +39,7 @@ class CustomerController extends Controller
             ->orderBy('name');
 
         return CustomerResource::collection($q->paginate(min(200, (int) $request->input('per_page', 100))))
-            ->additional(['server_time' => now()->toIso8601String()]);
+            ->additional(['server_time' => $serverTime->toIso8601String()]);
     }
 
     /** POST /api/v1/customers — idempotent on client_uuid (the app may create a customer offline). */

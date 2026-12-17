@@ -31,7 +31,7 @@ docker compose exec app php artisan migrate --seed
 | `php artisan halaqat:import-quran` | (re)import 114 surahs + 604 pages from `database/data/quran-metadata.json` (safe to re-run) |
 | `php artisan halaqat:refresh-due` | flag memorized pages whose due date arrived as `review_due` (scheduled daily 00:10 Asia/Gaza) |
 | `php artisan scramble:export --path=../docs/openapi.json` | regenerate the OpenAPI file |
-| `php artisan test` | 117 Pest tests (SQLite in memory) |
+| `php artisan test` | 120 Pest tests (SQLite in memory) |
 | `vendor/bin/pint --test` | code style |
 
 ## Demo accounts (password `password`)

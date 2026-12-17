@@ -29,7 +29,7 @@ class CircleReport
                 'present' => (int) ($att[AttendanceStatus::Present->value] ?? 0) + (int) ($att[AttendanceStatus::Late->value] ?? 0),
                 'absent' => (int) ($att[AttendanceStatus::Absent->value] ?? 0),
                 'recitations' => (clone $rec)->count(),
-                'new_pages' => (int) (clone $rec)->where('type', RecitationType::NewMemorization->value)->sum('pages_count'),
+                'new_pages' => NewPages::total($rec),
                 'review_pages' => (int) (clone $rec)->where('type', '!=', RecitationType::NewMemorization->value)->sum('pages_count'),
                 'avg_grade' => ($avg = (clone $rec)->avg('grade')) !== null ? round((float) $avg, 1) : null,
                 'memorized' => PageProgress::query()->where('student_id', $s->id)->count(),

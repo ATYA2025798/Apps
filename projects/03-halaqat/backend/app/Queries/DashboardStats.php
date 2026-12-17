@@ -3,7 +3,6 @@
 namespace App\Queries;
 
 use App\Enums\AttendanceStatus;
-use App\Enums\RecitationType;
 use App\Models\Attendance;
 use App\Models\Circle;
 use App\Models\Recitation;
@@ -53,11 +52,9 @@ class DashboardStats
     {
         $today ??= today('Asia/Gaza');
 
-        return (int) Recitation::query()
+        return NewPages::total(Recitation::query()
             ->whereIn('student_id', $this->students()->select('id'))
-            ->where('type', RecitationType::NewMemorization->value)
-            ->whereBetween('recited_on', [$today->copy()->startOfMonth()->toDateString(), $today->toDateString()])
-            ->sum('pages_count');
+            ->whereBetween('recited_on', [$today->copy()->startOfMonth()->toDateString(), $today->toDateString()]));
     }
 
     public function recitationsToday(?Carbon $today = null): int
@@ -88,7 +85,7 @@ class DashboardStats
             ->map(function (Circle $c) use ($from, $today) {
                 $rec = Recitation::query()->whereHas('student', fn ($q) => $q->where('circle_id', $c->id))
                     ->whereBetween('recited_on', [$from, $today->toDateString()]);
-                $newPages = (int) (clone $rec)->where('type', RecitationType::NewMemorization->value)->sum('pages_count');
+                $newPages = NewPages::total($rec);
                 $avg = (clone $rec)->avg('grade');
                 $att = Attendance::query()->where('circle_id', $c->id)->whereBetween('date', [$from, $today->toDateString()])
                     ->selectRaw('status, count(*) as c')->groupBy('status')->pluck('c', 'status');
@@ -111,16 +108,16 @@ class DashboardStats
     {
         $today ??= today('Asia/Gaza');
 
-        return Recitation::query()
+        $pages = NewPages::perStudent(Recitation::query()
             ->whereIn('student_id', $this->students()->select('id'))
-            ->where('type', RecitationType::NewMemorization->value)
-            ->whereBetween('recited_on', [$today->copy()->subDays($days - 1)->toDateString(), $today->toDateString()])
-            ->selectRaw('student_id, sum(pages_count) as pages')->groupBy('student_id')
-            ->orderByDesc('pages')->limit($limit)->get()
-            ->map(function ($row) {
-                $s = Student::query()->with('circle')->find($row->student_id);
+            ->whereBetween('recited_on', [$today->copy()->subDays($days - 1)->toDateString(), $today->toDateString()]));
+        arsort($pages);
 
-                return ['student_id' => (int) $row->student_id, 'name' => $s?->name ?? '-', 'circle' => $s?->circle?->name, 'new_pages' => (int) $row->pages];
-            })->all();
+        return collect(array_slice($pages, 0, $limit, true))
+            ->map(function (int $count, int $studentId) {
+                $s = Student::query()->with('circle')->find($studentId);
+
+                return ['student_id' => $studentId, 'name' => $s?->name ?? '-', 'circle' => $s?->circle?->name, 'new_pages' => $count];
+            })->values()->all();
     }
 }

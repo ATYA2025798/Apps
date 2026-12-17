@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Attendance;
+use App\Models\Circle;
 use Illuminate\Notifications\Notification;
 
 /** In-app notification for the parent (database channel, read by the parent app). */
@@ -28,7 +29,7 @@ class StudentAbsent extends Notification
             'date' => $this->attendance->date->toDateString(),
             'circle' => $this->attendance->circle?->name,
             'title' => __('halaqat.absence.title', ['name' => $student->name], 'ar'),
-            'body' => __('halaqat.absence.body', ['name' => $student->name, 'date' => $this->attendance->date->toDateString(), 'circle' => $this->attendance->circle?->name ?? ''], 'ar'),
+            'body' => __('halaqat.absence.body', ['name' => $student->name, 'date' => $this->attendance->date->toDateString(), 'circle' => Circle::phraseAr($this->attendance->circle)], 'ar'),
         ];
     }
 }

@@ -97,7 +97,7 @@ class AttendanceResource extends Resource
                 Action::make('whatsapp')->label(__('admin.actions.notify_whatsapp'))->icon(Heroicon::OutlinedChatBubbleLeftRight)->color('success')
                     ->visible(fn (Attendance $r) => $r->status === AttendanceStatus::Absent && $r->student?->parent?->phone)
                     ->url(fn (Attendance $r) => app(MessagingChannel::class)->send($r->student->parent->phone, __('halaqat.absence.whatsapp', [
-                        'name' => $r->student->name, 'date' => $r->date->toDateString(), 'circle' => $r->circle?->name ?? '',
+                        'name' => $r->student->name, 'date' => $r->date->toDateString(), 'circle' => Circle::phraseAr($r->circle),
                     ], 'ar')), shouldOpenInNewTab: true),
                 DeleteAction::make(),
             ]);

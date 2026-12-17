@@ -5,6 +5,7 @@ namespace App\Actions\Attendance;
 use App\Enums\AttendanceStatus;
 use App\Messaging\MessagingChannel;
 use App\Models\Attendance;
+use App\Models\Circle;
 use App\Models\Student;
 use App\Models\User;
 use App\Notifications\StudentAbsent;
@@ -38,7 +39,7 @@ class RecordAttendance
                 $notified = true;
             }
             $url = $this->messaging->send($student->parent->phone, __('halaqat.absence.whatsapp', [
-                'name' => $student->name, 'date' => $date->toDateString(), 'circle' => $student->circle?->name ?? '',
+                'name' => $student->name, 'date' => $date->toDateString(), 'circle' => Circle::phraseAr($student->circle),
             ], 'ar'));
         }
 

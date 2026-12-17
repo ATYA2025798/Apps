@@ -51,4 +51,12 @@ class Circle extends Model
     {
         return 'center_id';
     }
+
+    /** Arabic phrase for messages: "حلقة أبي بكر" — names that already start with «حلقة» are not prefixed twice. */
+    public static function phraseAr(?self $circle): string
+    {
+        $name = trim((string) $circle?->name);
+
+        return $name === '' || str_starts_with($name, 'حلقة') ? $name : 'حلقة '.$name;
+    }
 }

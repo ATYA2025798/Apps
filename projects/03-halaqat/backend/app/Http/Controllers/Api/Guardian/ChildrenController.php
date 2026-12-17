@@ -8,6 +8,7 @@ use App\Http\Resources\RecitationResource;
 use App\Http\Resources\StudentResource;
 use App\Models\Student;
 use App\Queries\MushafMap;
+use App\Queries\NewPages;
 use App\Queries\ReviewToday;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -43,7 +44,7 @@ class ChildrenController extends Controller
             'review_today' => $review->for($student),
             'last_30_days' => [
                 'attendance' => collect(AttendanceStatus::cases())->mapWithKeys(fn ($s) => [$s->value => (int) ($att[$s->value] ?? 0)]),
-                'new_pages' => (int) (clone $last30)->where('type', 'new')->sum('pages_count'),
+                'new_pages' => NewPages::total($last30),
                 'avg_grade' => ($avg = (clone $last30)->avg('grade')) !== null ? round((float) $avg, 1) : null,
             ],
             'recent_recitations' => RecitationResource::collection(

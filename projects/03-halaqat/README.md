@@ -7,7 +7,7 @@
 <img alt="Laravel 13" src="https://img.shields.io/badge/Laravel-13-FF2D20">
 <img alt="Filament 5" src="https://img.shields.io/badge/Filament-5-F59E0B">
 <img alt="Flutter 3.50" src="https://img.shields.io/badge/Flutter-3.50-02569B">
-<img alt="Tests" src="https://img.shields.io/badge/tests-117%20backend%20%C2%B7%2030%20mobile-15803D">
+<img alt="Tests" src="https://img.shields.io/badge/tests-120%20backend%20%C2%B7%2030%20mobile-15803D">
 <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-14532D">
 </p>
 
@@ -73,7 +73,7 @@ flowchart LR
 
 ## التشغيل السريع
 ```bash
-cd backend && cp .env.example .env   # للتجربة السريعة: DB_CONNECTION=sqlite
+cd backend && cp .env.example .env   # للتجربة السريعة: DB_CONNECTION=sqlite و DB_DATABASE=<المسار الكامل>/backend/database/database.sqlite
 composer install && php artisan key:generate && touch database/database.sqlite
 php artisan migrate --seed && php artisan filament:assets && php artisan serve   # البذر يستورد بيانات المصحف (~45 ثانية)
 cd ../mobile && flutter pub get
@@ -91,7 +91,7 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
 
 ## الاختبارات
 ```bash
-cd backend && php artisan test     # 117 اختباراً، 434 تحققاً
+cd backend && php artisan test     # 120 اختباراً، 450 تحققاً
 cd mobile && flutter test          # 30 اختباراً
 ```
 تغطي: حساب الصفحات (منها «البقرة 1–141 = الصفحات 2–21»)، كل فترات محرك المراجعة، ورد اليوم، الخريطة، الحضور وإشعار الغياب، كل نقاط الـAPI مع الصلاحيات وعدم التكرار، صفحات اللوحة، ومعايير القبول في المواصفة.
@@ -143,7 +143,7 @@ Laravel 13 · Filament 5 · Sanctum · spatie/permission · activitylog · mPDF 
 See the commands above. Demo logins (password `password`): admin 0590000001, center manager 0590000002, supervisor 0590000003, teacher 0590000004, parent 0590000005. Seed data is fully fictional (2 centers, 6 circles, 6 teachers, 90 students, 60 days).
 
 ### Tests
-`php artisan test` → 117 tests (434 assertions) · `flutter test` → 30 tests.
+`php artisan test` → 120 tests (450 assertions) · `flutter test` → 30 tests.
 
 ### Roadmap
 Optional audio clips for weak passages · Firebase push · honor board · student app · Excel import.

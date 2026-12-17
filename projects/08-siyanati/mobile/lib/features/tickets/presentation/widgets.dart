@@ -30,7 +30,8 @@ Color priorityColor(String p) => switch (p) {
 
 String shortDate(BuildContext context, DateTime? d) {
   if (d == null) return '—';
-  return DateFormat('MM-dd HH:mm', Localizations.localeOf(context).languageCode).format(d);
+  // Western digits for dates, money and phones (docs/STANDARDS.md), whatever the UI language.
+  return DateFormat('MM-dd HH:mm', 'en').format(d);
 }
 
 /// Section card with a title.

@@ -97,6 +97,7 @@ class SponsorshipResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->emptyStateHeading(static::getEmptyStateHeading())->emptyStateDescription(null)
             ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make('orphan.full_name')->label(__('admin.fields.orphan'))->searchable(),

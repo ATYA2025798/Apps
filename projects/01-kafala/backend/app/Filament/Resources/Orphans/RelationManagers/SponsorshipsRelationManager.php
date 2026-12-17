@@ -20,16 +20,6 @@ class SponsorshipsRelationManager extends RelationManager
         return __('admin.resources.sponsorship.many');
     }
 
-    protected static function getModelLabel(): ?string
-    {
-        return __('admin.resources.sponsorship.one');
-    }
-
-    protected static function getPluralModelLabel(): ?string
-    {
-        return __('admin.resources.sponsorship.many');
-    }
-
     public function isReadOnly(): bool
     {
         return true;
@@ -38,6 +28,9 @@ class SponsorshipsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('admin.resources.sponsorship.one'))
+            ->pluralModelLabel(__('admin.resources.sponsorship.many'))
+            ->emptyStateHeading(__('admin.resources.sponsorship.empty'))->emptyStateDescription(null)
             ->columns([
                 TextColumn::make('sponsor.name')->label(__('admin.fields.sponsor')),
                 TextColumn::make('amount_minor')->label(__('admin.fields.amount'))

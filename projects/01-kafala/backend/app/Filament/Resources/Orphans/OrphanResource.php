@@ -128,6 +128,7 @@ class OrphanResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->emptyStateHeading(static::getEmptyStateHeading())->emptyStateDescription(null)
             ->columns([
                 TextColumn::make('code')->label(__('admin.fields.code'))->searchable()->toggleable(),
                 TextColumn::make('full_name')->label(__('admin.fields.full_name'))->searchable()->sortable(),

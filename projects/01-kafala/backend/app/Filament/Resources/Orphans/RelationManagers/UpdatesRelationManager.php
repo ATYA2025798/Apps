@@ -31,16 +31,6 @@ class UpdatesRelationManager extends RelationManager
         return false;
     }
 
-    protected static function getModelLabel(): ?string
-    {
-        return __('admin.resources.update.one');
-    }
-
-    protected static function getPluralModelLabel(): ?string
-    {
-        return __('admin.resources.update.many');
-    }
-
     public function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -53,6 +43,9 @@ class UpdatesRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('admin.resources.update.one'))
+            ->pluralModelLabel(__('admin.resources.update.many'))
+            ->emptyStateHeading(__('admin.resources.update.empty'))->emptyStateDescription(null)
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('created_at')->label(__('admin.fields.date'))->date(),

@@ -67,6 +67,7 @@ class SponsorResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->emptyStateHeading(static::getEmptyStateHeading())->emptyStateDescription(null)
             ->columns([
                 TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->sortable(),
                 TextColumn::make('country')->label(__('admin.fields.country'))->sortable(),

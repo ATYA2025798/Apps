@@ -62,6 +62,7 @@ class UserResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->emptyStateHeading(static::getEmptyStateHeading())->emptyStateDescription(null)
             ->columns([
                 TextColumn::make('name')->label(__('admin.fields.name'))->searchable(),
                 TextColumn::make('phone')->label(__('admin.fields.phone'))->searchable(),

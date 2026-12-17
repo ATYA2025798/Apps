@@ -19,6 +19,12 @@ trait LocalizedResource
         return __('admin.resources.'.static::labelKey().'.many');
     }
 
+    /** Natural Arabic empty state («لا يوجد أيتام بعد») instead of Filament's «لا يوجد :model». */
+    public static function getEmptyStateHeading(): string
+    {
+        return __('admin.resources.'.static::labelKey().'.empty');
+    }
+
     public static function getNavigationLabel(): string
     {
         return static::getPluralModelLabel();

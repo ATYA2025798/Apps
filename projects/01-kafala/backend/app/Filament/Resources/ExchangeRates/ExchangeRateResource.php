@@ -58,6 +58,7 @@ class ExchangeRateResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->emptyStateHeading(static::getEmptyStateHeading())->emptyStateDescription(null)
             ->defaultSort('date', 'desc')
             ->columns([
                 TextColumn::make('date')->label(__('admin.fields.date'))->date()->sortable(),

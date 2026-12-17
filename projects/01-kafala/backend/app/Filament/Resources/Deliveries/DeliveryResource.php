@@ -113,6 +113,7 @@ class DeliveryResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->emptyStateHeading(static::getEmptyStateHeading())->emptyStateDescription(null)
             ->defaultSort('delivered_at', 'desc')
             ->columns([
                 TextColumn::make('sponsorship.orphan.full_name')->label(__('admin.fields.orphan'))->searchable(),

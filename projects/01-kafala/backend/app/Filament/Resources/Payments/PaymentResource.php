@@ -81,6 +81,7 @@ class PaymentResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->emptyStateHeading(static::getEmptyStateHeading())->emptyStateDescription(null)
             ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make('receipt_number')->label(__('admin.fields.receipt_number'))->searchable()->copyable(),

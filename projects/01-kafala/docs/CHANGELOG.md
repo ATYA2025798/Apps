@@ -1,5 +1,11 @@
 # Changelog — كفالة
 
+## [1.0.2] — 2026-12-17
+### Fixed
+- Empty states in the dashboard read as broken Arabic («لا يوجد orphan documents», «لا يوجد الأيتام»). Every resource table and orphan relation manager now has its own Arabic empty state («لا توجد وثائق مرفوعة بعد», «لا يوجد أيتام بعد»…), and the relation managers set their labels on the table instead of the deprecated static overrides.
+- New guard test (`tests/Feature/Dashboard/ArabicLabelsTest.php`) renders every admin page, relation manager (and its create modal) and dashboard widget empty and fails if an English model name derived from a class (e.g. "orphan document") is shown.
+- Tests: 139 Pest.
+
 ## [1.0.1] — 2026-12-17 (E2E fixes, see docs/E2E_REPORT.ar.md)
 ### Fixed
 - Quarterly reports are generated per sponsor (+ a staff copy): a co-sponsor no longer sees the other sponsors' names, amounts and receipt numbers (migration adds `quarterly_reports.sponsor_id`).

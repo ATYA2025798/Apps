@@ -31,16 +31,6 @@ class DocumentsRelationManager extends RelationManager
         return false;
     }
 
-    protected static function getModelLabel(): ?string
-    {
-        return __('admin.resources.document.one');
-    }
-
-    protected static function getPluralModelLabel(): ?string
-    {
-        return __('admin.resources.document.many');
-    }
-
     public function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -54,6 +44,9 @@ class DocumentsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('admin.resources.document.one'))
+            ->pluralModelLabel(__('admin.resources.document.many'))
+            ->emptyStateHeading(__('admin.resources.document.empty'))->emptyStateDescription(null)
             ->columns([
                 TextColumn::make('type')->label(__('admin.fields.type'))->badge(),
                 TextColumn::make('original_name')->label(__('admin.fields.file')),

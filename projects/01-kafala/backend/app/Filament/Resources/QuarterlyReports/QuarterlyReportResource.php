@@ -39,6 +39,7 @@ class QuarterlyReportResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->emptyStateHeading(static::getEmptyStateHeading())->emptyStateDescription(null)
             ->defaultSort('generated_at', 'desc')
             ->columns([
                 TextColumn::make('period')->label(__('admin.fields.period'))->sortable(),

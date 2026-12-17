@@ -38,7 +38,7 @@ admin `0590000001` · officer `0590000002` · agent `0590000003` · agent 2 `059
 ## Tests
 ```bash
 cd backend
-./vendor/bin/pest                  # 121 tests / 463 assertions (≈6 s)
+./vendor/bin/pest                  # 131 tests / 499 assertions (≈10 s)
 ./vendor/bin/pest --group=slow     # only the 50MB tus acceptance test
 ./vendor/bin/pint --test           # code style
 ```

@@ -22,6 +22,7 @@ return [
         'video_incomplete' => 'The video upload is not complete yet.',
         'video_in_use' => 'The video is linked to another delivery.',
         'delivery_locked' => 'A reviewed delivery video cannot be changed.',
+        'video_unreadable' => 'The video file is corrupt or unplayable; reject the delivery so the agent films it again.',
         'not_reviewable' => 'The delivery is not awaiting review.',
         'rejection_reason_required' => 'A rejection reason is required.',
         'invalid_credentials' => 'Wrong phone number or password.',

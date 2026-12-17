@@ -22,7 +22,9 @@ class PaymentController extends Controller
             'updated_since' => ['nullable', 'date'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
-        $payments = $this->sponsor($request)->payments()->getQuery()
+        // Query through the relation (not getQuery()): the raw builder selects * over the sponsorships join,
+        // so sponsorships.id overwrote payments.id and receipt_url pointed at another payment.
+        $payments = $this->sponsor($request)->payments()
             ->when($data['updated_since'] ?? null, fn ($q, $since) => $q->where('payments.updated_at', '>', $since))
             ->orderByDesc('period_month')->orderByDesc('payments.id')
             ->paginate($data['per_page'] ?? 50);

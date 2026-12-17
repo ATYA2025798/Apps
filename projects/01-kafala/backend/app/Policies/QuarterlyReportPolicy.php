@@ -12,6 +12,6 @@ class QuarterlyReportPolicy extends StaffPolicy
     {
         /** @var QuarterlyReport $model */
         return $user->isStaff() || ($user->isSponsor() && $user->sponsor
-            && $model->orphan->sponsorships()->where('sponsor_id', $user->sponsor->id)->exists());
+            && $model->sponsor_id === $user->sponsor->id);
     }
 }

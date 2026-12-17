@@ -12,6 +12,6 @@ class ManageSponsors extends ManageRecords
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()->mutateDataUsing(fn (array $d) => ['country' => strtoupper($d['country'])] + $d)];
+        return [CreateAction::make()->mutateDataUsing(fn (array $data) => ['country' => strtoupper($data['country'])] + $data)];
     }
 }

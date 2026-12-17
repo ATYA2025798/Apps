@@ -7,7 +7,7 @@
 <img alt="Laravel 13" src="https://img.shields.io/badge/Laravel-13-FF2D20">
 <img alt="Filament 5" src="https://img.shields.io/badge/Filament-5-F59E0B">
 <img alt="Flutter 3.50" src="https://img.shields.io/badge/Flutter-3.50-02569B">
-<img alt="Tests" src="https://img.shields.io/badge/tests-121%20backend%20%C2%B7%2026%20mobile-15803D">
+<img alt="Tests" src="https://img.shields.io/badge/tests-131%20backend%20%C2%B7%2026%20mobile-15803D">
 <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-0F766E">
 </p>
 
@@ -63,7 +63,7 @@
 | PDF | mPDF 8 مع تشكيل عربي (OTL) |
 | الرفع | خادم tus 1.0.0 مدمج (creation + termination) |
 | الجوال | Flutter 3.50 · Riverpod 3 · go_router · dio · Drift · camera · signature · video_player · video_compress |
-| الاختبارات | Pest 4 (121 اختباراً) · flutter_test (26 اختباراً) |
+| الاختبارات | Pest 4 (131 اختباراً) · flutter_test (26 اختباراً) |
 
 ```mermaid
 flowchart LR
@@ -84,7 +84,7 @@ touch database/database.sqlite && php artisan migrate --seed   # أو: docker co
 php artisan serve                                               # http://localhost:8000/admin
 cd ../mobile && flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1   # لم يُجرب في بيئة البناء (لا محاكٍ)
 ```
-(لتشغيل SQLite محلياً اضبط `DB_CONNECTION=sqlite` في `.env`؛ التفاصيل في [docs/SETUP.md](docs/SETUP.md).)
+(لتشغيل SQLite محلياً اضبط `DB_CONNECTION=sqlite` واحذف سطر `DB_DATABASE` من `.env` ليُستخدم `database/database.sqlite`؛ التفاصيل في [docs/SETUP.md](docs/SETUP.md).)
 
 **حسابات التجربة** (كلمة المرور لجميعها: `password`):
 | الدور | الهاتف |
@@ -98,7 +98,7 @@ cd ../mobile && flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/
 
 ## الاختبارات
 ```bash
-cd backend && ./vendor/bin/pest          # 121 اختباراً، 463 تأكيداً — منها اختبار رفع 50MB مع انقطاع واستئناف
+cd backend && ./vendor/bin/pest          # 131 اختباراً، 499 تأكيداً — منها اختبار رفع 50MB مع انقطاع واستئناف
 cd mobile && flutter analyze && flutter test   # 0 مشاكل · 26 اختباراً
 ```
 كل معيار قبول في المواصفة له اختبار باسمه في `backend/tests/Feature/Acceptance/AcceptanceCriteriaTest.php` (AC1–AC6).
@@ -135,7 +135,7 @@ cd mobile && flutter analyze && flutter test   # 0 مشاكل · 26 اختبار
 
 **Quick start.** See the five commands above and [docs/SETUP.md](docs/SETUP.md). Demo accounts: admin `0590000001`, officer `0590000002`, agent `0590000003` / `0590000005`, sponsor `0590000004` — password `password`. All seed data is fictional.
 
-**Tests.** Backend: `./vendor/bin/pest` → 121 tests, 463 assertions (includes a 50MB upload interrupted mid-chunk and resumed). Mobile: `flutter analyze` → 0 issues, `flutter test` → 26 tests. Each acceptance criterion (AC1–AC6) has a named test.
+**Tests.** Backend: `./vendor/bin/pest` → 131 tests, 499 assertions (includes a 50MB upload interrupted mid-chunk and resumed). Mobile: `flutter analyze` → 0 issues, `flutter test` → 26 tests. Each acceptance criterion (AC1–AC6) has a named test.
 
 **Roadmap.** WhatsApp Cloud API driver, push notifications, automatic face blurring, thumbprint/GPS on delivery, online payments.
 

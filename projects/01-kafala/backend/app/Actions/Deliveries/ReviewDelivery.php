@@ -5,6 +5,7 @@ namespace App\Actions\Deliveries;
 use App\Actions\Sharing\CreateShareLink;
 use App\Enums\DeliveryStatus;
 use App\Enums\SessionStatus;
+use App\Enums\VideoStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Delivery;
 use App\Models\User;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Flow 5: officer reviews the delivery video.
  *  - only "uploaded" deliveries (with a video) can be reviewed;
- *  - approve → a share link is created for the sponsor;
+ *  - approve → a share link is created for the sponsor (refused when the video file is unreadable);
  *  - reject → a reason is mandatory and the payment becomes due again;
  *  - when every delivery of the session is reviewed, the session becomes "reviewed".
  */
@@ -24,6 +25,10 @@ class ReviewDelivery
     public function approve(Delivery $delivery, User $reviewer): Delivery
     {
         $this->guard($delivery);
+        // A file ffprobe could not read is not a proof of delivery: it can only be rejected (sponsor would get a dead link).
+        if ($delivery->video?->processing_status === VideoStatus::Failed) {
+            throw new BusinessRuleException(__('kafala.errors.video_unreadable'), 'status');
+        }
 
         return DB::transaction(function () use ($delivery, $reviewer) {
             $delivery->update([

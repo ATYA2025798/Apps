@@ -120,7 +120,8 @@ it("AC3: a sponsor cannot read another sponsor's sponsorships, deliveries, payme
     $me = kafalaScenario();
     $other = kafalaScenario();
     $otherDelivery = app(ReviewDelivery::class)->approve(recordDelivery($other), officer());
-    $report = app(GenerateQuarterlyReport::class)->handle($other['orphan'], Period::quarter(now()));
+    $report = app(GenerateQuarterlyReport::class)->handleAll($other['orphan'], Period::quarter(now()))
+        ->firstWhere('sponsor_id', $other['sponsor']->id);
     Sanctum::actingAs($me['sponsorUser']);
 
     $this->getJson('/api/v1/sponsor/sponsorships')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $me['sponsorship']->id);

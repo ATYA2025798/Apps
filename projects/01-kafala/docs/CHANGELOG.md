@@ -1,5 +1,17 @@
 # Changelog — كفالة
 
+## [1.0.1] — 2026-12-17 (E2E fixes, see docs/E2E_REPORT.ar.md)
+### Fixed
+- Quarterly reports are generated per sponsor (+ a staff copy): a co-sponsor no longer sees the other sponsors' names, amounts and receipt numbers (migration adds `quarterly_reports.sponsor_id`).
+- `GET /sponsor/payments` returned the sponsorship id as the payment `id`, so `receipt_url` pointed at another payment (403 or wrong receipt).
+- A delivery recorded in a session whose earlier deliveries were already reviewed (or a redo after a rejection) failed with "session closed"; the session is now reopened.
+- Creating a sponsor from the dashboard crashed (500).
+- Documents and updates could not be added from the orphan's view page; untranslated empty states ("orphan documents").
+- Orphan documents could be "approved" with no document uploaded.
+- A delivery with an unreadable (ffprobe-failed) video could be approved.
+- Arabic validation messages were missing (English fallback in the dashboard and the API).
+- Tests: 131 Pest (499 assertions).
+
 ## [1.0.0] — 2026-12-17
 ### Added
 - Brand identity: logo (hands + star), Arabic wordmark as paths, tokens, adaptive icon, BRAND.md with WCAG contrast table.

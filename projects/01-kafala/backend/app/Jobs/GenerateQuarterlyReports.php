@@ -23,7 +23,7 @@ class GenerateQuarterlyReports implements ShouldQueue
         Orphan::query()
             ->whereHas('sponsorships', fn ($q) => $q->whereIn('status', [SponsorshipStatus::Active, SponsorshipStatus::Paused, SponsorshipStatus::Ended]))
             ->each(function (Orphan $orphan) use ($action, $quarter, &$count) {
-                $action->handle($orphan, $quarter);
+                $action->handleAll($orphan, $quarter);
                 $count++;
             });
 

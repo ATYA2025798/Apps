@@ -20,6 +20,16 @@ class SponsorshipsRelationManager extends RelationManager
         return __('admin.resources.sponsorship.many');
     }
 
+    protected static function getModelLabel(): ?string
+    {
+        return __('admin.resources.sponsorship.one');
+    }
+
+    protected static function getPluralModelLabel(): ?string
+    {
+        return __('admin.resources.sponsorship.many');
+    }
+
     public function isReadOnly(): bool
     {
         return true;

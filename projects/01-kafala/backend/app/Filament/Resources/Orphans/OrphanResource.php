@@ -165,6 +165,12 @@ class OrphanResource extends Resource
             ->requiresConfirmation()
             ->visible(fn (Orphan $record) => $record->documents_reviewed_at === null)
             ->action(function (Orphan $record) {
+                // Flow 1: documents are reviewed before matching — approving an empty file is not a review.
+                if (! $record->documents()->exists()) {
+                    Notification::make()->title(__('admin.messages.no_documents'))->danger()->send();
+
+                    return;
+                }
                 $record->update(['documents_reviewed_at' => now()]);
                 Notification::make()->title(__('admin.messages.reviewed'))->success()->send();
             });

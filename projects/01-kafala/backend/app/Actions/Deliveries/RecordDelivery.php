@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
  * Flow 4: the field agent records that a payment was handed to the guardian.
  * Rules:
  *  - idempotent by client_uuid (same agent → returns the existing record, flagged as not created);
- *  - the session must belong to the agent and be open;
+ *  - the session must belong to the agent and be open (a "reviewed" session is reopened, see below);
  *  - the orphan must be assigned to the agent;
  *  - a payment can only have one pending/uploaded/approved delivery (a rejected one can be redone);
  *  - the guardian's signature (PNG, base64) is required;
@@ -45,7 +45,13 @@ class RecordDelivery
             if (! $session || $session->agent_id !== $agent->id) {
                 throw new BusinessRuleException(__('kafala.errors.session_not_found'), 'session_uuid');
             }
-            if ($session->status !== SessionStatus::Open) {
+            if ($session->status === SessionStatus::Reviewed) {
+                // "Reviewed" only means every delivery received so far has been reviewed. The mobile app keeps
+                // using today's session (it never learns the server status), so a delivery recorded after an
+                // officer approved/rejected the earlier ones (or a redo after a rejection) reopens the session
+                // instead of failing permanently in the outbox.
+                $session->update(['status' => SessionStatus::Open]);
+            } elseif ($session->status !== SessionStatus::Open) {
                 throw new BusinessRuleException(__('kafala.errors.session_closed'), 'session_uuid');
             }
 

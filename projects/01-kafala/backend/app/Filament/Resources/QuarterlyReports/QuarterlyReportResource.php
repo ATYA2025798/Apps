@@ -44,6 +44,7 @@ class QuarterlyReportResource extends Resource
                 TextColumn::make('period')->label(__('admin.fields.period'))->sortable(),
                 TextColumn::make('orphan.full_name')->label(__('admin.fields.orphan'))->searchable(),
                 TextColumn::make('orphan.code')->label(__('admin.fields.code')),
+                TextColumn::make('sponsor.name')->label(__('admin.fields.sponsor'))->placeholder(__('admin.messages.staff_copy')),
                 TextColumn::make('generated_at')->label(__('admin.fields.generated_at'))->dateTime('Y-m-d H:i'),
             ])
             ->filters([

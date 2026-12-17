@@ -17,8 +17,8 @@ class ReportController extends Controller
 
     public function index(Request $request): AnonymousResourceCollection
     {
-        $orphanIds = $this->sponsor($request)->sponsorships()->pluck('orphan_id');
-        $reports = QuarterlyReport::query()->with('orphan')->whereIn('orphan_id', $orphanIds)
+        // Only the sponsor's own copy (never the staff copy that lists every co-sponsor).
+        $reports = QuarterlyReport::query()->with('orphan')->where('sponsor_id', $this->sponsor($request)->id)
             ->orderByDesc('period')->get();
 
         return ReportResource::collection($reports);

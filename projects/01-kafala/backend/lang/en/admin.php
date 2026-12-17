@@ -62,6 +62,8 @@ return [
         'create_login' => 'Create app account', 'save' => 'Save',
     ],
     'messages' => [
+        'staff_copy' => 'Charity copy (all sponsors)',
+        'no_documents' => 'Upload at least one document (death/birth/school certificate) before approving the documents.',
         'reviewed' => 'Documents approved; the orphan is now listed as awaiting a sponsor.',
         'approved' => 'Delivery approved and a sponsor link was created.',
         'rejected' => 'Delivery rejected; the payment is due for delivery again.',

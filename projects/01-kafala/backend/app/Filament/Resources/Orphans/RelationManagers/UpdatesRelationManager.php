@@ -25,6 +25,22 @@ class UpdatesRelationManager extends RelationManager
         return __('admin.resources.update.many');
     }
 
+    /** Editable from the orphan's view page too (user guide: "من صفحة اليتيم ← الوثائق/التحديثات"). */
+    public function isReadOnly(): bool
+    {
+        return false;
+    }
+
+    protected static function getModelLabel(): ?string
+    {
+        return __('admin.resources.update.one');
+    }
+
+    protected static function getPluralModelLabel(): ?string
+    {
+        return __('admin.resources.update.many');
+    }
+
     public function form(Schema $schema): Schema
     {
         return $schema->components([

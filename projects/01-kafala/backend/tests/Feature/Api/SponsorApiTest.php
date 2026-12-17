@@ -66,9 +66,10 @@ it('lists only sponsor-visible orphan updates', function () {
 
 it('lists and downloads quarterly reports', function () {
     $s = kafalaScenario();
-    $report = app(GenerateQuarterlyReport::class)->handle($s['orphan'], Period::quarter(now()));
+    $report = app(GenerateQuarterlyReport::class)->handleAll($s['orphan'], Period::quarter(now()))
+        ->firstWhere('sponsor_id', $s['sponsor']->id);
     Sanctum::actingAs($s['sponsorUser']);
-    $this->getJson('/api/v1/sponsor/reports')->assertOk()->assertJsonCount(1, 'data');
+    $this->getJson('/api/v1/sponsor/reports')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $report->id);
     $this->get("/api/v1/sponsor/reports/{$report->id}.pdf")->assertOk()->assertHeader('Content-Type', 'application/pdf');
 });
 

@@ -125,6 +125,7 @@ it('records a payment through the dashboard form with automatic ILS conversion',
 it('marks orphan documents as reviewed from the table', function () {
     $this->actingAs(officer());
     $o = Orphan::factory()->unreviewed()->create();
+    $o->documents()->create(['type' => 'death_certificate', 'file_path' => 'orphan-documents/d.pdf', 'original_name' => 'd.pdf']);
     Livewire::test(Resources\Orphans\Pages\ListOrphans::class)->callTableAction('markReviewed', $o);
     expect($o->fresh()->documents_reviewed_at)->not->toBeNull();
 });

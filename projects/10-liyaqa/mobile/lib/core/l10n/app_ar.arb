@@ -1,0 +1,335 @@
+{
+  "@@locale": "ar",
+  "appName": "لياقة",
+  "tagline": "ناديك منظّم… من الباب إلى التمرين",
+  "login": "تسجيل الدخول",
+  "phone": "رقم الجوال",
+  "phoneHint": "05XXXXXXXX",
+  "password": "كلمة المرور",
+  "requiredField": "هذا الحقل مطلوب",
+  "invalidPhone": "رقم جوال غير صالح",
+  "logout": "تسجيل الخروج",
+  "logoutConfirm": "توجد عمليات دخول لم تُرفع بعد وستبقى على الجهاز. هل تريد الخروج؟",
+  "profile": "حسابي",
+  "settings": "الإعدادات",
+  "language": "اللغة",
+  "arabic": "العربية",
+  "english": "English",
+  "theme": "المظهر",
+  "themeSystem": "حسب النظام",
+  "themeLight": "فاتح",
+  "themeDark": "داكن",
+  "retry": "إعادة المحاولة",
+  "cancel": "إلغاء",
+  "confirm": "تأكيد",
+  "save": "حفظ",
+  "close": "إغلاق",
+  "errorGeneric": "حدث خطأ غير متوقع",
+  "errorNetwork": "تعذر الاتصال بالخادم. تحقق من الإنترنت.",
+  "errorUnauthorized": "انتهت الجلسة، سجّل الدخول من جديد",
+  "errorForbidden": "ليست لديك صلاحية لهذا الإجراء",
+  "unsupportedRole": "هذا الحساب لا يستخدم التطبيق — استخدم لوحة التحكم على الويب",
+  "offlineBanner": "غير متصل — المسح يعمل، والدخول يُحفظ على الجهاز ويُرفع تلقائياً",
+  "offlineCached": "غير متصل — تعرض آخر نسخة محفوظة",
+  "pendingSync": "{count} بانتظار الرفع",
+  "@pendingSync": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncNow": "مزامنة الآن",
+  "lastSync": "آخر مزامنة: {time}",
+  "@lastSync": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "neverSynced": "لم تتم المزامنة بعد",
+  "daysCount": "{count} يوم",
+  "@daysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myCard": "بطاقتي",
+  "classes": "الحصص",
+  "myBookings": "حجوزاتي",
+  "myProgress": "تقدمي",
+  "showAtDoor": "اعرض الرمز على موظف الاستقبال",
+  "membershipNo": "رقم العضوية {no}",
+  "@membershipNo": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "daysLeft": "متبقٍ {count} يوماً",
+  "@daysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "validUntil": "ساري حتى {date}",
+  "@validUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "startsOn": "يبدأ في {date}",
+  "@startsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noSubscription": "لا يوجد اشتراك — راجع الاستقبال",
+  "frozenUntil": "مجمّد — الأيام تُضاف لنهاية الاشتراك",
+  "freezeUsed": "التجميد: {used} من {max} يوم",
+  "@freezeUsed": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "credits": "رصيد الحصص",
+  "creditsLeft": "{left} من {limit}",
+  "@creditsLeft": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "unlimited": "غير محدود",
+  "balanceDue": "مستحق للدفع: {amount}",
+  "@balanceDue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "doorNow": "الدخول الآن",
+  "statusActive": "ساري",
+  "statusFrozen": "مجمّد",
+  "statusExpired": "منتهٍ",
+  "statusCancelled": "ملغى",
+  "book": "احجز",
+  "booked": "محجوز ✓",
+  "full": "مكتملة",
+  "cancelledSession": "ملغاة",
+  "seatsLeft": "{count} مقعد متاح",
+  "@seatsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cancelBooking": "إلغاء الحجز",
+  "cancelBookingHint": "الإلغاء قبل الحصة بساعتين على الأقل يعيد رصيد الحصة.",
+  "bookingDone": "تم الحجز",
+  "bookingCancelled": "أُلغي الحجز",
+  "creditRefunded": "أُعيد رصيد الحصة",
+  "creditNotRefunded": "إلغاء متأخر: لم يُعد الرصيد",
+  "noClasses": "لا توجد حصص في هذه الأيام",
+  "noBookings": "لا توجد حجوزات قادمة",
+  "upcoming": "القادمة",
+  "past": "السابقة",
+  "bookingStatusBooked": "محجوز",
+  "bookingStatusCancelled": "ملغى",
+  "bookingStatusAttended": "حضر",
+  "bookingStatusNoShow": "لم يحضر",
+  "weight": "الوزن",
+  "bodyFat": "نسبة الدهون",
+  "kg": "{value} كغ",
+  "@kg": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "noMeasurements": "لا توجد قياسات بعد — يسجلها مدربك",
+  "workoutPlan": "برنامجي",
+  "noPlan": "لا يوجد برنامج بعد — اطلبه من مدربك",
+  "setsReps": "{sets} × {reps}",
+  "@setsReps": {
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "reps": {
+        "type": "String"
+      }
+    }
+  },
+  "restSec": "راحة {sec} ث",
+  "@restSec": {
+    "placeholders": {
+      "sec": {
+        "type": "int"
+      }
+    }
+  },
+  "visitsThisMonth": "زيارات هذا الشهر",
+  "totalVisits": "كل الزيارات",
+  "byTrainer": "بواسطة {name}",
+  "@byTrainer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "door": "الدخول",
+  "scan": "مسح البطاقة",
+  "manualSearch": "بحث يدوي",
+  "queue": "طابور المزامنة",
+  "chooseSection": "اختر قسم هذا الباب",
+  "chooseSectionHint": "يُقارن قسم العضو وأوقات القسم بهذا الاختيار. حمّل البيانات مرة واحدة على الأقل.",
+  "noSections": "لا توجد أقسام محفوظة على الجهاز — اضغط مزامنة",
+  "changeSection": "تغيير القسم",
+  "membersOnDevice": "{count} عضو على الجهاز",
+  "@membersOnDevice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayVisits": "دخول اليوم",
+  "todayDenied": "مرفوض",
+  "recentScans": "آخر المحاولات",
+  "welcomeDaysLeft": "مرحباً — متبقٍ {count} يوماً",
+  "@welcomeDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alreadyIn": "دخل اليوم مسبقاً",
+  "reasonUnknownCard": "بطاقة غير معروفة",
+  "reasonInactiveMember": "العضوية موقوفة",
+  "reasonNoSubscription": "لا يوجد اشتراك",
+  "reasonNotStarted": "الاشتراك لم يبدأ بعد",
+  "reasonExpired": "الاشتراك منتهٍ",
+  "reasonFrozen": "الاشتراك مجمّد",
+  "reasonCancelled": "الاشتراك ملغى",
+  "reasonWrongSection": "قسم غير قسم العضو",
+  "reasonOutsideHours": "خارج أوقات القسم",
+  "endedOn": "انتهى في {date}",
+  "@endedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "endsOn": "ينتهي في {date}",
+  "@endsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "torch": "الإضاءة",
+  "cameraError": "تعذر تشغيل الكاميرا. امنح الإذن أو استخدم البحث اليدوي.",
+  "searchHint": "الاسم أو الجوال أو رقم العضوية",
+  "checkIn": "تسجيل دخول",
+  "noResults": "لا نتائج",
+  "queueEmpty": "كل عمليات الدخول مرفوعة ✓",
+  "syncPending": "بانتظار الرفع",
+  "syncError": "رفضه الخادم",
+  "syncMismatch": "قرار الخادم مختلف",
+  "serverSays": "الخادم: {result}",
+  "@serverSays": {
+    "placeholders": {
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "allowed": "مسموح",
+  "denied": "مرفوض",
+  "myTrainees": "متدربيّ",
+  "mySessions": "حصصي",
+  "noTrainees": "لا يوجد متدربون مسندون إليك",
+  "lastMeasurement": "آخر قياس: {date}",
+  "@lastMeasurement": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noMeasurementShort": "بلا قياس",
+  "addMeasurement": "إضافة قياس",
+  "editPlan": "تعديل البرنامج",
+  "healthNotes": "ملاحظات صحية",
+  "measuredOn": "التاريخ",
+  "notes": "ملاحظات",
+  "chest": "الصدر",
+  "waist": "الخصر",
+  "hips": "الورك",
+  "arm": "الذراع",
+  "thigh": "الفخذ",
+  "circumferences": "المحيطات (سم)",
+  "invalidNumber": "رقم غير صالح",
+  "saved": "تم الحفظ",
+  "planTitle": "عنوان البرنامج",
+  "addDay": "إضافة يوم",
+  "addExercise": "إضافة تمرين",
+  "dayName": "اسم اليوم",
+  "exercise": "التمرين",
+  "sets": "مجموعات",
+  "reps": "تكرار",
+  "rest": "راحة (ث)",
+  "remove": "حذف",
+  "dayN": "اليوم {n}",
+  "@dayN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "noSessionsToday": "لا توجد حصص لك في هذا اليوم",
+  "attendance": "الحضور",
+  "saveAttendance": "حفظ الحضور",
+  "bookedCount": "{booked}/{capacity} محجوز",
+  "@bookedCount": {
+    "placeholders": {
+      "booked": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "previousDay": "اليوم السابق",
+  "nextDay": "اليوم التالي",
+  "today": "اليوم"
+}

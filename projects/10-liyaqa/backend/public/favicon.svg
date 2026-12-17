@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><g stroke-linejoin="round" stroke-linecap="round">
+  <!-- the bar of a dumbbell drawn as the Arabic letter lam (ل): stem on the right, bowl sweeping left and up -->
+  <path d="M86 30 V80 A26 26 0 0 1 34 80 V72" fill="none" stroke="#15803D" stroke-width="13"/>
+  <!-- weight plates: two at the top of the stem, two at the tip of the bowl -->
+  <rect x="68" y="10" width="36" height="12" rx="4" fill="#A3E635" stroke="#111827" stroke-width="3"/>
+  <rect x="74" y="22" width="24" height="8" rx="3" fill="#111827"/>
+  <rect x="16" y="52" width="36" height="12" rx="4" fill="#A3E635" stroke="#111827" stroke-width="3"/>
+  <rect x="22" y="64" width="24" height="8" rx="3" fill="#111827"/>
+</g></svg>

@@ -1,0 +1,540 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get appName => 'لياقة';
+
+  @override
+  String get tagline => 'ناديك منظّم… من الباب إلى التمرين';
+
+  @override
+  String get login => 'تسجيل الدخول';
+
+  @override
+  String get phone => 'رقم الجوال';
+
+  @override
+  String get phoneHint => '05XXXXXXXX';
+
+  @override
+  String get password => 'كلمة المرور';
+
+  @override
+  String get requiredField => 'هذا الحقل مطلوب';
+
+  @override
+  String get invalidPhone => 'رقم جوال غير صالح';
+
+  @override
+  String get logout => 'تسجيل الخروج';
+
+  @override
+  String get logoutConfirm =>
+      'توجد عمليات دخول لم تُرفع بعد وستبقى على الجهاز. هل تريد الخروج؟';
+
+  @override
+  String get profile => 'حسابي';
+
+  @override
+  String get settings => 'الإعدادات';
+
+  @override
+  String get language => 'اللغة';
+
+  @override
+  String get arabic => 'العربية';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get theme => 'المظهر';
+
+  @override
+  String get themeSystem => 'حسب النظام';
+
+  @override
+  String get themeLight => 'فاتح';
+
+  @override
+  String get themeDark => 'داكن';
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get confirm => 'تأكيد';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get close => 'إغلاق';
+
+  @override
+  String get errorGeneric => 'حدث خطأ غير متوقع';
+
+  @override
+  String get errorNetwork => 'تعذر الاتصال بالخادم. تحقق من الإنترنت.';
+
+  @override
+  String get errorUnauthorized => 'انتهت الجلسة، سجّل الدخول من جديد';
+
+  @override
+  String get errorForbidden => 'ليست لديك صلاحية لهذا الإجراء';
+
+  @override
+  String get unsupportedRole =>
+      'هذا الحساب لا يستخدم التطبيق — استخدم لوحة التحكم على الويب';
+
+  @override
+  String get offlineBanner =>
+      'غير متصل — المسح يعمل، والدخول يُحفظ على الجهاز ويُرفع تلقائياً';
+
+  @override
+  String get offlineCached => 'غير متصل — تعرض آخر نسخة محفوظة';
+
+  @override
+  String pendingSync(int count) {
+    return '$count بانتظار الرفع';
+  }
+
+  @override
+  String get syncNow => 'مزامنة الآن';
+
+  @override
+  String lastSync(String time) {
+    return 'آخر مزامنة: $time';
+  }
+
+  @override
+  String get neverSynced => 'لم تتم المزامنة بعد';
+
+  @override
+  String daysCount(int count) {
+    return '$count يوم';
+  }
+
+  @override
+  String get myCard => 'بطاقتي';
+
+  @override
+  String get classes => 'الحصص';
+
+  @override
+  String get myBookings => 'حجوزاتي';
+
+  @override
+  String get myProgress => 'تقدمي';
+
+  @override
+  String get showAtDoor => 'اعرض الرمز على موظف الاستقبال';
+
+  @override
+  String membershipNo(String no) {
+    return 'رقم العضوية $no';
+  }
+
+  @override
+  String daysLeft(int count) {
+    return 'متبقٍ $count يوماً';
+  }
+
+  @override
+  String validUntil(String date) {
+    return 'ساري حتى $date';
+  }
+
+  @override
+  String startsOn(String date) {
+    return 'يبدأ في $date';
+  }
+
+  @override
+  String get noSubscription => 'لا يوجد اشتراك — راجع الاستقبال';
+
+  @override
+  String get frozenUntil => 'مجمّد — الأيام تُضاف لنهاية الاشتراك';
+
+  @override
+  String freezeUsed(int used, int max) {
+    return 'التجميد: $used من $max يوم';
+  }
+
+  @override
+  String get credits => 'رصيد الحصص';
+
+  @override
+  String creditsLeft(int left, int limit) {
+    return '$left من $limit';
+  }
+
+  @override
+  String get unlimited => 'غير محدود';
+
+  @override
+  String balanceDue(String amount) {
+    return 'مستحق للدفع: $amount';
+  }
+
+  @override
+  String get doorNow => 'الدخول الآن';
+
+  @override
+  String get statusActive => 'ساري';
+
+  @override
+  String get statusFrozen => 'مجمّد';
+
+  @override
+  String get statusExpired => 'منتهٍ';
+
+  @override
+  String get statusCancelled => 'ملغى';
+
+  @override
+  String get book => 'احجز';
+
+  @override
+  String get booked => 'محجوز ✓';
+
+  @override
+  String get full => 'مكتملة';
+
+  @override
+  String get cancelledSession => 'ملغاة';
+
+  @override
+  String seatsLeft(int count) {
+    return '$count مقعد متاح';
+  }
+
+  @override
+  String get cancelBooking => 'إلغاء الحجز';
+
+  @override
+  String get cancelBookingHint =>
+      'الإلغاء قبل الحصة بساعتين على الأقل يعيد رصيد الحصة.';
+
+  @override
+  String get bookingDone => 'تم الحجز';
+
+  @override
+  String get bookingCancelled => 'أُلغي الحجز';
+
+  @override
+  String get creditRefunded => 'أُعيد رصيد الحصة';
+
+  @override
+  String get creditNotRefunded => 'إلغاء متأخر: لم يُعد الرصيد';
+
+  @override
+  String get noClasses => 'لا توجد حصص في هذه الأيام';
+
+  @override
+  String get noBookings => 'لا توجد حجوزات قادمة';
+
+  @override
+  String get upcoming => 'القادمة';
+
+  @override
+  String get past => 'السابقة';
+
+  @override
+  String get bookingStatusBooked => 'محجوز';
+
+  @override
+  String get bookingStatusCancelled => 'ملغى';
+
+  @override
+  String get bookingStatusAttended => 'حضر';
+
+  @override
+  String get bookingStatusNoShow => 'لم يحضر';
+
+  @override
+  String get weight => 'الوزن';
+
+  @override
+  String get bodyFat => 'نسبة الدهون';
+
+  @override
+  String kg(String value) {
+    return '$value كغ';
+  }
+
+  @override
+  String get noMeasurements => 'لا توجد قياسات بعد — يسجلها مدربك';
+
+  @override
+  String get workoutPlan => 'برنامجي';
+
+  @override
+  String get noPlan => 'لا يوجد برنامج بعد — اطلبه من مدربك';
+
+  @override
+  String setsReps(int sets, String reps) {
+    return '$sets × $reps';
+  }
+
+  @override
+  String restSec(int sec) {
+    return 'راحة $sec ث';
+  }
+
+  @override
+  String get visitsThisMonth => 'زيارات هذا الشهر';
+
+  @override
+  String get totalVisits => 'كل الزيارات';
+
+  @override
+  String byTrainer(String name) {
+    return 'بواسطة $name';
+  }
+
+  @override
+  String get door => 'الدخول';
+
+  @override
+  String get scan => 'مسح البطاقة';
+
+  @override
+  String get manualSearch => 'بحث يدوي';
+
+  @override
+  String get queue => 'طابور المزامنة';
+
+  @override
+  String get chooseSection => 'اختر قسم هذا الباب';
+
+  @override
+  String get chooseSectionHint =>
+      'يُقارن قسم العضو وأوقات القسم بهذا الاختيار. حمّل البيانات مرة واحدة على الأقل.';
+
+  @override
+  String get noSections => 'لا توجد أقسام محفوظة على الجهاز — اضغط مزامنة';
+
+  @override
+  String get changeSection => 'تغيير القسم';
+
+  @override
+  String membersOnDevice(int count) {
+    return '$count عضو على الجهاز';
+  }
+
+  @override
+  String get todayVisits => 'دخول اليوم';
+
+  @override
+  String get todayDenied => 'مرفوض';
+
+  @override
+  String get recentScans => 'آخر المحاولات';
+
+  @override
+  String welcomeDaysLeft(int count) {
+    return 'مرحباً — متبقٍ $count يوماً';
+  }
+
+  @override
+  String get alreadyIn => 'دخل اليوم مسبقاً';
+
+  @override
+  String get reasonUnknownCard => 'بطاقة غير معروفة';
+
+  @override
+  String get reasonInactiveMember => 'العضوية موقوفة';
+
+  @override
+  String get reasonNoSubscription => 'لا يوجد اشتراك';
+
+  @override
+  String get reasonNotStarted => 'الاشتراك لم يبدأ بعد';
+
+  @override
+  String get reasonExpired => 'الاشتراك منتهٍ';
+
+  @override
+  String get reasonFrozen => 'الاشتراك مجمّد';
+
+  @override
+  String get reasonCancelled => 'الاشتراك ملغى';
+
+  @override
+  String get reasonWrongSection => 'قسم غير قسم العضو';
+
+  @override
+  String get reasonOutsideHours => 'خارج أوقات القسم';
+
+  @override
+  String endedOn(String date) {
+    return 'انتهى في $date';
+  }
+
+  @override
+  String endsOn(String date) {
+    return 'ينتهي في $date';
+  }
+
+  @override
+  String get torch => 'الإضاءة';
+
+  @override
+  String get cameraError =>
+      'تعذر تشغيل الكاميرا. امنح الإذن أو استخدم البحث اليدوي.';
+
+  @override
+  String get searchHint => 'الاسم أو الجوال أو رقم العضوية';
+
+  @override
+  String get checkIn => 'تسجيل دخول';
+
+  @override
+  String get noResults => 'لا نتائج';
+
+  @override
+  String get queueEmpty => 'كل عمليات الدخول مرفوعة ✓';
+
+  @override
+  String get syncPending => 'بانتظار الرفع';
+
+  @override
+  String get syncError => 'رفضه الخادم';
+
+  @override
+  String get syncMismatch => 'قرار الخادم مختلف';
+
+  @override
+  String serverSays(String result) {
+    return 'الخادم: $result';
+  }
+
+  @override
+  String get allowed => 'مسموح';
+
+  @override
+  String get denied => 'مرفوض';
+
+  @override
+  String get myTrainees => 'متدربيّ';
+
+  @override
+  String get mySessions => 'حصصي';
+
+  @override
+  String get noTrainees => 'لا يوجد متدربون مسندون إليك';
+
+  @override
+  String lastMeasurement(String date) {
+    return 'آخر قياس: $date';
+  }
+
+  @override
+  String get noMeasurementShort => 'بلا قياس';
+
+  @override
+  String get addMeasurement => 'إضافة قياس';
+
+  @override
+  String get editPlan => 'تعديل البرنامج';
+
+  @override
+  String get healthNotes => 'ملاحظات صحية';
+
+  @override
+  String get measuredOn => 'التاريخ';
+
+  @override
+  String get notes => 'ملاحظات';
+
+  @override
+  String get chest => 'الصدر';
+
+  @override
+  String get waist => 'الخصر';
+
+  @override
+  String get hips => 'الورك';
+
+  @override
+  String get arm => 'الذراع';
+
+  @override
+  String get thigh => 'الفخذ';
+
+  @override
+  String get circumferences => 'المحيطات (سم)';
+
+  @override
+  String get invalidNumber => 'رقم غير صالح';
+
+  @override
+  String get saved => 'تم الحفظ';
+
+  @override
+  String get planTitle => 'عنوان البرنامج';
+
+  @override
+  String get addDay => 'إضافة يوم';
+
+  @override
+  String get addExercise => 'إضافة تمرين';
+
+  @override
+  String get dayName => 'اسم اليوم';
+
+  @override
+  String get exercise => 'التمرين';
+
+  @override
+  String get sets => 'مجموعات';
+
+  @override
+  String get reps => 'تكرار';
+
+  @override
+  String get rest => 'راحة (ث)';
+
+  @override
+  String get remove => 'حذف';
+
+  @override
+  String dayN(int n) {
+    return 'اليوم $n';
+  }
+
+  @override
+  String get noSessionsToday => 'لا توجد حصص لك في هذا اليوم';
+
+  @override
+  String get attendance => 'الحضور';
+
+  @override
+  String get saveAttendance => 'حفظ الحضور';
+
+  @override
+  String bookedCount(int booked, int capacity) {
+    return '$booked/$capacity محجوز';
+  }
+
+  @override
+  String get previousDay => 'اليوم السابق';
+
+  @override
+  String get nextDay => 'اليوم التالي';
+
+  @override
+  String get today => 'اليوم';
+}

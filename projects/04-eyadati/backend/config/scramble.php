@@ -56,11 +56,11 @@ return [
         /*
          * Description rendered on the home page of the API documentation (`/docs/api`).
          */
-        'description' => 'Halaqat API v1 — حلقات. Auth: Bearer token from POST /api/v1/auth/login (teachers and parents). Errors: {message, errors}. Recitations and attendance sync are idempotent by client_uuid. Quran metadata: Tanzil (CC BY 3.0).',
+        'description' => 'Eyadati API v1 — عيادتي. Auth: Bearer token from POST /api/v1/auth/login (doctors) or POST /api/v1/auth/otp/verify (patients; demo code 123456 outside production). Errors: {message, errors}. Booking is idempotent by client_uuid. Live queue: Reverb channel queue.{doctor}.{date}, event queue.changed; poll every 15 s as fallback.',
     ],
 
     'ui' => [
-        'title' => 'Halaqat API',
+        'title' => 'Eyadati API',
     ],
 
     /*

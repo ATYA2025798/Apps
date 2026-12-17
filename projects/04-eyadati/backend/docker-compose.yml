@@ -1,5 +1,5 @@
 # Local development stack: docker compose up --build
-# Dashboard: http://localhost:8000/admin · API: http://localhost:8000/api/v1 · Mail: http://localhost:8025
+# Dashboard: http://localhost:8000/admin · API: http://localhost:8000/api/v1 · Reverb: ws://localhost:8080 · Mail: http://localhost:8025
 services:
   app:
     build: .
@@ -34,17 +34,27 @@ services:
     depends_on: [app]
     command: php artisan schedule:work
 
+  # Laravel Reverb (WebSockets) — live queue for the TV display and the apps; clients fall back to polling if it is down
+  reverb:
+    build: .
+    volumes: [".:/app"]
+    env_file: .env
+    environment: { DB_CONNECTION: mysql, DB_HOST: mysql }
+    ports: ["8080:8080"]
+    depends_on: [app]
+    command: php artisan reverb:start --host=0.0.0.0 --port=8080
+
   mysql:
     image: mysql:8.4
     environment:
-      MYSQL_DATABASE: halaqat
-      MYSQL_USER: halaqat
+      MYSQL_DATABASE: eyadati
+      MYSQL_USER: eyadati
       MYSQL_PASSWORD: secret
       MYSQL_ROOT_PASSWORD: root
     ports: ["3306:3306"]
     volumes: [mysql-data:/var/lib/mysql]
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-psecret", "-uhalaqat"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-psecret", "-ueyadati"]
       interval: 5s
       retries: 20
 

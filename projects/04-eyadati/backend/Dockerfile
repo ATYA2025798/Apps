@@ -1,4 +1,4 @@
-# Development image for Halaqat backend (Laravel 13, PHP 8.3).
+# Development image for Eyadati backend (Laravel 13, PHP 8.3).
 FROM php:8.3-cli
 
 RUN apt-get update \
@@ -7,8 +7,7 @@ RUN apt-get update \
     && docker-php-ext-install pdo_mysql zip gd intl bcmath pcntl \
     && rm -rf /var/lib/apt/lists/*
 
-# PDF rendering (QR cards)
-RUN { echo "upload_max_filesize=64M"; echo "post_max_size=64M"; echo "memory_limit=512M"; } > /usr/local/etc/php/conf.d/halaqat.ini
+RUN { echo "upload_max_filesize=64M"; echo "post_max_size=64M"; echo "memory_limit=512M"; } > /usr/local/etc/php/conf.d/eyadati.ini
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 

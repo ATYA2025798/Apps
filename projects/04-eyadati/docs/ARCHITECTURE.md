@@ -1,63 +1,72 @@
-# Architecture — حلقات (Halaqat)
+# Architecture — Eyadati
 
 ## Components
 ```mermaid
-flowchart LR
-  subgraph Mobile[Flutter app]
-    UI[Screens: circle · recitation · student tabs · children] --> Repo[Repositories]
-    Repo --> Outbox[(Drift: outbox + cached_json)]
-    Sync[SyncService] --> Outbox
-    Meta[QuranMeta<br/>bundled Tanzil JSON]
+flowchart TB
+  subgraph Clients
+    APP[Flutter app<br/>patient · doctor]
+    TV[TV display<br/>/display/{clinic}]
+    WEB[Public booking<br/>/book · /b/{code}]
+    DASH[Filament dashboard<br/>admin · reception · doctor]
   end
-  Sync -- POST batch, idempotent by client_uuid --> API
-  Repo -- GET with offline fallback --> API
-  subgraph Backend[Laravel 13]
-    API[/api/v1 controllers/] --> Actions
-    Filament[Filament 5 dashboard] --> Actions
-    Actions[Actions: RecordRecitation · ApplyRecitationToProgress · RecordAttendance · SeedPriorMemorization · RebuildStudentProgress] --> DB[(MySQL)]
-    Queries[Queries: MushafMap · ReviewToday · DashboardStats · CircleReport] --> DB
-    QI[QuranIndex] --> DB
-    Sched[Scheduler: halaqat:refresh-due 00:10 Asia/Gaza] --> DB
+  subgraph Laravel 13
+    API[REST /api/v1<br/>Sanctum]
+    PUB[Web controllers]
+    ACT[Actions<br/>BookAppointment · CancelAppointment · CheckInAppointment<br/>AddWalkIn · CallNext · TicketTransition · FinishVisit · SkipStaleCalls]
+    DOM[Domain<br/>QueueOrder · QueueSnapshot · WaitEstimator · SlotFinder]
+    EV[QueueChanged<br/>ShouldBroadcastNow]
+    SCH[Scheduler<br/>eyadati:housekeeping every minute]
   end
+  REV[(Laravel Reverb<br/>Pusher protocol)]
+  DB[(MySQL 8)]
+  APP --> API --> ACT
+  WEB --> PUB --> ACT
+  TV -- poll 15 s --> PUB
+  DASH --> ACT
+  ACT --> DOM --> DB
+  ACT --> EV --> REV
+  REV -- queue.{doctor}.{date} --> APP
+  REV -- clinic.{id}.display --> TV
+  SCH --> ACT
 ```
 
 ## Data model
 ```mermaid
 erDiagram
-  centers ||--o{ circles : has
-  centers ||--o{ users : "staff (center_id)"
-  users ||--o{ circles : teaches
-  circles ||--o{ students : has
-  users ||--o{ students : "parent_id"
-  students ||--|| plans : has
-  students ||--o{ recitations : has
-  students ||--o{ page_progress : "one row per memorized page"
-  students ||--o{ attendances : "one per day"
-  students ||--o{ exams : has
-  surahs { int id "1..114" }
-  quran_pages { int id "1..604" }
+  clinics ||--o{ doctors : has
+  clinics ||--o{ patients : has
+  clinics ||--o{ users : staff
+  doctors ||--o{ schedules : "weekly blocks"
+  doctors ||--o{ schedule_exceptions : "day off / delay / custom"
+  doctors ||--o{ appointments : ""
+  patients ||--o{ appointments : ""
+  doctors ||--o{ queue_tickets : ""
+  appointments ||--o| queue_tickets : "check-in"
+  users ||--o| doctors : "doctor login"
+  users ||--o{ patients : "app account (same phone)"
+  clinics { string slug UK  int walk_in_every  int late_grace_minutes  int no_show_minutes  int avg_visit_minutes  string display_key }
+  schedules { string weekday  string starts_at  string ends_at  int slot_minutes  int walk_in_capacity }
+  appointments { date date  string time  string source  string status  string slot_key UK  uuid client_uuid UK  string code UK }
+  queue_tickets { date date  int number  string kind  string status  ts checked_in_at  ts called_at  ts served_at  ts done_at  ts promoted_at }
+  patients { string name  string phone  int birth_year }
 ```
-- `recitations`: from/to surah:ayah, **computed** `from_page`, `to_page`, `pages_count`, grade 1–5, mistakes, `client_uuid` unique.
-- `page_progress` (derived): unique (student, page), status `memorized|weak|review_due`, last grade/date, `due_on`, times recited.
-- `attendances`: unique (student, date), optional `client_uuid`, `parent_notified_at`.
-- Dates are stored as `Y-m-d` strings through the `DateOnly` cast on every driver (SQLite included).
+- Unique: `patients (clinic_id, phone)`, `queue_tickets (doctor_id, date, number)`, `queue_tickets.appointment_id`, `appointments.slot_key`, `appointments.client_uuid`, `schedule_exceptions (doctor_id, date)`.
+- Dates are stored as `Y-m-d` (local Asia/Gaza calendar day), times as `H:i` local; instants (`checked_in_at`, …) in UTC.
+- Money: `doctors.fee` in minor units + `currency`.
+- No medical data anywhere — by design.
 
-## Key rules (spec §3)
-1. **Page coverage** — `QuranIndex::pagesForRange` binary-searches the 604 page starts; any page touched by the range is covered. Al-Baqarah 1–141 → pages 2–21.
-2. **Review engine** — `ReviewSchedule`: grade 5 → 14 days, 4 → 7, 3 → 3, ≤ 2 → 1 and `weak`. `ApplyRecitationToProgress` skips pages whose last recitation is newer (late offline sync).
-3. **Effective status** — a memorized page whose `due_on ≤ today` reads as `review_due` (computed on read, and stored daily by `halaqat:refresh-due`).
-4. **Wird** — `ReviewToday`: due pages ordered by `due_on`, weak first on ties, limited by `plans.daily_review_pages` (default 5), grouped into consecutive ranges.
-5. **Absence** — `RecordAttendance` upserts the day; first absence of the day sends a database notification to the parent and returns a `wa.me` link (`MessagingChannel` interface → `WaMeChannel`; a WhatsApp Cloud API driver can replace it).
+## Key decisions
+1. **The queue order is computed, never stored.** `QueueOrder::order()` is a pure function of the waiting tickets, the clinic rules and "now". Every view (board, TV, app, `/b/{code}`) calls `QueueSnapshot::build()`, so they can never disagree. Manual changes are expressed as data (`promoted_at`) rather than positions.
+2. **Gap filling uses a simulated clock**: starting at now (+ promoted tickets), each step advances by the average visit; a walk-in goes first when the next appointment is due later than the end of the current step. Together with "1 walk-in after N appointments" this matches "الحضور المباشر يُدرج في الفراغات".
+3. **Double booking** is prevented twice: `SELECT … FOR UPDATE` on the doctor row around check-then-insert, and the unique `slot_key` (NULL after cancel, so the slot can be re-booked and NULLs never collide on MySQL or SQLite). `UniqueConstraintViolationException` → 422 "slot taken".
+4. **"Next" is refused while a called patient has not come in**: the doctor/reception must start, skip or recall — so a number is never silently lost.
+5. **Realtime with a safety net**: `QueueChanged` (ShouldBroadcastNow) on public channels carrying numbers only. The TV page and the app use a tiny hand-written Pusher-protocol client (no npm/CDN), poll every 15 s while the socket is down and every 60 s while it is up.
+6. **Patient identity**: one `patients` row per (clinic, phone); the OTP sign-in creates a `users` row with role patient and links all rows with the same phone, so web/phone bookings appear in the app.
+7. **Mobile offline**: booking must be confirmed live (slots change by the minute), so there is no outbox; the last good answers (clinics, doctors, appointments, my queue) are kept in SharedPreferences and shown with a "saved copy" note. Bookings carry a `client_uuid` so retries are safe.
 
-## Offline sync (mobile)
-1. Attendance tap / recitation save → row in `outbox` (`pending`), with a fresh `client_uuid`. Re-marking the same student the same day before sync rewrites the pending row.
-2. `SyncService.run()` pushes attendance then recitations in chunks of 50 to the batch endpoints; per-item results → `done` (with `whatsapp_url`) or `error` (shown in the queue screen, discardable).
-3. Network/5xx/429 → items stay `pending`, `attempts++`; the next run (on reconnect, every 2 min, pull-to-refresh, sync button) resends the same `client_uuid` and the server answers `duplicate`.
-4. Reads go through `CachedApi`: the last good answer per screen is kept in `cached_json` and shown with a "saved copy" note when offline.
+## Flows
+**Booking** → `SlotFinder` (schedule blocks for the weekday, exception: day off / delay / custom hours, minus active appointments, minus past, within the booking window) → `BookAppointment` (lock, re-check, ResolvePatient, insert with `slot_key`).
 
-## Authorization
-- Dashboard: admin, center_manager, supervisor (`canAccessPanel`). Every resource query is scoped with `visibleTo($user)`; policies per model (`StudentPolicy::teach` for writes from teachers/managers).
-- API: `role:teacher` / `role:parent` middleware + `StudentPolicy::view` on every student endpoint (403 otherwise).
+**A visit** → reception `CheckInAppointment` (ticket number = max+1 per doctor/day under lock) → doctor `CallNext` (serving→done, first of `QueueSnapshot::waiting` → called) → `start` (served_at) → `CallNext` … Every step dispatches `QueueChanged` and alerts app users with ≤ 3 people ahead (`TurnApproaching`, database notification, once per ticket).
 
-## Decisions
-See `docs/ANALYSIS.md` → "قرارات النطاق" (users as parents, partial pages count, derived review_due, DB notifications instead of Firebase, Tanzil via quran-meta, no audio).
+**Housekeeping** (every minute) → `SkipStaleCalls` (called ≥ no_show_minutes ago → skipped, appointment → no_show) and past days' unattended bookings → no_show.

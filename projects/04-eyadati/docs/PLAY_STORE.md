@@ -1,42 +1,42 @@
-# Google Play listing draft — حلقات
+# Google Play listing draft — عيادتي
 
 > Do not publish from the build environment. The owner publishes with his own developer account and keystore.
 
-- **App name (≤30):** حلقات — متابعة التحفيظ
-- **Short description (≤80):** حضور وتسميع الحلقة بلمسة، خريطة المصحف وورد المراجعة لكل طالب
-- **Category:** Education · **Tags:** Quran, memorization, education
-- **Package:** `com.atya.halaqat` · minSdk 24 · targetSdk 36
+- **App name (≤30):** عيادتي — موعدك ودورك
+- **Short description (≤80):** احجز موعدك وتابع دورك في العيادة لحظةً بلحظة دون انتظار طويل
+- **Category:** Medical · **Tags:** appointments, queue, clinic
+- **Package:** `com.atya.eyadati` · minSdk 24 · targetSdk 36
 
 ## Full description (AR)
-حلقات تطبيق لمعلمي حلقات تحفيظ القرآن وأولياء الأمور.
-للمعلم: سجّل الحضور بلمسة، وسجّل التسميع باختيار السورة والآيات فيُحسب عدد الصفحات تلقائياً، وأعطِ التقدير بالنجوم وعدد الأخطاء. يعمل بدون إنترنت ويرفع كل شيء لاحقاً.
-لولي الأمر: خريطة المصحف لابنك (604 صفحة ملونة: محفوظ، مستحق المراجعة، ضعيف)، ورد المراجعة لليوم، سجل التسميع والحضور، وتنبيه عند الغياب.
-محرك المراجعة يقترح الصفحات التي حان وقت مراجعتها بناءً على آخر تقدير.
-يتطلب حساباً من إدارة المركز.
+عيادتي يربطك بعيادتك: احجز موعداً مع الطبيب في الوقت المتاح، وفي يوم الموعد تابع دورك من جوالك: رقمك، الرقم الحالي، كم مريضاً قبلك، والوقت التقديري. ينبّهك التطبيق عندما يقترب دورك فلا تضطر للجلوس في الصالة ساعات.
+للأطباء: شاشة بسيطة بزر «التالي» لنداء المريض التالي وتسجيل من لم يحضر.
+لا نطلب ولا نخزّن أي معلومات طبية — مواعيد وبيانات تواصل فقط.
+تعمل مع العيادات المشتركة في نظام عيادتي.
 
 ## Full description (EN)
-Halaqat helps Quran memorization teachers and parents. Teachers mark attendance with one tap and log recitations by surah and ayah — pages are calculated automatically — with a star grade and mistake count; it works offline. Parents see a 604-page mushaf map, today's review, recitation and attendance history, and get absence alerts. An account from the center is required.
+Eyadati connects you to your clinic: book a free slot with your doctor, and on the day follow your turn live — your number, the number being served, how many are before you and the estimated wait. The app alerts you when your turn is near. Doctors get a one-button "Next" screen. No medical information is requested or stored.
 
 ## Data safety (draft answers)
 | Question | Answer |
 |---|---|
-| Collects personal info | Yes: name, phone number (account); children's names and education records entered by the center |
+| Collects personal info | Yes: name and phone number (account and bookings) |
+| Health info | **No** — appointment times only, no medical records |
 | Location / contacts / photos / audio | No |
-| Shared with third parties | No |
+| Shared with third parties | No (WhatsApp reminders are opened by the clinic's reception on its own phone) |
 | Encrypted in transit | Yes (HTTPS required in production) |
-| Users can request deletion | Yes, through the center |
+| Users can request deletion | Yes, through the clinic |
 | Ads | No |
 
 Privacy policy: `docs/PRIVACY_POLICY.ar.md` (host it at a public URL before submitting).
-Because the app handles children's data, answer the **Families / target audience** form honestly: target audience is adults (teachers and parents); children do not sign in.
+Medical category apps may need extra declarations; the app gives no medical advice.
 
 ## Screenshots to capture (phone, 1080×1920)
-1. Teacher circle with attendance buttons (`screenshots/app-teacher-circle.png` is a test render, recapture on a device)
-2. Recitation screen with pages preview and stars
-3. Student mushaf map (juz 30 expanded)
-4. Today's review wird
-5. Parent: my children
-6. Parent: notifications
+1. My turn (big number, before you, ETA)
+2. "Your turn is near" alert
+3. Choose a doctor
+4. Choose a time
+5. My appointments
+6. Doctor screen with the big Next button
 
 ## Closed testing plan
-12+ testers (teachers and parents from one center) for 14 days on a closed track before production, as Google Play requires for new personal developer accounts. Collect feedback on: attendance speed, surah picker, offline sync, map readability.
+12+ testers (reception, two doctors and regular patients of one clinic) for 14 days on a closed track before production, as Google Play requires for new personal developer accounts. Check: OTP sign-in, booking, live ticket updates on weak connections, doctor Next flow.

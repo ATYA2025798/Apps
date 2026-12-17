@@ -1,152 +1,185 @@
-<p align="center"><img src="brand/logo.svg" alt="حلقات" height="96"></p>
+<p align="center"><img src="brand/logo.svg" alt="عيادتي" height="96"></p>
 
-<h3 align="center">حلقات — حفظٌ يُرى… ومراجعةٌ لا تُنسى</h3>
-<p align="center">نظام لإدارة حلقات ومراكز تحفيظ القرآن: حضور بلمسة، تسجيل التسميع بحساب الصفحات تلقائياً، <b>خريطة المصحف</b> لكل طالب، و<b>محرك مراجعة</b> يقترح ورد اليوم.</p>
+<h3 align="center">عيادتي — موعدك ودورك… أمام عينيك</h3>
+<p align="center">مواعيد وطابور مباشر للعيادات الصغيرة: <b>طابور موحّد</b> يدمج أصحاب المواعيد والحضور المباشر بعدل، <b>شاشة تلفاز</b> تنادي الأرقام بصوت عربي، و<b>حجز بلا تطبيق</b> عبر رابط.</p>
 
 <p align="center">
 <img alt="Laravel 13" src="https://img.shields.io/badge/Laravel-13-FF2D20">
 <img alt="Filament 5" src="https://img.shields.io/badge/Filament-5-F59E0B">
+<img alt="Reverb" src="https://img.shields.io/badge/Reverb-WebSockets-0369A1">
 <img alt="Flutter 3.50" src="https://img.shields.io/badge/Flutter-3.50-02569B">
-<img alt="Tests" src="https://img.shields.io/badge/tests-117%20backend%20%C2%B7%2030%20mobile-15803D">
-<img alt="License MIT" src="https://img.shields.io/badge/license-MIT-14532D">
+<img alt="Tests" src="https://img.shields.io/badge/tests-102%20backend%20%C2%B7%2023%20mobile-15803D">
+<img alt="License MIT" src="https://img.shields.io/badge/license-MIT-0369A1">
 </p>
 
 > **[English version below ↓](#english)**
+>
+> **لا سجلات طبية:** النظام يخزّن المواعيد والطابور وبيانات التواصل فقط (الاسم، الجوال، سنة الميلاد اختيارياً).
 
 ## المشكلة
-المحفّظ يسجّل الحضور والتسميع في دفتر. لا أحد يعرف بدقة أي صفحات يحفظها الطالب فعلاً وأيها ضعفت، والمراجعة عشوائية، وولي الأمر لا يعرف بالغياب إلا متأخراً، والإدارة لا ترى مقارنة بين الحلقات.
+العيادة الخاصة الصغيرة تعمل غالباً بالحضور المباشر: المريض ينتظر ساعات لا يعرف كم بقي قبله، والسكرتيرة ترد على الهاتف طوال اليوم لتجيب «متى دوري؟». ومن حجز موعداً يتفاجأ بأن الحضور المباشر سبقه، أو العكس.
 
 ## الحل
-المعلم يسجّل الحضور بلمسة، ويسجّل التسميع: يختار مثلاً «البقرة 1 – البقرة 141»، فيعرف النظام أنها **الصفحات 2–21** ويحدّث حالة كل صفحة حسب التقدير. الحالة تظهر في **خريطة المصحف** (604 مربعات)، و**ورد المراجعة** اليومي يقترح أقدم الصفحات المستحقة. ولي الأمر يرى الخريطة والسجل، ويصله إشعار عند الغياب. الإدارة ترى مقارنة الحلقات وأكثر الطلاب تقدماً.
+طابور واحد لكل طبيب يجمع أصحاب المواعيد (بترتيب وقت الموعد) والحضور المباشر (بترتيب الوصول) بخوارزمية معلنة. الطبيب يضغط **«التالي»** فيُنادى الرقم على **شاشة الصالة** بصوت عربي، ويتحدث **تطبيق المريض** و**رابط الحجز** لحظياً: رقمك، الرقم الحالي، كم قبلك، والوقت التقديري.
 
 ## لمن؟
 | الدور | المنصة | ماذا يفعل |
 |---|---|---|
-| مدير النظام (admin) | لوحة التحكم | كل المراكز والمستخدمين |
-| مدير المركز | لوحة التحكم | مركزه: الحلقات والمعلمون والطلاب والتسميع والحضور والتقارير |
-| المشرف | لوحة التحكم | يتابع حلقات مركزه ويسجّل الاختبارات |
-| المعلم | تطبيق Android | حلقته فقط: حضور، تسميع، ورد المراجعة، ملف الطالب — يعمل بدون إنترنت |
-| ولي الأمر | تطبيق Android | أبناؤه فقط: الخريطة، ورد اليوم، السجل، الحضور، الإشعارات |
+| مدير العيادة (clinic_admin) | لوحة التحكم | الأطباء والجداول، قواعد الطابور، المستخدمون، كل ما يفعله الاستقبال |
+| الاستقبال (receptionist) | لوحة التحكم | لوحة الطابور، تسجيل الحضور، الحضور المباشر، الحجز الهاتفي، الإلغاء، تذكير واتساب، الإجازات والتأخير |
+| الطبيب (doctor) | التطبيق + لوحة الطابور (عموده فقط) | زر «التالي» كبير، بدء الكشف، لم يحضر، إعادة النداء |
+| المريض (patient) | التطبيق (دخول OTP) أو رابط ويب بلا حساب | حجز، إلغاء، تذكرتي، مواعيدي |
 
 ## الميزات
-**محرك المراجعة (قلب النظام):** لكل صفحة محفوظة تاريخ استحقاق = تاريخ آخر تسميع + فترة حسب التقدير: **5 ← 14 يوماً، 4 ← 7، 3 ← 3، 2 فأقل ← يوم واحد وتُعلَّم «ضعيفة»**. ورد اليوم = أقدم الصفحات المستحقة حتى حد خطة الطالب، والضعيفة أولاً عند التساوي. تسميع قديم يصل متأخراً (من جهاز كان بلا إنترنت) لا يطغى على نتيجة أحدث.
+**الطابور الموحّد (قلب النظام)** — دالة نقية `QueueOrder` يُعاد حسابها عند كل تغيير:
+1. من قدّمه الاستقبال («تقديم للدور التالي») أولاً.
+2. أصحاب المواعيد بترتيب **وقت الموعد**؛ من وصل متأخراً أكثر من مهلة التأخير (افتراضي 15 د) يُرتَّب **كحضور مباشر** بوقت وصوله.
+3. الحضور المباشر بترتيب الوصول، ويدخل **بعد كل N مواعيد** (افتراضي 2، قابل للضبط)، ويملأ **الفراغ** إذا كان الموعد التالي لم يحن بعد (ساعة محاكاة: الآن + k × متوسط الزيارة).
+4. قاعدة N عادلة عبر النداءات (يُحسب كم موعداً نودي منذ آخر حضور مباشر).
+
+**الوقت التقديري** = عدد من قبلك (والحالي يُعدّ واحداً) × متوسط آخر 10 زيارات فعلية لهذا الطبيب (من بدء الكشف حتى انتهائه)، وإلا القيمة الافتراضية للعيادة.
+
+**حالات التذكرة:** بالانتظار → منادى → في الكشف → انتهى. النداء بلا بدء خلال 10 دقائق ← **تخطّي تلقائي** (أمر مجدول كل دقيقة) مع إمكانية **الإرجاع** إلى أول الطابور.
+
+**لا حجز مزدوج:** قفل صف الطبيب أثناء الحجز + عمود `slot_key` فريد (طبيب:تاريخ:وقت) يُفرَّغ عند الإلغاء. سباق خاسر يتحول إلى رسالة «سبقك أحد إلى هذا الموعد». الحجز من التطبيق idempotent بـ`client_uuid`.
 
 **لوحة التحكم (Filament 5، عربية RTL):**
-- الرئيسية: حضور اليوم، صفحات محفوظة هذا الشهر، تسميعات اليوم، الطلاب النشطون، **مقارنة الحلقات** (صفحات جديدة، متوسط التقدير، نسبة الحضور)، **أكثر الطلاب تقدماً**، ورسم الصفحات الجديدة يومياً.
-- الطلاب: صفحة الطالب فيها **خريطة المصحف** (604 مربعات مرتبة في 30 صفاً بعدد الأجزاء) وسجل التسميع؛ الخطة (حفظ يومي بالأسطر، مراجعة يومية بالصفحات، الاتجاه).
-- المحفوظ السابق عند الالتحاق يُعلَّم محفوظاً حسب اتجاه الخطة، مع توزيع تواريخ المراجعة على أسبوعين.
-- التسميع: مدى بالسور والآيات مع تحقق فوري من صحة المدى؛ حذف تسميع يعيد بناء الخريطة.
-- الحضور مع زر واتساب لولي الأمر عند الغياب، الاختبارات، **تقرير الحلقة** لفترة مع تنزيل PDF عربي.
-- صلاحيات حسب المركز، وسجل تدقيق لكل تعديل.
+- الرئيسية: مرضى اليوم، متوسط الانتظار اليوم، نسبة عدم الحضور (30 يوماً)، مواعيد اليوم، **أوقات الذروة**، الزيارات يومياً (موعد/مباشر).
+- **لوحة الطابور:** عمود لكل طبيب (الحالي، بالانتظار بالترتيب المدموج مع الوقت التقديري ووسوم «متأخر/مباشر/مُقدَّم»، تم تخطيهم مع «إرجاع»، المنتهون)، أزرار التالي/بدء/لم يحضر/إعادة النداء/إنهاء، تسجيل حضور، حضور مباشر. تتحدث كل 5 ثوانٍ.
+- المواعيد (اليوم افتراضياً، فلاتر الطبيب والحالة والمصدر والفترة): حجز هاتفي بخانات حقيقية، تسجيل حضور، إلغاء بسبب، **تذكير واتساب** (`wa.me` بنص عربي جاهز ورابط المتابعة).
+- الأطباء والجداول: الجدول الأسبوعي (يوم، من، إلى، طول الموعد، سعة الحضور المباشر) والاستثناءات (إجازة، تأخير بالدقائق، ساعات خاصة).
+- المرضى، المستخدمون، إعدادات العيادة (N، مهلة التأخير، مهلة عدم الحضور، نافذة الحجز، رابط الحجز، رابط شاشة التلفاز وتغيير مفتاحها).
+- صلاحيات لكل دور وعزل كامل بين العيادات، وسجل تدقيق لكل تعديل.
 
-**تطبيق المعلم:** حلقته مع أزرار حضور سريعة و«تسجيل الباقين حاضرين»، شاشة تسميع (نوع، محدد سور بالبحث، أزرار الآيات، «السورة كاملة»، معاينة الصفحات المشمولة، نجوم التقدير، عدّاد الأخطاء)، ورد المراجعة، ملف الطالب، طابور المزامنة. **كل شيء يُحفظ على الجهاز أولاً** ثم يُرفع بدون تكرار.
+**صفحات عامة بلا دخول:**
+- `/display/{clinic}?key=…` **شاشة التلفاز:** بطاقة لكل طبيب بخط ضخم، الأرقام التالية، نداء بصوت عربي (Web Speech API `ar-SA`) + نغمة: «الرقم 23 إلى عيادة د. …». لحظية عبر **Reverb** (عميل Pusher-protocol مكتوب يدوياً، بلا مكتبات)، وتعود لـ**polling كل 15 ثانية** تلقائياً عند الانقطاع. لا أسماء مرضى إطلاقاً.
+- `/book/{clinic}` **الحجز:** الطبيب، التاريخ، الخانات المتاحة، الاسم والجوال (مع honeypot ضد البوتات وحد للطلبات).
+- `/b/{code}` **متابعة الحجز:** الحالة، رقمك والحالي وكم قبلك والوقت التقديري (تحديث كل 15 ثانية)، وإلغاء.
 
-**تطبيق ولي الأمر:** أبنائي (نسبة المحفوظ من 604)، الخريطة بـ30 جزءاً قابلة للتوسيع، ورد اليوم، السجل، الحضور، إشعارات الغياب.
+**تطبيق المريض (Flutter):** دخول برقم الجوال ورمز OTP (وهمي `123456` في التجريبي)، اختيار العيادة والطبيب، الخانات لـ14 يوماً، تأكيد، **دوري** (رقم كبير، الحالي، قبلك، الوقت التقديري، شريط تقدم، تنبيه «اقترب دورك» عند بقاء 3 أو أقل مع اهتزاز، و«جاء دورك» عند النداء)، مواعيدي (قادمة/سابقة، إلغاء). نسخة محفوظة تُعرض عند انقطاع الإنترنت.
+
+**تطبيق الطبيب:** زر «التالي» كبير؛ عند وجود منادى لم يدخل يصبح الزر «دخل المريض — بدء الكشف» مع «لم يحضر» و«إعادة النداء»، وقائمة الانتظار بالترتيب.
 
 ## لقطات الشاشة
 | | |
 |---|---|
-| ![الرئيسية](screenshots/dashboard-home.png) الرئيسية | ![خريطة المصحف](screenshots/dashboard-student-map.png) صفحة الطالب وخريطة المصحف |
-| ![التسميع](screenshots/dashboard-recitations.png) التسميع | ![تقرير الحلقة](screenshots/dashboard-reports.png) تقرير الحلقة |
-| ![الطلاب](screenshots/dashboard-students.png) الطلاب | ![تطبيق المعلم](screenshots/app-teacher-circle.png) تطبيق المعلم: الحلقة |
+| ![لوحة الطابور](screenshots/dashboard-queue-board.png) لوحة الطابور | ![شاشة التلفاز](screenshots/tv-display.png) شاشة التلفاز |
+| ![الرئيسية](screenshots/dashboard-home.png) الرئيسية | ![المواعيد](screenshots/dashboard-appointments.png) المواعيد |
+| ![الطبيب والجدول](screenshots/dashboard-doctor-schedule.png) الطبيب والجدول | ![الحجز من الجوال](screenshots/web-booking.png) صفحة الحجز العامة |
 
-لقطة التطبيق مولَّدة باختبار golden (`mobile/test_screenshots`) وليست من جهاز حقيقي.
+لقطات اللوحة والصفحات العامة مأخوذة بمتصفح (Playwright) من الخادم المحلي مع البيانات التجريبية. لا توجد لقطات للتطبيق من جهاز حقيقي (لا يوجد Android SDK في بيئة البناء).
 
 ## البنية التقنية
 | الطبقة | التقنية |
 |---|---|
-| الخادم | Laravel 13 · Sanctum · spatie/permission · activitylog · mPDF · Scramble (OpenAPI) |
+| الخادم | Laravel 13 · Sanctum · Reverb · spatie/permission · activitylog · Scramble (OpenAPI) |
 | اللوحة | Filament 5 (Livewire 4) |
-| التطبيق | Flutter 3.50 · Riverpod 3 · go_router · dio · Drift · url_launcher |
-| الاختبارات | Pest 4 · flutter_test · mocktail |
+| التطبيق | Flutter 3.50 · Riverpod 3 · go_router · dio · web_socket_channel · flutter_secure_storage |
+| قاعدة البيانات | MySQL 8 (SQLite للاختبارات) |
 
 ```mermaid
 flowchart LR
-  T[تطبيق المعلم<br/>Drift outbox] -- batch idempotent --> API[/api/v1/]
-  P[تطبيق ولي الأمر] --> API
-  API --> A[Actions + محرك المراجعة]
-  D[لوحة Filament] --> A
+  P[تطبيق المريض] -- REST --> API
+  D[تطبيق الطبيب] -- REST --> API
+  W[رابط الحجز /book] --> WEB
+  subgraph Laravel
+    API[/api/v1/] --> A[Actions: Book · CheckIn · CallNext · Transitions]
+    WEB[Blade العامة] --> A
+    F[Filament: لوحة الطابور] --> A
+    A --> Q[QueueOrder + WaitEstimator]
+    A -- QueueChanged --> R[(Reverb)]
+  end
   A --> DB[(MySQL)]
-  Q[(بيانات Tanzil<br/>114 سورة · 604 صفحة)] --> A
+  R -- queue.{doctor}.{date} --> P
+  R -- clinic.{id}.display --> TV[شاشة التلفاز]
+  TV -. polling 15s .-> WEB
+  P -. polling 15s .-> API
 ```
-التفاصيل: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · الـAPI: [`docs/API.md`](docs/API.md) · التحليل: [`docs/ANALYSIS.md`](docs/ANALYSIS.md).
 
 ## التشغيل السريع
 ```bash
-cd backend && cp .env.example .env   # للتجربة السريعة: DB_CONNECTION=sqlite
-composer install && php artisan key:generate && touch database/database.sqlite
-php artisan migrate --seed && php artisan filament:assets && php artisan serve   # البذر يستورد بيانات المصحف (~45 ثانية)
-cd ../mobile && flutter pub get
-flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
+cd backend && cp .env.example .env && composer install && php artisan key:generate
+# SQLite: DB_CONNECTION=sqlite و DB_DATABASE=مسار مطلق، و BROADCAST_CONNECTION=null للعمل بالـpolling فقط
+php artisan migrate --seed && php artisan filament:assets
+php artisan serve        # اللوحة http://localhost:8000/admin
+cd ../mobile && flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
 ```
-| الدور | الجوال | كلمة المرور | أين |
-|---|---|---|---|
-| مدير النظام | 0590000001 | password | `/admin` |
-| مدير مركز النور | 0590000002 | password | `/admin` |
-| مشرف مركز النور | 0590000003 | password | `/admin` |
-| معلم حلقة أبي بكر | 0590000004 | password | التطبيق |
-| ولي أمر (طفلان في حلقة أبي بكر) | 0590000005 | password | التطبيق |
+مع Docker: `docker compose up` (Laravel + MySQL + Reverb + الطابور + المجدول + Mailpit) — لم يُجرب في بيئة البناء. التفاصيل في [docs/SETUP.md](docs/SETUP.md).
 
-البيانات التجريبية خيالية بالكامل: مركزان، 6 حلقات، 6 معلمين، 90 طالباً بمستويات مختلفة، 60 يوماً من الحضور والتسميع.
+### حسابات التجربة (كلمة المرور `password`)
+| الدور | الجوال | ملاحظة |
+|---|---|---|
+| مديرة العيادة | 0590000001 | اللوحة |
+| الاستقبال | 0590000002 | اللوحة |
+| الطبيب د. سامي الحلبي | 0590000003 | التطبيق (دخول طبيب) + لوحة الطابور |
+| المريض التجريبي | 0590000004 | التطبيق: دخول OTP بالرمز `123456`؛ له تذكرة في طابور اليوم |
+
+أطباء آخرون: 0590000011 (د. ريم النجار)، 0590000012 (د. خالد الشامي). شاشة التلفاز: `/display/shifa-demo?key=demo-display-key-change-me-000001` · الحجز: `/book/shifa-demo`.
+كل الأسماء والأرقام وهمية.
 
 ## الاختبارات
-```bash
-cd backend && php artisan test     # 117 اختباراً، 434 تحققاً
-cd mobile && flutter test          # 30 اختباراً
-```
-تغطي: حساب الصفحات (منها «البقرة 1–141 = الصفحات 2–21»)، كل فترات محرك المراجعة، ورد اليوم، الخريطة، الحضور وإشعار الغياب، كل نقاط الـAPI مع الصلاحيات وعدم التكرار، صفحات اللوحة، ومعايير القبول في المواصفة.
+- الخادم: `php artisan test` → **102 اختباراً / 420 تأكيداً** (خوارزمية الدمج، الخانات والاستثناءات، منع الحجز المزدوج مع اختبار سباق، انتقالات التذكرة، التخطي التلقائي، التنبيه عند بقاء 3، الـAPI، الصلاحيات، صفحات اللوحة، الصفحات العامة، معايير القبول). `vendor/bin/pint --test` نظيف.
+- التطبيق: `flutter test` → **23 اختباراً**، `flutter analyze` → 0 ملاحظات.
 
 ## خارطة الطريق
-- تسجيل صوتي اختياري لمقاطع التسميع الضعيفة (مضغوط، يُرفع عند توفر الشبكة).
-- إشعارات Push عبر Firebase (الواجهة جاهزة: إشعارات قاعدة البيانات).
-- لوحة شرف ونجوم تحفيزية للطلاب.
-- تطبيق للطالب نفسه لمراجعة ورده.
-- استيراد الطلاب من Excel.
+- إشعارات Push عبر FCM (يحتاج ملف google-services الخاص بالعيادة) بدل التنبيه داخل التطبيق.
+- مزوّد SMS حقيقي لرمز OTP (الواجهة `OtpSender` جاهزة).
+- تذكير واتساب آلي عبر WhatsApp Cloud API (الواجهة `MessagingChannel` جاهزة).
+- تسجيل حضور ذاتي بمسح QR عند باب العيادة.
+- سحب وإفلات في لوحة الطابور (حالياً «تقديم للدور التالي»).
+- عدة فروع لمالك واحد.
 
 ## الإسناد
-- **بيانات السور والصفحات:** [Tanzil Quran Metadata](https://tanzil.net/docs/Quran_Metadata) — CC BY 3.0، عبر حزمة [quran-meta](https://github.com/quran-center/quran-meta) (MIT). التفاصيل: `backend/database/data/ATTRIBUTION.md`. لا يتضمن المشروع نص القرآن.
-- **الخطوط:** Amiri و IBM Plex Sans Arabic — رخصة SIL OFL 1.1 (`brand/fonts/`).
-- الرخصة: MIT (`LICENSE`).
+- الخط: IBM Plex Sans Arabic — SIL Open Font License 1.1 (`brand/fonts/OFL-IBMPlexSansArabic.txt`).
+- الشعار والأيقونات مصممة لهذا المشروع؛ علامة الزائد الطبية عامة وليست شارة الصليب/الهلال الأحمر.
 
 ---
 
 <a id="english"></a>
-## English
+# Eyadati — your appointment and your turn, in plain sight
 
-**Halaqat — memorization you can see, review you never miss.** A system for Quran memorization circles and centers: one-tap attendance, recitation logging with automatic page calculation, a **mushaf map** per student and a **review engine** that suggests today's review.
+Appointments and a live queue for small clinics: a **unified queue** that fairly merges appointment holders and walk-ins, a **TV display** that calls numbers out loud in Arabic, and **booking without an app** via a public link. **No medical records** — appointments, queue and contact data only.
 
-### Problem
-Teachers log attendance and recitations in paper notebooks. Nobody knows exactly which pages a student holds and which are fading, review is ad hoc, parents learn about absences late, and managers cannot compare circles.
+## Problem
+Small private clinics run mostly on walk-ins: patients wait for hours without knowing how many are ahead, reception answers "when is my turn?" all day, and booked patients and walk-ins feel the other side jumped the line.
 
-### Solution
-The teacher marks attendance with one tap and logs a recitation such as "Al-Baqarah 1 – 141"; the system knows that is **pages 2–21** and updates each page by grade. Status shows on a **604-cell mushaf map**; the daily **review wird** suggests the oldest due pages. Parents see the map and history and get an absence notification. Managers compare circles and see top students.
+## Solution
+One queue per doctor merges appointment holders (by appointment time) and walk-ins (by arrival) with a published rule. The doctor taps **Next**; the number is announced on the **waiting-room TV** in Arabic, and the **patient app** and **booking link** update live: your number, the current number, people before you and the estimated wait.
 
-### Roles
-| Role | Platform | Does |
+## Who
+| Role | Where | What |
 |---|---|---|
-| admin | Dashboard | All centers and users |
-| center_manager | Dashboard | Own center: circles, teachers, students, recitations, attendance, reports |
-| supervisor | Dashboard | Follows own center, records exams |
-| teacher | Android app | Own circle only: attendance, recitations, review wird, student file — works offline |
-| parent | Android app | Own children only: map, today's wird, history, attendance, notifications |
+| clinic_admin | dashboard | doctors & schedules, queue rules, users, plus everything reception does |
+| receptionist | dashboard | queue board, check-in, walk-ins, phone bookings, cancellations, WhatsApp reminders, days off & delays |
+| doctor | app + queue board (own column) | big **Next** button, start visit, no-show, call again |
+| patient | app (OTP sign-in) or web link without an account | book, cancel, my turn, my appointments |
 
-### Features
-- **Review engine:** due = last recited + interval by grade — **5 → 14 days, 4 → 7, 3 → 3, ≤ 2 → 1 day and the page is marked weak**. Today's wird = oldest due pages up to the plan limit, weak first on ties. A late-synced older recitation never overrides a newer result.
-- **Dashboard:** attendance today, pages memorized this month, circle comparison, top students, new-pages chart; student page with the 604-cell map; prior memorization seeding; validated ayah ranges; deleting a recitation rebuilds the map; attendance with WhatsApp link; exams; circle report with Arabic PDF; per-center permissions; audit log.
-- **Teacher app:** quick attendance + "mark the rest present", recitation screen (type, searchable surah picker, ayah steppers, whole-surah shortcut, covered-pages preview, stars, mistakes counter), review wird, student file, sync queue — offline-first outbox.
-- **Parent app:** children with % of 604 pages, expandable 30-juz map, today's wird, history, attendance, absence notifications.
+## Features
+- **Unified queue** (`QueueOrder`, a pure function recomputed on every change): promoted tickets first; appointments by appointment time; arriving later than the grace period (default 15 min) turns an appointment into a walk-in by arrival; one walk-in after every **N** appointments (default 2) and walk-ins also fill **gaps** before the next appointment is due; N stays fair across calls.
+- **Estimated wait** = people before you (the one in the room counts as one) × average of the doctor's last 10 real visits.
+- **Ticket states** waiting → called → serving → done; a call not started within 10 minutes is **skipped automatically** (scheduled every minute) and can be **restored** to the front.
+- **No double booking**: doctor-row lock + unique `slot_key` (cleared on cancel); a lost race becomes a clean "slot just taken" error; app bookings are idempotent by `client_uuid`.
+- **Dashboard** (Filament 5, Arabic RTL): KPIs (patients today, average wait, 30-day no-show rate, peak hours, daily visits), **queue board**, appointments with phone booking / check-in / cancel / WhatsApp reminder, doctors with weekly schedule and exceptions (day off, delay, custom hours), patients, users, clinic settings.
+- **Public pages**: TV display (`/display/{clinic}?key=…`, Reverb live + 15 s polling fallback, Arabic speech, numbers only), booking (`/book/{clinic}`), tracking & cancel (`/b/{code}`).
+- **Patient app**: OTP sign-in, clinic → doctor → slot → confirm, **My turn** (big number, current, before you, ETA, progress, "3 before you" and "your turn" alerts), my appointments with cancel; last good copy shown offline.
+- **Doctor app**: one big **Next** button; when a called patient hasn't come in it becomes **Start visit** with **No-show** / **Call again**.
 
-### Stack
-Laravel 13 · Filament 5 · Sanctum · spatie/permission · activitylog · mPDF · Scramble — Flutter 3.50 · Riverpod 3 · go_router · dio · Drift — Pest 4 · flutter_test.
+## Screenshots
+See the table above (`screenshots/`): queue board, TV display, home, appointments, doctor & schedule, public booking page. Taken with Playwright against the local seeded server; no device screenshots of the app (no Android SDK in the build environment).
 
-### Quick start
-See the commands above. Demo logins (password `password`): admin 0590000001, center manager 0590000002, supervisor 0590000003, teacher 0590000004, parent 0590000005. Seed data is fully fictional (2 centers, 6 circles, 6 teachers, 90 students, 60 days).
+## Stack
+Laravel 13 · Sanctum · Reverb · spatie/permission · activitylog · Scramble · Filament 5 · Flutter 3.50 (Riverpod 3, go_router, dio, web_socket_channel) · MySQL 8 (SQLite for tests). Diagram above.
 
-### Tests
-`php artisan test` → 117 tests (434 assertions) · `flutter test` → 30 tests.
+## Quick start
+See the commands above and [docs/SETUP.md](docs/SETUP.md). Demo accounts (password `password`): 0590000001 clinic admin · 0590000002 reception · 0590000003 doctor · 0590000004 patient (OTP code `123456`). All names and numbers are fictional.
 
-### Roadmap
-Optional audio clips for weak passages · Firebase push · honor board · student app · Excel import.
+## Tests
+Backend: **102 Pest tests / 420 assertions**, Pint clean. Mobile: **23 tests**, `flutter analyze` 0 issues.
 
-### Attribution
-Surah/page data: Tanzil Quran Metadata (CC BY 3.0) via quran-meta (MIT); no Quran text is included. Fonts: Amiri, IBM Plex Sans Arabic (SIL OFL 1.1). License: MIT.
+## Roadmap
+FCM push notifications · real SMS OTP provider · automatic WhatsApp Cloud API reminders · QR self check-in · drag-and-drop on the queue board · multi-branch owners.
+
+## Attribution
+IBM Plex Sans Arabic (SIL OFL 1.1). Logo and icons made for this project; the medical plus is a generic mark, not the Red Cross/Crescent emblem.
+
+License: MIT.

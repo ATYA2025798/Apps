@@ -2,6 +2,7 @@
 
 namespace App\Actions\Subscriptions;
 
+use App\Enums\BookingStatus;
 use App\Enums\SubscriptionStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Subscription;
@@ -13,7 +14,8 @@ use Illuminate\Support\Facades\DB;
 /**
  * Freeze (spec §3): total frozen days never exceed the plan limit; frozen days are added to end_date;
  * an expired (or cancelled) subscription cannot be frozen. The freeze starts today or later, inside the
- * subscription period, and must not overlap another freeze.
+ * subscription period, and must not overlap another freeze. Upcoming bookings on frozen days are released
+ * with their class credit refunded.
  */
 class FreezeSubscription
 {
@@ -55,6 +57,13 @@ class FreezeSubscription
                 'frozen_days_used' => $sub->frozen_days_used + $days,
                 'status' => $from <= $today ? SubscriptionStatus::Frozen : $sub->status,
             ]);
+
+            // Class bookings on frozen days can no longer be used (the door and new bookings refuse a frozen
+            // subscription): release those seats and give the credits back, as cancelling a session does.
+            $sub->bookings()->where('status', BookingStatus::Booked->value)
+                ->whereHas('session', fn ($q) => $q->where('starts_at', '>', now())
+                    ->whereBetween('starts_at', [Clock::dayRange($from)[0], Clock::dayRange($to)[1]]))
+                ->update(['status' => BookingStatus::Cancelled->value, 'credit_refunded' => true, 'cancelled_at' => now()]);
 
             // Later subscriptions (renewals queued after this one) shift by the same number of days.
             Subscription::query()

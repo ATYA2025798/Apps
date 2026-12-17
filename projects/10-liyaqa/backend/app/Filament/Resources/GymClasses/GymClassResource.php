@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\GymClasses;
 
 use App\Actions\Classes\GenerateSessions;
+use App\Actions\Classes\RescheduleSessions;
 use App\Filament\Concerns\LocalizedResource;
 use App\Filament\Resources\GymClasses\Pages\ManageGymClasses;
 use App\Models\GymClass;
@@ -79,7 +80,10 @@ class GymClassResource extends Resource
             ->filters([
                 SelectFilter::make('section_id')->label(__('admin.fields.section'))->relationship('section', 'name'),
             ])
-            ->recordActions([EditAction::make()->after(fn (GymClass $record) => app(GenerateSessions::class)->handle(14, null, $record))]);
+            ->recordActions([EditAction::make()->after(function (GymClass $record) {
+                app(RescheduleSessions::class)->handle($record);
+                app(GenerateSessions::class)->handle(14, null, $record);
+            })]);
     }
 
     public static function getPages(): array

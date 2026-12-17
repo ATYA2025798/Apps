@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="432" height="432"><g transform="translate(25.6 25.6) scale(0.6)"><g stroke-linecap="round" stroke-linejoin="round">
+  <!-- a cooking pot whose rising steam forms a heart (geometric, hand-drawn) -->
+  <path d="M64 58 C64 58 50 46 50 38 C50 31 56 28 60 30 C62 31 63 33 64 35 C65 33 66 31 68 30 C72 28 78 31 78 38 C78 46 64 58 64 58 Z" fill="none" stroke="#92400E" stroke-width="7"/>
+  <path d="M28 68 H100 V82 C100 96 90 104 76 104 H52 C38 104 28 96 28 82 Z" fill="#C2410C"/>
+  <path d="M20 70 H32 M96 70 H108" stroke="#C2410C" stroke-width="8" fill="none"/>
+  <path d="M24 64 H104" stroke="#C2410C" stroke-width="6" fill="none"/>
+</g></g></svg>

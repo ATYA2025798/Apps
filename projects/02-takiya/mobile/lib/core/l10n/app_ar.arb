@@ -1,0 +1,143 @@
+{
+  "@@locale": "ar",
+  "appName": "تكية",
+  "tagline": "وجبة لكل بيت… بلا تكرار ولا انتظار",
+  "login": "تسجيل الدخول",
+  "phone": "رقم الجوال",
+  "phoneHint": "05XXXXXXXX",
+  "password": "كلمة المرور",
+  "requiredField": "هذا الحقل مطلوب",
+  "invalidPhone": "رقم جوال غير صالح",
+  "logout": "تسجيل الخروج",
+  "logoutConfirm": "يوجد استلامات لم تُرفع بعد وستبقى على الجهاز. هل تريد الخروج؟",
+  "profile": "حسابي",
+  "settings": "الإعدادات",
+  "language": "اللغة",
+  "arabic": "العربية",
+  "english": "English",
+  "theme": "المظهر",
+  "themeSystem": "حسب النظام",
+  "themeLight": "فاتح",
+  "themeDark": "داكن",
+  "retry": "إعادة المحاولة",
+  "cancel": "إلغاء",
+  "confirm": "تأكيد",
+  "save": "حفظ",
+  "errorGeneric": "حدث خطأ غير متوقع",
+  "errorNetwork": "تعذر الاتصال بالخادم. تحقق من الإنترنت.",
+  "errorUnauthorized": "انتهت الجلسة، سجّل الدخول من جديد",
+  "errorForbidden": "ليست لديك صلاحية لهذا الإجراء — استخدم لوحة التحكم على الويب",
+  "offlineBanner": "غير متصل — المسح يعمل والاستلامات تُحفظ على الجهاز وتُرفع تلقائياً",
+  "pendingSync": "{count} بانتظار الرفع",
+  "syncNow": "مزامنة الآن",
+  "lastSync": "آخر مزامنة: {time}",
+  "neverSynced": "لم تتم المزامنة بعد",
+  "choosePoint": "اختر نقطة التوزيع",
+  "choosePointHint": "ستُحمّل أسر النقطة على الجهاز ليعمل المسح بدون إنترنت.",
+  "noPoints": "لا توجد نقاط مخصصة لك. راجع مدير المطبخ.",
+  "changePoint": "تغيير النقطة",
+  "householdsCount": "{count} أسرة",
+  "home": "التوزيع",
+  "scan": "مسح البطاقة",
+  "manualSearch": "بحث يدوي",
+  "queue": "طابور المزامنة",
+  "noBatch": "لا توجد دفعة مفتوحة للتوزيع",
+  "noBatchHint": "عندما يبدأ مدير المطبخ التوزيع ستظهر الدفعة هنا. اسحب للتحديث.",
+  "allocation": "المخصص",
+  "distributed": "الموزّع",
+  "remaining": "المتبقي",
+  "sessionCount": "استلامات هذه الجلسة",
+  "sessionPortions": "{count} حصة",
+  "scanAccepted": "استلم {portions} حصة",
+  "scanAlready": "استلم سابقاً {time}",
+  "scanSuspended": "الأسرة موقوفة — لا تُسلَّم",
+  "scanUnknown": "بطاقة غير معروفة لهذه النقطة",
+  "scanNoBatch": "لا توجد دفعة مفتوحة",
+  "searchHint": "الاسم أو رقم البطاقة",
+  "searchEmpty": "لا نتائج",
+  "confirmClaim": "تسليم {name}؟",
+  "membersCount": "{count} أفراد",
+  "cardNo": "بطاقة {number}",
+  "queueEmpty": "كل الاستلامات رُفعت ✓",
+  "statusPending": "بانتظار الرفع",
+  "statusConflict": "تعارض — سيراجعه المدير",
+  "statusRejected": "رفضه الخادم",
+  "conflictNote": "سجّل جهاز آخر استلاماً لهذه الأسرة في {time}",
+  "cameraError": "تعذر تشغيل الكاميرا. اسمح بالوصول إلى الكاميرا من الإعدادات، أو استخدم البحث اليدوي.",
+  "torch": "الفلاش",
+  "specialNeeds": "احتياج خاص",
+  "noHouseholds": "لم تُحمّل أسر هذه النقطة بعد. اتصل بالإنترنت ثم اضغط مزامنة.",
+  "donorHome": "ما موّلته",
+  "cashTotal": "مجموع تبرعاتك النقدية",
+  "donationsCount": "عدد التبرعات",
+  "fundedBatches": "دفعات موّلتها",
+  "reports": "التقارير",
+  "noReports": "لا توجد تقارير منشورة بعد",
+  "personalReport": "تقرير خاص بك",
+  "period": "من {from} إلى {to}",
+  "portionsCooked": "حصة مطبوخة",
+  "portionsDistributed": "حصة موزّعة",
+  "householdsServed": "أسرة استفادت",
+  "cookingDays": "يوم طبخ",
+  "pointsCount": "نقطة توزيع",
+  "costPerPortion": "تكلفة الحصة",
+  "copyLink": "نسخ رابط التقرير",
+  "linkCopied": "تم نسخ الرابط",
+  "privacyNote": "التقارير لا تعرض أسماء المستفيدين ولا أرقامهم حفاظاً على كرامتهم.",
+  "@pendingSync": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "@lastSync": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "@householdsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "@sessionPortions": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "@scanAccepted": {
+    "placeholders": {
+      "portions": {}
+    }
+  },
+  "@scanAlready": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "@confirmClaim": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "@membersCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "@cardNo": {
+    "placeholders": {
+      "number": {}
+    }
+  },
+  "@conflictNote": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "@period": {
+    "placeholders": {
+      "from": {},
+      "to": {}
+    }
+  }
+}

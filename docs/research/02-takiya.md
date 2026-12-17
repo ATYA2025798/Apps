@@ -28,3 +28,9 @@
 
 ## الهوية البصرية
 برتقالي ترابي `#C2410C` + كريمي `#FFF7ED` + بني دافئ. إحساس: دفء وطعام بيتي.
+
+## تحديث 2026-12-17
+- [مقاصف Atal في دلهي](https://www.tribuneindia.com/news/delhi/delhi-govt-installs-retina-scanners-cameras-to-atal-canteens/) لجأت إلى ماسحات قزحية لمنع تكرار الوجبة. **نتجنب** البيومترية: مكلفة، تحتاج أجهزة خاصة، وحساسة للخصوصية في سياق النزوح؛ بطاقة QR + قاعدة "استلام واحد لكل دفعة" تكفي.
+- [MealID Lite](https://marketplace.claris.com/detail/1691.html) (FileMaker) و[QANTEEN](https://apps.apple.com/us/app/-/id6443408821): مسح بطاقة الوجبة في المقاصف المدرسية، لكنها تفترض اتصالاً دائماً ولا تعرف "الحصة حسب حجم الأسرة".
+- تقرير [ائتلاف أمان عن التكايا في غزة](https://www.aman-palestine.org/cached_uploads/download/2024/12/24/tekkayaeng-1735022872.pdf) يؤكد أن ضعف التوثيق والشفافية هو التحدي الأكبر → يعزز قرار **التقرير العام برابط** الذي لا يكشف المستفيدين.
+- مطابخ [ANERA](https://anera.org/blog/reviving-tradition-community-kitchens-gaza) و[PCRF](https://www.pcrf.net/news/pcrf-community-kitchens-gaza-2025.html) تعمل بنقاط توزيع متعددة داخل المخيمات → يؤكد نموذج "دفعة واحدة موزعة على عدة نقاط".

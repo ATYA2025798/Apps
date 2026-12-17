@@ -99,6 +99,12 @@ class AppDatabase extends _$AppDatabase {
     await batch((b) => b.insertAll(sections, rows));
   });
 
+  /// On logout: drop the member/section mirror (personal data); unsent check-ins stay in the outbox.
+  Future<void> clearMirror() => transaction(() async {
+    await delete(members).go();
+    await delete(sections).go();
+  });
+
   Future<List<Section>> allSections() => (select(sections)..orderBy([(s) => OrderingTerm.asc(s.id)])).get();
 
   Future<Section?> sectionById(int id) => (select(sections)..where((s) => s.id.equals(id))).getSingleOrNull();

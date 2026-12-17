@@ -107,6 +107,7 @@ class AuthNotifier extends Notifier<AuthState> {
 
   Future<void> logout() async {
     await ref.read(authRepositoryProvider).logout();
+    await ref.read(dbProvider).clearMirror();
     state = const SignedOut();
   }
 

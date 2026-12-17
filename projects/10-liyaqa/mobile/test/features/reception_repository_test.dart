@@ -78,4 +78,12 @@ void main() {
     final noSection = ReceptionRepository(db, await Prefs.load(), clock: () => now);
     expect(() => noSection.scan('LYQ-TOKEN-1'), throwsA(isA<NoSectionChosen>()));
   });
+
+  test('logout clears the member mirror but keeps unsent scans', () async {
+    await repo.scan('LYQ-TOKEN-1');
+    await db.clearMirror();
+    expect(await db.memberById(1), isNull);
+    expect(await db.allSections(), isEmpty);
+    expect(await db.pendingCheckIns(5), hasLength(1));
+  });
 }

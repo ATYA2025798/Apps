@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- two open, cupped hands cradling a small star (geometric, hand-drawn) -->
+  <path d="M22 44 C28 50 31 56 32 64 C34 88 46 100 62 103" stroke="#0F766E" stroke-width="12"/>
+  <path d="M106 44 C100 50 97 56 96 64 C94 88 82 100 66 103" stroke="#0F766E" stroke-width="12"/>
+  <path d="M64 24 L70.5 39 L86 40.5 L74 51 L77.5 66.5 L64 58.5 L50.5 66.5 L54 51 L42 40.5 L57.5 39 Z" fill="#D4A72C" stroke="#D4A72C" stroke-width="3"/>
+</g></svg>

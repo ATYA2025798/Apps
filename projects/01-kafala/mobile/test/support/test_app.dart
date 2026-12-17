@@ -1,0 +1,89 @@
+import 'package:drift/drift.dart' show DatabaseConnection;
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kafala/app.dart';
+import 'package:kafala/core/db/app_database.dart';
+import 'package:kafala/core/network/api_client.dart';
+import 'package:kafala/core/network/api_exception.dart';
+import 'package:kafala/core/providers.dart';
+import 'package:kafala/core/storage/prefs.dart';
+import 'package:kafala/features/auth/data/app_user.dart';
+import 'package:kafala/features/auth/data/auth_repository.dart';
+import 'package:kafala/features/sponsor/data/sponsor_repository.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class MockAuthRepository extends Mock implements AuthRepository {}
+
+class FakeSponsorRepository implements SponsorRepository {
+  FakeSponsorRepository(this.items);
+
+  final List<Json> items;
+
+  @override
+  Future<List<Json>> sponsorships() async => items;
+
+  @override
+  Future<List<Json>> deliveries(int sponsorshipId) async => [];
+
+  @override
+  Future<List<Json>> updates(int orphanId) async => [];
+
+  @override
+  Future<List<Json>> payments() async => [];
+
+  @override
+  Future<List<Json>> reports() async => [];
+
+  @override
+  Future<void> markViewed(int deliveryId) async {}
+
+  @override
+  Future<void> openPdf(String url, String name) async {}
+
+  @override
+  ApiClient get api => throw UnimplementedError();
+}
+
+const agentUser = AppUser(id: 3, name: 'الوسيط الميداني', phone: '0590000003', roles: ['agent']);
+const sponsorUser = AppUser(id: 4, name: 'كافل تجريبي', phone: '0590000004', roles: ['sponsor'], sponsorId: 1);
+
+/// Like pumpAndSettle but bounded (spinners animate forever) — pumps frames for ~2 seconds.
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 20; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+/// Pumps the real app with fakes for auth, network and storage. Returns the in-memory database.
+Future<AppDatabase> pumpKafala(
+  WidgetTester tester, {
+  required MockAuthRepository auth,
+  AppUser? restoredUser,
+  List<Json> sponsorships = const [],
+  String locale = 'ar',
+}) async {
+  SharedPreferences.setMockInitialValues({'locale': locale});
+  final prefs = await Prefs.load();
+  final db = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
+  when(() => auth.restore()).thenAnswer((_) async => restoredUser);
+  when(() => auth.refresh()).thenThrow(ApiException(ApiErrorKind.network));
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        prefsProvider.overrideWithValue(prefs),
+        dbProvider.overrideWithValue(db),
+        authRepositoryProvider.overrideWithValue(auth),
+        connectivityProvider.overrideWith((ref) => Stream.value(true)),
+        autoSyncProvider.overrideWithValue(null),
+        sponsorRepositoryProvider.overrideWithValue(FakeSponsorRepository(sponsorships)),
+      ],
+      child: const KafalaApp(),
+    ),
+  );
+  await settle(tester);
+  addTearDown(db.close);
+  return db;
+}

@@ -56,11 +56,11 @@ return [
         /*
          * Description rendered on the home page of the API documentation (`/docs/api`).
          */
-        'description' => 'Wassel API v1 — وصّل. Auth: Bearer token from POST /api/v1/auth/login (drivers: the app; merchants: integrations). Amounts are integer agorot (ILS). Errors: {message, errors}. Idempotent by client_uuid: merchant order creation and driver status updates (offline outbox). Location (POST driver/location) is accepted only while an order is on_the_way — otherwise 409 {tracking:false}. Realtime: GET /api/v1/realtime (Reverb, events order.changed / driver.moved); poll as a fallback. Public tracking: GET /api/v1/track/{token}.',
+        'description' => 'I\'mar API v1 — إعمار. Field engineers: Bearer token from POST /api/v1/auth/login (phone + password). Home owners: POST /api/v1/owner/login (file number + access code) → token whose owner is the case. Amounts are integer minor units (cents, USD by default). Errors: {message, errors}. Offline sync: POST field/assessments/batch is idempotent by client_uuid and returns per-item results with duplicate flags; photos upload in resumable chunks (GET …/photos/{photo_uuid} gives the offset to resume from; 409 on offset mismatch). Lists support updated_since.',
     ],
 
     'ui' => [
-        'title' => 'Wassel API',
+        'title' => 'I\'mar API',
     ],
 
     /*

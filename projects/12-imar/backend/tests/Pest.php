@@ -1,20 +1,18 @@
 <?php
 
-use App\Actions\Orders\AssignOrder;
-use App\Actions\Orders\CreateOrder;
-use App\Actions\Orders\TransitionOrder;
-use App\Enums\FeePayer;
-use App\Enums\OrderStatus;
+use App\Actions\Field\SubmitAssessment;
 use App\Enums\Role;
-use App\Models\Driver;
-use App\Models\Merchant;
-use App\Models\Order;
+use App\Models\Area;
+use App\Models\Assessment;
+use App\Models\BoqItem;
+use App\Models\Building;
+use App\Models\Partner;
 use App\Models\User;
-use App\Models\Zone;
 use Carbon\CarbonImmutable;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)
@@ -33,67 +31,73 @@ function userWithRole(Role $role, array $attrs = []): User
 }
 
 /**
- * A delivery company with one zone (fee 10 ₪), one merchant (fee paid by the customer unless overridden),
- * its portal user, an admin, a dispatcher and one available driver (commission 40 %) with his app login.
+ * Two areas (North / South), a small BOQ catalogue (rebuild RB-01 at $300/m², walls MS-01 at $28/m², window DW-03 at $90/m²),
+ * an admin, a reviewer and an engineer for North, another engineer and reviewer for South, and an implementing partner with its user.
  *
- * @return array{zone: Zone, merchant: Merchant, merchantUser: User, admin: User, dispatcher: User, driver: Driver, driverUser: User}
+ * @return array<string, mixed>
  */
-function wassel(array $merchantAttrs = [], array $driverAttrs = []): array
+function imar(): array
 {
-    $zone = Zone::factory()->create(['name' => 'الرمال', 'delivery_fee' => 1000]);
-    $merchant = Merchant::factory()->create($merchantAttrs + ['zone_id' => $zone->id]);
-    $merchantUser = userWithRole(Role::Merchant, ['merchant_id' => $merchant->id]);
-    $admin = userWithRole(Role::Admin);
-    $dispatcher = userWithRole(Role::Dispatcher);
-    $driver = Driver::factory()->withUser()->create($driverAttrs + ['name' => 'سامر أحمد الكحلوت', 'commission_percent' => 40]);
+    $north = Area::factory()->create(['governorate' => 'محافظة الساحل', 'name' => 'حي الياسمين', 'code' => 'NOR', 'center_lat' => 31.52, 'center_lng' => 34.44]);
+    $south = Area::factory()->create(['governorate' => 'محافظة الوادي', 'name' => 'حي الزيتونة', 'code' => 'SOU', 'center_lat' => 31.44, 'center_lng' => 34.38]);
+    BoqItem::factory()->create(['code' => 'RB-01', 'category' => 'rebuild', 'unit' => 'm2', 'unit_price' => 30000]);
+    $walls = BoqItem::factory()->create(['code' => 'MS-01', 'category' => 'masonry', 'unit' => 'm2', 'unit_price' => 2800]);
+    $window = BoqItem::factory()->create(['code' => 'DW-03', 'category' => 'openings', 'unit' => 'm2', 'unit_price' => 9000]);
+    $partner = Partner::factory()->create(['name' => 'مؤسسة البيت الآمن (وهمية)']);
+    $otherPartner = Partner::factory()->create(['name' => 'صندوق الأمل (وهمي)']);
 
-    return ['zone' => $zone, 'merchant' => $merchant->refresh(), 'merchantUser' => $merchantUser, 'admin' => $admin,
-        'dispatcher' => $dispatcher, 'driver' => $driver->refresh(), 'driverUser' => $driver->user];
+    $admin = userWithRole(Role::Admin);
+    $reviewer = userWithRole(Role::Reviewer);
+    $engineer = userWithRole(Role::Engineer, ['phone' => '0590000004']);
+    $engineerSouth = userWithRole(Role::Engineer);
+    $reviewerSouth = userWithRole(Role::Reviewer);
+    $partnerUser = userWithRole(Role::Partner, ['partner_id' => $partner->id]);
+    $otherPartnerUser = userWithRole(Role::Partner, ['partner_id' => $otherPartner->id]);
+    $north->users()->attach([$reviewer->id, $engineer->id]);
+    $south->users()->attach([$reviewerSouth->id, $engineerSouth->id]);
+
+    return compact('north', 'south', 'walls', 'window', 'partner', 'otherPartner', 'admin', 'reviewer', 'engineer', 'engineerSouth',
+        'reviewerSouth', 'partnerUser', 'otherPartnerUser');
 }
 
-/** Create an order (COD in agorot). */
-function makeOrder(array $w, int $cod = 5000, array $over = []): Order
+function building(Area $area, array $attrs = []): Building
+{
+    return Building::factory()->create($attrs + ['area_id' => $area->id, 'lat' => 31.5200000, 'lng' => 34.4400000]);
+}
+
+/** A valid batch item (partial damage, two BOQ lines) for a unit in $building. */
+function assessmentPayload(Building $building, array $over = [], array $unitOver = []): array
 {
     static $n = 0;
     $n++;
 
-    return app(CreateOrder::class)->handle($w['merchant'], $over + [
-        'customer_phone' => '05970000'.str_pad((string) ($n % 100), 2, '0', STR_PAD_LEFT),
-        'customer_name' => 'زبون '.$n,
-        'zone_id' => $w['zone']->id,
-        'address_description' => 'قرب مسجد النور، الطابق الثاني',
-        'cod_amount' => $cod,
-    ], $w['dispatcher'])['order'];
+    return array_replace_recursive([
+        'client_uuid' => (string) Str::uuid(),
+        'damage_level' => 'partial',
+        'habitable' => true,
+        'occupied' => true,
+        'damage_items' => ['walls' => 'severe', 'roof' => 'minor'],
+        'notes' => 'تشقق في الجدار الشمالي',
+        'gps' => ['lat' => $building->lat, 'lng' => $building->lng, 'accuracy' => 6],
+        'captured_at' => now()->subHour()->toIso8601String(),
+        'unit' => [
+            'client_uuid' => (string) Str::uuid(),
+            'building_id' => $building->id,
+            'floor' => 1,
+            'unit_number' => (string) $n,
+            'area_m2' => 100,
+            'rooms' => 4,
+            'owner_name' => 'مالك تجريبي '.$n,
+            'owner_national_id' => '00'.str_pad((string) (1000 + $n), 7, '0', STR_PAD_LEFT),
+            'owner_phone' => '0599000'.str_pad((string) ($n % 1000), 3, '0', STR_PAD_LEFT),
+            'household_size' => 6,
+            'vulnerabilities' => ['elderly'],
+        ],
+        'items' => [['code' => 'MS-01', 'quantity' => 10], ['code' => 'DW-03', 'quantity' => 2.5]],
+    ], ['unit' => $unitOver], $over);
 }
 
-/** Drive an order to a status through the real actions (assign → picked_up → on_the_way → delivered|failed). */
-function advance(array $w, Order $order, OrderStatus $to, array $data = []): Order
+function submitAssessment(User $engineer, Building $building, array $over = [], array $unitOver = []): Assessment
 {
-    $t = app(TransitionOrder::class);
-    if (in_array($order->status, [OrderStatus::New, OrderStatus::Failed], true)) {
-        $order = app(AssignOrder::class)->handle($order, $w['driver']->refresh(), $w['dispatcher']);
-    }
-    if ($to === OrderStatus::Assigned) {
-        return $order;
-    }
-    if ($order->status === OrderStatus::Assigned) {
-        $order = $t->handle($order, OrderStatus::PickedUp, $w['driverUser'])['order'];
-    }
-    if ($to === OrderStatus::PickedUp) {
-        return $order;
-    }
-    if ($order->status === OrderStatus::PickedUp) {
-        $order = $t->handle($order, OrderStatus::OnTheWay, $w['driverUser'])['order'];
-    }
-    if ($to === OrderStatus::OnTheWay) {
-        return $order;
-    }
-    $data += $to === OrderStatus::Delivered ? ['recipient_name' => 'المستلم'] : ['reason' => 'no_answer'];
-
-    return $t->handle($order, $to, $w['driverUser'], $data)['order'];
-}
-
-function feePayer(string $v): FeePayer
-{
-    return FeePayer::from($v);
+    return app(SubmitAssessment::class)->handle(assessmentPayload($building, $over, $unitOver), $engineer)['assessment'];
 }

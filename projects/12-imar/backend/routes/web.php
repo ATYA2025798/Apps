@@ -1,13 +1,15 @@
 <?php
 
+use App\Http\Controllers\Web\ExportController;
 use App\Http\Controllers\Web\MediaController;
-use App\Http\Controllers\Web\TrackingPageController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect('/admin'));
 
-// Public tracking page for the customer (no login; the 32-char token is the secret).
-Route::get('/t/{token}', [TrackingPageController::class, 'show'])->where('token', '[A-Za-z0-9]{32}')->middleware('throttle:60,1')->name('track');
-
-// Proof-of-delivery / failure photos for signed-in dashboard users (private disk).
-Route::get('/media/events/{event}', [MediaController::class, 'event'])->middleware('auth')->name('media.event');
+// Private files and exports for signed-in dashboard users (row-level checks in the controllers).
+Route::middleware('auth')->group(function () {
+    Route::get('/media/photos/{photo}', [MediaController::class, 'photo'])->name('media.photo');
+    Route::get('/media/appeals/{appeal}/{index}', [MediaController::class, 'appeal'])->whereNumber('index')->name('media.appeal');
+    Route::get('/exports/cases.csv', [ExportController::class, 'csv'])->name('reports.export');
+    Route::get('/cases/{case}/pdf', [ExportController::class, 'casePdf'])->name('cases.pdf');
+});

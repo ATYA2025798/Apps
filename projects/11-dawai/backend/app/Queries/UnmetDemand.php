@@ -3,7 +3,9 @@
 namespace App\Queries;
 
 use App\Models\SearchLog;
+use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /** Most-searched medicines that patients did NOT find (from search_logs), with the district they searched from. */
 class UnmetDemand
@@ -24,8 +26,8 @@ class UnmetDemand
         return 'CASE WHEN medicine_id IS NULL THEN query ELSE NULL END';
     }
 
-    private function groupQuery(): \Illuminate\Contracts\Database\Query\Expression
+    private function groupQuery(): Expression
     {
-        return \Illuminate\Support\Facades\DB::raw($this->queryExpr());
+        return DB::raw($this->queryExpr());
     }
 }

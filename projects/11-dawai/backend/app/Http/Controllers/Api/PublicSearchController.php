@@ -8,6 +8,7 @@ use App\Http\Resources\PublicPharmacyResource;
 use App\Models\Medicine;
 use App\Models\SearchLog;
 use App\Queries\PublicAvailability;
+use App\Support\Settings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -49,7 +50,7 @@ class PublicSearchController extends Controller
         ]);
         $lat = isset($data['lat']) ? (float) $data['lat'] : null;
         $lng = isset($data['lng']) ? (float) $data['lng'] : null;
-        $radius = $lat !== null ? (float) ($data['radius'] ?? config('dawai.default_radius_km')) : null;
+        $radius = $lat !== null ? (float) ($data['radius'] ?? Settings::defaultRadiusKm()) : null;
 
         $rows = $this->availability->forMedicine($medicine, $lat, $lng, $radius, $data['district'] ?? null);
 

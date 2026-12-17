@@ -45,7 +45,7 @@ class CreateOffer
             'batch_id' => $batch->id,
             'quantity' => $qty,
             'price_minor' => (int) $data['price_minor'],
-            'reason' => OfferReason::from($data['reason']),
+            'reason' => $data['reason'] instanceof OfferReason ? $data['reason'] : OfferReason::from($data['reason']),
             'expires_on' => $ends->toDateString(),
             'status' => OfferStatus::Open,
             'note' => $data['note'] ?? null,

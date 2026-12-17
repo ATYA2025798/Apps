@@ -56,7 +56,7 @@ return [
         /*
          * Description rendered on the home page of the API documentation (`/docs/api`).
          */
-        'description' => 'Dawai API v1 — دوائي. Auth: Bearer token from POST /api/v1/auth/login. Errors: {message, errors}. Sales, payments and customers are idempotent by client_uuid.',
+        'description' => 'Dawai API v1 — دوائي. Auth: Bearer token from POST /api/v1/auth/login (or /auth/register for patients). Errors: {message, errors}. Public search shows an availability indicator only. Dispenses and receipts are idempotent by client_uuid.',
     ],
 
     'ui' => [

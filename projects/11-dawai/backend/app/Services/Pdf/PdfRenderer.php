@@ -7,7 +7,7 @@ use Mpdf\Config\FontVariables;
 use Mpdf\Mpdf;
 
 /**
- * Arabic-capable PDF rendering with mPDF + Tajawal (OTL shaping on, RTL by default).
+ * Arabic-capable PDF rendering with mPDF + IBM Plex Sans Arabic (OTL shaping on, RTL by default).
  */
 class PdfRenderer
 {
@@ -35,14 +35,14 @@ class PdfRenderer
             'tempDir' => $tmp,
             'fontDir' => array_merge($defaultFontDirs, [public_path('fonts')]),
             'fontdata' => $defaultFontData + [
-                'tajawal' => [
-                    'R' => 'Tajawal-Regular.ttf',
-                    'B' => 'Tajawal-Bold.ttf',
+                'plexarabic' => [
+                    'R' => 'IBMPlexSansArabic-Regular.ttf',
+                    'B' => 'IBMPlexSansArabic-Bold.ttf',
                     'useOTL' => 0xFF,
                     'useKashida' => 75,
                 ],
             ],
-            'default_font' => 'tajawal',
+            'default_font' => 'plexarabic',
             'directionality' => 'rtl',
             'autoLangToFont' => false,
             'margin_top' => 14,

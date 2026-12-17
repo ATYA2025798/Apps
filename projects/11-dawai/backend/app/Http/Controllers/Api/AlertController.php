@@ -2,13 +2,11 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Actions\Patient\NotifyAvailability;
 use App\Exceptions\BusinessRuleException;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AlertResource;
 use App\Models\AvailabilityAlert;
-use App\Models\Medicine;
-use App\Models\Pharmacy;
+use App\Support\Settings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -41,7 +39,7 @@ class AlertController extends Controller
             throw new BusinessRuleException(__('dawai.errors.alert_target'), 'medicine_id');
         }
         if (isset($data['lat']) && empty($data['radius_km'])) {
-            $data['radius_km'] = (int) config('dawai.default_radius_km');
+            $data['radius_km'] = (int) Settings::defaultRadiusKm();
         }
 
         $alert = AvailabilityAlert::query()->firstOrCreate(

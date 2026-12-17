@@ -4,6 +4,7 @@ namespace App\Queries;
 
 use App\Actions\Patient\Stock;
 use App\Enums\Availability;
+use App\Models\Batch;
 use App\Models\Medicine;
 use App\Models\Pharmacy;
 use App\Models\SearchLog;
@@ -68,7 +69,7 @@ class PublicAvailability
         }
         $public = Pharmacy::query()->publiclyListed()->pluck('id');
 
-        return \App\Models\Batch::query()->whereIn('medicine_id', $ids)->whereIn('pharmacy_id', $public)->unexpired()
+        return Batch::query()->whereIn('medicine_id', $ids)->whereIn('pharmacy_id', $public)->unexpired()
             ->selectRaw('medicine_id, pharmacy_id, SUM(quantity - reserved_qty) as qty')
             ->groupBy('medicine_id', 'pharmacy_id')->havingRaw('SUM(quantity - reserved_qty) > 0')
             ->get()->groupBy('medicine_id')->map->count();

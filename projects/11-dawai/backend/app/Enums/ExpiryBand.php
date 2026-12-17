@@ -2,8 +2,8 @@
 
 namespace App\Enums;
 
-use Carbon\CarbonInterface;
 use App\Enums\Concerns\HasLabel;
+use Carbon\CarbonInterface;
 use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasLabel as HasLabelContract;
 

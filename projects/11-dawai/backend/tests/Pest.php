@@ -1,9 +1,12 @@
 <?php
 
+use App\Actions\Stock\ReceiveBatch;
 use App\Enums\Role;
-use App\Models\Customer;
-use App\Models\Product;
-use App\Models\Shop;
+use App\Models\ActiveIngredient;
+use App\Models\Batch;
+use App\Models\Medicine;
+use App\Models\Pharmacy;
+use App\Models\StockMovement;
 use App\Models\User;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -20,62 +23,98 @@ pest()->extend(TestCase::class)
     })
     ->in('Feature', 'Unit');
 
-function shop(array $attrs = []): Shop
+function pharmacy(array $attrs = []): Pharmacy
 {
-    $shop = Shop::factory()->create($attrs);
-    $shop->setOwnerPin('1234');
-
-    return $shop->refresh();
+    return Pharmacy::factory()->create($attrs);
 }
 
-function owner(?Shop $shop = null, array $attrs = []): User
+function userWithRole(Role $role, ?Pharmacy $pharmacy = null, array $attrs = []): User
 {
-    return User::factory()->create(['shop_id' => ($shop ?? shop())->id] + $attrs)->assignRole(Role::Owner->value);
+    return User::factory()->create(['pharmacy_id' => $pharmacy?->id] + $attrs)->assignRole($role->value);
 }
 
-function cashier(?Shop $shop = null, array $attrs = []): User
+function admin(): User
 {
-    return User::factory()->create(['shop_id' => ($shop ?? shop())->id] + $attrs)->assignRole(Role::Cashier->value);
+    return userWithRole(Role::Admin);
 }
 
-function product(Shop $shop, array $attrs = []): Product
+function owner(?Pharmacy $p = null): User
 {
-    return Product::factory()->create(['shop_id' => $shop->id] + $attrs);
+    return userWithRole(Role::PharmacyOwner, $p ?? pharmacy());
 }
 
-function customer(Shop $shop, array $attrs = []): Customer
+function pharmacist(?Pharmacy $p = null): User
 {
-    return Customer::factory()->create(['shop_id' => $shop->id] + $attrs);
+    return userWithRole(Role::Pharmacist, $p ?? pharmacy());
 }
 
-/** A sale payload as the app sends it. Items: [[Product, qty, ?unitPriceMinor], ...] */
-function salePayload(array $items, array $over = []): array
+function patient(): User
+{
+    return userWithRole(Role::Patient);
+}
+
+function ingredient(string $name = 'Paracetamol', ?string $ar = 'باراسيتامول'): ActiveIngredient
+{
+    return ActiveIngredient::query()->firstOrCreate(['name' => $name], ['name_ar' => $ar]);
+}
+
+function medicine(array $attrs = []): Medicine
+{
+    return Medicine::factory()->create($attrs + ['active_ingredient_id' => ingredient()->id]);
+}
+
+/** A batch received through the real action (so the movement ledger is consistent). */
+function receive(User $staff, Medicine $m, int $qty, string|int $expiry = 365, array $over = []): Batch
+{
+    $date = is_int($expiry) ? today()->addDays($expiry)->toDateString() : $expiry;
+
+    return app(ReceiveBatch::class)->handle($staff, $over + [
+        'medicine_id' => $m->id, 'batch_no' => 'B'.Str::upper(Str::random(5)), 'expiry_date' => $date,
+        'quantity' => $qty, 'purchase_price_minor' => 1000, 'sale_price_minor' => 1500,
+    ])['batch'];
+}
+
+/** A raw batch row that is already expired (cannot be received through the action). */
+function expiredBatch(Pharmacy $p, Medicine $m, int $qty, int $daysAgo = 3): Batch
+{
+    $b = Batch::factory()->create(['pharmacy_id' => $p->id, 'medicine_id' => $m->id, 'expiry_date' => today()->subDays($daysAgo)->toDateString(), 'quantity' => $qty]);
+    StockMovement::query()->create(['pharmacy_id' => $p->id, 'batch_id' => $b->id, 'type' => 'receive', 'quantity' => $qty]);
+
+    return $b;
+}
+
+/** A dispense payload as the app sends it. $items: [[Medicine, qty, ?batch_id], ...] */
+function dispensePayload(array $items, array $over = []): array
 {
     return $over + [
         'client_uuid' => (string) Str::uuid(),
-        'sold_at' => now()->subMinutes(2)->toIso8601String(),
+        'dispensed_at' => now()->subMinutes(2)->toIso8601String(),
         'created_offline' => false,
         'payment_method' => 'cash',
-        'items' => array_map(fn ($i) => [
-            'product_id' => $i[0]->id,
-            'qty' => (string) $i[1],
-            'unit_price_minor' => $i[2] ?? $i[0]->price_minor,
-        ], $items),
+        'items' => array_map(fn ($i) => array_filter([
+            'medicine_id' => $i[0]->id, 'quantity' => $i[1], 'batch_id' => $i[2] ?? null,
+        ], fn ($v) => $v !== null), $items),
     ];
 }
 
-/** Standard scenario: one shop, owner, cashier, 3 products (one by weight), one customer with a 100 ₪ limit. */
-function store(): array
+/** Standard scenario: two pharmacies (A visible, B hidden from public search), staff, medicines. */
+function network(): array
 {
-    $shop = shop();
+    $a = pharmacy(['name' => 'صيدلية أ', 'district' => 'حي الندى', 'lat' => 31.5210, 'lng' => 34.4450]);
+    $b = pharmacy(['name' => 'صيدلية ب', 'district' => 'حي السنابل', 'lat' => 31.5130, 'lng' => 34.4560]);
+    $c = pharmacy(['name' => 'صيدلية ج المخفية', 'district' => 'حي الندى', 'lat' => 31.5215, 'lng' => 34.4455, 'public_listing' => false]);
+    $para = ingredient();
 
     return [
-        'shop' => $shop,
-        'owner' => owner($shop),
-        'cashier' => cashier($shop),
-        'milk' => product($shop, ['name' => 'حليب', 'price_minor' => 650, 'cost_minor' => 500, 'stock_milli' => 20_000, 'low_stock_milli' => 5_000]),
-        'rice' => product($shop, ['name' => 'أرز', 'price_minor' => 800, 'cost_minor' => 650, 'stock_milli' => 50_000, 'unit' => 'kg', 'sold_by_weight' => true]),
-        'soap' => product($shop, ['name' => 'صابون', 'price_minor' => 400, 'cost_minor' => 300, 'stock_milli' => 3_000, 'low_stock_milli' => 5_000]),
-        'customer' => customer($shop, ['name' => 'زبون تجريبي', 'credit_limit_minor' => 10_000]),
+        'a' => $a, 'b' => $b, 'hidden' => $c,
+        'ownerA' => owner($a), 'pharmA' => pharmacist($a),
+        'ownerB' => owner($b), 'pharmB' => pharmacist($b),
+        'ownerC' => owner($c),
+        'admin' => admin(), 'patient' => patient(),
+        'panadolish' => medicine(['name_ar' => 'سيفاليكس', 'name_en' => 'Sifalex', 'active_ingredient_id' => $para->id, 'strength' => '500 mg', 'form' => 'tablet', 'barcode' => '2000000000017']),
+        'generic' => medicine(['name_ar' => 'باراتيك', 'name_en' => 'Paratek', 'active_ingredient_id' => $para->id, 'strength' => '500 mg', 'form' => 'tablet', 'barcode' => '2000000000024']),
+        'syrup' => medicine(['name_ar' => 'سيفاليكس شراب', 'name_en' => 'Sifalex syrup', 'active_ingredient_id' => $para->id, 'strength' => '500mg', 'form' => 'syrup', 'barcode' => '2000000000031']),
+        'other_strength' => medicine(['name_ar' => 'سيفاليكس فورت', 'name_en' => 'Sifalex forte', 'active_ingredient_id' => $para->id, 'strength' => '1 g', 'form' => 'tablet', 'barcode' => '2000000000048']),
+        'amox' => medicine(['name_ar' => 'أموكسال', 'name_en' => 'Amoxal', 'active_ingredient_id' => ingredient('Amoxicillin', 'أموكسيسيلين')->id, 'strength' => '500 mg', 'form' => 'capsule', 'barcode' => '2000000000055']),
     ];
 }

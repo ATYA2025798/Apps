@@ -29,3 +29,9 @@
 
 ## الهوية البصرية
 رمادي معدني `#334155` + سماوي كهربائي `#06B6D4`. إحساس: تقني ودقيق.
+
+## تحديث 2026-12-17
+- الحلول العالمية (RepairDesk، RepairShopr، RepairQ) ما زالت إنجليزية واشتراكها شهري بالدولار؛ مقارنة RepairDesk لعام 2026 تركّز على نقطة البيع والتكاملات لا على تجربة الزبون المحلي ([RepairDesk blog](https://blog.repairdesk.co/2026/06/12/repairdesk-vs-repairshopr-in-2026-whats-changed-and-what-hasnt/)).
+- الحلول العربية المتاحة محاسبية عامة: [دفترة](https://www.daftra.com/برنامج-إدارة-محلات-الجوالات)، [قيود](https://www.qoyod.com/fields/accounting-software-for-mobile-repair/)، Odoo — بلا فحص استلام ولا صفحة تتبع للزبون ولا رمز قفل مشفر.
+- طلب فعلي متكرر على منصة مستقل: "نظام إداري مصغر لمحل صيانة جوالات مع الربط بالطابعة والواتساب" ([مثال](https://mostaql.com/go/1284911)) — يؤكد زاويتنا (إيصال حراري + wa.me).
+- لا تغيير في النطاق؛ القرارات مسجلة في `projects/08-siyanati/docs/ANALYSIS.md`.

@@ -131,7 +131,9 @@ class MuwallediDemoSeeder extends Seeder
             }
             $p = mt_rand(1, 100);
             $profiles[$s->id] = [
-                'weekly_kwh' => match ($category) { SubscriberCategory::Commercial => mt_rand(40, 90), SubscriberCategory::TentPoint => mt_rand(4, 12), default => mt_rand(12, 35) },
+                'weekly_kwh' => match ($category) {
+                    SubscriberCategory::Commercial => mt_rand(40, 90), SubscriberCategory::TentPoint => mt_rand(4, 12), default => mt_rand(12, 35)
+                },
                 'payer' => $p <= 68 ? 'good' : ($p <= 90 ? 'partial' : 'debtor'),
             ];
         }

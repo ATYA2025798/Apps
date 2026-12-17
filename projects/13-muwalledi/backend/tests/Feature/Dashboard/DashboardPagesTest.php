@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Collection\CloseSession;
 use App\Actions\Ledger\RecordPayment;
 use App\Enums\BillingType;
 use App\Enums\PaymentMethod;
@@ -12,7 +13,6 @@ use App\Filament\Resources;
 use App\Filament\Widgets;
 use App\Models\Bill;
 use App\Models\BillingPeriod;
-use App\Models\Meter;
 use App\Models\Payment;
 use App\Models\ServiceOrder;
 use App\Models\Setting;
@@ -149,7 +149,7 @@ it('saves a tariff above the cap and shows the warning in the list', function ()
 });
 
 it('confirms a collector session and marks an anomaly reviewed', function () {
-    $session = app(\App\Actions\Collection\CloseSession::class)->handle($this->collector, now('Asia/Gaza')->toDateString(), 500);
+    $session = app(CloseSession::class)->handle($this->collector, now('Asia/Gaza')->toDateString(), 500);
     Livewire::test(Resources\CollectionSessions\Pages\ListCollectionSessions::class)
         ->assertSee('-5.00')
         ->callAction(TestAction::make('confirm')->table($session));

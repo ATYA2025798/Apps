@@ -1,8 +1,11 @@
 <?php
 
+use App\Actions\Ledger\RecordPayment;
+use App\Actions\Meters\ReplaceMeter;
 use App\Enums\BillingType;
 use App\Enums\BillStatus;
 use App\Enums\LedgerType;
+use App\Enums\PaymentMethod;
 use App\Enums\PeriodStatus;
 use App\Enums\PeriodType;
 use App\Enums\SubscriberCategory;
@@ -119,7 +122,7 @@ it('sums consumption across a meter replacement within the period', function () 
     $s = subscriber($this->line);
     reading($s, 1100, daysAgo(10));
     reading($s, 1130, daysAgo(5)); // +30 on the old meter
-    app(\App\Actions\Meters\ReplaceMeter::class)->handle($s->fresh(), admin(), 'NEW', 0); // no final reading passed
+    app(ReplaceMeter::class)->handle($s->fresh(), admin(), 'NEW', 0); // no final reading passed
     reading($s, 20, daysAgo(2)); // +20 on the new meter
 
     issue($this->period);
@@ -134,7 +137,7 @@ it('lets only staff issue a period', function () {
 it('settles a new bill from existing credit', function () {
     tariff(BillingType::Flat, 3000);
     $s = subscriber($this->line, ['billing_type' => BillingType::Flat]);
-    app(\App\Actions\Ledger\RecordPayment::class)->handle($s, 5000, \App\Enums\PaymentMethod::Cash, accountant(), paidAt: daysAgo(10));
+    app(RecordPayment::class)->handle($s, 5000, PaymentMethod::Cash, accountant(), paidAt: daysAgo(10));
 
     issue($this->period);
 

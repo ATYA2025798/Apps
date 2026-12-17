@@ -22,6 +22,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Carbon;
 
 /** Weekly / monthly billing periods. «Issue» creates the bills; it can be re-run for late readings until the period is closed. */
 class BillingPeriodResource extends Resource
@@ -53,7 +54,7 @@ class BillingPeriodResource extends Resource
                     if ($state) {
                         $t = $get('type');
                         $t = $t instanceof PeriodType ? $t : PeriodType::tryFrom((string) $t);
-                        $start = \Illuminate\Support\Carbon::parse($state);
+                        $start = Carbon::parse($state);
                         $set('ends_on', ($t === PeriodType::Monthly ? $start->copy()->addMonth()->subDay() : $start->copy()->addDays(6))->toDateString());
                     }
                 }),

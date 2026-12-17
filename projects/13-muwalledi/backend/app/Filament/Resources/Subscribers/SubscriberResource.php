@@ -26,6 +26,7 @@ use App\Filament\Resources\Subscribers\RelationManagers\LedgerEntriesRelationMan
 use App\Filament\Resources\Subscribers\RelationManagers\ReadingsRelationManager;
 use App\Filament\Support\Fmt;
 use App\Messaging\MessagingChannel;
+use App\Models\Payment;
 use App\Models\Setting;
 use App\Models\Subscriber;
 use App\Models\User;
@@ -188,7 +189,7 @@ class SubscriberResource extends Resource
     public static function paymentAction(): Action
     {
         return Action::make('payment')->label(__('admin.actions.record_payment'))->icon(Heroicon::OutlinedBanknotes)->color('success')
-            ->visible(fn () => auth()->user()->can('create', \App\Models\Payment::class))
+            ->visible(fn () => auth()->user()->can('create', Payment::class))
             ->schema([
                 Radio::make('currency')->label(__('admin.fields.currency'))->options(fn () => collect(Currency::cases())->mapWithKeys(fn ($c) => [$c->value => $c->symbol().' '.$c->label()]))
                     ->default(fn () => Setting::currency()->value)->inline()->live(),

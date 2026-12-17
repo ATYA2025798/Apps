@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Models\Setting;
+use App\Models\Subscriber;
 use App\Queries\ProfitReport;
 use App\Support\LocalTime;
 use BackedEnum;
@@ -77,7 +78,7 @@ class Reports extends Page
             'from' => $from, 'to' => $to,
             'profit' => $r->run($from, $to),
             'byLine' => $r->consumptionByLine($from, $to),
-            'debtors' => \App\Models\Subscriber::query()->select('subscribers.*')->withBalance()->with('line')
+            'debtors' => Subscriber::query()->select('subscribers.*')->withBalance()->with('line')
                 ->orderByDesc('balance_minor')->limit(10)->get()->filter(fn ($s) => $s->balance_minor > 0),
             'cap' => Setting::int('official_cap_per_kwh'),
             'pdf' => route('docs.profit', ['from' => $from, 'to' => $to]),

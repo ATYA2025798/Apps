@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\PeriodStatus;
 use App\Enums\PeriodType;
 use App\Models\Concerns\Auditable;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -46,12 +47,12 @@ class BillingPeriod extends Model
     }
 
     /** UTC instant bounds of the period in Gaza local time (start of first day — end of last day). */
-    public function startsAtUtc(): \Carbon\CarbonImmutable
+    public function startsAtUtc(): CarbonImmutable
     {
         return $this->starts_on->toImmutable()->shiftTimezone(config('muwalledi.display_timezone'))->startOfDay()->utc();
     }
 
-    public function endsAtUtc(): \Carbon\CarbonImmutable
+    public function endsAtUtc(): CarbonImmutable
     {
         return $this->ends_on->toImmutable()->shiftTimezone(config('muwalledi.display_timezone'))->endOfDay()->utc();
     }

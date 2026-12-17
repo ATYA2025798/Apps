@@ -27,6 +27,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -113,7 +114,7 @@ class CollectorController extends Controller
         $path = $request->file('photo')->storeAs('meter-photos/'.$reading->read_at->format('Y/m'), $uuid.'.'.$request->file('photo')->extension(), 'public');
         $reading->update(['photo_path' => $path]);
         if ($old && $old !== $path) {
-            \Illuminate\Support\Facades\Storage::disk('public')->delete($old);
+            Storage::disk('public')->delete($old);
         }
 
         return new ReadingResource($reading);

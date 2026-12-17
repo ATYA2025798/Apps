@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Ledger\PostEntry;
 use App\Actions\Ledger\RecordPayment;
 use App\Actions\Service\CompleteServiceOrder;
 use App\Actions\Service\CreateServiceOrder;
@@ -36,8 +37,8 @@ it('suggests disconnecting a subscriber whose debit balance exceeds the threshol
     foreach ([2, 1] as $i) {
         // two recent bills (not overdue yet) of 30 ₪ each
     }
-    app(\App\Actions\Ledger\PostEntry::class)->handle($big, LedgerType::Adjustment, 12000, null, 'رصيد سابق');
-    app(\App\Actions\Ledger\PostEntry::class)->handle($small, LedgerType::Adjustment, 5000, null, 'رصيد سابق');
+    app(PostEntry::class)->handle($big, LedgerType::Adjustment, 12000, null, 'رصيد سابق');
+    app(PostEntry::class)->handle($small, LedgerType::Adjustment, 5000, null, 'رصيد سابق');
 
     expect(suggested())->toBe([$big->account_no]);
 });
@@ -57,7 +58,7 @@ it('suggests disconnecting a subscriber with a bill overdue more than N days', f
 
 it('does not suggest twice once an order is pending, and the admin approves', function () {
     $s = subscriber($this->line, ['billing_type' => BillingType::Flat]);
-    app(\App\Actions\Ledger\PostEntry::class)->handle($s, LedgerType::Adjustment, 20000, null, 'دين');
+    app(PostEntry::class)->handle($s, LedgerType::Adjustment, 20000, null, 'دين');
     $order = app(CreateServiceOrder::class)->handle($s, ServiceOrderType::Disconnect, $this->admin, 'دين');
 
     expect($order->assigned_to)->toBe($this->collector->id)->and(suggested())->toBe([])
@@ -66,7 +67,7 @@ it('does not suggest twice once an order is pending, and the admin approves', fu
 
 it('disconnects when done, reconnects only after payment and charges the reconnect fee', function () {
     $s = subscriber($this->line, ['billing_type' => BillingType::Flat]);
-    app(\App\Actions\Ledger\PostEntry::class)->handle($s, LedgerType::Adjustment, 20000, null, 'دين');
+    app(PostEntry::class)->handle($s, LedgerType::Adjustment, 20000, null, 'دين');
     $order = app(CreateServiceOrder::class)->handle($s, ServiceOrderType::Disconnect, $this->admin);
     app(CompleteServiceOrder::class)->handle($order, $this->collector);
     expect($s->fresh()->status)->toBe(SubscriberStatus::Disconnected);

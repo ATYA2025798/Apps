@@ -56,11 +56,11 @@ return [
         /*
          * Description rendered on the home page of the API documentation (`/docs/api`).
          */
-        'description' => 'Dukkani API v1 — دكاني. Auth: Bearer token from POST /api/v1/auth/login. Errors: {message, errors}. Sales, payments and customers are idempotent by client_uuid.',
+        'description' => 'Muwalledi API v1 — مولّدي. Auth: Bearer token from POST /api/v1/auth/login (collectors and subscribers). Errors: {message, errors}. Readings, payments and day close are idempotent by client_uuid; batch endpoints return per-item results.',
     ],
 
     'ui' => [
-        'title' => 'Dukkani API',
+        'title' => 'Muwalledi API',
     ],
 
     /*

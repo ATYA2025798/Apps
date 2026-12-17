@@ -7,7 +7,6 @@ use App\Enums\ExpenseCategory;
 use App\Enums\PaymentMethod;
 use App\Enums\SourceType;
 use App\Exceptions\BusinessRuleException;
-use App\Models\Bill;
 use App\Models\Expense;
 use App\Models\FuelLog;
 use App\Models\PowerSource;

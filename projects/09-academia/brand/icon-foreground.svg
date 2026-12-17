@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="432" height="432"><g transform="translate(25.6 25.6) scale(0.6)"><g stroke-linejoin="round" stroke-linecap="round">
+  <!-- open book: two geometric pages meeting at a spine -->
+  <path d="M61 80 L16 68 V104 L61 116 Z" fill="#3730A3"/>
+  <path d="M67 80 L112 68 V104 L67 116 Z" fill="#3730A3"/>
+  <path d="M26 80 L51 87 M26 92 L51 99" stroke="#F5F5FF" stroke-width="4" fill="none"/>
+  <path d="M102 80 L77 87 M102 92 L77 99" stroke="#F5F5FF" stroke-width="4" fill="none"/>
+  <!-- graduation cap: base band + square board seen in perspective (rhombus) -->
+  <path d="M38 44 V60 C50 69 78 69 90 60 V44 Z" fill="#3730A3"/>
+  <path d="M64 12 L116 34 L64 56 L12 34 Z" fill="#3730A3" stroke="#F5F5FF" stroke-width="4"/>
+  <!-- amber tassel: achievement -->
+  <path d="M64 34 L104 40 V62" stroke="#F59E0B" stroke-width="5" fill="none"/>
+  <circle cx="104" cy="66" r="7" fill="#F59E0B"/>
+  <circle cx="64" cy="34" r="5" fill="#F59E0B"/>
+</g></g></svg>

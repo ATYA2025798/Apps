@@ -89,4 +89,29 @@ void main() {
     expect(find.text('Outside section hours'), findsOneWidget);
     expect(find.byKey(const Key('scanBad')), findsOneWidget);
   });
+
+  testWidgets('the verdict card words the end date by tense: ends on (future) vs ended on (past)', (tester) async {
+    Future<void> pump(ScanOutcome o, {String locale = 'ar'}) => tester.pumpWidget(
+      MaterialApp(
+        locale: Locale(locale),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Scaffold(body: ScanResultCard(outcome: o)),
+      ),
+    );
+    // Frozen today (2026-12-19) but the subscription runs until 2026-12-30 → future.
+    await pump(ScanOutcome(decision: const AccessDecision.denied(DenyReason.frozen, endDate: '2026-12-30'), at: saturday10));
+    await tester.pump();
+    expect(find.textContaining('ينتهي في'), findsOneWidget);
+    expect(find.textContaining('انتهى في'), findsNothing);
+
+    await pump(ScanOutcome(decision: const AccessDecision.denied(DenyReason.expired, endDate: '2026-12-10'), at: saturday10));
+    await tester.pump();
+    expect(find.textContaining('انتهى في'), findsOneWidget);
+    expect(find.textContaining('ينتهي في'), findsNothing);
+
+    await pump(ScanOutcome(decision: const AccessDecision.denied(DenyReason.outsideHours, endDate: '2026-12-19'), at: saturday10), locale: 'en');
+    await tester.pump();
+    expect(find.textContaining('Ends on'), findsOneWidget); // last day is still today
+  });
 }

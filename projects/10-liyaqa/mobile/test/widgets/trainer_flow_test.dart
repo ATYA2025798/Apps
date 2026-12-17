@@ -1,4 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liyaqa/core/l10n/app_localizations.dart';
+import 'package:liyaqa/core/theme/app_theme.dart';
+import 'package:liyaqa/features/trainer/presentation/plan_editor_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -116,5 +120,47 @@ void main() {
     await settle(tester);
     final marks = verify(() => repo.markAttendance(9, captureAny())).captured.single as Map<int, bool>;
     expect(marks, {1: true, 2: false});
+  });
+
+  testWidgets('plan editor: the reps field shows rep ranges in full on a narrow phone', (tester) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          locale: const Locale('ar'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: const PlanEditorScreen(
+            memberId: 1,
+            initial: {
+              'title': 'برنامج',
+              'days': [
+                {
+                  'name': 'اليوم 1',
+                  'exercises': [
+                    {'name': 'ضغط صدر بالبار المستوي', 'sets': 4, 'reps': '12-15'},
+                  ],
+                },
+              ],
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final field = find.descendant(of: find.byKey(const Key('reps-0-0')), matching: find.byType(EditableText));
+    final editable = tester.widget<EditableText>(field);
+    expect(editable.controller.text, '12-15');
+    final painter = TextPainter(
+      text: TextSpan(text: '12-15', style: editable.style),
+      textDirection: TextDirection.ltr,
+      textScaler: editable.textScaler ?? TextScaler.noScaling,
+    )..layout();
+    // The visible text box must be wider than the value, i.e. nothing is cut off or scrolled away.
+    expect(tester.getSize(field).width, greaterThan(painter.width));
+    painter.dispose();
   });
 }

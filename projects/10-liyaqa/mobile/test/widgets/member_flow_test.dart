@@ -5,14 +5,14 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../support/test_app.dart';
 
-Map<String, dynamic> membership({String status = 'active', int daysLeft = 12}) => {
+Map<String, dynamic> membership({String status = 'active', int daysLeft = 12, String end = '2099-12-30'}) => {
   'card': {'id': 1, 'membership_no': '01001', 'name': 'يوسف النجار', 'qr_token': 'LYQ-TOKEN-1', 'photo_url': null},
   'subscription': {
     'id': 10,
     'plan': {'id': 1, 'name': 'شهري + 8 حصص'},
     'status': status,
     'start_date': '2026-12-01',
-    'end_date': '2026-12-30',
+    'end_date': end,
     'days_left': daysLeft,
     'frozen_days_used': 2,
     'max_freeze_days': 7,
@@ -55,6 +55,19 @@ void main() {
     expect(find.textContaining('5 من 8'), findsOneWidget);
     expect(find.textContaining('20.00 ILS'), findsOneWidget);
     expect(find.text('ساري'), findsOneWidget);
+  });
+
+  testWidgets('my card words the end date by tense: valid until (future) vs ended on (past)', (tester) async {
+    await pumpLiyaqa(tester, auth: MockAuthRepository(), restoredUser: memberUser, memberRepo: repo);
+    expect(find.textContaining('ساري حتى'), findsOneWidget);
+    expect(find.textContaining('انتهى في'), findsNothing);
+  });
+
+  testWidgets('an expired card says ended on, never valid until', (tester) async {
+    when(() => repo.membership()).thenAnswer((_) async => (membership(status: 'expired', end: '2020-01-31'), false));
+    await pumpLiyaqa(tester, auth: MockAuthRepository(), restoredUser: memberUser, memberRepo: repo);
+    expect(find.textContaining('انتهى في'), findsOneWidget);
+    expect(find.textContaining('ساري حتى'), findsNothing);
   });
 
   testWidgets('shows the cached card with an offline note', (tester) async {

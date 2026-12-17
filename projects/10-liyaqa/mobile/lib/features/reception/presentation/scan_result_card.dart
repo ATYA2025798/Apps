@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/labels.dart';
+import '../data/access_rules.dart';
 import '../data/reception_repository.dart';
 
 /// Full-width green / red verdict with the member photo: "مرحباً — متبقٍ 12 يوماً" or the reason.
@@ -24,7 +25,7 @@ class ScanResultCard extends StatelessWidget {
     final sub = [
       if (m != null) t.membershipNo(m.membershipNo),
       if (outcome.repeat) t.alreadyIn,
-      if (!ok && d.endDate != null) t.endedOn(ltr(d.endDate!)),
+      if (!ok && d.endDate != null) endDateLabel(t, d.endDate!, outcome.at ?? DateTime.now()),
     ].join(' · ');
 
     return Semantics(
@@ -92,3 +93,7 @@ class _Avatar extends StatelessWidget {
     );
   }
 }
+
+/// «انتهى في» only for a date already past; «ينتهي في» for today or later (e.g. a frozen subscription that is still running).
+String endDateLabel(AppLocalizations t, String endDate, DateTime today) =>
+    endDate.compareTo(ymd(today)) < 0 ? t.endedOn(ltr(endDate)) : t.endsOn(ltr(endDate));

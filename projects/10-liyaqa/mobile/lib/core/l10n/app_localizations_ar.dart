@@ -37,7 +37,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get logout => 'تسجيل الخروج';
 
   @override
-  String get logoutConfirm => 'توجد عمليات دخول لم تُرفع بعد وستبقى على الجهاز. هل تريد الخروج؟';
+  String get logoutConfirm =>
+      'توجد عمليات دخول لم تُرفع بعد وستبقى على الجهاز. هل تريد الخروج؟';
 
   @override
   String get profile => 'حسابي';
@@ -94,10 +95,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorForbidden => 'ليست لديك صلاحية لهذا الإجراء';
 
   @override
-  String get unsupportedRole => 'هذا الحساب لا يستخدم التطبيق — استخدم لوحة التحكم على الويب';
+  String get unsupportedRole =>
+      'هذا الحساب لا يستخدم التطبيق — استخدم لوحة التحكم على الويب';
 
   @override
-  String get offlineBanner => 'غير متصل — المسح يعمل، والدخول يُحفظ على الجهاز ويُرفع تلقائياً';
+  String get offlineBanner =>
+      'غير متصل — المسح يعمل، والدخول يُحفظ على الجهاز ويُرفع تلقائياً';
 
   @override
   String get offlineCached => 'غير متصل — تعرض آخر نسخة محفوظة';
@@ -221,7 +224,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cancelBooking => 'إلغاء الحجز';
 
   @override
-  String get cancelBookingHint => 'الإلغاء قبل الحصة بساعتين على الأقل يعيد رصيد الحصة.';
+  String get cancelBookingHint =>
+      'الإلغاء قبل الحصة بساعتين على الأقل يعيد رصيد الحصة.';
 
   @override
   String get bookingDone => 'تم الحجز';
@@ -316,7 +320,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chooseSection => 'اختر قسم هذا الباب';
 
   @override
-  String get chooseSectionHint => 'يُقارن قسم العضو وأوقات القسم بهذا الاختيار. حمّل البيانات مرة واحدة على الأقل.';
+  String get chooseSectionHint =>
+      'يُقارن قسم العضو وأوقات القسم بهذا الاختيار. حمّل البيانات مرة واحدة على الأقل.';
 
   @override
   String get noSections => 'لا توجد أقسام محفوظة على الجهاز — اضغط مزامنة';
@@ -379,10 +384,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String endsOn(String date) {
+    return 'ينتهي في $date';
+  }
+
+  @override
   String get torch => 'الإضاءة';
 
   @override
-  String get cameraError => 'تعذر تشغيل الكاميرا. امنح الإذن أو استخدم البحث اليدوي.';
+  String get cameraError =>
+      'تعذر تشغيل الكاميرا. امنح الإذن أو استخدم البحث اليدوي.';
 
   @override
   String get searchHint => 'الاسم أو الجوال أو رقم العضوية';

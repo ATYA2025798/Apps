@@ -111,7 +111,13 @@ class _CardBody extends StatelessWidget {
                           key: const Key('daysLeft'),
                           style: Theme.of(context).textTheme.displaySmall?.copyWith(color: AppTokens.primary, fontWeight: FontWeight.w800),
                         ),
-                      Text(t.validUntil(ltr(sub['end_date'] as String))),
+                      // A past end date reads «انتهى في», never «ساري حتى».
+                      Text(
+                        (sub['end_date'] as String).compareTo(ymd(DateTime.now())) < 0
+                            ? t.endedOn(ltr(sub['end_date'] as String))
+                            : t.validUntil(ltr(sub['end_date'] as String)),
+                        key: const Key('subEnd'),
+                      ),
                       if (status == 'frozen') Text(t.frozenUntil, style: const TextStyle(color: AppTokens.info)),
                       const Divider(height: 24),
                       _Line(

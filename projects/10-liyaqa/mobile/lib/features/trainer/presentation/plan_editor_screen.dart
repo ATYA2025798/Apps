@@ -158,38 +158,52 @@ class _PlanEditorScreenState extends ConsumerState<PlanEditorScreen> {
                           ),
                         ],
                       ),
+                      // Exercise on its own row, then sets and reps side by side at half width each, so ranges
+                      // like «8-10» or «12-15» are never clipped on a narrow phone.
                       for (final (j, e) in d.exercises.indexed)
                         Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Row(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: Column(
                             children: [
-                              Expanded(
-                                flex: 3,
-                                child: TextFormField(
-                                  controller: e.name,
-                                  decoration: InputDecoration(labelText: t.exercise),
-                                  validator: req,
-                                ),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: TextFormField(
+                                      key: Key('exercise-$i-$j'),
+                                      controller: e.name,
+                                      decoration: InputDecoration(labelText: t.exercise),
+                                      validator: req,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip: t.remove,
+                                    onPressed: d.exercises.length == 1 ? null : () => setState(() => d.exercises.removeAt(j).dispose()),
+                                    icon: const Icon(Icons.close_rounded),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: TextFormField(
-                                  controller: e.sets,
-                                  keyboardType: TextInputType.number,
-                                  decoration: InputDecoration(labelText: t.sets),
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: TextFormField(
-                                  controller: e.reps,
-                                  decoration: InputDecoration(labelText: t.reps),
-                                ),
-                              ),
-                              IconButton(
-                                tooltip: t.remove,
-                                onPressed: d.exercises.length == 1 ? null : () => setState(() => d.exercises.removeAt(j).dispose()),
-                                icon: const Icon(Icons.close_rounded),
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: TextFormField(
+                                      key: Key('sets-$i-$j'),
+                                      controller: e.sets,
+                                      keyboardType: TextInputType.number,
+                                      textAlign: TextAlign.center,
+                                      decoration: InputDecoration(labelText: t.sets),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: TextFormField(
+                                      key: Key('reps-$i-$j'),
+                                      controller: e.reps,
+                                      textAlign: TextAlign.center,
+                                      decoration: InputDecoration(labelText: t.reps, hintText: '8-12'),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),

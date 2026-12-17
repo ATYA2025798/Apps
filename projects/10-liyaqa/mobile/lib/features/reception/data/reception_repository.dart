@@ -9,7 +9,7 @@ import 'access_rules.dart';
 
 /// Result of one scan, decided on the device (works with no internet).
 class ScanOutcome {
-  const ScanOutcome({required this.decision, this.member, this.repeat = false, this.clientUuid});
+  const ScanOutcome({required this.decision, this.member, this.repeat = false, this.clientUuid, this.at});
 
   final AccessDecision decision;
   final Member? member;
@@ -17,6 +17,9 @@ class ScanOutcome {
   /// Allowed, but the member already entered today (logged, not counted again).
   final bool repeat;
   final String? clientUuid;
+
+  /// When the scan was decided (local time); the end date is worded relative to this day.
+  final DateTime? at;
 }
 
 class NoSectionChosen implements Exception {}
@@ -85,7 +88,7 @@ class ReceptionRepository {
             localReason: Value(decision.reason?.api),
           ),
         );
-    return ScanOutcome(decision: decision, member: m, repeat: repeat, clientUuid: uuid);
+    return ScanOutcome(decision: decision, member: m, repeat: repeat, clientUuid: uuid, at: now);
   }
 
   static MembersCompanion memberFromJson(Map<String, dynamic> j) => MembersCompanion.insert(

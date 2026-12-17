@@ -37,7 +37,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Log out';
 
   @override
-  String get logoutConfirm => 'Some check-ins are not uploaded yet and will stay on this device. Log out anyway?';
+  String get logoutConfirm =>
+      'Some check-ins are not uploaded yet and will stay on this device. Log out anyway?';
 
   @override
   String get profile => 'Account';
@@ -94,10 +95,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorForbidden => 'You don\'t have permission for this';
 
   @override
-  String get unsupportedRole => 'This account doesn\'t use the app — use the web dashboard';
+  String get unsupportedRole =>
+      'This account doesn\'t use the app — use the web dashboard';
 
   @override
-  String get offlineBanner => 'Offline — scanning works; check-ins are saved and uploaded automatically';
+  String get offlineBanner =>
+      'Offline — scanning works; check-ins are saved and uploaded automatically';
 
   @override
   String get offlineCached => 'Offline — showing the last saved copy';
@@ -221,7 +224,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancelBooking => 'Cancel booking';
 
   @override
-  String get cancelBookingHint => 'Cancelling at least 2 hours before returns the class credit.';
+  String get cancelBookingHint =>
+      'Cancelling at least 2 hours before returns the class credit.';
 
   @override
   String get bookingDone => 'Booked';
@@ -271,7 +275,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get noMeasurements => 'No measurements yet — your trainer records them';
+  String get noMeasurements =>
+      'No measurements yet — your trainer records them';
 
   @override
   String get workoutPlan => 'My plan';
@@ -316,7 +321,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseSection => 'Choose this door\'s section';
 
   @override
-  String get chooseSectionHint => 'Members\' section and opening hours are checked against this. Sync at least once first.';
+  String get chooseSectionHint =>
+      'Members\' section and opening hours are checked against this. Sync at least once first.';
 
   @override
   String get noSections => 'No sections on this device — tap sync';
@@ -379,10 +385,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String endsOn(String date) {
+    return 'Ends on $date';
+  }
+
+  @override
   String get torch => 'Torch';
 
   @override
-  String get cameraError => 'Camera unavailable. Allow access or use manual search.';
+  String get cameraError =>
+      'Camera unavailable. Allow access or use manual search.';
 
   @override
   String get searchHint => 'Name, phone or membership no.';

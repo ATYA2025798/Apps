@@ -111,6 +111,7 @@
   "reasonWrongSection": "Not this member's section",
   "reasonOutsideHours": "Outside section hours",
   "endedOn": "Ended on {date}",
+  "endsOn": "Ends on {date}",
   "torch": "Torch",
   "cameraError": "Camera unavailable. Allow access or use manual search.",
   "searchHint": "Name, phone or membership no.",

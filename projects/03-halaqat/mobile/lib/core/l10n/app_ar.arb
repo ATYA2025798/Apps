@@ -1,0 +1,298 @@
+{
+  "@@locale": "ar",
+  "appName": "حلقات",
+  "tagline": "حفظٌ يُرى… ومراجعةٌ لا تُنسى",
+  "login": "تسجيل الدخول",
+  "phone": "رقم الجوال",
+  "phoneHint": "05XXXXXXXX",
+  "password": "كلمة المرور",
+  "requiredField": "هذا الحقل مطلوب",
+  "invalidPhone": "رقم جوال غير صالح",
+  "logout": "تسجيل الخروج",
+  "logoutConfirm": "يوجد حضور أو تسميع لم يُرفع بعد وسيبقى على الجهاز. هل تريد الخروج؟",
+  "profile": "حسابي",
+  "settings": "الإعدادات",
+  "language": "اللغة",
+  "arabic": "العربية",
+  "english": "English",
+  "theme": "المظهر",
+  "themeSystem": "حسب النظام",
+  "themeLight": "فاتح",
+  "themeDark": "داكن",
+  "retry": "إعادة المحاولة",
+  "cancel": "إلغاء",
+  "confirm": "تأكيد",
+  "save": "حفظ",
+  "errorGeneric": "حدث خطأ غير متوقع",
+  "errorNetwork": "تعذر الاتصال بالخادم. تحقق من الإنترنت.",
+  "errorUnauthorized": "انتهت الجلسة، سجّل الدخول من جديد",
+  "errorForbidden": "هذا الحساب يستخدم لوحة التحكم على الويب، أو ليست لديك صلاحية",
+  "offlineBanner": "غير متصل — الحضور والتسميع يُحفظان على الجهاز ويُرفعان تلقائياً",
+  "staleData": "نسخة محفوظة على الجهاز — قد لا تكون الأحدث",
+  "pendingSync": "{count} بانتظار الرفع",
+  "@pendingSync": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncNow": "مزامنة الآن",
+  "lastSync": "آخر مزامنة: {time}",
+  "@lastSync": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "neverSynced": "لم تتم المزامنة بعد",
+  "about": "حول التطبيق",
+  "attribution": "بيانات السور والصفحات: Tanzil Quran Metadata (tanzil.net) برخصة CC BY 3.0. الخطوط: Amiri و IBM Plex Sans Arabic (OFL).",
+  "myCircle": "حلقتي",
+  "queue": "المزامنة",
+  "noCircle": "لا توجد حلقة مسندة إليك. راجع مدير المركز.",
+  "present": "حاضر",
+  "absent": "غائب",
+  "late": "متأخر",
+  "excused": "معذور",
+  "unmarkedN": "لم يُسجَّل {count}",
+  "@unmarkedN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markRestPresent": "تسجيل الباقين حاضرين",
+  "memorizedN": "{count} صفحة محفوظة",
+  "@memorizedN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastRecitation": "آخر تسميع",
+  "dueN": "{count} مستحقة",
+  "@dueN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weakN": "{count} ضعيفة",
+  "@weakN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifyParentWhatsapp": "إبلاغ ولي الأمر عبر واتساب",
+  "statusPending": "بانتظار الرفع",
+  "statusRejected": "رفضه الخادم",
+  "student": "الطالب",
+  "tabMap": "الخريطة",
+  "tabWird": "ورد اليوم",
+  "tabHistory": "السجل",
+  "tabAttendance": "الحضور",
+  "recordRecitation": "تسميع",
+  "recitationFor": "تسميع: {name}",
+  "@recitationFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statusMemorized": "محفوظ",
+  "statusReviewDue": "مستحق المراجعة",
+  "statusWeak": "ضعيف",
+  "statusNone": "لم يُحفظ",
+  "mapOverviewLabel": "خريطة المصحف: {count} صفحة من 604 محفوظة",
+  "@mapOverviewLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "juzN": "الجزء {juz}",
+  "@juzN": {
+    "placeholders": {
+      "juz": {
+        "type": "int"
+      }
+    }
+  },
+  "pageN": "صفحة {page}",
+  "@pageN": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "pagesRange": "الصفحات {from}–{to}",
+  "@pagesRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "pageStatusLabel": "صفحة {page}: {status}",
+  "@pageStatusLabel": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "wirdEmpty": "لا توجد صفحات مستحقة للمراجعة اليوم ✓",
+  "wirdSummary": "{count} صفحات لليوم (المستحق كله {total})",
+  "@wirdSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "wirdHint": "الأقدم استحقاقاً أولاً، والصفحات الضعيفة تتقدم عند التساوي.",
+  "historyEmpty": "لا يوجد تسميع مسجّل بعد",
+  "attendanceEmpty": "لا يوجد حضور مسجّل بعد",
+  "localRecitation": "تسميع محفوظ على الجهاز",
+  "mistakesN": "{count} أخطاء",
+  "@mistakesN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gradeOf": "التقدير {grade} من 5",
+  "@gradeOf": {
+    "placeholders": {
+      "grade": {
+        "type": "int"
+      }
+    }
+  },
+  "typeNew": "حفظ جديد",
+  "typeNear": "مراجعة قريبة",
+  "typeFar": "مراجعة بعيدة",
+  "from": "من",
+  "to": "إلى",
+  "wholeSurah": "السورة كاملة",
+  "invalidRange": "المدى غير صحيح: البداية يجب أن تسبق النهاية",
+  "coversPage": "يشمل الصفحة {page}",
+  "@coversPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "coversPages": "يشمل الصفحات {from}–{to} ({count} صفحة)",
+  "@coversPages": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "grade": "التقدير",
+  "gradeRequired": "اختر التقدير",
+  "gradeHint": "{grade, select, 5{ممتاز — مراجعة بعد 14 يوماً} 4{جيد جداً — مراجعة بعد 7 أيام} 3{جيد — مراجعة بعد 3 أيام} other{ضعيف — مراجعة غداً وتُعلَّم الصفحات ضعيفة}}",
+  "@gradeHint": {
+    "placeholders": {
+      "grade": {
+        "type": "String"
+      }
+    }
+  },
+  "mistakes": "عدد الأخطاء",
+  "decrease": "إنقاص",
+  "increase": "زيادة",
+  "note": "ملاحظة (اختياري)",
+  "recitationSaved": "تم حفظ التسميع وسيُرفع تلقائياً",
+  "ayahOf": "من {count}",
+  "@ayahOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchSurah": "ابحث باسم السورة أو رقمها",
+  "surahMeta": "{ayahs} آية · تبدأ ص {page}",
+  "@surahMeta": {
+    "placeholders": {
+      "ayahs": {
+        "type": "int"
+      },
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "queueEmpty": "كل شيء مرفوع ✓",
+  "queueAttendance": "حضور ({status}) — {date}",
+  "@queueAttendance": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "queueRecitation": "تسميع — {date}",
+  "@queueRecitation": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "attempts": "محاولات: {count}",
+  "@attempts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "discard": "حذف من الجهاز",
+  "myChildren": "أبنائي",
+  "noChildren": "لا يوجد أبناء مرتبطون بحسابك. راجع إدارة المركز.",
+  "memorizedOfTotal": "{count} من 604 صفحة",
+  "@memorizedOfTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifications": "الإشعارات",
+  "noNotifications": "لا توجد إشعارات",
+  "markAllRead": "تعليم الكل كمقروء"
+}

@@ -64,6 +64,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([])
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.realtime-config'))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.arabic-type-fixes'))
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,

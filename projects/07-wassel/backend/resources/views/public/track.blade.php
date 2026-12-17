@@ -19,7 +19,8 @@
         main { max-width:560px; margin:0 auto; padding:16px; }
         .card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:14px; }
         .num { font-weight:900; font-size:1.6rem; direction:ltr; unicode-bidi:isolate; }
-        .badge { display:inline-block; padding:2px 12px; border-radius:99px; font-weight:700; background:var(--primary); color:var(--on-primary); }
+        /* Cairo glyphs are 1.874em tall: the badge's line height must cover them or Arabic labels spill out of the pill. */
+        .badge { display:inline-block; padding:2px 12px; line-height:1.9; white-space:nowrap; border-radius:99px; font-weight:700; background:var(--primary); color:var(--on-primary); }
         .badge.delivered { background:var(--success); color:#fff; } .badge.failed, .badge.returned { background:var(--danger); color:#fff; }
         .muted { color:var(--muted); font-size:.9rem; }
         ol { list-style:none; margin:0; padding:0; }

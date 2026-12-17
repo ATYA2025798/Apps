@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — 2026-12-17 (UI fixes)
+- Dashboard: status/timeline badges no longer clip Arabic labels (Cairo is 1.874em tall; Filament's badge line height was 1.333 with overflow hidden) — small unlayered CSS override on every panel page.
+- Tracking page: status badge line height covers Cairo glyphs.
+- Driver app: status chip uses its own 1.9 line height and ellipsises instead of overflowing; order list row lets the chip shrink; history tile moves the collected amount to the subtitle (it overflowed the tile).
+
 ## 1.0.0 — 2026-12-17
 First release (MVP of docs/specs/07-wassel.md).
 - Backend: zones/fees, merchants (agreed fee, default payer), customers + saved descriptive addresses, drivers (commission, availability),

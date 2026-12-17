@@ -43,6 +43,10 @@ String reasonLabel(AppLocalizations t, String r) => switch (r) {
   _ => t.reason_other,
 };
 
+/// Cairo's glyph box is 1.874 × the font size (ascender 1303 + descender 571 per 1000 units). The chip sets its
+/// own line height above that instead of inheriting the body text's 1.6, so Arabic labels sit fully inside the pill.
+const double statusChipLineHeight = 1.9;
+
 /// Status is always colour + icon + label (never colour alone; never the yellow primary).
 class StatusChip extends StatelessWidget {
   const StatusChip(this.status, {super.key, this.pending = false});
@@ -55,16 +59,28 @@ class StatusChip extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = statusColor(status);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
       decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(999)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(pending ? Icons.cloud_upload_rounded : statusIcon(status), size: 15, color: Colors.white),
           const SizedBox(width: 4),
-          Text(
-            statusLabel(t, status),
-            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+          Flexible(
+            child: Text(
+              statusLabel(t, status),
+              key: const Key('statusChipLabel'),
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                height: statusChipLineHeight,
+                leadingDistribution: TextLeadingDistribution.even,
+              ),
+            ),
           ),
         ],
       ),

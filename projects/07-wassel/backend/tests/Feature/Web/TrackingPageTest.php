@@ -104,3 +104,8 @@ it('after delivery shows nothing due and hides the call button', function () {
         ->and($html)->toMatch('/<a id="call"[^>]*hidden/')
         ->and($html)->not->toContain(__('wassel.public.to_pay', ['amount' => '60.00 ₪']));
 });
+
+it('sizes the status badge for Cairo so the Arabic label stays inside the pill', function () {
+    $html = $this->get('/t/'.$this->order->tracking_token)->assertOk()->getContent();
+    expect($html)->toMatch('/\.badge \{[^}]*line-height:1\.9;[^}]*white-space:nowrap;/');
+});

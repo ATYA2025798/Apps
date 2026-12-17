@@ -135,3 +135,11 @@ it('creating a driver also creates his app login', function () {
     $d = DriverResource::save(['name' => 'سائق جديد', 'phone' => '0597770000', 'vehicle_type' => 'car', 'commission_percent' => 30, 'password' => 'secret123', 'is_active' => true]);
     expect($d->user->hasRole(Role::Driver->value))->toBeTrue()->and($d->status->value)->toBe('offline');
 });
+
+// UI review (2026-12-17): Filament badges (status, timeline) clipped Arabic labels — Cairo is 1.874em tall but the
+// badge line height was 1.333 with overflow:hidden. Every panel page now carries an unlayered override.
+it('gives badges a line height tall enough for Cairo on the order page', function () {
+    $this->actingAs($this->w['admin'])->get('/admin/orders/'.$this->delivered->id)->assertOk()
+        ->assertSee('.fi-badge, .fi-badge .fi-badge-label-ctn, .fi-badge .fi-badge-label { line-height: 1.9; }', false)
+        ->assertSee(OrderStatus::Delivered->label());
+});

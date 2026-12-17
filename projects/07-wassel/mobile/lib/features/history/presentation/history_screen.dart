@@ -46,15 +46,16 @@ class HistoryScreen extends ConsumerWidget {
                 margin: const EdgeInsets.only(top: 8),
                 child: ListTile(
                   title: Text('${o.number} · ${o.zone}'),
-                  subtitle: Text(o.failureReasonLabel ?? o.merchantName),
-                  trailing: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                  // The collected amount lives in the subtitle (which grows the tile); in the trailing slot under the
+                  // chip it overflowed the tile height with Cairo's tall line box.
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      StatusChip(o.status),
+                      Text(o.failureReasonLabel ?? o.merchantName),
                       if (o.collectedAmount != null) Text(money(o.collectedAmount!), textDirection: TextDirection.ltr),
                     ],
                   ),
+                  trailing: StatusChip(o.status),
                 ),
               ),
             ),
@@ -85,7 +86,10 @@ class _AsyncList<T> extends ConsumerWidget {
       ),
       data: (items) => items.isEmpty
           ? EmptyView(icon: Icons.history_rounded, message: t.noHistory)
-          : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [for (final i in items) itemBuilder(i)]),
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              children: [for (final i in items) itemBuilder(i)],
+            ),
     );
   }
 }

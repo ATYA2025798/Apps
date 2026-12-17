@@ -192,8 +192,14 @@ class OrderCard extends StatelessWidget {
                     textDirection: TextDirection.ltr,
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
                   ),
-                  const Spacer(),
-                  StatusChip(order.status, pending: order.pending),
+                  const SizedBox(width: 8),
+                  // Expanded + Align: with large system text the chip shrinks (label ellipsised) instead of overflowing.
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: StatusChip(order.status, pending: order.pending),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),

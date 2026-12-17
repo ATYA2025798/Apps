@@ -1,0 +1,55 @@
+@extends('public.layout')
+@section('title', __('eyadati.public.book_title'))
+@section('heading', $clinic->name)
+@section('content')
+    @if ($errors->any())
+        <div class="error" role="alert">@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>
+    @endif
+    <form method="post" action="{{ url('/book/'.$clinic->slug) }}" class="card" id="book">
+        @csrf
+        <h2 style="margin-top:0">{{ __('eyadati.public.book_title') }}</h2>
+        <label for="doctor">{{ __('eyadati.public.doctor') }}</label>
+        <select id="doctor" name="doctor_id" required>
+            <option value="">{{ __('eyadati.public.choose_doctor') }}</option>
+            @foreach ($doctors as $d)
+                <option value="{{ $d->id }}" @selected(old('doctor_id') == $d->id)>{{ $d->displayName() }} — {{ $d->specialty }} ({{ __('eyadati.public.fee') }}: {{ $d->feeLabel() }})</option>
+            @endforeach
+        </select>
+
+        <label for="date">{{ __('eyadati.public.date') }}</label>
+        <input id="date" type="date" name="date" min="{{ $today }}" max="{{ $maxDate }}" value="{{ old('date', $today) }}" required>
+
+        <label>{{ __('eyadati.public.time') }}</label>
+        <div id="slots" class="slots" aria-live="polite"><span class="muted">{{ __('eyadati.public.choose_doctor') }}</span></div>
+
+        <label for="name">{{ __('eyadati.public.name') }}</label>
+        <input id="name" name="name" value="{{ old('name') }}" required minlength="3" maxlength="120" autocomplete="name">
+
+        <label for="phone">{{ __('eyadati.public.phone') }}</label>
+        <input id="phone" name="phone" value="{{ old('phone') }}" required inputmode="tel" dir="ltr" placeholder="{{ __('eyadati.public.phone_hint') }}" autocomplete="tel">
+
+        <div style="position:absolute;left:-9999px" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+        <button type="submit">{{ __('eyadati.public.book') }}</button>
+        <p class="muted">{{ $clinic->address }} · <span class="ltr">{{ $clinic->phone }}</span></p>
+    </form>
+    <script>
+        (function () {
+            var doctor = document.getElementById('doctor'), date = document.getElementById('date'), box = document.getElementById('slots');
+            var oldTime = @json(old('time'));
+            function load() {
+                if (!doctor.value || !date.value) return;
+                box.innerHTML = '<span class="muted">{{ __('eyadati.public.loading') }}</span>';
+                fetch('{{ url('/book/'.$clinic->slug.'/slots') }}?doctor=' + doctor.value + '&date=' + date.value, {headers: {Accept: 'application/json'}})
+                    .then(function (r) { return r.json(); })
+                    .then(function (j) {
+                        if (!j.data || !j.data.length) { box.innerHTML = '<span class="muted">{{ __('eyadati.public.no_slots') }}</span>'; return; }
+                        box.innerHTML = j.data.map(function (s, i) {
+                            return '<label><input type="radio" name="time" required value="' + s.time + '"' + (s.time === oldTime ? ' checked' : '') + '><span>' + s.time + '</span></label>';
+                        }).join('');
+                    })
+                    .catch(function () { box.innerHTML = '<span class="muted">—</span>'; });
+            }
+            doctor.addEventListener('change', load); date.addEventListener('change', load); load();
+        })();
+    </script>
+@endsection

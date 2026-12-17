@@ -23,7 +23,7 @@ projects/
 | 05 | [نبض — Nabd](projects/05-nabd) | شبكة متبرعين بالدم: طلبات موثّقة من المستشفيات، توافق الفصائل والمكوّنات، أهلية حسب آخر تبرع، إشعار على دفعات وإغلاق تلقائي | Laravel 13 · Filament 5 · Flutter 3.50 | In review ([PR #5](https://github.com/ATYA2025798/Apps/pull/5)) |
 | 06 | دكاني — Dukkani | نقطة بيع ودفتر ديون يعمل بدون إنترنت | Laravel · Filament · Flutter | Queued |
 | 07 | وصّل — Wassel | التوصيل المحلي وتسوية النقد مع السائقين | Laravel · Filament · Reverb · Flutter | Queued |
-| 08 | صيانتي — Siyanati | محلات صيانة الجوالات وتتبع الجهاز بـQR | Laravel · Filament · Flutter | Queued |
+| 08 | [صيانتي — Siyanati](projects/08-siyanati) | محلات صيانة الجوالات: إيصال حراري بـQR يفتح حالة الجهاز بلا تطبيق، استلام موثّق ورمز قفل مشفّر، موافقة الزبون على السعر من رابط، ضمان بالـIMEI | Laravel 13 · Filament 5 · Flutter 3.50 | In review ([PR #6](https://github.com/ATYA2025798/Apps/pull/6)) |
 | 09 | أكاديمية — Academia | مراكز التدريب: حضور QR وشهادات موثقة | Laravel · Filament · Flutter | Queued |
 | 10 | لياقة — Liyaqa | النادي الرياضي: اشتراكات، تجميد، دخول QR، حصص ومدربون | Laravel · Filament · Flutter | Queued |
 

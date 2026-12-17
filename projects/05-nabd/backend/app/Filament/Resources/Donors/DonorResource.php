@@ -10,6 +10,7 @@ use App\Filament\Resources\Donors\Pages\ManageDonors;
 use App\Models\Donor;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -79,6 +80,8 @@ class DonorResource extends Resource
                     ->icon(Heroicon::OutlinedArrowsRightLeft)->color('gray')
                     ->authorize(fn (Donor $record) => auth()->user()->isAdmin())
                     ->action(fn (Donor $record) => $record->update(['available' => ! $record->available])),
+                // deletion on request (privacy): soft-deletes the profile and disables the sign-in
+                DeleteAction::make()->after(fn (Donor $record) => $record->user?->update(['is_active' => false])),
             ]);
     }
 

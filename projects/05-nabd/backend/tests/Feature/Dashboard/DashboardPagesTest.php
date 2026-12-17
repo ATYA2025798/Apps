@@ -8,6 +8,7 @@ use App\Filament\Pages\Settings;
 use App\Filament\Resources;
 use App\Filament\Widgets;
 use App\Models\BloodRequest;
+use App\Models\Donor;
 use App\Models\Hospital;
 use App\Support\Settings as NabdSettings;
 use Filament\Actions\Testing\TestAction;
@@ -117,4 +118,19 @@ it('scopes staff pages and blocks admin-only ones', function () {
 it('keeps donors out of the dashboard', function () {
     $this->actingAs($this->donor->user);
     $this->get('/admin')->assertForbidden();
+});
+
+it('lets the admin delete a donor on request and disables the sign-in', function () {
+    $this->actingAs($this->admin);
+    $d = donor();
+    Livewire::test(Resources\Donors\Pages\ManageDonors::class)
+        ->callAction(TestAction::make('delete')->table($d))->assertHasNoActionErrors();
+    expect(Donor::query()->find($d->id))->toBeNull()
+        ->and($d->user->refresh()->is_active)->toBeFalse();
+});
+
+it('does not let hospital staff delete donors', function () {
+    $this->actingAs($this->h['staff']);
+    Livewire::test(Resources\Donors\Pages\ManageDonors::class)
+        ->assertActionHidden(TestAction::make('delete')->table($this->donor));
 });

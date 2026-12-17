@@ -5,7 +5,7 @@ Status values: `queued` · `in_progress` · `in_review` (PR open) · `done` (mer
 | # | App | Folder | Branch | Status | PR |
 |---|-----|--------|--------|--------|----|
 | 01 | كفالة — Kafala | `projects/01-kafala` | `app/01-kafala` | in_review | [#1](https://github.com/ATYA2025798/Apps/pull/1) |
-| 02 | تكية — Takiya | `projects/02-takiya` | `app/02-takiya` | queued | |
+| 02 | تكية — Takiya | `projects/02-takiya` | `app/02-takiya` | in_progress | |
 | 03 | حلقات — Halaqat | `projects/03-halaqat` | `app/03-halaqat` | queued | |
 | 04 | عيادتي — Eyadati | `projects/04-eyadati` | `app/04-eyadati` | queued | |
 | 05 | نبض — Nabd | `projects/05-nabd` | `app/05-nabd` | queued | |

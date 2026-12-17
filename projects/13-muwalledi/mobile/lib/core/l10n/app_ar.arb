@@ -1,0 +1,359 @@
+{
+  "@@locale": "ar",
+  "appName": "مولّدي",
+  "tagline": "قراءة بصورة، فاتورة عادلة، تحصيل بلا دفاتر",
+  "login": "تسجيل الدخول",
+  "phone": "رقم الجوال",
+  "password": "كلمة المرور",
+  "required": "هذا الحقل مطلوب",
+  "invalidPhone": "رقم جوال غير صالح",
+  "sessionExpired": "انتهت الجلسة، سجّل الدخول مرة أخرى",
+  "logout": "تسجيل الخروج",
+  "retry": "إعادة المحاولة",
+  "errorNetwork": "لا يوجد اتصال بالخادم",
+  "errorUnauthorized": "انتهت الجلسة",
+  "errorForbidden": "هذا الحساب لا يستخدم التطبيق. المالك والمحاسب يعملان من لوحة التحكم.",
+  "errorGeneric": "حدث خطأ غير متوقع",
+  "offlineBanner": "أنت غير متصل — ما تسجله يُحفظ ويُرسل عند عودة الاتصال",
+  "syncNow": "مزامنة الآن",
+  "pendingSync": "{count} بانتظار الإرسال",
+  "syncResult": "{state, select, idle{تمت المزامنة} running{المزامنة جارية} offline{لا اتصال — سيُعاد لاحقاً} other{تعذّرت المزامنة}}",
+  "tabRoute": "مساري",
+  "tabOrders": "الأوامر",
+  "tabDay": "اليوم",
+  "tabMore": "المزيد",
+  "tabAccount": "رصيدي",
+  "tabBills": "فواتيري",
+  "tabReadings": "قراءاتي",
+  "tabSchedule": "الجدول",
+  "searchRoute": "بحث بالاسم أو الرقم أو العداد",
+  "allLines": "كل الخطوط",
+  "notReadOnly": "لم تُقرأ هذا الأسبوع",
+  "routeEmpty": "لا يوجد مشتركون على خطوطك بعد. اسحب للأسفل للمزامنة.",
+  "noResults": "لا نتائج",
+  "readThisWeek": "قُرئ هذا الأسبوع",
+  "balance": "الرصيد",
+  "credit": "رصيد دائن",
+  "lastReading": "آخر قراءة",
+  "noReading": "لا توجد قراءة",
+  "meter": "العداد",
+  "line": "الخط",
+  "address": "العنوان",
+  "amperes": "{n} أمبير",
+  "billingType": "{type, select, metered{عداد} ampere{أمبير} flat{مقطوع} other{-}}",
+  "status": "{status, select, active{فعّال} suspended{موقوف} disconnected{مقطوع} closed{مغلق} other{-}}",
+  "openBills": "{n} فاتورة مفتوحة",
+  "pendingOrderBadge": "{type, select, disconnect{أمر قطع} reconnect{أمر وصل} other{أمر}}",
+  "takeReading": "إدخال قراءة",
+  "collectPayment": "تحصيل دفعة",
+  "call": "اتصال",
+  "readingTitle": "قراءة العداد",
+  "readingValue": "القراءة (كيلوواط)",
+  "previousValue": "السابقة: {v}",
+  "consumptionPreview": "الاستهلاك: {n} كيلوواط",
+  "takePhoto": "صوّر العداد",
+  "retakePhoto": "إعادة التصوير",
+  "photoRequired": "صورة العداد مطلوبة قبل الحفظ",
+  "readingLower": "القراءة أقل من السابقة ({v}). إن دار العداد أو استُبدل أبلغ المالك.",
+  "readingHighHint": "الاستهلاك أعلى بكثير من المعتاد — تأكد من الرقم والصورة",
+  "readingZeroHint": "لا استهلاك منذ القراءة السابقة",
+  "save": "حفظ",
+  "readingSaved": "حُفظت القراءة وستُرسل مع الصورة",
+  "noMeter": "لا يوجد عداد فعّال لهذا المشترك",
+  "paymentTitle": "تحصيل دفعة",
+  "amount": "المبلغ",
+  "invalidAmount": "مبلغ غير صالح",
+  "method": "طريقة الدفع",
+  "methodName": "{m, select, cash{نقدي} transfer{تحويل} wallet{محفظة} other{-}}",
+  "reference": "رقم الحوالة / المرجع",
+  "payFull": "كامل الرصيد",
+  "confirmPayment": "تأكيد التحصيل",
+  "receiptTitle": "إيصال",
+  "receiptPending": "رقم الإيصال يصدر بعد المزامنة",
+  "receiptNo": "رقم الإيصال: {no}",
+  "balanceAfter": "الرصيد بعد الدفع: {v}",
+  "shareWhatsapp": "مشاركة عبر واتساب",
+  "sharePdf": "مشاركة PDF",
+  "pdfAfterSync": "ملف PDF متاح بعد المزامنة",
+  "whatsappReceipt": "مرحباً {name}\nاستلمنا دفعتكم {amount} — اشتراك {account}.\n{receipt}\n— مولّدي",
+  "done": "تم",
+  "ordersEmpty": "لا أوامر قطع أو وصل بانتظارك",
+  "orderType": "{type, select, disconnect{قطع} reconnect{وصل} other{أمر}}",
+  "markDone": "تم التنفيذ",
+  "doneWaitingSync": "نُفذ — بانتظار المزامنة",
+  "confirmOrder": "تأكيد تنفيذ {type} للمشترك {name}؟",
+  "notes": "ملاحظات",
+  "cancel": "إلغاء",
+  "dayTitle": "إغلاق اليوم",
+  "cashToday": "المحصّل نقداً اليوم (على هذا الجهاز)",
+  "paymentsToday": "{n} دفعة نقدية",
+  "serverCash": "حسب الخادم: {v}",
+  "handedOver": "المبلغ المسلَّم",
+  "difference": "الفرق: {v}",
+  "closeDay": "إغلاق اليوم وإرسال التسوية",
+  "dayClosed": "أُرسلت تسوية اليوم (تُعتمد من المحاسب)",
+  "todayPayments": "دفعات اليوم",
+  "syncTitle": "طابور المزامنة",
+  "lastSync": "آخر مزامنة: {t}",
+  "neverSynced": "لم تتم المزامنة بعد",
+  "queueEmpty": "لا شيء بانتظار الإرسال",
+  "problems": "عناصر رفضها الخادم أو تتعثر",
+  "kind": "{k, select, reading{قراءة} photo{صورة عداد} payment{دفعة} order_done{تنفيذ أمر} session_close{إغلاق يوم} other{عنصر}}",
+  "retryItem": "إعادة الإرسال",
+  "settings": "الإعدادات",
+  "language": "اللغة",
+  "theme": "المظهر",
+  "themeSystem": "حسب الجهاز",
+  "themeLight": "فاتح",
+  "themeDark": "داكن",
+  "myLines": "خطوطي: {lines}",
+  "accountTitle": "حسابي",
+  "youOwe": "المستحق عليك",
+  "youHaveCredit": "رصيدك الدائن",
+  "lastBill": "آخر فاتورة",
+  "lastPayment": "آخر دفعة: {amount} — {date}",
+  "period": "الدورة {from} — {to}",
+  "consumptionKwh": "{n} كيلوواط",
+  "dueDate": "الاستحقاق {d}",
+  "billStatus": "{s, select, unpaid{غير مدفوعة} partial{مدفوعة جزئياً} paid{مدفوعة} other{-}}",
+  "billsEmpty": "لا فواتير بعد",
+  "readingsEmpty": "لا قراءات بعد",
+  "flag": "{f, select, anomaly_high{استهلاك مرتفع — قيد المراجعة} anomaly_zero{استهلاك صفري} rollover{دوران العداد} other{}}",
+  "viewPhoto": "صورة العداد",
+  "noPhoto": "الصورة لم تُرفع بعد",
+  "operatingHours": "ساعات التشغيل — {source}",
+  "announcements": "إعلانات وانقطاعات",
+  "noAnnouncements": "لا إعلانات حالياً",
+  "noSchedule": "لم يُحدد جدول تشغيل",
+  "everyDay": "كل يوم",
+  "days": "{d, select, 0{الأحد} 1{الاثنين} 2{الثلاثاء} 3{الأربعاء} 4{الخميس} 5{الجمعة} 6{السبت} other{}}",
+  "billPdf": "فاتورة PDF",
+  "@pendingSync": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@syncResult": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "@amperes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@billingType": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "@status": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "@openBills": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@pendingOrderBadge": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "@previousValue": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "@consumptionPreview": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@readingLower": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "@methodName": {
+    "placeholders": {
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "@receiptNo": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "@balanceAfter": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "@whatsappReceipt": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "receipt": {
+        "type": "String"
+      }
+    }
+  },
+  "@orderType": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "@confirmOrder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "@paymentsToday": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@serverCash": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "@difference": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "@lastSync": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "@kind": {
+    "placeholders": {
+      "k": {
+        "type": "String"
+      }
+    }
+  },
+  "@myLines": {
+    "placeholders": {
+      "lines": {
+        "type": "String"
+      }
+    }
+  },
+  "@lastPayment": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@period": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "@consumptionKwh": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@dueDate": {
+    "placeholders": {
+      "d": {
+        "type": "String"
+      }
+    }
+  },
+  "@billStatus": {
+    "placeholders": {
+      "s": {
+        "type": "String"
+      }
+    }
+  },
+  "@flag": {
+    "placeholders": {
+      "f": {
+        "type": "String"
+      }
+    }
+  },
+  "@operatingHours": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "@days": {
+    "placeholders": {
+      "d": {
+        "type": "String"
+      }
+    }
+  }
+}

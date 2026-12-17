@@ -1,0 +1,122 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/l10n/app_localizations.dart';
+import '../../../core/providers.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../core/util/money.dart';
+import '../../../core/widgets/money_text.dart';
+import 'subscriber_screen.dart';
+
+/// «تحصيل دفعة»: partial payments allowed; the server applies them to the oldest bill.
+class PaymentScreen extends ConsumerStatefulWidget {
+  const PaymentScreen({super.key, required this.subscriberId});
+
+  final int subscriberId;
+
+  @override
+  ConsumerState<PaymentScreen> createState() => _PaymentScreenState();
+}
+
+class _PaymentScreenState extends ConsumerState<PaymentScreen> {
+  final _form = GlobalKey<FormState>();
+  final _amount = TextEditingController();
+  final _reference = TextEditingController();
+  String _method = 'cash';
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    _reference.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!_form.currentState!.validate()) return;
+    final sub = ref.read(subscriberProvider(widget.subscriberId)).value?.$1;
+    if (sub == null) return;
+    setState(() => _busy = true);
+    final uuid = await ref
+        .read(collectorRepositoryProvider)
+        .recordPayment(
+          subscriber: sub,
+          amountMinor: Money.parse(_amount.text)!,
+          method: _method,
+          reference: _method == 'cash' || _reference.text.trim().isEmpty ? null : _reference.text.trim(),
+        );
+    if (mounted) context.go('/c/route/receipt/$uuid');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final row = ref.watch(subscriberProvider(widget.subscriberId)).value;
+    final balance = row?.$2 ?? 0;
+    return Scaffold(
+      appBar: AppBar(title: Text('${t.paymentTitle} — ${row?.$1.name ?? ''}')),
+      body: Form(
+        key: _form,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [Text('${t.balance}: '), BalanceText(balance)]),
+                ),
+                if (balance > 0)
+                  TextButton(
+                    key: const Key('payFull'),
+                    onPressed: () => setState(() => _amount.text = (balance / 100).toStringAsFixed(2)),
+                    child: Text(t.payFull),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              key: const Key('amount'),
+              controller: _amount,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              textDirection: TextDirection.ltr,
+              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+              decoration: InputDecoration(labelText: t.amount, suffixText: '₪'),
+              validator: (v) {
+                if (v == null || v.trim().isEmpty) return t.required;
+                final m = Money.parse(v);
+                return m == null || m <= 0 ? t.invalidAmount : null;
+              },
+            ),
+            const SizedBox(height: 16),
+            Text(t.method, style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            SegmentedButton<String>(
+              segments: [
+                for (final m in ['cash', 'transfer', 'wallet']) ButtonSegment(value: m, label: Text(t.methodName(m))),
+              ],
+              selected: {_method},
+              onSelectionChanged: (s) => setState(() => _method = s.first),
+            ),
+            if (_method != 'cash') ...[
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _reference,
+                decoration: InputDecoration(labelText: t.reference),
+                textDirection: TextDirection.ltr,
+              ),
+            ],
+            const SizedBox(height: 24),
+            FilledButton.icon(
+              key: const Key('confirmPayment'),
+              style: FilledButton.styleFrom(backgroundColor: AppTokens.success),
+              onPressed: _busy ? null : _save,
+              icon: const Icon(Icons.check_rounded),
+              label: Text(t.confirmPayment),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

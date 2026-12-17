@@ -1,6 +1,8 @@
 <?php
 
+use App\Actions\Enrollments\EnrollStudent;
 use App\Domain\Attendance\QrToken;
+use App\Enums\PaymentPlan;
 use App\Enums\Role;
 use App\Models\Attendance;
 use App\Models\Group;
@@ -56,4 +58,16 @@ it('refuses to open a session on another day', function () {
     $future = $this->a['group']->sessions()->where('date', '>', '2026-12-19')->first();
     $this->withToken($this->token)->postJson('/api/v1/sessions/'.$future->id.'/open')->assertStatus(422)
         ->assertJsonPath('message', __('academia.session.not_today'));
+});
+
+it('lists the roster when some students have no attendance record yet', function () {
+    [$late] = studentWithLogin('طالب لم يمسح بعد');
+    app(EnrollStudent::class)->handle($late, $this->a['group'], PaymentPlan::Full);
+    $sid = $this->a['today']->id;
+    $this->withToken($this->token)->postJson("/api/v1/sessions/{$sid}/open")->assertOk();
+    $this->withToken($this->token)->postJson("/api/v1/sessions/{$sid}/attendance/manual", ['student_id' => $this->a['student']->id, 'status' => 'present'])->assertCreated();
+
+    $rows = collect($this->withToken($this->token)->getJson("/api/v1/sessions/{$sid}/attendance")->assertOk()->json('data'))->keyBy('student_id');
+    expect($rows[$late->id]['status'])->toBeNull()->and($rows[$late->id]['status_label'])->toBeNull()
+        ->and($rows[$this->a['student']->id]['status'])->toBe('present');
 });

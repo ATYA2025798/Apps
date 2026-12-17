@@ -44,8 +44,10 @@ class SessionAttendance extends Page
     {
         $s = $this->record();
         abort_unless(auth()->user()->can('run', $s), 403);
+        $st = AttendanceStatus::tryFrom($status);
+        abort_if($st === null, 422);
         try {
-            app(MarkAttendance::class)->handle($s, $studentId, AttendanceStatus::from($status), auth()->user());
+            app(MarkAttendance::class)->handle($s, $studentId, $st, auth()->user());
         } catch (BusinessRuleException $e) {
             Notification::make()->danger()->title($e->getMessage())->send();
         }

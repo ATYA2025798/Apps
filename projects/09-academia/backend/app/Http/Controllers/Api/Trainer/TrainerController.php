@@ -115,14 +115,18 @@ class TrainerController extends Controller
     {
         $this->authorize('view', $session);
         $records = $session->attendances()->get()->keyBy('student_id');
-        $rows = $session->group->attendingEnrollments()->with('student')->get()->map(fn ($e) => [
-            'student_id' => $e->student_id,
-            'name' => $e->student->name,
-            'status' => $records[$e->student_id]?->status->value ?? null,
-            'status_label' => $records[$e->student_id]?->status->label(),
-            'method' => $records[$e->student_id]?->method->value ?? null,
-            'scanned_at' => $records[$e->student_id]?->scanned_at?->toIso8601String(),
-        ])->sortBy('name')->values();
+        $rows = $session->group->attendingEnrollments()->with('student')->get()->map(function ($e) use ($records) {
+            $r = $records->get($e->student_id);
+
+            return [
+                'student_id' => $e->student_id,
+                'name' => $e->student->name,
+                'status' => $r?->status->value,
+                'status_label' => $r?->status->label(),
+                'method' => $r?->method->value,
+                'scanned_at' => $r?->scanned_at?->toIso8601String(),
+            ];
+        })->sortBy('name')->values();
 
         return response()->json([
             'session' => new SessionResource($session->load('group.course', 'group.room', 'group.trainer')),

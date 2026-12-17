@@ -20,6 +20,11 @@ class RecordPayment
         $paidAt ??= CarbonImmutable::now();
 
         return DB::transaction(function () use ($installment, $method, $by, $paidAt) {
+            // Re-check under a row lock: two quick clicks must not both record (and renumber) the payment.
+            $installment = Installment::query()->lockForUpdate()->findOrFail($installment->id);
+            if ($installment->isPaid()) {
+                throw new BusinessRuleException(__('academia.payment.already_paid'), 'installment');
+            }
             $year = $paidAt->year;
             $prefix = 'RC-'.$year.'-';
             $last = Installment::query()->where('receipt_no', 'like', $prefix.'%')->lockForUpdate()->max('receipt_no');

@@ -63,7 +63,7 @@ class Enrollment extends Model
     /** The current (not revoked) certificate, if any. @return HasOne<Certificate, $this> */
     public function activeCertificate(): HasOne
     {
-        return $this->hasOne(Certificate::class)->whereNull('revoked_at')->latestOfMany();
+        return $this->hasOne(Certificate::class)->ofMany(['id' => 'max'], fn ($query) => $query->whereNull('revoked_at'));
     }
 
     public function paidMinor(): int

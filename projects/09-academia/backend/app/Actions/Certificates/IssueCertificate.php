@@ -17,14 +17,17 @@ class IssueCertificate
 {
     public function handle(Enrollment $enrollment, User $by, ?CarbonImmutable $at = null): Certificate
     {
-        $progress = EnrollmentProgress::for($enrollment);
-        $eligibility = $progress->eligibility();
-        if (! $eligibility->eligible()) {
-            throw new BusinessRuleException(implode('، ', $eligibility->reasonLabels()), 'eligibility');
-        }
         $at ??= CarbonImmutable::now();
 
-        return DB::transaction(function () use ($enrollment, $by, $at, $eligibility) {
+        return DB::transaction(function () use ($enrollment, $by, $at) {
+            // Lock the enrollment and evaluate inside the transaction so concurrent single/bulk issuing
+            // cannot create two active certificates for the same enrollment.
+            $enrollment = Enrollment::query()->lockForUpdate()->findOrFail($enrollment->id);
+            $eligibility = EnrollmentProgress::for($enrollment)->eligibility();
+            if (! $eligibility->eligible()) {
+                throw new BusinessRuleException(implode('، ', $eligibility->reasonLabels()), 'eligibility');
+            }
+
             $certificate = Certificate::create([
                 'enrollment_id' => $enrollment->id,
                 'serial' => $this->nextSerial($at->year),

@@ -118,3 +118,14 @@ it('revokes with a reason, once', function () {
     // after revocation a new certificate may be issued
     expect(app(IssueCertificate::class)->handle($this->e, $this->a['registrar'])->serial)->toBe('ACA-2026-000002');
 });
+
+it('treats an older valid certificate as active even when a newer duplicate was revoked', function () {
+    $make = fn (string $serial, ?string $revoked) => Certificate::create([
+        'enrollment_id' => $this->e->id, 'serial' => $serial, 'verify_token' => str_pad($serial, 40, 'x'),
+        'attendance_pct' => 100, 'issued_at' => now(), 'revoked_at' => $revoked,
+    ]);
+    $valid = $make('ACA-2026-000010', null);
+    $make('ACA-2026-000011', now()->toDateTimeString());
+    expect($this->e->activeCertificate()->first()?->id)->toBe($valid->id)
+        ->and(EnrollmentProgress::for($this->e)->eligibility()->reasons)->toContain('already_issued');
+});

@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Enums\PrivacyLevel;
 use App\Models\Orphan;
+use Illuminate\Support\Facades\URL;
 
 /**
  * Applies the orphan's privacy_level to anything shown to a sponsor
@@ -48,7 +49,7 @@ final class OrphanPrivacy
             'gender' => $orphan->gender->value,
             'education_stage' => $orphan->education_stage,
             'privacy_level' => $orphan->privacy_level->value,
-            'photo_url' => self::showPhoto($orphan) ? \Illuminate\Support\Facades\URL::temporarySignedRoute('media.orphan-photo', now()->addHours(6), $orphan) : null,
+            'photo_url' => self::showPhoto($orphan) ? URL::temporarySignedRoute('media.orphan-photo', now()->addHours(6), $orphan) : null,
         ];
     }
 }

@@ -7,6 +7,7 @@ use App\Filament\Resources\Guardians\Pages\ManageGuardians;
 use App\Models\Guardian;
 use App\Support\Phone;
 use BackedEnum;
+use Database\Support\ArabicNames;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Textarea;
@@ -17,7 +18,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Database\Support\ArabicNames;
 
 class GuardianResource extends Resource
 {

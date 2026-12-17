@@ -2,7 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Enums\Role;
 use App\Models\User;
+use Database\Support\ArabicNames;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -25,7 +27,7 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => \Database\Support\ArabicNames::person(),
+            'name' => ArabicNames::person(),
             'phone' => '059'.fake()->unique()->numerify('#######'),
             'email' => fake()->unique()->safeEmail(),
             'locale' => 'ar',
@@ -36,29 +38,29 @@ class UserFactory extends Factory
         ];
     }
 
-    public function withRole(\App\Enums\Role $role): static
+    public function withRole(Role $role): static
     {
-        return $this->afterCreating(fn (\App\Models\User $user) => $user->assignRole($role->value));
+        return $this->afterCreating(fn (User $user) => $user->assignRole($role->value));
     }
 
     public function admin(): static
     {
-        return $this->withRole(\App\Enums\Role::Admin);
+        return $this->withRole(Role::Admin);
     }
 
     public function officer(): static
     {
-        return $this->withRole(\App\Enums\Role::Officer);
+        return $this->withRole(Role::Officer);
     }
 
     public function agent(): static
     {
-        return $this->withRole(\App\Enums\Role::Agent);
+        return $this->withRole(Role::Agent);
     }
 
     public function sponsorUser(): static
     {
-        return $this->withRole(\App\Enums\Role::Sponsor);
+        return $this->withRole(Role::Sponsor);
     }
 
     /**

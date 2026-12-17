@@ -8,6 +8,7 @@ use App\Enums\ParentStatus;
 use App\Enums\PrivacyLevel;
 use App\Enums\Role;
 use App\Filament\Concerns\LocalizedResource;
+use App\Filament\Resources\Guardians\GuardianResource;
 use App\Filament\Resources\Orphans\Pages\CreateOrphan;
 use App\Filament\Resources\Orphans\Pages\EditOrphan;
 use App\Filament\Resources\Orphans\Pages\ListOrphans;
@@ -78,7 +79,7 @@ class OrphanResource extends Resource
             Section::make(__('admin.sections.family'))->columns(2)->schema([
                 Select::make('guardian_id')->label(__('admin.fields.guardian'))->relationship('guardian', 'name')
                     ->searchable()->preload()->required()
-                    ->createOptionForm(fn (Schema $s) => \App\Filament\Resources\Guardians\GuardianResource::form($s)),
+                    ->createOptionForm(fn (Schema $s) => GuardianResource::form($s)),
                 Select::make('agent_id')->label(__('admin.fields.agent'))
                     ->options(fn () => User::role(Role::Agent->value)->pluck('name', 'id'))->searchable(),
                 Select::make('father_status')->label(__('admin.fields.father_status'))->options(ParentStatus::class)->required()->default(ParentStatus::Deceased),

@@ -17,7 +17,6 @@ use App\Models\Customer;
 use App\Models\Driver;
 use App\Models\DriverSettlement;
 use App\Models\Merchant;
-use App\Models\MerchantSettlement;
 use App\Models\Order;
 use App\Models\User;
 use App\Models\Zone;

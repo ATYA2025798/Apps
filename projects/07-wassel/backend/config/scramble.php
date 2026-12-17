@@ -56,11 +56,11 @@ return [
         /*
          * Description rendered on the home page of the API documentation (`/docs/api`).
          */
-        'description' => 'Eyadati API v1 — عيادتي. Auth: Bearer token from POST /api/v1/auth/login (doctors) or POST /api/v1/auth/otp/verify (patients; demo code 123456 outside production). Errors: {message, errors}. Booking is idempotent by client_uuid. Live queue: Reverb channel queue.{doctor}.{date}, event queue.changed; poll every 15 s as fallback.',
+        'description' => 'Wassel API v1 — وصّل. Auth: Bearer token from POST /api/v1/auth/login (drivers: the app; merchants: integrations). Amounts are integer agorot (ILS). Errors: {message, errors}. Idempotent by client_uuid: merchant order creation and driver status updates (offline outbox). Location (POST driver/location) is accepted only while an order is on_the_way — otherwise 409 {tracking:false}. Realtime: GET /api/v1/realtime (Reverb, events order.changed / driver.moved); poll as a fallback. Public tracking: GET /api/v1/track/{token}.',
     ],
 
     'ui' => [
-        'title' => 'Eyadati API',
+        'title' => 'Wassel API',
     ],
 
     /*

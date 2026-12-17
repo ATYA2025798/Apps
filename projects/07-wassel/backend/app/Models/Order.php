@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 class Order extends Model
@@ -157,7 +158,7 @@ class Order extends Model
     }
 
     /** When the order became final (delivered / returned). */
-    public function finalAt(): ?\Illuminate\Support\Carbon
+    public function finalAt(): ?Carbon
     {
         return $this->delivered_at ?? $this->returned_at;
     }

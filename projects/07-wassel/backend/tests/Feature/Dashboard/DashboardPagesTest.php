@@ -1,12 +1,17 @@
 <?php
 
+use App\Actions\Drivers\RecordDriverLocation;
+use App\Actions\Orders\CreateOrder;
 use App\Enums\OrderStatus;
 use App\Enums\Role;
 use App\Filament\Pages\DispatchBoard;
 use App\Filament\Pages\LiveMap;
+use App\Filament\Resources\Drivers\DriverResource;
 use App\Filament\Resources\DriverSettlements\Pages\ListDriverSettlements;
 use App\Filament\Resources\Orders\Pages\ListOrders;
+use App\Filament\Resources\Users\UserResource;
 use App\Models\Merchant;
+use App\Models\MerchantSettlement;
 use App\Models\Order;
 use App\Models\User;
 use Livewire\Livewire;
@@ -35,12 +40,12 @@ it('a dispatcher works the board but cannot manage users or pay merchants', func
     $d = $this->w['dispatcher'];
     $this->actingAs($d)->get('/admin/dispatch-board')->assertOk()->assertSee($this->fresh->number);
     $this->actingAs($d)->get('/admin/users')->assertForbidden();
-    expect($d->can('create', \App\Models\MerchantSettlement::class))->toBeFalse();
+    expect($d->can('create', MerchantSettlement::class))->toBeFalse();
 });
 
 it('a merchant sees only his own orders and no operations pages', function () {
     $other = Merchant::factory()->create();
-    $foreign = app(\App\Actions\Orders\CreateOrder::class)->handle($other, [
+    $foreign = app(CreateOrder::class)->handle($other, [
         'customer_phone' => '0597999999', 'zone_id' => $this->w['zone']->id, 'address_description' => 'قرب الدوار الكبير', 'cod_amount' => 100,
     ])['order'];
     $m = $this->w['merchantUser'];
@@ -110,7 +115,7 @@ it('closes a driver settlement from the list', function () {
 
 it('the live map lists only drivers on the way with a fresh position', function () {
     $o = advance($this->w, makeOrder($this->w), OrderStatus::OnTheWay);
-    app(\App\Actions\Drivers\RecordDriverLocation::class)->handle($this->w['driver']->refresh(), 31.51, 34.45);
+    app(RecordDriverLocation::class)->handle($this->w['driver']->refresh(), 31.51, 34.45);
     $points = Livewire::actingAs($this->w['dispatcher'])->test(LiveMap::class)->instance()->points();
     expect($points['drivers'])->toHaveCount(1)->and($points['drivers'][0]['orders'])->toContain($o->number);
 
@@ -120,13 +125,13 @@ it('the live map lists only drivers on the way with a fresh position', function 
 });
 
 it('admin creates a merchant portal user linked to a merchant', function () {
-    \App\Filament\Resources\Users\UserResource::save(['name' => 'تاجر', 'phone' => '0591234567', 'role' => 'merchant', 'merchant_id' => $this->w['merchant']->id, 'password' => 'password1', 'is_active' => true]);
+    UserResource::save(['name' => 'تاجر', 'phone' => '0591234567', 'role' => 'merchant', 'merchant_id' => $this->w['merchant']->id, 'password' => 'password1', 'is_active' => true]);
     $u = User::query()->where('phone', '0591234567')->first();
     expect($u->isMerchant())->toBeTrue()->and($u->merchant_id)->toBe($this->w['merchant']->id);
 });
 
 it('creating a driver also creates his app login', function () {
     $this->actingAs($this->w['admin']);
-    $d = \App\Filament\Resources\Drivers\DriverResource::save(['name' => 'سائق جديد', 'phone' => '0597770000', 'vehicle_type' => 'car', 'commission_percent' => 30, 'password' => 'secret123', 'is_active' => true]);
+    $d = DriverResource::save(['name' => 'سائق جديد', 'phone' => '0597770000', 'vehicle_type' => 'car', 'commission_percent' => 30, 'password' => 'secret123', 'is_active' => true]);
     expect($d->user->hasRole(Role::Driver->value))->toBeTrue()->and($d->status->value)->toBe('offline');
 });

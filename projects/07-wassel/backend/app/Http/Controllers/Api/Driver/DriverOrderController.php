@@ -10,6 +10,7 @@ use App\Http\Resources\OrderResource;
 use App\Models\Driver;
 use App\Models\Order;
 use App\Support\Clock;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
@@ -37,7 +38,7 @@ class DriverOrderController extends Controller
             'history' => $q->whereIn('status', [OrderStatus::Delivered, OrderStatus::Failed, OrderStatus::Returned])->latest('updated_at'),
         };
         if (! empty($data['updated_since'])) {
-            $q->where('updated_at', '>', \Carbon\CarbonImmutable::parse($data['updated_since'])->utc());
+            $q->where('updated_at', '>', CarbonImmutable::parse($data['updated_since'])->utc());
         }
 
         return OrderResource::collection($q->paginate($data['per_page'] ?? 50)->withQueryString());

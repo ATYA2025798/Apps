@@ -138,7 +138,7 @@
     }
 
     function refresh() {
-        return fetch(STATE_URL, { headers: { Accept: 'application/json' }, cache: 'no-store' })
+        return fetch(STATE_URL, { headers: { Accept: 'application/json', 'Accept-Language': document.documentElement.lang }, cache: 'no-store' })
             .then(function (r) { if (!r.ok) throw r; return r.json(); })
             .then(function (j) { render(j.data); }).catch(function () {});
     }

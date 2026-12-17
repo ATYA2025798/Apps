@@ -12,7 +12,7 @@ Status values: `queued` · `in_progress` · `in_review` (PR open) · `done` (mer
 | 06 | دكاني — Dukkani | `projects/06-dukkani` | `app/06-dukkani` | in_progress | |
 | 07 | وصّل — Wassel | `projects/07-wassel` | `app/07-wassel` | in_progress | |
 | 08 | صيانتي — Siyanati | `projects/08-siyanati` | `app/08-siyanati` | in_progress | |
-| 09 | أكاديمية — Academia | `projects/09-academia` | `app/09-academia` | queued | |
+| 09 | أكاديمية — Academia | `projects/09-academia` | `app/09-academia` | in_progress | |
 | 10 | لياقة — Liyaqa | `projects/10-liyaqa` | `app/10-liyaqa` | queued | |
 
 ## Build phases per app (tick in the progress log)
@@ -30,3 +30,4 @@ P1 brand · P2 backend core (models, migrations, policies, seeders) · P3 dashbo
 - 2026-12-17 18:10 UTC · 06-dukkani · claimed by a new run
 - 2026-12-17 18:09 UTC · 07-wassel · claimed by a new run
 - 2026-12-17 18:10 UTC · 08-siyanati · claimed by a new run
+- 2026-12-17 18:10 UTC · 09-academia · claimed by a new run

@@ -90,3 +90,17 @@ it('proof photos are only for signed-in users allowed to see the order', functio
     $other = userWithRole(Role::Merchant, ['merchant_id' => Merchant::factory()->create()->id]);
     $this->actingAs($other)->get(route('media.event', $event))->assertForbidden();
 });
+
+// E2E 2026-12-17: after delivery the page still said "amount to pay on delivery: 60 ₪" and showed an empty
+// "call the driver" button (a.call {display:flex} overrode the hidden attribute).
+it('after delivery shows nothing due and hides the call button', function () {
+    $o = advance($this->w, $this->order, OrderStatus::Delivered);
+    $d = $this->getJson('/api/v1/track/'.$o->tracking_token)->json('data');
+    expect($d['amount_to_pay_label'])->toBe(__('wassel.public.nothing_due'))
+        ->and($d['amount_to_pay_label'])->not->toContain('60.00');
+
+    $html = $this->get('/t/'.$o->tracking_token)->assertOk()->getContent();
+    expect($html)->toContain('[hidden] { display:none !important; }')
+        ->and($html)->toMatch('/<a id="call"[^>]*hidden/')
+        ->and($html)->not->toContain(__('wassel.public.to_pay', ['amount' => '60.00 ₪']));
+});

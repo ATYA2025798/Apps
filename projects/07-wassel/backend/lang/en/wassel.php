@@ -46,6 +46,7 @@ return [
         'map_hidden' => 'The map appears only while the order is on its way to you.',
         'to_pay' => 'Amount to pay on delivery: :amount',
         'prepaid' => 'Nothing to pay on delivery.',
+        'nothing_due' => 'Nothing is due on this order any more.',
         'live' => 'Live',
         'auto_refresh' => 'This page updates automatically.',
         'not_found' => 'This tracking link is invalid or expired.',

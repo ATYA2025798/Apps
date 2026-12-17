@@ -30,6 +30,7 @@ final class Tracking
         $active = $status->isActive();
         $showMap = $status === OrderStatus::OnTheWay && $driver?->hasFreshLocation();
         $toPay = $order->amountToCollect();
+        $final = in_array($status, [OrderStatus::Delivered, OrderStatus::Returned], true);
 
         return [
             'number' => $order->number,
@@ -48,8 +49,13 @@ final class Tracking
                 'lng' => round((float) $driver->last_lng, 4),
                 'at' => $driver->last_location_at?->toIso8601String(),
             ] : null,
-            'amount_to_pay' => in_array($status, [OrderStatus::Delivered, OrderStatus::Returned], true) ? null : $toPay,
-            'amount_to_pay_label' => $toPay > 0 ? __('wassel.public.to_pay', ['amount' => Money::format($toPay)]) : __('wassel.public.prepaid'),
+            'amount_to_pay' => $final ? null : $toPay,
+            // Once delivered/returned nothing is due any more (E2E: the page kept saying "amount to pay: 60 ₪").
+            'amount_to_pay_label' => match (true) {
+                $final => __('wassel.public.nothing_due'),
+                $toPay > 0 => __('wassel.public.to_pay', ['amount' => Money::format($toPay)]),
+                default => __('wassel.public.prepaid'),
+            },
             'message' => match ($status) {
                 OrderStatus::Failed => __('wassel.public.failed', ['reason' => $order->failure_reason?->label() ?? '—']),
                 OrderStatus::Returned => __('wassel.public.returned'),

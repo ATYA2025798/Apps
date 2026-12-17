@@ -30,6 +30,7 @@
         ol li small { margin-inline-start:auto; color:var(--muted); direction:ltr; }
         .msg { background:#FEF2F2; color:#7F1D1D; border-radius:12px; padding:12px; margin-top:10px; }
         .pay { font-weight:700; font-size:1.05rem; color:var(--primary-text); }
+        [hidden] { display:none !important; } /* E2E: a.call {display:flex} overrode the hidden attribute */
         a.call { display:flex; justify-content:center; align-items:center; gap:8px; min-height:52px; border-radius:12px; background:var(--primary); color:var(--on-primary); font-weight:900; text-decoration:none; font-size:1.1rem; margin-top:12px; }
         #map { height:260px; border-radius:12px; margin-top:8px; background:#EEE9CF; }
         .live { display:inline-flex; align-items:center; gap:6px; font-size:.8rem; }

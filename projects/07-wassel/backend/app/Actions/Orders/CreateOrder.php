@@ -47,7 +47,14 @@ class CreateOrder
 
         return DB::transaction(function () use ($merchant, $data, $actor) {
             $customer = Customer::withTrashed()->firstOrNew(['phone' => $data['customer_phone']]);
-            if (! $customer->exists || ! empty($data['customer_name'])) {
+            // A merchant only "knows" customers he already delivered to (same rule as the lookup): he must not
+            // rename another merchant's customer nor reuse that customer's saved addresses (E2E finding).
+            $known = ! $customer->exists || ! $actor?->isMerchant()
+                || Customer::query()->visibleTo($actor)->whereKey($customer->id)->exists();
+            if (! $known && ! empty($data['address_id'])) {
+                throw new BusinessRuleException(__('wassel.errors.address_not_customer'), 'address_id');
+            }
+            if (! $customer->exists || (! empty($data['customer_name']) && $known)) {
                 $customer->name = ($data['customer_name'] ?? null) ?: ($customer->name ?: __('wassel.unnamed_customer'));
             }
             if ($customer->trashed()) {

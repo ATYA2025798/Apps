@@ -156,6 +156,7 @@ class OrderResource extends Resource
             Section::make(__('admin.sections.proof'))->columns(2)->visible(fn (Order $o) => $o->proof !== null)->schema([
                 TextEntry::make('proof.recipient_name')->label(__('admin.fields.recipient_name')),
                 ImageEntry::make('proof_photo')->label(__('admin.fields.photo'))->imageHeight(220)
+                    ->extraImgAttributes(['style' => 'max-width:100%;object-fit:contain'])
                     ->state(function (Order $o) {
                         $e = $o->events()->reorder()->where('status', OrderStatus::Delivered)->whereNotNull('photo_path')->latest('id')->first();
 

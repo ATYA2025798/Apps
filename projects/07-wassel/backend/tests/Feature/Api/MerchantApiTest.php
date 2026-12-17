@@ -5,6 +5,7 @@ use App\Actions\Settlements\CloseDriverSettlement;
 use App\Actions\Settlements\CreateMerchantSettlement;
 use App\Enums\OrderStatus;
 use App\Enums\Role;
+use App\Models\Customer;
 use App\Models\Merchant;
 use App\Models\Order;
 use App\Support\Clock;
@@ -108,4 +109,29 @@ it('a merchant user without a store cannot sign in or order', function () {
     $u = userWithRole(Role::Merchant, ['merchant_id' => null]);
     Sanctum::actingAs($u);
     $this->postJson('/api/v1/merchant/orders', orderPayload($this->w))->assertForbidden();
+});
+
+// E2E 2026-12-17: a second merchant who only knew a phone number could reuse another merchant's saved
+// address by id (the response then revealed it) and rename that customer for everyone.
+it('a merchant cannot reuse or rename another merchant\'s customer', function () {
+    $first = $this->postJson('/api/v1/merchant/orders', orderPayload($this->w))->assertCreated();
+    $addressId = $first->json('data.address.id');
+
+    $other = Merchant::factory()->create(['zone_id' => $this->w['zone']->id]);
+    Sanctum::actingAs(userWithRole(Role::Merchant, ['merchant_id' => $other->id]));
+
+    $this->getJson('/api/v1/merchant/customers/lookup?phone=0597101010')->assertOk()->assertJsonPath('data', null);
+    $this->postJson('/api/v1/merchant/orders', ['customer_phone' => '0597101010', 'customer_name' => 'اسم آخر', 'address_id' => $addressId, 'cod_amount' => 1000])
+        ->assertStatus(422)->assertJsonValidationErrors('address_id');
+
+    // A new descriptive address is fine, but the existing customer's name stays as it was.
+    $this->postJson('/api/v1/merchant/orders', orderPayload($this->w, ['customer_name' => 'اسم آخر', 'address_description' => 'عند صيدلية الشفاء، الطابق الأول']))
+        ->assertCreated();
+    expect(Customer::query()->where('phone', '0597101010')->value('name'))->toBe('أم يوسف');
+
+    // The merchant who already delivered to the customer keeps both abilities.
+    Sanctum::actingAs($this->w['merchantUser']);
+    $this->postJson('/api/v1/merchant/orders', ['customer_phone' => '0597101010', 'customer_name' => 'أم يوسف الزين', 'address_id' => $addressId, 'cod_amount' => 1000])
+        ->assertCreated();
+    expect(Customer::query()->where('phone', '0597101010')->value('name'))->toBe('أم يوسف الزين');
 });

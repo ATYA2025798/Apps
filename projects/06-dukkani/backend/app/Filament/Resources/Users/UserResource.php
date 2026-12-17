@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Users;
 
 use App\Enums\Role;
 use App\Filament\Concerns\LocalizedResource;
+use App\Filament\Concerns\ScopedToShop;
 use App\Filament\Resources\Users\Pages\ManageUsers;
 use App\Models\User;
 use BackedEnum;
@@ -23,7 +24,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 class UserResource extends Resource
 {
-    use LocalizedResource;
+    use LocalizedResource, ScopedToShop;
 
     protected static ?string $model = User::class;
 
@@ -53,10 +54,9 @@ class UserResource extends Resource
             TextInput::make('password')->label(__('admin.fields.password'))->password()->revealable()
                 ->required(fn (string $operation) => $operation === 'create')->minLength(8)
                 ->dehydrated(fn (?string $state) => filled($state)),
-            Select::make('roles')->label(__('admin.fields.roles'))->relationship('roles', 'name')->multiple()->preload()
-                ->getOptionLabelFromRecordUsing(fn ($record) => Role::from($record->name)->label())->required(),
-            Select::make('points')->label(__('admin.fields.points'))->relationship('points', 'name')->multiple()->preload()
-                ->helperText(__('admin.fields.points_help')),
+            Select::make('roles')->label(__('admin.fields.role'))->relationship('roles', 'name')->multiple()->maxItems(1)->preload()
+                ->getOptionLabelFromRecordUsing(fn ($record) => Role::from($record->name)->label())->required()
+                ->helperText(__('admin.fields.role_help')),
             Toggle::make('is_active')->label(__('admin.fields.is_active'))->default(true),
         ])->columns(2);
     }
@@ -67,17 +67,16 @@ class UserResource extends Resource
             ->columns([
                 TextColumn::make('name')->label(__('admin.fields.name'))->searchable(),
                 TextColumn::make('phone')->label(__('admin.fields.phone'))->searchable(),
-                TextColumn::make('roles.name')->label(__('admin.fields.roles'))->badge()
+                TextColumn::make('roles.name')->label(__('admin.fields.role'))->badge()
                     ->formatStateUsing(fn (string $state) => Role::tryFrom($state)?->label() ?? $state)
                     ->color(fn (string $state) => Role::tryFrom($state)?->color() ?? 'gray'),
-                TextColumn::make('points.name')->label(__('admin.fields.points'))->badge()->color('gray'),
                 IconColumn::make('is_active')->label(__('admin.fields.is_active'))->boolean(),
             ])
             ->filters([
-                SelectFilter::make('role')->label(__('admin.fields.roles'))->options(Role::class)
-                    ->query(fn (Builder $q, array $data) => $data['value'] ? $q->role($data['value']) : $q),
+                SelectFilter::make('role')->label(__('admin.fields.role'))->options(Role::class)
+                    ->query(fn (Builder $query, array $data) => $data['value'] ? $query->role($data['value']) : $query),
             ])
-            ->recordActions([EditAction::make(), DeleteAction::make()]);
+            ->recordActions([EditAction::make(), DeleteAction::make()->visible(fn (User $record) => ! $record->is(auth()->user()))]);
     }
 
     public static function getPages(): array

@@ -1,54 +1,64 @@
 <?php
 
-use App\Enums\Role;
-use App\Models\Donor;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
-it('logs in with phone and password and returns a token and roles', function () {
-    userWithRole(Role::Distributor, ['phone' => '0599111222', 'password' => 'secret-pass']);
+it('logs in by phone and returns a token with role, shop and permissions', function () {
+    $s = store();
+    $res = $this->postJson('/api/v1/auth/login', ['phone' => $s['cashier']->phone, 'password' => 'password'])->assertOk();
 
-    $res = $this->postJson('/api/v1/auth/login', ['phone' => '0599111222', 'password' => 'secret-pass', 'device_name' => 'pixel'])
-        ->assertOk()->assertJsonStructure(['token', 'user' => ['id', 'name', 'phone', 'roles']]);
+    expect($res->json('token'))->toBeString()
+        ->and($res->json('user.role'))->toBe('cashier')
+        ->and($res->json('user.shop.name'))->toBe($s['shop']->name)
+        ->and($res->json('user.shop.has_owner_pin'))->toBeTrue()
+        ->and($res->json('user.permissions.view_reports'))->toBeFalse()
+        ->and($res->json('user.permissions.view_cost'))->toBeFalse();
 
-    expect($res->json('user.roles'))->toBe(['distributor']);
-    $this->withToken($res->json('token'))->getJson('/api/v1/me')->assertOk()->assertJsonPath('data.phone', '0599111222');
+    $this->withToken($res->json('token'))->getJson('/api/v1/auth/me')->assertOk()->assertJsonPath('data.role', 'cashier');
 });
 
-it('returns the donor id for donors', function () {
-    $u = userWithRole(Role::Donor, ['phone' => '0599111333']);
-    $donor = Donor::factory()->create(['user_id' => $u->id]);
-    $this->postJson('/api/v1/auth/login', ['phone' => '0599111333', 'password' => 'password'])
-        ->assertOk()->assertJsonPath('user.donor_id', $donor->id);
+it('rejects a wrong password with the standard error shape', function () {
+    $s = store();
+    $this->postJson('/api/v1/auth/login', ['phone' => $s['owner']->phone, 'password' => 'nope'])
+        ->assertStatus(422)->assertJsonStructure(['message', 'errors' => ['phone']]);
 });
 
-it('rejects wrong credentials with the standard error shape (in Arabic)', function () {
-    userWithRole(Role::Distributor, ['phone' => '0599111222']);
-    $this->postJson('/api/v1/auth/login', ['phone' => '0599111222', 'password' => 'nope'], ['Accept-Language' => 'ar'])
-        ->assertStatus(422)->assertJsonStructure(['message', 'errors' => ['phone']])
-        ->assertJsonPath('errors.phone.0', 'رقم الجوال أو كلمة المرور غير صحيحة.');
+it('rejects disabled accounts and users without a shop or role', function () {
+    $s = store();
+    $s['cashier']->update(['is_active' => false]);
+    $this->postJson('/api/v1/auth/login', ['phone' => $s['cashier']->phone, 'password' => 'password'])->assertStatus(422);
+    $orphan = User::factory()->create(['password' => Hash::make('password')]);
+    $this->postJson('/api/v1/auth/login', ['phone' => $orphan->phone, 'password' => 'password'])->assertStatus(422);
 });
 
-it('answers in English when asked', function () {
-    $this->postJson('/api/v1/auth/login', ['phone' => '0599000000', 'password' => 'x'], ['Accept-Language' => 'en'])
-        ->assertStatus(422)->assertJsonPath('errors.phone.0', 'Wrong phone number or password.');
-});
-
-it('refuses disabled accounts', function () {
-    userWithRole(Role::Distributor, ['phone' => '0599222333', 'is_active' => false]);
-    $this->postJson('/api/v1/auth/login', ['phone' => '0599222333', 'password' => 'password'])->assertStatus(422);
-});
-
-it('validates the login payload', function () {
-    $this->postJson('/api/v1/auth/login', [])->assertStatus(422)->assertJsonValidationErrors(['phone', 'password']);
-});
-
-it('revokes the token on logout', function () {
-    $user = userWithRole(Role::Distributor);
-    $token = $user->createToken('t')->plainTextToken;
-    $this->withToken($token)->postJson('/api/v1/auth/logout')->assertOk();
-    expect($user->tokens()->count())->toBe(0);
+it('blocks a disabled user even with an existing token', function () {
+    $s = store();
+    $token = $s['cashier']->createToken('t')->plainTextToken;
+    $s['cashier']->update(['is_active' => false]);
+    $this->withToken($token)->getJson('/api/v1/auth/me')->assertForbidden();
 });
 
 it('requires authentication', function () {
-    $this->getJson('/api/v1/me')->assertUnauthorized();
-    $this->getJson('/api/v1/distributor/points')->assertUnauthorized();
+    $this->getJson('/api/v1/sync/catalog')->assertUnauthorized();
+});
+
+it('logs out by revoking the current token', function () {
+    $s = store();
+    $token = $s['owner']->createToken('t')->plainTextToken;
+    $this->withToken($token)->postJson('/api/v1/auth/logout')->assertOk();
+    expect($s['owner']->tokens()->count())->toBe(0);
+});
+
+it('verifies the owner PIN for an online over-limit sale', function () {
+    $s = store();
+    $this->actingAs($s['cashier'], 'sanctum');
+    $this->postJson('/api/v1/auth/verify-pin', ['pin' => '1234'])->assertOk()->assertJson(['valid' => true]);
+    $this->postJson('/api/v1/auth/verify-pin', ['pin' => '0000'])->assertOk()->assertJson(['valid' => false]);
+});
+
+it('answers in English when the app asks for it', function () {
+    $s = store();
+    $this->withHeader('Accept-Language', 'en')
+        ->postJson('/api/v1/auth/login', ['phone' => $s['owner']->phone, 'password' => 'x'])
+        ->assertStatus(422)->assertJsonPath('errors.phone.0', 'Wrong phone number or password.');
 });

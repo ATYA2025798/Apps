@@ -10,6 +10,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Records owned by one shop: users only ever see their own shop's rows. */
 trait BelongsToShop
 {
+    /** New records default to the signed-in user's shop (dashboard forms never ask for it). */
+    protected static function bootBelongsToShop(): void
+    {
+        static::creating(function ($model) {
+            if ($model->getAttribute('shop_id') === null && ($id = auth()->user()?->shop_id)) {
+                $model->setAttribute('shop_id', $id);
+            }
+        });
+    }
+
     /** @return BelongsTo<Shop, $this> */
     public function shop(): BelongsTo
     {

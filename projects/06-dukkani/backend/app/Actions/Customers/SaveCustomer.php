@@ -10,7 +10,7 @@ use App\Models\User;
 class SaveCustomer
 {
     /**
-     * @param array{name: string, phone?: string|null, credit_limit_minor?: int|null, notes?: string|null, client_uuid?: string|null} $data
+     * @param  array{name: string, phone?: string|null, credit_limit_minor?: int|null, notes?: string|null, client_uuid?: string|null}  $data
      * @return array{customer: Customer, duplicate: bool}
      */
     public function handle(User $by, array $data): array

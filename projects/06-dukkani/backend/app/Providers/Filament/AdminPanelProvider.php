@@ -30,7 +30,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login(Login::class)
-            ->brandName('تكية')
+            ->brandName('دكاني')
             ->brandLogo(asset('brand/logo.svg'))
             ->darkModeBrandLogo(asset('brand/logo-on-dark.svg'))
             ->brandLogoHeight('2.5rem')
@@ -39,17 +39,17 @@ class AdminPanelProvider extends PanelProvider
             ->defaultAvatarProvider(LocalAvatarProvider::class)
             ->font('Tajawal', url: asset('fonts/fonts.css'), provider: LocalFontProvider::class)
             ->colors([
-                'primary' => Color::hex('#C2410C'),
+                'primary' => Color::hex('#EA580C'),
                 'warning' => Color::hex('#A16207'),
-                'danger' => Color::hex('#9F1239'),
+                'danger' => Color::hex('#B91C1C'),
                 'success' => Color::hex('#15803D'),
                 'info' => Color::hex('#1D4ED8'),
                 'gray' => Color::Stone,
             ])
             ->navigationGroups([
-                NavigationGroup::make('distribution')->label(fn () => __('admin.nav.distribution')),
-                NavigationGroup::make('kitchen')->label(fn () => __('admin.nav.kitchen')),
-                NavigationGroup::make('donors')->label(fn () => __('admin.nav.donors')),
+                NavigationGroup::make('daily')->label(fn () => __('admin.nav.daily')),
+                NavigationGroup::make('catalog')->label(fn () => __('admin.nav.catalog')),
+                NavigationGroup::make('stock')->label(fn () => __('admin.nav.stock')),
                 NavigationGroup::make('settings')->label(fn () => __('admin.nav.settings')),
             ])
             ->sidebarCollapsibleOnDesktop()

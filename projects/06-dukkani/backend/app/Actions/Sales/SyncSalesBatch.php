@@ -15,7 +15,7 @@ class SyncSalesBatch
     public function __construct(private RecordSale $record) {}
 
     /**
-     * @param list<array<string, mixed>> $sales
+     * @param  list<array<string, mixed>>  $sales
      * @return list<array<string, mixed>>
      */
     public function handle(User $cashier, array $sales): array

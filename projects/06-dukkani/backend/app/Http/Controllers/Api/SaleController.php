@@ -6,6 +6,7 @@ use App\Actions\Sales\SyncSalesBatch;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\SaleResource;
 use App\Models\Sale;
+use App\Queries\SalesReport;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -31,7 +32,7 @@ class SaleController extends Controller
             ->when(! $user->isOwner(), fn ($q) => $q->where('cashier_id', $user->id))
             ->when($request->filled('since'), fn ($q) => $q->where('updated_at', '>', $request->date('since')))
             ->when($request->filled('date'), function ($q) use ($request) {
-                [$a, $b] = \App\Queries\SalesReport::bounds($request->string('date'), $request->string('date'));
+                [$a, $b] = SalesReport::bounds($request->string('date'), $request->string('date'));
                 $q->where('sold_at', '>=', $a)->where('sold_at', '<', $b);
             })
             ->latest('sold_at');

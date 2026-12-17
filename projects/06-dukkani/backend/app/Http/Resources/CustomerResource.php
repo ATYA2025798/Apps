@@ -24,7 +24,7 @@ class CustomerResource extends JsonResource
             'credit_limit_minor' => $limit,
             'available_credit_minor' => $limit === null ? null : max(0, $limit - $balance),
             'statement_url' => $this->statementUrl(),
-            'whatsapp_url' => Statement::whatsappUrl($this),
+            'whatsapp_url' => Statement::whatsappUrl($this->resource),
             'deleted' => $this->deleted_at !== null,
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

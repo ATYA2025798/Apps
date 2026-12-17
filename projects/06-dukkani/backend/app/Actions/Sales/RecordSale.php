@@ -35,7 +35,7 @@ class RecordSale
     public function __construct(private AppendEntry $ledger, private CurrentSession $session) {}
 
     /**
-     * @param array<string, mixed> $data validated payload (see SaleRequestRules)
+     * @param  array<string, mixed>  $data  validated payload (see SaleRequestRules)
      * @return array{sale: Sale, duplicate: bool}
      */
     public function handle(User $cashier, array $data): array

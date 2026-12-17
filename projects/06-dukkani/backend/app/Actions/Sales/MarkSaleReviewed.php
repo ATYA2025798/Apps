@@ -9,7 +9,7 @@ class MarkSaleReviewed
 {
     public function handle(Sale $sale, User $owner): Sale
     {
-        $sale->update(['reviewed_at' => now(), 'reviewed_by' => $owner->id]);
+        $sale->forceFill(['reviewed_at' => now(), 'reviewed_by' => $owner->id])->save();
 
         return $sale;
     }

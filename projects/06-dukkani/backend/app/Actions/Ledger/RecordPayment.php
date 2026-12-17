@@ -21,7 +21,7 @@ class RecordPayment
     public function __construct(private AppendEntry $append, private CurrentSession $session) {}
 
     /**
-     * @param array{amount_minor: int, currency?: string|null, exchange_rate?: string|null, note?: string|null, client_uuid?: string|null, occurred_at?: mixed} $data
+     * @param  array{amount_minor: int, currency?: string|null, exchange_rate?: string|null, note?: string|null, client_uuid?: string|null, occurred_at?: mixed}  $data
      * @return array{entry: LedgerEntry, duplicate: bool}
      */
     public function handle(Customer $customer, User $by, array $data): array

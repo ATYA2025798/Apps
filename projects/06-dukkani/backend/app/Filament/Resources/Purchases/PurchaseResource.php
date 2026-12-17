@@ -64,7 +64,7 @@ class PurchaseResource extends Resource
                 Textarea::make('note')->label(__('admin.fields.notes'))->columnSpanFull(),
             ]),
             Section::make(__('admin.sections.items'))->columnSpanFull()->schema([
-                Repeater::make('items')->hiddenLabel()->minItems(1)->columns(3)->defaultItems(1)
+                Repeater::make('items')->hiddenLabel()->addActionLabel(__('admin.actions.add_item'))->minItems(1)->columns(3)->defaultItems(1)
                     ->schema([
                         Select::make('product_id')->label(__('admin.resources.product.one'))->required()->searchable()
                             ->getSearchResultsUsing(fn (string $search) => Product::query()->where('shop_id', $shop())

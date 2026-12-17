@@ -43,6 +43,7 @@ return [
     ],
     'filters' => ['low_stock' => 'Below alert', 'in_debt' => 'In debt', 'over_limit' => 'Over limit', 'needs_review' => 'Needs review'],
     'actions' => [
+        'add_item' => 'Add item',
         'save' => 'Save', 'adjust_stock' => 'Adjust', 'generate_barcode' => 'Generate in-store barcode', 'print_labels' => 'Print barcode labels',
         'print' => 'Print', 'import_csv' => 'Import CSV', 'csv_template' => 'CSV template', 'record_payment' => 'Payment',
         'adjustment' => 'Balance adjustment', 'whatsapp' => 'WhatsApp', 'new_link' => 'New link', 'reverse' => 'Reverse',

@@ -111,3 +111,8 @@ it('saves shop settings and a new owner PIN', function () {
 it('shows report figures for the chosen period', function () {
     Livewire::test(Reports::class)->assertSee('13.00')->call('thisMonth')->assertOk()->call('lastMonth')->assertOk();
 });
+
+it('labels the purchase items "add" button in Arabic (no raw field name)', function () {
+    $html = $this->get('/admin/purchases/create')->assertOk()->getContent();
+    expect($html)->toContain('إضافة صنف')->not->toContain('إضافة إلى items');
+});

@@ -10,6 +10,7 @@ use App\Models\Customer;
 use App\Models\LedgerEntry;
 use App\Models\User;
 use App\Support\Money;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -53,14 +54,20 @@ class RecordPayment
             $amount = Money::toIlsMinor($amount, $currency, $rate);
         }
 
+        $occurredAt = isset($data['occurred_at']) ? Carbon::parse($data['occurred_at'])->utc() : now();
+        if ($occurredAt->isAfter(now())) {
+            $occurredAt = now();
+        }
+
         return DB::transaction(fn () => ['entry' => $this->append->handle($customer, LedgerType::Payment, -$amount, $by, [
             'currency' => $currency,
             'exchange_rate' => $rate,
             'foreign_amount_minor' => $foreign,
             'note' => $data['note'] ?? null,
             'client_uuid' => $data['client_uuid'] ?? null,
-            'occurred_at' => $data['occurred_at'] ?? now(),
-            'cash_session_id' => $this->session->for($by)?->id,
+            'occurred_at' => $occurredAt,
+            // a payment synced later belongs to the drawer that was open when the money was taken
+            'cash_session_id' => $this->session->at($by, $occurredAt)?->id,
         ]), 'duplicate' => false]);
     }
 }

@@ -82,3 +82,32 @@ it('opens one session per user and closes it with expected vs counted cash', fun
         ->and($s->isOpen())->toBeFalse();
     expect(fn () => app(CloseCashSession::class)->handle($c, 1))->toThrow(BusinessRuleException::class);
 });
+
+it('puts an offline sale/payment synced later into the drawer session that was open when it happened (E2E)', function () {
+    $c = $this->s['cashier'];
+    // morning session, closed; the cashier sold offline during it but synced only in the evening
+    $this->travelTo(now()->setTime(8, 0));
+    app(OpenCashSession::class)->handle($c, 10_000);
+    $this->travelTo(now()->setTime(14, 0));
+    $morning = app(CloseCashSession::class)->handle($c, 10_000);
+    $this->travelTo(now()->setTime(18, 0));
+    $evening = app(OpenCashSession::class)->handle($c, 5_000);
+
+    $late = app(RecordSale::class)->handle($c, salePayload([[$this->s['milk'], 2]], [
+        'created_offline' => true, 'sold_at' => now()->setTime(12, 30)->toIso8601String(),
+    ]))['sale'];
+    $latePay = app(RecordPayment::class)->handle($this->s['customer'], $c, [
+        'amount_minor' => 700, 'occurred_at' => now()->setTime(12, 40)->toIso8601String(),
+    ])['entry'];
+    $now = app(RecordSale::class)->handle($c, salePayload([[$this->s['milk'], 1]], ['sold_at' => now()->toIso8601String()]))['sale'];
+    // sold between sessions (no drawer open then) → falls back to the open drawer
+    $gap = app(RecordSale::class)->handle($c, salePayload([[$this->s['soap'], 1]], ['sold_at' => now()->setTime(16, 0)->toIso8601String()]))['sale'];
+
+    expect($late->cash_session_id)->toBe($morning->id)
+        ->and($latePay->cash_session_id)->toBe($morning->id)
+        ->and($now->cash_session_id)->toBe($evening->id)
+        ->and($gap->cash_session_id)->toBe($evening->id);
+
+    $closed = app(CloseCashSession::class)->handle($c, 5_000 + 650 + 400);
+    expect($closed->expected_minor)->toBe(5_000 + 650 + 400)->and($closed->difference_minor)->toBe(0);
+});

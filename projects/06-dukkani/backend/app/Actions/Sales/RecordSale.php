@@ -129,11 +129,11 @@ class RecordSale
             }
         }
 
-        $session = $this->session->for($cashier);
         $soldAt = isset($data['sold_at']) ? Carbon::parse($data['sold_at'])->utc() : now();
         if ($soldAt->isAfter(now()->addMinutes(10))) {
             $soldAt = now(); // device clock ahead: never store a sale in the future
         }
+        $session = $this->session->at($cashier, $soldAt);
 
         $sale = Sale::query()->create([
             'shop_id' => $shopId,

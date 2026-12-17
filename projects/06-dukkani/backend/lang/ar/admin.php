@@ -43,6 +43,7 @@ return [
     ],
     'filters' => ['low_stock' => 'تحت حد التنبيه', 'in_debt' => 'عليهم ديون', 'over_limit' => 'تجاوزوا الحد', 'needs_review' => 'تحتاج مراجعة'],
     'actions' => [
+        'add_item' => 'إضافة صنف',
         'save' => 'حفظ', 'adjust_stock' => 'تسوية', 'generate_barcode' => 'توليد باركود داخلي', 'print_labels' => 'طباعة ملصقات باركود',
         'print' => 'طباعة', 'import_csv' => 'استيراد CSV', 'csv_template' => 'نموذج CSV', 'record_payment' => 'تسديد',
         'adjustment' => 'تسوية رصيد', 'whatsapp' => 'واتساب', 'new_link' => 'رابط جديد', 'reverse' => 'عكس القيد',

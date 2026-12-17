@@ -24,7 +24,8 @@ class BuildReportData
             : [Carbon::parse($period['from']), Carbon::parse($period['to']), $period['donor_id'] ?? null];
 
         $batches = CookingBatch::query()
-            ->whereBetween('date', [$from->toDateString(), $to->toDateString()])
+            ->whereDate('date', '>=', $from->toDateString())
+            ->whereDate('date', '<=', $to->toDateString())
             ->whereIn('status', [BatchStatus::Distributing, BatchStatus::Closed])
             ->orderBy('date')
             ->get();
@@ -36,7 +37,9 @@ class BuildReportData
         $cooked = (int) $batches->sum('portions_cooked');
         $cost = (int) $batches->sum('total_cost_minor');
 
-        $donations = Donation::query()->whereBetween('received_at', [$from->toDateString(), $to->toDateString()])
+        $donations = Donation::query()
+            ->whereDate('received_at', '>=', $from->toDateString())
+            ->whereDate('received_at', '<=', $to->toDateString())
             ->when($donorId, fn ($q) => $q->where('donor_id', $donorId));
 
         $days = $batches->map(fn (CookingBatch $b) => [

@@ -1,17 +1,11 @@
-# takiya
+# تكية — تطبيق Android (Flutter)
 
-A new Flutter project.
+Distributor (offline QR scanner) and donor app. See [`../docs/SETUP.md`](../docs/SETUP.md#mobile) for running, testing and release builds,
+and [`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) for the offline sync design.
 
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter pub get
+flutter test
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
+```
+Package `com.atya.takiya` · minSdk 24 · targetSdk 36 · signing read from `android/key.properties` (never committed).

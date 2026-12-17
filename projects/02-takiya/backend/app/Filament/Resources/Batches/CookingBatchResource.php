@@ -51,6 +51,8 @@ class CookingBatchResource extends Resource
 
     protected static ?string $model = CookingBatch::class;
 
+    protected static ?string $slug = 'cooking-batches';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFire;
 
     protected static ?int $navigationSort = 1;

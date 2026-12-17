@@ -35,6 +35,8 @@ class InventoryItemResource extends Resource
 
     protected static ?string $model = InventoryItem::class;
 
+    protected static ?string $slug = 'inventory';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArchiveBox;
 
     protected static ?int $navigationSort = 1;

@@ -2,6 +2,7 @@
 
 use App\Actions\Claims\SyncClaims;
 use App\Models\CookingBatch;
+use App\Models\DistributionPoint;
 use App\Models\PublicReport;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -31,4 +32,12 @@ it('serves batch photos only for batches inside the report period', function () 
     $this->get("/r/{$r->token}/photos/{$f['batch']->id}/0")->assertOk();
     $this->get("/r/{$r->token}/photos/{$old->id}/0")->assertNotFound();
     $this->get("/r/{$r->token}/photos/{$f['batch']->id}/5")->assertNotFound();
+});
+
+it('includes batches on the last day of the report period', function () {
+    $point = DistributionPoint::factory()->create();
+    openBatch([$point->id => 100], 100, ['date' => now()->subDay()->toDateString(), 'dish' => 'طبق اليوم الأخير']);
+    $r = PublicReport::query()->create(['title' => 'x', 'period_from' => now()->subWeek(), 'period_to' => now()->subDay(), 'is_published' => true]);
+
+    $this->get('/r/'.$r->token)->assertOk()->assertSee('طبق اليوم الأخير');
 });

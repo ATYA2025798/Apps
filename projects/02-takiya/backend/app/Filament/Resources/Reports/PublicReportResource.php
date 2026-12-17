@@ -26,6 +26,8 @@ class PublicReportResource extends Resource
 
     protected static ?string $model = PublicReport::class;
 
+    protected static ?string $slug = 'public-reports';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPresentationChartBar;
 
     protected static ?int $navigationSort = 3;

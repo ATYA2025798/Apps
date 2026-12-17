@@ -93,12 +93,15 @@ class TakiyaDemoSeeder extends Seeder
             'user_id' => $i === 1 ? User::query()->where('phone', '0590000004')->value('id') : null,
         ]));
 
-        // --- 14 days of batches (oldest closed … today distributing)
         $rules = PortionRules::current();
+
+        // --- 14 days of batches (oldest closed … today distributing)
         $dishes = CookingBatchFactory::DISHES;
         for ($day = 13; $day >= 0; $day--) {
             $date = now('Asia/Gaza')->subDays($day)->toDateString();
-            $cooked = mt_rand(560, 680);
+            // Cook roughly what the active households need (±5%); attendance below keeps distributed ≤ cooked.
+            $need = (int) $households->filter(fn ($h) => $h->status->value === 'active')->sum(fn ($h) => $rules->portionsFor($h->members_count));
+            $cooked = (int) round($need * mt_rand(95, 105) / 100);
             $batch = CookingBatch::query()->create([
                 'date' => $date, 'dish' => $dishes[$day % count($dishes)], 'portions_cooked' => $cooked,
                 'total_cost_minor' => $cooked * mt_rand(380, 520), 'currency' => 'ILS', 'status' => BatchStatus::Planned,

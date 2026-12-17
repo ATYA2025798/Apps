@@ -31,7 +31,7 @@
         .photos { display: flex; gap: 6px; flex-wrap: wrap; }
         .photos img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; }
         .privacy { margin-top: 20px; font-size: .85rem; color: var(--muted); }
-        .ltr { direction: ltr; unicode-bidi: embed; }
+        .ltr { direction: ltr; unicode-bidi: embed; white-space: nowrap; }
     </style>
 </head>
 <body>

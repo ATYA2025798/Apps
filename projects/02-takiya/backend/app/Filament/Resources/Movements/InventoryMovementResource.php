@@ -23,6 +23,8 @@ class InventoryMovementResource extends Resource
 
     protected static ?string $model = InventoryMovement::class;
 
+    protected static ?string $slug = 'stock-movements';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsRightLeft;
 
     protected static ?int $navigationSort = 2;

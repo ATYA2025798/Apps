@@ -3,48 +3,34 @@
 namespace App\Filament\Support;
 
 use App\Enums\Currency;
+use App\Models\Setting;
 use App\Support\Money;
-use App\Support\Qty;
 use Carbon\CarbonInterface;
 use Filament\Forms\Components\TextInput;
 
 final class Fmt
 {
-    public static function money(?int $minor, Currency|string|null $currency = Currency::ILS): string
+    public static function money(?int $minor, Currency|string|null $currency = null): string
     {
         if ($minor === null) {
             return '-';
         }
-        $c = $currency instanceof Currency ? $currency : Currency::from($currency ?? 'ILS');
+        $c = $currency instanceof Currency ? $currency : ($currency ? Currency::from($currency) : Setting::currency());
 
         return $c->format($minor);
     }
 
-    public static function qty(?int $milli, ?string $unit = null): string
-    {
-        return $milli === null ? '-' : Qty::display(Qty::fromMilli($milli)).($unit ? ' '.$unit : '');
-    }
-
     public static function local(?CarbonInterface $dt, string $format = 'Y-m-d H:i'): string
     {
-        return $dt ? $dt->copy()->setTimezone('Asia/Gaza')->format($format) : '-';
+        return $dt ? $dt->copy()->setTimezone(config('muwalledi.display_timezone'))->format($format) : '-';
     }
 
-    /** A ₪ amount input bound to an integer *_minor column (shown in shekels, stored in agorot). */
+    /** A money input bound to an integer *_minor column (shown in major units, stored in minor). */
     public static function moneyInput(string $column, string $label): TextInput
     {
-        return TextInput::make($column)->label($label)->suffix('₪')
+        return TextInput::make($column)->label($label)->suffix(fn () => Setting::currency()->symbol())
             ->rule('regex:/^\d+(\.\d{1,2})?$/')->extraInputAttributes(['dir' => 'ltr', 'inputmode' => 'decimal'])
             ->formatStateUsing(fn ($state) => $state === null ? null : number_format($state / 100, 2, '.', ''))
             ->dehydrateStateUsing(fn ($state) => $state === null || $state === '' ? null : Money::parse((string) $state));
-    }
-
-    /** A quantity input bound to an integer *_milli column. */
-    public static function qtyInput(string $column, string $label): TextInput
-    {
-        return TextInput::make($column)->label($label)
-            ->rule('regex:/^-?\d+(\.\d{1,3})?$/')->extraInputAttributes(['dir' => 'ltr', 'inputmode' => 'decimal'])
-            ->formatStateUsing(fn ($state) => $state === null ? null : Qty::display(Qty::fromMilli((int) $state)))
-            ->dehydrateStateUsing(fn ($state) => $state === null || $state === '' ? 0 : Qty::toMilli((string) $state));
     }
 }

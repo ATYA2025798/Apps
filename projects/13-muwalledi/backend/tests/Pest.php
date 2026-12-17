@@ -1,81 +1,120 @@
 <?php
 
+use App\Actions\Billing\IssuePeriod;
+use App\Actions\Readings\RecordReading;
+use App\Enums\BillingType;
+use App\Enums\PeriodStatus;
+use App\Enums\PeriodType;
+use App\Enums\ReadingSource;
 use App\Enums\Role;
-use App\Models\Customer;
-use App\Models\Product;
-use App\Models\Shop;
+use App\Enums\SubscriberCategory;
+use App\Models\BillingPeriod;
+use App\Models\Line;
+use App\Models\MeterReading;
+use App\Models\PowerSource;
+use App\Models\Subscriber;
+use App\Models\Tariff;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->beforeEach(function () {
         $this->seed(RolesSeeder::class);
+        Cache::forget('muwalledi.settings');
         Storage::fake('public');
         Storage::fake('local');
     })
     ->in('Feature', 'Unit');
 
-function shop(array $attrs = []): Shop
+function userWithRole(Role $role, array $attrs = []): User
 {
-    $shop = Shop::factory()->create($attrs);
-    $shop->setOwnerPin('1234');
-
-    return $shop->refresh();
+    return User::factory()->create($attrs)->assignRole($role->value);
 }
 
-function owner(?Shop $shop = null, array $attrs = []): User
+function admin(array $attrs = []): User
 {
-    return User::factory()->create(['shop_id' => ($shop ?? shop())->id] + $attrs)->assignRole(Role::Owner->value);
+    return userWithRole(Role::Admin, $attrs);
 }
 
-function cashier(?Shop $shop = null, array $attrs = []): User
+function accountant(array $attrs = []): User
 {
-    return User::factory()->create(['shop_id' => ($shop ?? shop())->id] + $attrs)->assignRole(Role::Cashier->value);
+    return userWithRole(Role::Accountant, $attrs);
 }
 
-function product(Shop $shop, array $attrs = []): Product
+function collector(array $attrs = []): User
 {
-    return Product::factory()->create(['shop_id' => $shop->id] + $attrs);
+    return userWithRole(Role::Collector, $attrs);
 }
 
-function customer(Shop $shop, array $attrs = []): Customer
+function subscriberUser(?Subscriber $subscriber = null, array $attrs = []): User
 {
-    return Customer::factory()->create(['shop_id' => $shop->id] + $attrs);
+    $user = userWithRole(Role::Subscriber, $attrs);
+    $subscriber?->update(['user_id' => $user->id]);
+
+    return $user;
 }
 
-/** A sale payload as the app sends it. Items: [[Product, qty, ?unitPriceMinor], ...] */
-function salePayload(array $items, array $over = []): array
+function line(?User $collector = null, ?PowerSource $source = null): Line
 {
-    return $over + [
-        'client_uuid' => (string) Str::uuid(),
-        'sold_at' => now()->subMinutes(2)->toIso8601String(),
-        'created_offline' => false,
-        'payment_method' => 'cash',
-        'items' => array_map(fn ($i) => [
-            'product_id' => $i[0]->id,
-            'qty' => (string) $i[1],
-            'unit_price_minor' => $i[2] ?? $i[0]->price_minor,
-        ], $items),
-    ];
+    return Line::factory()->create(['collector_id' => $collector?->id, 'power_source_id' => ($source ?? PowerSource::factory()->create())->id]);
 }
 
-/** Standard scenario: one shop, owner, cashier, 3 products (one by weight), one customer with a 100 ₪ limit. */
-function store(): array
+function subscriber(?Line $line = null, array $attrs = []): Subscriber
 {
-    $shop = shop();
+    return Subscriber::factory()->create(['line_id' => ($line ?? line())->id] + $attrs)->load('activeMeter');
+}
 
-    return [
-        'shop' => $shop,
-        'owner' => owner($shop),
-        'cashier' => cashier($shop),
-        'milk' => product($shop, ['name' => 'حليب', 'price_minor' => 650, 'cost_minor' => 500, 'stock_milli' => 20_000, 'low_stock_milli' => 5_000]),
-        'rice' => product($shop, ['name' => 'أرز', 'price_minor' => 800, 'cost_minor' => 650, 'stock_milli' => 50_000, 'unit' => 'kg', 'sold_by_weight' => true]),
-        'soap' => product($shop, ['name' => 'صابون', 'price_minor' => 400, 'cost_minor' => 300, 'stock_milli' => 3_000, 'low_stock_milli' => 5_000]),
-        'customer' => customer($shop, ['name' => 'زبون تجريبي', 'credit_limit_minor' => 10_000]),
-    ];
+function tariff(BillingType $type, int $priceMinor, array $attrs = []): Tariff
+{
+    return Tariff::factory()->create(array_merge([
+        'billing_type' => $type,
+        'price_minor' => $priceMinor,
+        'period_type' => $type === BillingType::Metered ? null : PeriodType::Weekly,
+        'category' => SubscriberCategory::Residential,
+    ], $attrs));
+}
+
+/** A weekly period (Gaza dates) starting $daysAgo days ago. */
+function period(int $daysAgo = 7, int $length = 7, PeriodType $type = PeriodType::Weekly): BillingPeriod
+{
+    $start = CarbonImmutable::now('Asia/Gaza')->subDays($daysAgo)->startOfDay();
+
+    return BillingPeriod::query()->create([
+        'starts_on' => $start->toDateString(),
+        'ends_on' => $start->addDays($length - 1)->toDateString(),
+        'type' => $type,
+        'status' => PeriodStatus::Open,
+    ]);
+}
+
+/** Records a reading through the real action (collector of the line, or an admin). */
+function reading(Subscriber $s, int $value, $at = null, ?User $by = null, bool $rollover = false): MeterReading
+{
+    $by ??= $s->line->collector ?? admin();
+
+    return app(RecordReading::class)->handle($s->fresh(['activeMeter', 'line']), $value, $at ?? now()->subMinutes(5), $by,
+        $by->isCollector() ? ReadingSource::App : ReadingSource::Dashboard, rollover: $rollover);
+}
+
+function issue(BillingPeriod $period, ?User $by = null): array
+{
+    return app(IssuePeriod::class)->handle($period, $by ?? accountant());
+}
+
+/** Gaza local time (string like "2026-12-10 12:00") → UTC Carbon. */
+function gaza(string $local): CarbonImmutable
+{
+    return CarbonImmutable::parse($local, 'Asia/Gaza')->utc();
+}
+
+/** Noon (Gaza) $n days ago, as UTC. */
+function daysAgo(int $n, string $time = '12:00'): CarbonImmutable
+{
+    return gaza(CarbonImmutable::now('Asia/Gaza')->subDays($n)->toDateString().' '.$time);
 }

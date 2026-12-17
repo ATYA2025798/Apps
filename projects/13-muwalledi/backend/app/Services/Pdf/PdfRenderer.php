@@ -33,7 +33,7 @@ class PdfRenderer
             'mode' => 'utf-8',
             'format' => $format,
             'tempDir' => $tmp,
-            'fontDir' => array_merge($defaultFontDirs, [public_path('fonts')]),
+            'fontDir' => array_merge($defaultFontDirs, [resource_path('fonts/pdf')]),
             'fontdata' => $defaultFontData + [
                 'cairo' => [
                     'R' => 'Cairo-Regular.ttf',
@@ -45,6 +45,8 @@ class PdfRenderer
             'default_font' => 'cairo',
             'directionality' => 'rtl',
             'autoLangToFont' => false,
+            // Cairo has no ₪ / arrows: let mPDF pick those glyphs from its bundled DejaVu fonts.
+            'useSubstitutions' => true,
             'margin_top' => 14,
             'margin_bottom' => 14,
             'margin_left' => 14,

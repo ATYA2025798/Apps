@@ -25,7 +25,7 @@ class ProfitReport
             ->join('billing_periods as p', 'p.id', '=', 'bills.billing_period_id')
             ->join('subscribers as s', 's.id', '=', 'bills.subscriber_id')
             ->join('lines as l', 'l.id', '=', 's.line_id')
-            ->whereBetween('p.ends_on', [$from, $to])
+            ->whereDate('p.ends_on', '>=', $from)->whereDate('p.ends_on', '<=', $to)
             ->groupBy('l.power_source_id')
             ->select('l.power_source_id',
                 DB::raw('SUM(bills.amount_minor) as revenue'),
@@ -34,13 +34,13 @@ class ProfitReport
                 DB::raw('SUM(bills.paid_minor) as collected'))
             ->get()->keyBy('power_source_id');
 
-        $fuel = FuelLog::query()->whereBetween('logged_on', [$from, $to])->groupBy('power_source_id')
+        $fuel = FuelLog::query()->whereDate('logged_on', '>=', $from)->whereDate('logged_on', '<=', $to)->groupBy('power_source_id')
             ->select('power_source_id', DB::raw('SUM(total_minor) as cost'), DB::raw('SUM(liters) as liters'),
                 DB::raw('SUM(CASE WHEN kwh_produced IS NULL THEN 0 ELSE kwh_produced END) as produced'))
             ->get()->keyBy('power_source_id');
-        $direct = Expense::query()->whereBetween('spent_on', [$from, $to])->whereNotNull('power_source_id')
+        $direct = Expense::query()->whereDate('spent_on', '>=', $from)->whereDate('spent_on', '<=', $to)->whereNotNull('power_source_id')
             ->groupBy('power_source_id')->select('power_source_id', DB::raw('SUM(amount_minor) as cost'))->get()->keyBy('power_source_id');
-        $shared = (int) Expense::query()->whereBetween('spent_on', [$from, $to])->whereNull('power_source_id')->sum('amount_minor');
+        $shared = (int) Expense::query()->whereDate('spent_on', '>=', $from)->whereDate('spent_on', '<=', $to)->whereNull('power_source_id')->sum('amount_minor');
 
         $sources = PowerSource::withTrashed()->orderBy('id')->get();
         $totalKwh = (int) $billing->sum('kwh');
@@ -117,7 +117,7 @@ class ProfitReport
             ->join('subscribers as s', 's.id', '=', 'bills.subscriber_id')
             ->join('lines as l', 'l.id', '=', 's.line_id')
             ->join('power_sources as ps', 'ps.id', '=', 'l.power_source_id')
-            ->whereBetween('p.ends_on', [$from, $to])
+            ->whereDate('p.ends_on', '>=', $from)->whereDate('p.ends_on', '<=', $to)
             ->groupBy('l.id', 'l.name', 'ps.name')
             ->orderBy('l.id')
             ->get(['l.name as line', 'ps.name as source',

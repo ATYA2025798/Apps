@@ -1,5 +1,5 @@
 <html><head><meta charset="utf-8">@include('pdf._style')</head><body>
-@include('pdf._head', ['title' => __('admin.reports.title').' — '.$from.' → '.$to])
+@include('pdf._head', ['title' => __('admin.reports.title').' — '.$from.' — '.$to])
 <h2>{{ __('admin.reports.by_source') }}</h2>
 <table>
     <tr><th>{{ __('admin.fields.power_source') }}</th><th>{{ __('admin.reports.revenue') }}</th><th>{{ __('admin.reports.kwh') }}</th><th>{{ __('admin.reports.fuel') }}</th><th>{{ __('admin.reports.expenses') }}</th><th>{{ __('admin.reports.cost_per_kwh') }}</th><th>{{ __('admin.reports.sale_per_kwh') }}</th><th>{{ __('admin.reports.margin') }}</th></tr>

@@ -32,6 +32,15 @@ class Tariff extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::saving(function (Tariff $t) {
+            if ($t->billing_type === BillingType::Metered) {
+                $t->period_type = null;
+            }
+        });
+    }
+
     /** Metered tariffs above the official cap are allowed but flagged. */
     public function exceedsCap(): bool
     {

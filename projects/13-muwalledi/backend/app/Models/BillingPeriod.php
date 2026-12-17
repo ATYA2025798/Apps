@@ -42,10 +42,10 @@ class BillingPeriod extends Model
 
     public function label(): string
     {
-        return $this->type->label().' '.$this->starts_on->format('Y-m-d').' → '.$this->ends_on->format('Y-m-d');
+        return $this->type->label().' '.$this->starts_on->format('Y-m-d').' — '.$this->ends_on->format('Y-m-d');
     }
 
-    /** UTC instant bounds of the period in Gaza local time (start of first day → end of last day). */
+    /** UTC instant bounds of the period in Gaza local time (start of first day — end of last day). */
     public function startsAtUtc(): \Carbon\CarbonImmutable
     {
         return $this->starts_on->toImmutable()->shiftTimezone(config('muwalledi.display_timezone'))->startOfDay()->utc();

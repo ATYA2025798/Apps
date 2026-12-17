@@ -4,13 +4,13 @@
 <table>
     <tr><td class="k">{{ __('admin.fields.subscriber') }}</td><td>{{ $s->name }} ({{ $s->account_no }})</td></tr>
     <tr><td class="k">{{ __('admin.fields.line') }}</td><td>{{ $s->line?->name }} — {{ $s->line?->powerSource?->name }}</td></tr>
-    <tr><td class="k">{{ __('admin.fields.period') }}</td><td>{{ $bill->period->type->label() }}: <span class="ltr">{{ $bill->period->starts_on->format('Y-m-d') }} → {{ $bill->period->ends_on->format('Y-m-d') }}</span></td></tr>
+    <tr><td class="k">{{ __('admin.fields.period') }}</td><td>{{ $bill->period->type->label() }}: <span class="ltr">{{ $bill->period->starts_on->format('Y-m-d') }} — {{ $bill->period->ends_on->format('Y-m-d') }}</span></td></tr>
     <tr><td class="k">{{ __('admin.fields.billing_type') }}</td><td>{{ $bill->billing_type->label() }}</td></tr>
     @if($bill->consumption_kwh !== null)
-        <tr><td class="k">{{ __('admin.fields.previous_reading') }} / {{ __('admin.fields.current_reading') }}</td><td class="ltr">{{ $bill->previous_reading ?? '-' }} → {{ $bill->current_reading }}</td></tr>
-        <tr><td class="k">{{ __('admin.fields.consumption_kwh') }}</td><td>{{ number_format($bill->consumption_kwh) }} kWh × {{ $currency->format($bill->unit_price_minor) }}</td></tr>
+        <tr><td class="k">{{ __('admin.fields.previous_reading') }} / {{ __('admin.fields.current_reading') }}</td><td class="ltr">{{ $bill->previous_reading ?? '-' }} — {{ $bill->current_reading }}</td></tr>
+        <tr><td class="k">{{ __('admin.fields.consumption_kwh') }}</td><td class="ltr">{{ number_format($bill->consumption_kwh) }} kWh × {{ $currency->format($bill->unit_price_minor) }}</td></tr>
     @elseif($bill->amperes !== null)
-        <tr><td class="k">{{ __('admin.fields.contracted_amperes') }}</td><td>{{ $bill->amperes }} A × {{ $currency->format($bill->unit_price_minor) }}</td></tr>
+        <tr><td class="k">{{ __('admin.fields.contracted_amperes') }}</td><td class="ltr">{{ $bill->amperes }} A × {{ $currency->format($bill->unit_price_minor) }}</td></tr>
     @endif
     <tr><td class="k">{{ __('admin.fields.amount') }}</td><td class="total">{{ $currency->format($bill->amount_minor) }}</td></tr>
     <tr><td class="k">{{ __('admin.fields.previous_balance') }}</td><td>{{ $currency->format($bill->previous_balance_minor) }}</td></tr>

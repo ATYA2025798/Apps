@@ -30,27 +30,27 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login(Login::class)
-            ->brandName('تكية')
+            ->brandName('أكاديمية')
             ->brandLogo(asset('brand/logo.svg'))
             ->darkModeBrandLogo(asset('brand/logo-on-dark.svg'))
             ->brandLogoHeight('2.5rem')
             ->favicon(asset('favicon.svg'))
             ->darkMode(true)
             ->defaultAvatarProvider(LocalAvatarProvider::class)
-            ->font('Tajawal', url: asset('fonts/fonts.css'), provider: LocalFontProvider::class)
+            ->font('IBM Plex Sans Arabic', url: asset('fonts/fonts.css'), provider: LocalFontProvider::class)
             ->colors([
-                'primary' => Color::hex('#C2410C'),
-                'warning' => Color::hex('#A16207'),
-                'danger' => Color::hex('#9F1239'),
+                'primary' => Color::hex('#3730A3'),
+                'warning' => Color::hex('#B45309'),
+                'danger' => Color::hex('#B91C1C'),
                 'success' => Color::hex('#15803D'),
-                'info' => Color::hex('#1D4ED8'),
-                'gray' => Color::Stone,
+                'info' => Color::hex('#0369A1'),
+                'gray' => Color::Slate,
+                'accent' => Color::hex('#F59E0B'),
             ])
             ->navigationGroups([
-                NavigationGroup::make('distribution')->label(fn () => __('admin.nav.distribution')),
-                NavigationGroup::make('kitchen')->label(fn () => __('admin.nav.kitchen')),
-                NavigationGroup::make('donors')->label(fn () => __('admin.nav.donors')),
-                NavigationGroup::make('settings')->label(fn () => __('admin.nav.settings')),
+                NavigationGroup::make('teaching')->label(fn () => __('admin.nav.teaching')),
+                NavigationGroup::make('registration')->label(fn () => __('admin.nav.registration')),
+                NavigationGroup::make('academy')->label(fn () => __('admin.nav.academy')),
             ])
             ->sidebarCollapsibleOnDesktop()
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')

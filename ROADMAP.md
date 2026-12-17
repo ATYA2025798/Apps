@@ -10,7 +10,7 @@ Status values: `queued` · `in_progress` · `in_review` (PR open) · `done` (mer
 | 04 | عيادتي — Eyadati | `projects/04-eyadati` | `app/04-eyadati` | in_review | [#4](https://github.com/ATYA2025798/Apps/pull/4) |
 | 05 | نبض — Nabd | `projects/05-nabd` | `app/05-nabd` | in_progress | |
 | 06 | دكاني — Dukkani | `projects/06-dukkani` | `app/06-dukkani` | in_progress | |
-| 07 | وصّل — Wassel | `projects/07-wassel` | `app/07-wassel` | queued | |
+| 07 | وصّل — Wassel | `projects/07-wassel` | `app/07-wassel` | in_progress | |
 | 08 | صيانتي — Siyanati | `projects/08-siyanati` | `app/08-siyanati` | queued | |
 | 09 | أكاديمية — Academia | `projects/09-academia` | `app/09-academia` | queued | |
 | 10 | لياقة — Liyaqa | `projects/10-liyaqa` | `app/10-liyaqa` | queued | |
@@ -28,3 +28,4 @@ P1 brand · P2 backend core (models, migrations, policies, seeders) · P3 dashbo
 - 2026-12-17 · 04-eyadati · done: P1,P2,P3,P4,P5,P6,P7 · PR #4 opened (Pest 102/420 ✔, Pint ✔, Flutter analyze 0, flutter test 23 ✔) · next: 05-nabd P1 · blockers: no Android SDK → no APK; no Docker daemon; live Reverb server not run (broadcast + polling tested); larastan not installable
 - 2026-12-17 18:09 UTC · 05-nabd · claimed (this run; P1 done, P2 in progress on app/05-nabd)
 - 2026-12-17 18:10 UTC · 06-dukkani · claimed by a new run
+- 2026-12-17 18:09 UTC · 07-wassel · claimed by a new run

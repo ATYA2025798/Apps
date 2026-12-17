@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="432" height="432"><g transform="translate(25.6 25.6) scale(0.6)"><g stroke-linejoin="round" stroke-linecap="round">
+  <!-- blood drop (geometric: pointed top, round base) -->
+  <path d="M64 8 C64 8 26 50 26 80 A38 38 0 0 0 102 80 C102 50 64 8 64 8 Z" fill="#B91C1C"/>
+  <!-- heartbeat line across the drop -->
+  <path d="M34 84 H50 L57 70 L66 100 L75 66 L81 84 H86" fill="none" stroke="#FFF5F5" stroke-width="8"/>
+  <!-- the beat: a pulse dot in the accent colour -->
+  <circle cx="92" cy="84" r="7" fill="#F43F5E" stroke="#FFF5F5" stroke-width="3"/>
+</g></g></svg>

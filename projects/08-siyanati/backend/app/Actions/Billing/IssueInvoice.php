@@ -7,6 +7,7 @@ use App\Exceptions\BusinessRuleException;
 use App\Models\Invoice;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Support\Money;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -39,7 +40,7 @@ class IssueInvoice
             $paid = $payment ?? (int) $invoice->amount_paid;
             $due = max(0, $total - $deposit);
             if ($paid > $due) {
-                throw new BusinessRuleException(__('siyanati.errors.overpayment', ['due' => \App\Support\Money::format($due)]), 'amount_paid');
+                throw new BusinessRuleException(__('siyanati.errors.overpayment', ['due' => Money::format($due)]), 'amount_paid');
             }
             if ($paid > 0 && $method === null && $invoice->payment_method === null) {
                 throw new BusinessRuleException(__('siyanati.errors.method_required'), 'payment_method');

@@ -14,8 +14,10 @@ use App\Models\Customer;
 use App\Models\Device;
 use App\Models\Invoice;
 use App\Models\Part;
+use App\Models\Quote;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Models\Warranty;
 use Carbon\CarbonImmutable;
 use Database\Support\ArabicNames;
 use Database\Support\DeviceCatalog;
@@ -223,7 +225,7 @@ class SiyanatiDemoSeeder extends Seeder
         }
         $acc = array_values(array_intersect_key(DeviceCatalog::ACCESSORIES, array_flip((array) array_rand(DeviceCatalog::ACCESSORIES, mt_rand(1, 3)))));
 
-        $active = \App\Models\Warranty::query()->where('ends_at', '>', $start)->where('starts_at', '<', $start)->where('device_id', $device->id)->first();
+        $active = Warranty::query()->where('ends_at', '>', $start)->where('starts_at', '<', $start)->where('device_id', $device->id)->first();
 
         $ticket = Ticket::query()->create([
             'number' => $number, 'customer_id' => $customer->id, 'device_id' => $device->id,
@@ -238,7 +240,7 @@ class SiyanatiDemoSeeder extends Seeder
             'tracking_token' => Str::random(32), 'status' => $final,
             'warranty_claim_of' => $active?->id,
         ]);
-        $ticket->photos()->createMany(array_map(fn ($side) => ['stage' => PhotoStage::Intake, 'path' => 'demo/'.$side.'.jpg', 'caption' => $side], ['front', 'back', 'left', 'right']));
+        $ticket->photos()->createMany(array_map(fn ($side) => ['stage' => PhotoStage::Intake, 'path' => 'demo/'.$side.'.jpg', 'caption' => __('admin.wizard.'.$side, [], 'ar')], ['front', 'back', 'left', 'right']));
 
         $at = $start;
         $prev = null;
@@ -258,7 +260,7 @@ class SiyanatiDemoSeeder extends Seeder
             if ($step === S::WaitingApproval) {
                 $quoteItems = $this->quoteItems($device, $parts, $estimate);
                 $ticket->quotes()->create([
-                    'items' => $quoteItems, 'total' => \App\Models\Quote::totalOf($quoteItems), 'status' => QuoteStatus::Sent,
+                    'items' => $quoteItems, 'total' => Quote::totalOf($quoteItems), 'status' => QuoteStatus::Sent,
                     'sent_at' => $at, 'created_by' => $tech?->id,
                 ]);
             }

@@ -6,6 +6,7 @@ use App\Enums\QuoteStatus;
 use App\Enums\TicketStatus;
 use App\Models\Invoice;
 use App\Models\Part;
+use App\Models\Quote;
 use App\Models\Ticket;
 use App\Models\TicketPart;
 use App\Models\User;
@@ -141,7 +142,7 @@ final class ShopStats
         $labor = (int) (clone $paid)->sum('labor');
         $discount = (int) (clone $paid)->sum('discount');
 
-        $quotes = \App\Models\Quote::query()->whereBetween('decided_at', [$from, $to])->whereIn('decided_via', ['tracking_page', 'staff']);
+        $quotes = Quote::query()->whereBetween('decided_at', [$from, $to])->whereIn('decided_via', ['tracking_page', 'staff']);
         $decided = (clone $quotes)->count();
         $approved = (clone $quotes)->where('status', QuoteStatus::Approved->value)->count();
 

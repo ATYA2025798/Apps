@@ -5,6 +5,7 @@ namespace App\Actions\Tickets;
 use App\Enums\QuoteStatus;
 use App\Enums\TicketStatus;
 use App\Exceptions\BusinessRuleException;
+use App\Messaging\CustomerMessages;
 use App\Models\Quote;
 use App\Models\Ticket;
 use App\Models\User;
@@ -53,7 +54,7 @@ class SendQuote
                 $r = $this->status->handle($ticket, TicketStatus::WaitingApproval, $by, $note);
             } else {
                 $ticket->events()->create(['from_status' => $ticket->status, 'status' => $ticket->status, 'note' => __('siyanati.events.quote_revised', [], 'ar'), 'is_public' => true, 'user_id' => $by?->id]);
-                $r = ['ticket' => $ticket->refresh(), 'whatsapp' => app(\App\Messaging\CustomerMessages::class)->linkFor($ticket)];
+                $r = ['ticket' => $ticket->refresh(), 'whatsapp' => app(CustomerMessages::class)->linkFor($ticket)];
             }
 
             return ['quote' => $quote, 'ticket' => $r['ticket'], 'whatsapp' => $r['whatsapp']];

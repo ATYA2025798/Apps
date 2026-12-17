@@ -16,9 +16,9 @@
             @foreach ($columns as $status)
                 @php $cards = $tickets->get($status->value, collect()); @endphp
                 <section
-                    style="flex:0 0 260px;border-radius:12px;padding:8px;min-height:200px;border-top:4px solid {{ $status->hex() }}"
+                    style="flex:0 0 260px;width:260px;min-width:260px;border-radius:12px;padding:8px;min-height:200px;border-top:4px solid {{ $status->hex() }}"
                     class="bg-gray-100 dark:bg-white/5"
-                    :style="over === '{{ $status->value }}' ? 'outline:2px dashed {{ $status->hex() }}' : ''"
+                    :style="{ outline: over === '{{ $status->value }}' ? '2px dashed {{ $status->hex() }}' : 'none' }"
                     x-on:dragover.prevent="over = '{{ $status->value }}'"
                     x-on:dragleave="over = null"
                     x-on:drop.prevent="over = null; if (dragging) { $wire.move(dragging, '{{ $status->value }}'); dragging = null }"

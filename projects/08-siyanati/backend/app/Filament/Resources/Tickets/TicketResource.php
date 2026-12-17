@@ -129,7 +129,7 @@ class TicketResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         return $schema->components([
-            Grid::make(['default' => 1, 'lg' => 3])->schema([
+            Grid::make(['default' => 1, 'lg' => 3])->columnSpanFull()->schema([
                 Section::make(__('admin.fields.status'))->columnSpan(['lg' => 2])->columns(3)->schema([
                     TextEntry::make('status')->label(__('admin.fields.status'))->badge(),
                     TextEntry::make('priority')->label(__('admin.fields.priority'))->badge(),
@@ -152,7 +152,7 @@ class TicketResource extends Resource
                         ->url(fn (Ticket $record) => $record->trackingUrl(), true)->copyable()->limit(40),
                 ]),
             ]),
-            Grid::make(['default' => 1, 'lg' => 3])->schema([
+            Grid::make(['default' => 1, 'lg' => 3])->columnSpanFull()->schema([
                 Section::make(__('admin.fields.intake_check'))->columnSpan(['lg' => 2])->columns(4)->schema(array_merge(
                     array_map(fn (string $item) => TextEntry::make('intake_check.'.$item)->label(__('enums.check_item.'.$item))->badge()
                         ->formatStateUsing(fn ($state) => CheckResult::tryFrom((string) $state)?->label())
@@ -186,11 +186,11 @@ class TicketResource extends Resource
                 ViewEntry::make('signature')->label(__('admin.fields.signature'))->view('filament.tickets.signature')
                     ->state(fn (Ticket $record) => $record->signature_path ? route('signature.show', $record) : null),
             ]),
-            Section::make(__('siyanati.track.timeline'))->collapsible()->schema([
-                RepeatableEntry::make('events')->hiddenLabel()->columns(4)->schema([
+            Section::make(__('siyanati.track.timeline'))->columnSpanFull()->collapsible()->schema([
+                RepeatableEntry::make('events')->hiddenLabel()->columns(['default' => 2, 'md' => 4])->schema([
                     TextEntry::make('status')->label(__('admin.fields.status'))->badge(),
                     TextEntry::make('created_at')->label(__('admin.fields.created_at'))->dateTime('Y-m-d H:i', Clock::TZ),
-                    TextEntry::make('actor_name')->label(__('admin.fields.received_by'))
+                    TextEntry::make('actor_name')->label(__('admin.fields.by'))
                         ->state(fn (TicketEvent $record) => $record->actor === 'customer' ? __('admin.fields.customer') : ($record->user?->name ?? '—')),
                     TextEntry::make('note')->label(__('admin.fields.note'))->placeholder('—')
                         ->suffix(fn (TicketEvent $record) => $record->is_public ? '' : ' 🔒'),

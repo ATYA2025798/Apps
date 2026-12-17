@@ -4,6 +4,7 @@ use App\Actions\Tickets\ChangeStatus;
 use App\Actions\Tickets\SendQuote;
 use App\Enums\QuoteStatus;
 use App\Enums\TicketStatus as S;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 beforeEach(function () {
@@ -75,7 +76,7 @@ it('prints an 80 mm Arabic receipt with the tracking QR for staff only', functio
 });
 
 it('serves the signature only to staff who may see the ticket', function () {
-    \Illuminate\Support\Facades\Storage::fake('local');
+    Storage::fake('local');
     $png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
     $t = intake(['signature' => $png]);
     $this->get(route('signature.show', $t))->assertRedirect('/admin/login');

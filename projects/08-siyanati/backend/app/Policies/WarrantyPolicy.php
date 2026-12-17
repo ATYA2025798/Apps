@@ -2,8 +2,8 @@
 
 namespace App\Policies;
 
-use App\Models\Warranty;
 use App\Models\User;
+use App\Models\Warranty;
 
 /** Warranties are created on delivery; the owner may correct them. */
 class WarrantyPolicy

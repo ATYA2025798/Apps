@@ -1,8 +1,11 @@
 <?php
 
+use App\Actions\Billing\IssueInvoice;
+use App\Enums\PaymentMethod;
 use App\Models\Customer;
 use App\Models\Invoice;
 use App\Models\Part;
+use App\Models\Ticket;
 use App\Models\User;
 use App\Models\Warranty;
 
@@ -31,8 +34,8 @@ it('applies the ticket policy per role', function () {
 it('scopes ticket queries: technicians only see their own', function () {
     intake(['technician_id' => $this->s['tech2']->id]);
     intake();
-    expect(\App\Models\Ticket::query()->visibleTo($this->s['tech'])->count())->toBe(1)
-        ->and(\App\Models\Ticket::query()->visibleTo($this->s['reception'])->count())->toBe(3);
+    expect(Ticket::query()->visibleTo($this->s['tech'])->count())->toBe(1)
+        ->and(Ticket::query()->visibleTo($this->s['reception'])->count())->toBe(3);
 });
 
 it('applies the other policies per role', function () {
@@ -51,6 +54,6 @@ it('applies the other policies per role', function () {
 });
 
 it('locks paid invoices against edits', function () {
-    app(\App\Actions\Billing\IssueInvoice::class)->handle($this->t, 1000, 0, 1000, \App\Enums\PaymentMethod::Cash);
+    app(IssueInvoice::class)->handle($this->t, 1000, 0, 1000, PaymentMethod::Cash);
     expect($this->s['reception']->can('update', $this->t->invoice()->first()))->toBeFalse();
 });

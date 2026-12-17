@@ -2,9 +2,11 @@
 
 use App\Actions\Billing\IssueInvoice;
 use App\Actions\Tickets\AddPart;
+use App\Actions\Tickets\ChangeStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\TicketStatus as S;
 use App\Exceptions\BusinessRuleException;
+use Illuminate\Support\Str;
 
 beforeEach(function () {
     $this->s = shop();
@@ -28,7 +30,7 @@ it('refuses more than the stock', function () {
 })->throws(BusinessRuleException::class, 'المتوفر: 5');
 
 it('is idempotent by client_uuid', function () {
-    $uuid = (string) \Illuminate\Support\Str::uuid();
+    $uuid = (string) Str::uuid();
     $a = app(AddPart::class)->handle($this->t, $this->p->id, 1, $this->s['tech'], $uuid);
     $b = app(AddPart::class)->handle($this->t, $this->p->id, 1, $this->s['tech'], $uuid);
     expect($b['created'])->toBeFalse()->and($b['line']->id)->toBe($a['line']->id)->and($this->p->fresh()->quantity)->toBe(4);
@@ -78,7 +80,7 @@ it('locks a paid invoice and its parts', function () {
 it('refuses parts and invoices on delivered tickets', function () {
     $t = advance($this->t, S::Ready, $this->s['reception']);
     app(IssueInvoice::class)->handle($t, 30000, 0, 25000, PaymentMethod::Cash);
-    $t = app(\App\Actions\Tickets\ChangeStatus::class)->handle($t, S::Delivered, $this->s['reception'])['ticket'];
+    $t = app(ChangeStatus::class)->handle($t, S::Delivered, $this->s['reception'])['ticket'];
     expect(fn () => app(AddPart::class)->handle($t, $this->p->id, 1, null))->toThrow(BusinessRuleException::class)
         ->and(fn () => app(IssueInvoice::class)->handle($t, 1))->toThrow(BusinessRuleException::class);
 });

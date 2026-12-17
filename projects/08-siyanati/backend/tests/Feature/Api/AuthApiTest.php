@@ -1,5 +1,7 @@
 <?php
 
+use Laravel\Sanctum\Sanctum;
+
 beforeEach(fn () => $this->s = shop());
 
 it('signs a technician in and returns a token', function () {
@@ -34,6 +36,6 @@ it('requires a token for protected endpoints', function () {
 });
 
 it('refuses technician endpoints to a front-desk token', function () {
-    \Laravel\Sanctum\Sanctum::actingAs($this->s['reception']);
+    Sanctum::actingAs($this->s['reception']);
     $this->getJson('/api/v1/tech/tickets')->assertForbidden();
 });

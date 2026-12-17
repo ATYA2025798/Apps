@@ -39,12 +39,12 @@ class AdminPanelProvider extends PanelProvider
             ->defaultAvatarProvider(LocalAvatarProvider::class)
             ->font('IBM Plex Sans Arabic', url: asset('fonts/fonts.css'), provider: LocalFontProvider::class)
             ->colors([
-                'primary' => Color::hex('#334155'),
+                'primary' => Color::Slate, // brand primary #334155 = slate-700
                 'warning' => Color::hex('#B45309'),
                 'danger' => Color::hex('#B91C1C'),
                 'success' => Color::hex('#15803D'),
                 'info' => Color::hex('#6D28D9'),
-                'gray' => Color::Slate,
+                'gray' => Color::Zinc,
                 'accent' => Color::hex('#06B6D4'),
             ])
             ->navigationGroups([

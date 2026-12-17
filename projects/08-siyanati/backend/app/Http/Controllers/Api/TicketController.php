@@ -20,6 +20,7 @@ use App\Models\TicketPart;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 
 class TicketController extends Controller
@@ -46,7 +47,7 @@ class TicketController extends Controller
             $q->where('status', $data['status']);
         }
         if (! empty($data['updated_since'])) {
-            $q->where('updated_at', '>', \Illuminate\Support\Carbon::parse($data['updated_since']));
+            $q->where('updated_at', '>', Carbon::parse($data['updated_since']));
         }
 
         return TicketResource::collection($q->paginate($data['per_page'] ?? 50));

@@ -10,6 +10,7 @@ use App\Models\Device;
 use App\Models\Ticket;
 use App\Support\Counter;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /** @extends Factory<Ticket> */
@@ -18,7 +19,7 @@ class TicketFactory extends Factory
     public function definition(): array
     {
         return [
-            'number' => fn () => \Illuminate\Support\Facades\DB::transaction(fn () => Counter::ticketNumber()),
+            'number' => fn () => DB::transaction(fn () => Counter::ticketNumber()),
             'device_id' => Device::factory(),
             'customer_id' => fn (array $a) => Device::query()->find($a['device_id'])->customer_id,
             'problem' => 'الشاشة مكسورة',

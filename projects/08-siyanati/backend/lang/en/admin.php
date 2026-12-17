@@ -20,7 +20,7 @@ return [
         'number' => 'Ticket #', 'status' => 'Status', 'priority' => 'Priority', 'technician' => 'Technician', 'due_at' => 'Expected',
         'problem' => 'Problem (customer words)', 'intake_check' => 'Intake inspection', 'accessories' => 'Accessories received',
         'intake_notes' => 'Intake notes', 'lock_type' => 'Lock type', 'lock_code' => 'Lock code', 'estimate' => 'Estimate (₪)',
-        'deposit' => 'Deposit (₪)', 'photos' => 'Device photos (4 sides)', 'signature' => 'Customer signature', 'received_by' => 'Received by',
+        'deposit' => 'Deposit (₪)', 'photos' => 'Device photos (4 sides)', 'signature' => 'Customer signature', 'received_by' => 'Received by', 'by' => 'By',
         'under_warranty' => 'Under warranty', 'ready_at' => 'Ready since', 'delivered_at' => 'Delivered', 'age' => 'In shop since',
         'note' => 'Note', 'is_public' => 'Visible to the customer on the tracking page', 'to_status' => 'New status',
         'sku' => 'SKU', 'compatible_models' => 'Compatible models', 'cost_price' => 'Cost (₪)', 'sell_price' => 'Price (₪)',

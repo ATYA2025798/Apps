@@ -2,8 +2,10 @@
 
 use App\Actions\Billing\IssueInvoice;
 use App\Actions\Tickets\ChangeStatus;
+use App\Actions\Tickets\RevealLockCode;
 use App\Enums\PaymentMethod;
 use App\Enums\TicketStatus as S;
+use Illuminate\Auth\Access\AuthorizationException;
 use Laravel\Sanctum\Sanctum;
 use Spatie\Activitylog\Models\Activity;
 
@@ -45,8 +47,8 @@ it('refuses another technician', function () {
 });
 
 it('refuses (and logs) a front desk attempt through the action', function () {
-    expect(fn () => app(\App\Actions\Tickets\RevealLockCode::class)->handle($this->t, $this->s['owner']))
-        ->toThrow(\Illuminate\Auth\Access\AuthorizationException::class);
+    expect(fn () => app(RevealLockCode::class)->handle($this->t, $this->s['owner']))
+        ->toThrow(AuthorizationException::class);
     expect(Activity::query()->where('log_name', 'lock_code')->where('event', 'reveal_denied')->count())->toBe(1);
 });
 

@@ -2,6 +2,7 @@
 
 use App\Actions\Billing\IssueInvoice;
 use App\Actions\Tickets\ChangeStatus;
+use App\Actions\Tickets\SendQuote;
 use App\Enums\PaymentMethod;
 use App\Enums\TicketStatus as S;
 use App\Exceptions\BusinessRuleException;
@@ -69,7 +70,7 @@ it('wipes the lock code on delivery and starts the warranty', function () {
     app(IssueInvoice::class)->handle($t, 5000, 0, 5000, PaymentMethod::Cash);
     $t = ($this->move)($t, S::Delivered, null, ['warranty_days' => 45, 'warranty_covers' => 'الشاشة فقط'])['ticket'];
 
-    expect(\DB::table('tickets')->where('id', $t->id)->value('lock_code'))->toBeNull()
+    expect(DB::table('tickets')->where('id', $t->id)->value('lock_code'))->toBeNull()
         ->and($t->hasLockCode())->toBeFalse()
         ->and($t->warranty->days)->toBe(45)
         ->and($t->warranty->covers)->toBe('الشاشة فقط')
@@ -88,7 +89,7 @@ it('offers a wa.me link with the tracking URL at waiting_approval and ready only
     $t = ($this->move)($this->t, S::Diagnosing);
     expect($t['whatsapp'])->toBeNull();
 
-    $r = app(\App\Actions\Tickets\SendQuote::class)->handle($t['ticket'], [['description' => 'شاشة', 'qty' => 1, 'unit_price' => 15000]], $this->s['reception']);
+    $r = app(SendQuote::class)->handle($t['ticket'], [['description' => 'شاشة', 'qty' => 1, 'unit_price' => 15000]], $this->s['reception']);
     expect($r['whatsapp'])->toStartWith('https://wa.me/970')
         ->and(urldecode($r['whatsapp']))->toContain($this->t->tracking_token)->toContain('150 ₪');
 

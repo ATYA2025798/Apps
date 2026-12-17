@@ -37,6 +37,7 @@ use Filament\Schemas\Components\Wizard;
 use Filament\Schemas\Components\Wizard\Step;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\HtmlString;
 
 /**
@@ -157,7 +158,7 @@ class IntakeWizard extends Page
                     ]),
                     ViewField::make('signature')->label(__('admin.fields.signature'))->view('filament.forms.signature-pad'),
                 ]),
-            ])->submitAction(new HtmlString(\Illuminate\Support\Facades\Blade::render(
+            ])->submitAction(new HtmlString(Blade::render(
                 '<x-filament::button type="submit" size="lg" icon="heroicon-o-printer">{{ __(\'admin.wizard.submit\') }}</x-filament::button>'
             )))->skippable(false),
         ]);
@@ -178,7 +179,7 @@ class IntakeWizard extends Page
     public function create(): void
     {
         // enum-backed selects hand back enum instances; the action takes plain values
-        $data = array_map(fn ($v) => $v instanceof \BackedEnum ? $v->value : (is_array($v) ? array_map(fn ($x) => $x instanceof \BackedEnum ? $x->value : $x, $v) : $v), $this->form->getState());
+        $data = array_map(fn ($v) => $v instanceof BackedEnum ? $v->value : (is_array($v) ? array_map(fn ($x) => $x instanceof BackedEnum ? $x->value : $x, $v) : $v), $this->form->getState());
         $data['photos'] = array_values(array_filter(array_map(fn ($side) => $data['photo_'.$side] ?? null, ['front', 'back', 'left', 'right'])));
         foreach (['front', 'back', 'left', 'right'] as $side) {
             unset($data['photo_'.$side]);

@@ -7,8 +7,9 @@ use App\Filament\Pages\TicketsBoard;
 use App\Filament\Resources;
 use App\Filament\Widgets;
 use App\Models\Customer;
+use App\Models\Part;
 use App\Models\Ticket;
-use Filament\Actions\Testing\TestAction;
+use App\Models\User;
 use Filament\Pages\Dashboard;
 use Livewire\Livewire;
 
@@ -115,7 +116,7 @@ it('runs the ticket page actions: quote, phone approval, part, invoice, delivery
 
     $page()->callAction('recordDecision', ['decision' => 'approved'])->assertHasNoActionErrors();
     $page()->callAction('changeStatus', ['status' => 'repairing']);
-    $page()->callAction('addPart', ['part_id' => \App\Models\Part::first()->id, 'quantity' => 1])->assertHasNoActionErrors();
+    $page()->callAction('addPart', ['part_id' => Part::first()->id, 'quantity' => 1])->assertHasNoActionErrors();
     $page()->callAction('changeStatus', ['status' => 'testing']);
     $page()->callAction('changeStatus', ['status' => 'ready']);
     $page()->callAction('invoice', ['labor' => 40, 'discount' => 0, 'amount_paid' => 220, 'payment_method' => 'cash'])->assertHasNoActionErrors();
@@ -141,7 +142,7 @@ it('lets the owner create staff with a role', function () {
     Livewire::test(Resources\Users\Pages\ManageUsers::class)
         ->callAction('create', ['name' => 'فني جديد', 'phone' => '0597000111', 'role' => 'technician', 'password' => 'secret123', 'is_active' => true])
         ->assertHasNoActionErrors();
-    expect(\App\Models\User::where('phone', '0597000111')->first()->isTechnician())->toBeTrue();
+    expect(User::where('phone', '0597000111')->first()->isTechnician())->toBeTrue();
 });
 
 it('lists customers for the front desk', function () {

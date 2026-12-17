@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Tickets\Pages;
 
-use App\Exceptions\BusinessRuleException;
 use App\Filament\Resources\Tickets\TicketResource;
 use App\Models\User;
 use Filament\Notifications\Notification;

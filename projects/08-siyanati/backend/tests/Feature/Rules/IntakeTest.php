@@ -1,13 +1,13 @@
 <?php
 
-use App\Actions\Intake\CreateTicket;
 use App\Enums\LockType;
 use App\Enums\TicketStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Customer;
 use App\Models\Device;
-use App\Models\Ticket;
 use App\Models\Warranty;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(fn () => $this->s = shop());
@@ -29,7 +29,7 @@ it('creates customer, device and a numbered ticket with a secret tracking token'
 
 it('restarts numbering every year (shop time)', function () {
     intake();
-    \Illuminate\Support\Facades\Date::setTestNow(\Carbon\CarbonImmutable::parse('2027-01-01 00:30', 'Asia/Gaza'));
+    Date::setTestNow(CarbonImmutable::parse('2027-01-01 00:30', 'Asia/Gaza'));
     expect(intake()->number)->toBe('S-2027-00001');
 });
 
@@ -58,7 +58,7 @@ it('keeps only known inspection items and results', function () {
 
 it('stores the lock code encrypted (acceptance criterion)', function () {
     $t = intake(['lock_type' => 'pin', 'lock_code' => '246810']);
-    $raw = \DB::table('tickets')->where('id', $t->id)->value('lock_code');
+    $raw = DB::table('tickets')->where('id', $t->id)->value('lock_code');
 
     expect($raw)->not->toContain('246810')
         ->and(decrypt($raw, false))->toBe('246810')
@@ -70,7 +70,7 @@ it('stores the lock code encrypted (acceptance criterion)', function () {
 it('requires a code when a lock type is chosen and drops it for "no lock"', function () {
     expect(fn () => intake(['lock_type' => 'pattern', 'lock_code' => ' ']))->toThrow(BusinessRuleException::class);
     $t = intake(['lock_type' => 'none', 'lock_code' => '1234']);
-    expect($t->lock_type)->toBe(LockType::None)->and(\DB::table('tickets')->where('id', $t->id)->value('lock_code'))->toBeNull();
+    expect($t->lock_type)->toBe(LockType::None)->and(DB::table('tickets')->where('id', $t->id)->value('lock_code'))->toBeNull();
 });
 
 it('only assigns active technicians', function () {

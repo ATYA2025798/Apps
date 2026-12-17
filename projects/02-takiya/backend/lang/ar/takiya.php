@@ -13,6 +13,7 @@ return [
         'point_not_assigned' => 'هذه النقطة غير مخصصة لك.',
         'household_not_found' => 'البطاقة غير معروفة.',
         'household_suspended' => 'الأسرة موقوفة ولا يمكنها الاستلام.',
+        'household_other_point' => 'الأسرة مسجّلة في نقطة توزيع أخرى ولا تستلم من هذه النقطة.',
         'batch_not_open' => 'لا توجد دفعة مفتوحة للتوزيع.',
         'point_not_allocated' => 'لم تُخصص حصص من هذه الدفعة لهذه النقطة.',
         'not_a_conflict' => 'هذا الاستلام ليس تعارضاً.',

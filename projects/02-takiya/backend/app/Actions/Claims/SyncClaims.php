@@ -91,6 +91,11 @@ class SyncClaims
         if (! $batch->allocations()->where('point_id', $item['point_id'])->exists()) {
             return $this->rejected($uuid, __('takiya.errors.point_not_allocated'));
         }
+        // A distributor serves only the households registered at the point he is working at
+        // (the phone only stores its point's cards); a card from another point is refused, not counted here.
+        if ((int) $household->default_point_id !== (int) $item['point_id']) {
+            return $this->rejected($uuid, __('takiya.errors.household_other_point'));
+        }
 
         $attrs = [
             'client_uuid' => $uuid,

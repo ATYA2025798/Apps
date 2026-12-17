@@ -7,6 +7,6 @@ return [
     'movement_type' => ['in' => 'وارد', 'out' => 'صادر'],
     'movement_source' => ['purchase' => 'شراء', 'donation' => 'تبرع عيني', 'batch_usage' => 'استخدام في دفعة', 'adjustment' => 'تسوية جرد'],
     'donation_type' => ['cash' => 'نقدي', 'in_kind' => 'عيني'],
-    'conflict_status' => ['pending' => 'بانتظار المراجعة', 'approved' => 'معتمد', 'voided' => 'ملغى'],
+    'conflict_status' => ['pending' => 'بانتظار المراجعة', 'approved' => 'معتمد', 'voided' => 'مُبطَل'],
     'currency' => ['USD' => 'دولار أمريكي', 'ILS' => 'شيكل', 'JOD' => 'دينار أردني'],
 ];

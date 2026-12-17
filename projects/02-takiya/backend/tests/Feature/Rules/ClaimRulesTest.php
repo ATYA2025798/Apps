@@ -118,3 +118,22 @@ it('refuses to resolve a normal claim or to set it back to pending', function ()
     expect(fn () => app(ResolveConflict::class)->handle(kitchen(), MealClaim::query()->find($c['id']), ConflictStatus::Pending))
         ->toThrow(BusinessRuleException::class);
 });
+
+it('E2E regression: refuses a card registered at another point, even for a distributor assigned to both points', function () {
+    $f = field();
+    $second = DistributionPoint::factory()->create();
+    $f['distributor']->points()->attach($second);
+    $f['batch']->allocations()->create(['point_id' => $second->id, 'portions' => 50]);
+    $foreign = Household::factory()->create(['default_point_id' => DistributionPoint::factory()->create()->id]);
+
+    $r = app(SyncClaims::class)->handle($f['distributor'], [
+        claimPayload($f, $f['households'][0], ['point_id' => $second->id]), // my other point, not this household's
+        claimPayload($f, $foreign),                                          // a point I am not assigned to at all
+        claimPayload($f, $f['households'][1]),                               // the right point → accepted
+    ]);
+
+    expect(collect($r)->pluck('status')->all())->toBe(['rejected', 'rejected', 'created'])
+        ->and($r[0]['error'])->toBe(__('takiya.errors.household_other_point'))
+        ->and(MealClaim::query()->count())->toBe(1)
+        ->and($f['batch']->distributedPortions($second->id))->toBe(0);
+});

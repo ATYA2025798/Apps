@@ -79,6 +79,12 @@ void main() {
     expect(await db.select(db.claims).get(), isEmpty);
   });
 
+  test('E2E regression: a card of another point cached on the phone is unknown here and records nothing', () async {
+    await db.upsertHouseholds([household(9, point: 2)]);
+    expect(await repo.scan('TK-TOKEN-9'), isA<ScanUnknown>());
+    expect(await db.select(db.claims).get(), isEmpty);
+  });
+
   test('manual search by name or card number within the point', () async {
     await db.upsertHouseholds([household(9, point: 2, name: 'أسرة نقطة أخرى')]);
     expect((await repo.search('TK00002')).single.id, 2);

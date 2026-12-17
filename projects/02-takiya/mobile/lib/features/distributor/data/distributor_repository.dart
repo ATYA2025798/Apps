@@ -72,7 +72,10 @@ class DistributorRepository {
   Future<ScanOutcome> scan(String rawToken) async {
     final token = rawToken.trim();
     final h = await db.householdByToken(token);
-    if (h == null) return const ScanUnknown();
+    // The phone keeps the households of every point it has synced; a card from another point is
+    // "unknown for this point" (the server refuses it too) instead of being recorded here.
+    final t = today;
+    if (h == null || (t != null && h.pointId != t.pointId)) return const ScanUnknown();
     return claimHousehold(h);
   }
 

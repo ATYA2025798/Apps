@@ -13,6 +13,7 @@ return [
         'point_not_assigned' => 'This point is not assigned to you.',
         'household_not_found' => 'Unknown card.',
         'household_suspended' => 'This household is suspended and cannot claim.',
+        'household_other_point' => 'This household is registered at another distribution point.',
         'batch_not_open' => 'No batch is open for distribution.',
         'point_not_allocated' => 'This batch has no portions allocated to this point.',
         'not_a_conflict' => 'This claim is not a conflict.',

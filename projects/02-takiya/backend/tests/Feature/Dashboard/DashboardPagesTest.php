@@ -10,6 +10,7 @@ use App\Models\DistributionPoint;
 use App\Models\Donor;
 use App\Models\InventoryItem;
 use App\Models\MealClaim;
+use App\Models\PublicReport;
 use App\Models\Setting;
 use Filament\Pages\Dashboard;
 use Livewire\Livewire;
@@ -50,7 +51,7 @@ it('renders batch view and edit pages and the claims relation', function () {
     $id = $this->f['batch']->getKey();
     Livewire::test(Resources\Batches\Pages\ViewCookingBatch::class, ['record' => $id])->assertOk()->assertSee($this->f['point']->name);
     $edit = Livewire::test(Resources\Batches\Pages\EditCookingBatch::class, ['record' => $id])->assertOk();
-    expect($edit->get('data.allocations_input'))->toHaveCount(1)->and((float) $edit->get('data.total_cost'))->toBe($this->f['batch']->total_cost_minor / 100);
+    expect($edit->get('data.allocations_input'))->toHaveCount(1)->and((float) $edit->get('data.total_cost'))->toBe((float) ($this->f['batch']->total_cost_minor / 100));
     Livewire::test(Resources\Batches\RelationManagers\ClaimsRelationManager::class, [
         'ownerRecord' => $this->f['batch'], 'pageClass' => Resources\Batches\Pages\ViewCookingBatch::class,
     ])->assertOk();
@@ -173,4 +174,19 @@ it('keeps distributors and donors out of the dashboard', function () {
 
 it('renders the dashboard login page by phone', function () {
     $this->get('/admin/login')->assertOk();
+});
+
+it('E2E regression: creates a published public report from the dashboard (no 500) and records its author', function () {
+    $this->actingAs($user = kitchen());
+    Livewire::test(Resources\Reports\Pages\ManageReports::class)
+        ->callAction('create', ['title' => 'تقرير اليوم', 'period_from' => now()->toDateString(), 'period_to' => now()->toDateString(), 'is_published' => true])
+        ->assertHasNoActionErrors();
+
+    $report = PublicReport::query()->where('title', 'تقرير اليوم')->firstOrFail();
+    expect($report->created_by)->toBe($user->id)->and($report->is_published)->toBeTrue()->and($report->token)->not->toBeEmpty();
+});
+
+it('E2E regression: the void-conflict action is not labelled like the modal cancel button', function () {
+    app()->setLocale('ar');
+    expect(__('admin.actions.conflict_voided'))->not->toBe(__('filament-actions::modal.actions.cancel.label'));
 });

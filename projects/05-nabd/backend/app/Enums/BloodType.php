@@ -7,7 +7,8 @@ use Filament\Support\Contracts\HasLabel as HasLabelContract;
 
 /**
  * ABO/Rh blood groups. Compatibility rules live in App\Domain\Compatibility\BloodCompatibility.
- * Labels are the international notation (same in Arabic UIs: "O-", "AB+").
+ * Labels are the international notation (same in Arabic UIs: "O-", "AB+"). Dashboard labels are wrapped in
+ * Unicode directional isolates (LRI … PDI) so an RTL page shows "B-" and not "-B".
  */
 enum BloodType: string implements HasColor, HasLabelContract
 {
@@ -35,9 +36,16 @@ enum BloodType: string implements HasColor, HasLabelContract
         return $this->value;
     }
 
+    /** Filament label (badges, selects, filters): left-to-right isolated so RTL pages keep the sign after the letter. */
     public function getLabel(): string
     {
-        return $this->value;
+        return self::ltr($this->value);
+    }
+
+    /** Wraps a blood group (or any LTR snippet) in LRI … PDI for display inside right-to-left text. */
+    public static function ltr(string $text): string
+    {
+        return "\u{2066}{$text}\u{2069}";
     }
 
     public function getColor(): string
@@ -50,7 +58,7 @@ enum BloodType: string implements HasColor, HasLabelContract
     {
         $out = [];
         foreach (self::cases() as $c) {
-            $out[$c->value] = $c->value;
+            $out[$c->value] = $c->getLabel();
         }
 
         return $out;

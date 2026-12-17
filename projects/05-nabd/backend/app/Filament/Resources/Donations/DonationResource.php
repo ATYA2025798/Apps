@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Donations;
 
 use App\Actions\Donations\RecordDonation;
+use App\Enums\BloodType;
 use App\Enums\Component;
 use App\Exceptions\BusinessRuleException;
 use App\Filament\Concerns\LocalizedResource;
@@ -59,7 +60,7 @@ class DonationResource extends Resource
                 ->helperText(function (?string $state) {
                     $donor = $state ? Donor::query()->where('phone', $state)->first() : null;
 
-                    return $donor ? __('admin.help.donor_found', ['name' => $donor->name, 'type' => $donor->blood_type->value]) : __('admin.help.search_donor');
+                    return $donor ? __('admin.help.donor_found', ['name' => $donor->name, 'type' => BloodType::ltr($donor->blood_type->value)]) : __('admin.help.search_donor');
                 }),
             Select::make('hospital_id')->label(__('admin.fields.hospital'))->visible($isAdmin)->required($isAdmin)
                 ->options(fn () => Hospital::query()->verified()->pluck('name', 'id')),

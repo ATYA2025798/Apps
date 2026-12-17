@@ -85,3 +85,9 @@ it('lists AB as the universal plasma donor', function () {
     expect(BloodCompatibility::recipientsOf(BloodType::ABPos, Component::Plasma))->toHaveCount(8)
         ->and(array_map(fn ($t) => $t->value, BloodCompatibility::donorsFor(BloodType::APos, Component::Plasma)))->toBe(['A-', 'A+', 'AB-', 'AB+']);
 });
+
+it('isolates blood group labels so right-to-left pages show "B-" and not "-B"', function () {
+    expect(BloodType::BNeg->getLabel())->toBe("\u{2066}B-\u{2069}")
+        ->and(BloodType::options()['AB+'])->toBe("\u{2066}AB+\u{2069}")
+        ->and(BloodType::BNeg->value)->toBe('B-');
+});

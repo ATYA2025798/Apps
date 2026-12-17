@@ -7,7 +7,7 @@
 <img alt="Laravel 13" src="https://img.shields.io/badge/Laravel-13-FF2D20">
 <img alt="Filament 5" src="https://img.shields.io/badge/Filament-5-F59E0B">
 <img alt="Flutter 3.50" src="https://img.shields.io/badge/Flutter-3.50-02569B">
-<img alt="Tests" src="https://img.shields.io/badge/tests-297%20backend%20%C2%B7%2027%20mobile-15803D">
+<img alt="Tests" src="https://img.shields.io/badge/tests-301%20backend%20%C2%B7%2027%20mobile-15803D">
 <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-B91C1C">
 </p>
 
@@ -111,7 +111,7 @@ cd ../mobile && flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/
 
 ## الاختبارات
 ```bash
-cd backend && php artisan test        # 297 اختبار Pest · 579 تحققاً
+cd backend && php artisan test        # 301 اختبار Pest · 593 تحققاً
 vendor/bin/pint --test                # نمط الكود
 cd ../mobile && flutter analyze && flutter test   # 0 مشاكل · 27 اختباراً
 ```
@@ -169,7 +169,7 @@ cd ../mobile && flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/
 Demo accounts (password `password`): admin 0590000001 · hospital staff 0590000002 (verified) · staff of the unverified hospital 0590000006 · donor 0599000001 (OTP `123456`). All seed data is fictional.
 
 ### Tests
-Backend: **297 Pest tests / 579 assertions**, Pint clean. Mobile: `flutter analyze` 0 issues, **27 tests**.
+Backend: **301 Pest tests / 593 assertions**, Pint clean. Mobile: `flutter analyze` 0 issues, **27 tests**.
 
 ### Roadmap
 FCM push and a real SMS gateway for OTP, scheduled donation drives and "you can donate again" reminders, CSV reports for health authorities, per-blood-bank unit stock, donor achievements.

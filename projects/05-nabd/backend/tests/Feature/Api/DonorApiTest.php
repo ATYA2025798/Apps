@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Donations\RecordDonation;
+use App\Actions\Requests\CloseRequest;
 use App\Actions\Requests\CreateBloodRequest;
 use App\Enums\BloodType;
 use App\Enums\Component;
@@ -155,4 +156,35 @@ it('serves in-app notifications for new matching requests', function () {
     expect($res->json('data.0.data.title'))->toContain('O+');
     $this->postJson('/api/v1/notifications/read-all')->assertOk();
     $this->getJson('/api/v1/notifications')->assertJsonPath('unread', 0);
+});
+
+// ---- E2E regressions (2026-12-17) ----
+
+it('keeps the original acceptance time when the same accept is replayed', function () {
+    actingDonor();
+    $r = bloodRequest($this->h['hospital']);
+    $first = $this->postJson("/api/v1/requests/{$r->id}/respond", ['action' => 'accept'])->assertOk()->json('data.accepted_at');
+    $this->travel(5)->minutes();
+    $this->postJson("/api/v1/requests/{$r->id}/respond", ['action' => 'accept'])->assertOk()
+        ->assertJsonPath('data.status', 'accepted')
+        ->assertJsonPath('data.accepted_at', $first);
+});
+
+it('does not let a donor rewrite their response once the request is closed', function () {
+    $d = actingDonor();
+    $r = bloodRequest($this->h['hospital']);
+    $this->postJson("/api/v1/requests/{$r->id}/respond", ['action' => 'accept'])->assertOk();
+    app(CloseRequest::class)->handle($r->refresh(), RequestStatus::Fulfilled);
+    $this->postJson("/api/v1/requests/{$r->id}/respond", ['action' => 'decline'])
+        ->assertUnprocessable()->assertJsonValidationErrors('status');
+    expect($r->responses()->where('donor_id', $d->id)->first()->status->value)->toBe('accepted');
+});
+
+it('returns validation errors in Arabic', function () {
+    actingDonor();
+    $r = bloodRequest($this->h['hospital']);
+    $this->withHeader('Accept-Language', 'ar')
+        ->postJson("/api/v1/requests/{$r->id}/respond", ['action' => 'maybe'])
+        ->assertUnprocessable()
+        ->assertJsonPath('errors.action.0', 'قيمة الإجراء المختارة غير صحيحة.');
 });

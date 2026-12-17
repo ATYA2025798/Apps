@@ -29,7 +29,8 @@ class RespondToRequest
             }
 
             if ($action === 'decline') {
-                if (! $response->exists && ! $request->isOpen()) {
+                // a closed request is history: declining it would overwrite "accepted (released)" with "declined"
+                if (! $request->isOpen()) {
                     throw new BusinessRuleException(__('nabd.errors.request_closed'), 'status');
                 }
                 $response->status = ResponseStatus::Declined;
@@ -50,6 +51,11 @@ class RespondToRequest
             }
             if (DonorMatcher::reach($donor, $request->hospital) === false && ! $request->notifications()->where('donor_id', $donor->id)->exists()) {
                 throw new BusinessRuleException(__('nabd.errors.out_of_reach'), 'location');
+            }
+
+            // idempotent replay (double tap, offline retry): keep the original acceptance time
+            if ($response->exists && $response->status === ResponseStatus::Accepted) {
+                return $response;
             }
 
             $response->status = ResponseStatus::Accepted;

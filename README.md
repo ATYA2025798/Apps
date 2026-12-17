@@ -26,6 +26,9 @@ projects/
 | 08 | [صيانتي — Siyanati](projects/08-siyanati) | محلات صيانة الجوالات: إيصال حراري بـQR يفتح حالة الجهاز بلا تطبيق، استلام موثّق ورمز قفل مشفّر، موافقة الزبون على السعر من رابط، ضمان بالـIMEI | Laravel 13 · Filament 5 · Flutter 3.50 | In review ([PR #6](https://github.com/ATYA2025798/Apps/pull/6)) |
 | 09 | [أكاديمية — Academia](projects/09-academia) | مراكز التدريب: حضور بـQR متغير موقّع يتجدد كل 30 ثانية، شهادات PDF عربية برقم تسلسلي وصفحة تحقق عامة، أقساط وتذكير واتساب | Laravel 13 · Filament 5 · Flutter 3.50 | In review ([PR #7](https://github.com/ATYA2025798/Apps/pull/7)) |
 | 10 | [لياقة — Liyaqa](projects/10-liyaqa) | النادي الرياضي: دخول QR بدون إنترنت، تجميد محسوب، تذكير واتساب، حصص ومدربون | Laravel 13 · Filament 5 · Flutter 3.50 | In review ([PR #8](https://github.com/ATYA2025798/Apps/pull/8)) |
+| 11 | [دوائي — Dawai](projects/11-dawai) | شبكة صيدليات: مخزون بالدفعات وصرف الأقرب انتهاءً، «وين ألاقيه؟» للمريض، تبادل الأدوية القريبة من الانتهاء | Laravel 13 · Filament 5 · Flutter 3.50 | Queued |
+| 12 | [إعمار — I'mar](projects/12-imar) | حصر أضرار المساكن بدون إنترنت، كشف التكرار، مسار الملف من الحصر حتى التسليم، متابعة صاحب البيت | Laravel 13 · Filament 5 · Flutter 3.50 | Queued |
+| 13 | [مولّدي — Muwalledi](projects/13-muwalledi) | اشتراكات المولدات والطاقة الشمسية: قراءة عداد بالصورة، فوترة أسبوعية بالكيلوواط/الأمبير، ديون وقطع، ربح حقيقي بعد الوقود | Laravel 13 · Filament 5 · Flutter 3.50 | Queued |
 
 ## Docs
 - [ROADMAP.md](ROADMAP.md) — build queue and progress

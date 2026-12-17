@@ -31,3 +31,7 @@
 
 ## الهوية البصرية
 أخضر غامق `#14532D` + رملي `#E7D7B1` + لمسات ذهبية؛ زخرفة هندسية خفيفة.
+
+## تحديث 2026-12-17
+- ظهرت تطبيقات فردية للطالب تعتمد التكرار المتباعد للمراجعة: [ميزان الحفظ](https://apps.apple.com/app/id6770732087)، [Sadr](https://play.google.com/store/apps/details?id=app.sadr)، [HeifzLoop](https://apps.apple.com/app/id6764522907)، [Hifz Tracker](https://apps.apple.com/us/app/-/id6748594784)، و[رتّل الحلقة الذكية](https://apps.apple.com/app/id1608794369). هذا يؤكد قيمة «محرك المراجعة»، لكنها تخدم الطالب وحده بلا معلم ولا حلقة ولا ولي أمر ولا لوحة مركز، وهذه زاويتنا.
+- مصدر بيانات المصحف: [Tanzil Quran Metadata](https://tanzil.net/docs/Quran_Metadata) (CC BY 3.0). الموقع محجوب من بيئة البناء، فاستُخدمت حزمة [quran-meta](https://github.com/quran-center/quran-meta) (MIT) التي تتضمن بيانات Tanzil وتتحقق منها مقابل بيانات مجمع الملك فهد.

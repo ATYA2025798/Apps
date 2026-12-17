@@ -1,0 +1,50 @@
+<?php
+
+return [
+    'nav' => ['daily' => 'العمل اليومي', 'people' => 'الطلاب والمعلمون', 'org' => 'المراكز والحلقات', 'reports' => 'التقارير'],
+    'resources' => [
+        'center' => ['one' => 'مركز', 'many' => 'المراكز'],
+        'circle' => ['one' => 'حلقة', 'many' => 'الحلقات'],
+        'student' => ['one' => 'طالب', 'many' => 'الطلاب'],
+        'user' => ['one' => 'مستخدم', 'many' => 'المستخدمون'],
+        'recitation' => ['one' => 'تسميع', 'many' => 'التسميع'],
+        'attendance' => ['one' => 'حضور', 'many' => 'الحضور'],
+        'plan' => ['one' => 'خطة', 'many' => 'الخطط'],
+        'exam' => ['one' => 'اختبار', 'many' => 'الاختبارات'],
+    ],
+    'sections' => [
+        'student' => 'بيانات الطالب', 'plan' => 'خطة الحفظ والمراجعة', 'map' => 'خريطة المصحف',
+        'map_desc' => '604 صفحة (مصحف المدينة). مرّر المؤشر على المربع لمعرفة الصفحة.', 'recent' => 'آخر التسميعات',
+        'range' => 'مدى التسميع', 'grading' => 'التقدير', 'schedule' => 'المواعيد',
+    ],
+    'fields' => [
+        'name' => 'الاسم', 'address' => 'العنوان', 'phone' => 'الجوال', 'email' => 'البريد', 'center' => 'المركز',
+        'circle' => 'الحلقة', 'teacher' => 'المعلم', 'starts_at' => 'يبدأ', 'ends_at' => 'ينتهي', 'days' => 'الأيام',
+        'gender' => 'الجنس', 'is_active' => 'نشط', 'birth_date' => 'تاريخ الميلاد', 'age' => 'العمر', 'parent' => 'ولي الأمر',
+        'level' => 'المستوى', 'prior_pages' => 'المحفوظ السابق (صفحات)', 'prior_pages_help' => 'يُعلَّم محفوظاً حسب اتجاه الخطة عند الحفظ.',
+        'joined_on' => 'تاريخ الالتحاق', 'notes' => 'ملاحظات', 'students' => 'الطلاب', 'student' => 'الطالب',
+        'type' => 'النوع', 'from_surah' => 'من سورة', 'from_ayah' => 'من آية', 'to_surah' => 'إلى سورة', 'to_ayah' => 'إلى آية',
+        'range' => 'المدى', 'pages' => 'الصفحات', 'pages_count' => 'عدد الصفحات', 'grade' => 'التقدير', 'mistakes' => 'الأخطاء',
+        'note' => 'ملاحظة', 'date' => 'التاريخ', 'status' => 'الحالة', 'recorded_by' => 'سجّله', 'parent_notified' => 'أُبلغ ولي الأمر',
+        'daily_new_lines' => 'الحفظ اليومي (أسطر)', 'daily_new_lines_help' => '15 سطراً = صفحة', 'daily_review_pages' => 'المراجعة اليومية (صفحات)',
+        'direction' => 'اتجاه الحفظ', 'juz_from' => 'من جزء', 'juz_to' => 'إلى جزء', 'score' => 'الدرجة', 'examiner' => 'الممتحن',
+        'password' => 'كلمة المرور', 'password_help' => 'اتركها فارغة لعدم التغيير.', 'roles' => 'الدور', 'memorized_pages' => 'صفحات محفوظة',
+        'due_pages' => 'مستحقة', 'weak_pages' => 'ضعيفة', 'children' => 'الأبناء', 'period_from' => 'من', 'period_to' => 'إلى',
+        'new_pages' => 'صفحات جديدة', 'avg_grade' => 'متوسط التقدير', 'attendance_rate' => 'نسبة الحضور', 'recitations' => 'التسميعات',
+        'teacher_name' => 'المعلم', 'juz' => 'الجزء', 'page' => 'صفحة', 'circles_count' => 'الحلقات', 'last_recitation' => 'آخر تسميع',
+    ],
+    'filters' => ['today' => 'اليوم', 'last_7_days' => 'آخر 7 أيام', 'last_30_days' => 'آخر 30 يوماً'],
+    'actions' => ['open_map' => 'الخريطة', 'notify_whatsapp' => 'واتساب لولي الأمر', 'print' => 'طباعة', 'show' => 'عرض', 'download_pdf' => 'تنزيل PDF'],
+    'widgets' => [
+        'attendance_today' => 'حضور اليوم', 'attendance_today_desc' => 'حاضر :present · متأخر :late · غائب :absent · لم يُسجّل :unmarked',
+        'new_pages_month' => 'صفحات محفوظة هذا الشهر', 'recitations_today' => 'تسميعات اليوم', 'active_students' => 'الطلاب النشطون',
+        'circle_comparison' => 'مقارنة الحلقات (آخر 30 يوماً)', 'top_students' => 'أكثر الطلاب تقدماً (آخر 30 يوماً)',
+        'pages_chart' => 'الصفحات الجديدة يومياً (آخر 30 يوماً)',
+    ],
+    'reports' => [
+        'title' => 'التقارير', 'circle_report' => 'تقرير الحلقة', 'generate' => 'عرض التقرير',
+        'summary' => 'ملخص الفترة', 'per_student' => 'تفصيل الطلاب', 'empty' => 'لا بيانات في هذه الفترة.',
+        'present_days' => 'أيام الحضور', 'absent_days' => 'أيام الغياب',
+    ],
+    'legend' => 'المفتاح',
+];

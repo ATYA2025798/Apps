@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'errors' => [
+        'invalid_credentials' => 'رقم الجوال أو كلمة المرور غير صحيحة.',
+        'inactive_account' => 'هذا الحساب موقوف أو بلا دور. راجع صاحب المولّد.',
+        'uuid_conflict' => 'معرّف السجل (client_uuid) مستخدم لمشترك آخر.',
+        'no_meter' => 'لا يوجد عداد فعّال لهذا المشترك.',
+        'reading_negative' => 'القراءة لا يمكن أن تكون سالبة.',
+        'reading_future' => 'وقت القراءة في المستقبل.',
+        'reading_lower' => 'القراءة أقل من القراءة السابقة (:previous). إن دار العداد أو استُبدل فهذا من صلاحية المالك.',
+        'photo_required' => 'صورة العداد مطلوبة للقراءة من التطبيق.',
+        'admin_only' => 'هذا الإجراء من صلاحية المالك فقط.',
+        'staff_only' => 'هذا الإجراء من صلاحية المالك أو المحاسب.',
+        'collector_only' => 'هذا الإجراء للمحصّل فقط.',
+        'not_your_line' => 'هذا المشترك ليس على خطوطك.',
+        'amount_positive' => 'المبلغ يجب أن يكون أكبر من صفر.',
+        'date_future' => 'التاريخ في المستقبل.',
+        'adjustment_invalid' => 'التسوية تحتاج مبلغاً غير صفري وسبباً.',
+        'period_closed' => 'الدورة مغلقة ولا يمكن إصدار فواتير فيها.',
+        'period_overlap' => 'توجد دورة من نفس النوع تتداخل مع هذه التواريخ.',
+        'period_dates' => 'تاريخ النهاية يجب أن يكون بعد البداية.',
+        'disconnect_not_active' => 'لا يمكن قطع مشترك غير فعّال.',
+        'reconnect_not_disconnected' => 'الوصل لمشترك مقطوع فقط.',
+        'reconnect_unpaid' => 'لا وصل قبل السداد: الرصيد المستحق :amount.',
+        'order_cancelled' => 'هذا الأمر ملغى.',
+        'order_not_pending' => 'لا يمكن إلغاء أمر غير معلّق.',
+        'session_confirmed' => 'تسوية هذا اليوم اعتُمدت ولا يمكن تعديلها.',
+        'session_not_closed' => 'لم يُغلق المحصّل هذا اليوم بعد.',
+        'item_failed' => 'تعذّر حفظ هذا العنصر.',
+    ],
+    'ledger' => [
+        'bill' => 'فاتورة :number',
+        'payment' => 'دفعة — إيصال :receipt',
+        'reconnect_fee' => 'رسوم إعادة الوصل',
+    ],
+    'disconnect' => [
+        'reason_balance' => 'رصيد مدين :amount',
+        'reason_overdue' => 'فاتورة متأخرة منذ :date',
+    ],
+    'meter_final_reading' => 'القراءة الأخيرة قبل استبدال العداد',
+    'receipt' => [
+        'title' => 'إيصال دفع',
+        'bill_title' => 'فاتورة كهرباء',
+        'statement_title' => 'كشف حساب',
+        'thanks' => 'شكراً لكم — مولّدي',
+    ],
+    'whatsapp' => [
+        'statement' => "مرحباً :name\nاشتراك رقم :account\nالرصيد المستحق: :balance\nآخر فاتورة: :bill\n— :business",
+        'receipt' => "مرحباً :name\nاستلمنا دفعتكم :amount (إيصال :receipt).\nالرصيد بعد الدفع: :balance\n— :business",
+    ],
+];

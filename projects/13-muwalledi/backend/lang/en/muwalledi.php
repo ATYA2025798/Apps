@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'errors' => [
+        'invalid_credentials' => 'Wrong phone number or password.',
+        'inactive_account' => 'This account is disabled or has no role. Contact the generator owner.',
+        'uuid_conflict' => 'This client_uuid is already used for another subscriber.',
+        'no_meter' => 'This subscriber has no active meter.',
+        'reading_negative' => 'A reading cannot be negative.',
+        'reading_future' => 'The reading time is in the future.',
+        'reading_lower' => 'The reading is lower than the previous one (:previous). Meter rollover or replacement is for the owner.',
+        'photo_required' => 'A meter photo is required for readings from the app.',
+        'admin_only' => 'Only the owner can do this.',
+        'staff_only' => 'Only the owner or the accountant can do this.',
+        'collector_only' => 'Only collectors can do this.',
+        'not_your_line' => 'This subscriber is not on your lines.',
+        'amount_positive' => 'The amount must be greater than zero.',
+        'date_future' => 'The date is in the future.',
+        'adjustment_invalid' => 'An adjustment needs a non-zero amount and a reason.',
+        'period_closed' => 'This period is closed; no bills can be issued.',
+        'period_overlap' => 'Another period of the same type overlaps these dates.',
+        'period_dates' => 'The end date must be after the start date.',
+        'disconnect_not_active' => 'Only an active subscriber can be disconnected.',
+        'reconnect_not_disconnected' => 'Only a disconnected subscriber can be reconnected.',
+        'reconnect_unpaid' => 'No reconnection before payment: :amount is still due.',
+        'order_cancelled' => 'This order was cancelled.',
+        'order_not_pending' => 'Only a pending order can be cancelled.',
+        'session_confirmed' => 'This day\'s settlement is confirmed and locked.',
+        'session_not_closed' => 'The collector has not closed this day yet.',
+        'item_failed' => 'This item could not be saved.',
+    ],
+    'ledger' => [
+        'bill' => 'Bill :number',
+        'payment' => 'Payment — receipt :receipt',
+        'reconnect_fee' => 'Reconnection fee',
+    ],
+    'disconnect' => [
+        'reason_balance' => 'Debit balance :amount',
+        'reason_overdue' => 'Bill overdue since :date',
+    ],
+    'meter_final_reading' => 'Final reading before meter replacement',
+    'receipt' => [
+        'title' => 'Payment receipt',
+        'bill_title' => 'Electricity bill',
+        'statement_title' => 'Account statement',
+        'thanks' => 'Thank you — Muwalledi',
+    ],
+    'whatsapp' => [
+        'statement' => "Hello :name\nAccount :account\nBalance due: :balance\nLast bill: :bill\n— :business",
+        'receipt' => "Hello :name\nWe received your payment :amount (receipt :receipt).\nBalance after payment: :balance\n— :business",
+    ],
+];

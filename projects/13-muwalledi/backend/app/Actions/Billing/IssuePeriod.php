@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Actions\Billing;
+
+use App\Actions\Ledger\AllocatePayments;
+use App\Actions\Ledger\PostEntry;
+use App\Enums\BillingType;
+use App\Enums\BillStatus;
+use App\Enums\LedgerType;
+use App\Enums\PeriodStatus;
+use App\Enums\SubscriberStatus;
+use App\Exceptions\BusinessRuleException;
+use App\Models\Bill;
+use App\Models\BillingPeriod;
+use App\Models\MeterReading;
+use App\Models\Setting;
+use App\Models\Subscriber;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Spec §3 «الفاتورة»: one bill per active subscriber for the period —
+ * metered = Σ consumption of the period's readings × the kWh tariff in force at the period end;
+ * ampere = contracted amperes × ampere price; flat = flat amount.
+ * Metered subscribers without a reading in the period, and subscribers without a tariff, are skipped and reported.
+ * Can be re-run while the period is not closed: it only bills subscribers that have no bill yet (late readings).
+ *
+ * @return array{issued:int, total_minor:int, missing_readings:list<string>, missing_tariffs:list<string>, above_cap:bool, cap_minor:int}
+ */
+class IssuePeriod
+{
+    public function __construct(private ResolveTariff $tariffs, private PostEntry $ledger, private AllocatePayments $allocate) {}
+
+    public function handle(BillingPeriod $period, User $by): array
+    {
+        if (! $by->isStaff()) {
+            throw new BusinessRuleException(__('muwalledi.errors.staff_only'));
+        }
+        if ($period->status === PeriodStatus::Closed) {
+            throw new BusinessRuleException(__('muwalledi.errors.period_closed'), 'billing_period_id');
+        }
+
+        $from = $period->startsAtUtc();
+        $to = $period->endsAtUtc();
+        $cap = Setting::int('official_cap_per_kwh');
+        $dueDays = Setting::int('due_days');
+        $currency = Setting::currency();
+        $report = ['issued' => 0, 'total_minor' => 0, 'missing_readings' => [], 'missing_tariffs' => [], 'above_cap' => false, 'cap_minor' => $cap];
+
+        $alreadyBilled = Bill::query()->where('billing_period_id', $period->id)->pluck('subscriber_id')->flip();
+
+        Subscriber::query()->where('status', SubscriberStatus::Active->value)
+            ->with('activeMeter')->orderBy('id')
+            ->chunkById(200, function ($subscribers) use ($period, $by, $from, $to, $cap, $dueDays, $currency, &$report, $alreadyBilled) {
+                foreach ($subscribers as $subscriber) {
+                    if ($alreadyBilled->has($subscriber->id)) {
+                        continue;
+                    }
+                    $tariff = $this->tariffs->handle($subscriber->billing_type, $subscriber->category, $period->type, $period->ends_on);
+                    if (! $tariff) {
+                        $report['missing_tariffs'][] = $subscriber->account_no;
+
+                        continue;
+                    }
+
+                    $line = ['previous_reading' => null, 'current_reading' => null, 'consumption_kwh' => null, 'amperes' => null];
+                    switch ($subscriber->billing_type) {
+                        case BillingType::Metered:
+                            $readings = MeterReading::query()->where('subscriber_id', $subscriber->id)
+                                ->whereBetween('read_at', [$from, $to])->orderBy('read_at')->orderBy('id')->get(['meter_id', 'value', 'consumption']);
+                            if ($readings->isEmpty()) {
+                                $report['missing_readings'][] = $subscriber->account_no;
+
+                                continue 2;
+                            }
+                            $kwh = (int) $readings->sum('consumption');
+                            $first = $readings->first();
+                            $line['previous_reading'] = $first->value - $first->consumption >= 0 ? $first->value - $first->consumption : null;
+                            $line['current_reading'] = $readings->last()->value;
+                            $line['consumption_kwh'] = $kwh;
+                            $amount = $kwh * $tariff->price_minor;
+                            break;
+                        case BillingType::Ampere:
+                            $line['amperes'] = (int) $subscriber->contracted_amperes;
+                            $amount = $line['amperes'] * $tariff->price_minor;
+                            break;
+                        default:
+                            $amount = $tariff->price_minor;
+                    }
+
+                    $aboveCap = $subscriber->billing_type === BillingType::Metered && $tariff->price_minor > $cap;
+                    $report['above_cap'] = $report['above_cap'] || $aboveCap;
+
+                    DB::transaction(function () use ($subscriber, $period, $tariff, $line, $amount, $aboveCap, $dueDays, $currency, $by, &$report) {
+                        $previousBalance = $subscriber->balance();
+                        $bill = Bill::query()->create($line + [
+                            'number' => sprintf('B%05d-%s', $period->id, $subscriber->account_no),
+                            'subscriber_id' => $subscriber->id,
+                            'billing_period_id' => $period->id,
+                            'billing_type' => $subscriber->billing_type,
+                            'tariff_id' => $tariff->id,
+                            'unit_price_minor' => $tariff->price_minor,
+                            'amount_minor' => $amount,
+                            'previous_balance_minor' => $previousBalance,
+                            'total_minor' => $previousBalance + $amount,
+                            'currency' => $currency,
+                            'due_date' => $period->ends_on->copy()->addDays($dueDays),
+                            'status' => BillStatus::Unpaid,
+                            'above_cap' => $aboveCap,
+                        ]);
+                        $this->ledger->handle($subscriber, LedgerType::Bill, $amount, $bill, __('muwalledi.ledger.bill', ['number' => $bill->number]), $by->id, $period->endsAtUtc());
+                        if ($previousBalance < 0) {
+                            // Existing credit settles the new bill straight away.
+                            $this->allocate->handle($subscriber);
+                        }
+                        $report['issued']++;
+                        $report['total_minor'] += $amount;
+                    });
+                }
+            });
+
+        $period->update([
+            'status' => PeriodStatus::Issued,
+            'issued_at' => now(),
+            'issued_by' => $by->id,
+            'issue_report' => $report,
+        ]);
+
+        return $report;
+    }
+}

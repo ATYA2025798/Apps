@@ -13,6 +13,7 @@ Status values: `queued` · `in_progress` · `in_review` (PR open) · `done` (mer
 | 07 | وصّل — Wassel | `projects/07-wassel` | `app/07-wassel` | queued | |
 | 08 | صيانتي — Siyanati | `projects/08-siyanati` | `app/08-siyanati` | queued | |
 | 09 | أكاديمية — Academia | `projects/09-academia` | `app/09-academia` | queued | |
+| 10 | لياقة — Liyaqa | `projects/10-liyaqa` | `app/10-liyaqa` | queued | |
 
 ## Build phases per app (tick in the progress log)
 P1 brand · P2 backend core (models, migrations, policies, seeders) · P3 dashboard (Filament) · P4 API + tests · P5 Flutter app · P6 docs · P7 verification + PR

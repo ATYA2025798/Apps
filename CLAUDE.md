@@ -1,6 +1,6 @@
 # Apps — Portfolio Lab · Agent Instructions
 
-This repo is a portfolio of **9 full-stack systems** (Laravel dashboard + REST API + Flutter Android app) for Arabic-speaking users, built by an autonomous agent and reviewed by the owner (ATYA2025798).
+This repo is a portfolio of **10 full-stack systems** (Laravel dashboard + REST API + Flutter Android app) for Arabic-speaking users, built by an autonomous agent and reviewed by the owner (ATYA2025798).
 
 ## Source of truth (read in this order)
 1. `ROADMAP.md` — queue, status, progress log. Pick work from here only.

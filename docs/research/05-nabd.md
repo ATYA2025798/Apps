@@ -30,3 +30,9 @@
 
 ## الهوية البصرية
 أحمر `#B91C1C` + أبيض + رمادي دافئ. إحساس: عجلة وأمل، بلا مبالغة.
+
+## تحديث 2026-12-17
+- منافسون جدد على المتاجر: [HemoLink](https://apps.apple.com/dz/app/hemolink/id6477823565)، [Blood Sync](https://apps.apple.com/app/id6754638842)، [Bloodspot](https://appshunter.io/ios/app/bloodspot/id6757965461)، [Donora](https://apps.apple.com/ml/app/donora/id6756570856) — كلها تطابق بالفصيلة نفسها وتتيح الطلب لأي مستخدم؛ لا مستشفى موثق ولا إغلاق تلقائي. زاويتنا ما زالت قائمة.
+- السياق المحلي: تقارير 2026 عن أزمة بنوك الدم في غزة ([الجزيرة](https://www.ajnet.me/health/2026/6/15/%d8%b4%d8%a7%d9%87%d8%af-%d9%87%d9%83%d8%b0%d8%a7-%d8%aa%d8%a8%d9%82%d9%8a-%d8%a8%d9%86%d9%88%d9%83-%d8%a7%d9%84%d8%af%d9%85-%d9%85%d8%b1%d8%b6%d9%89-%d8%ba%d8%b2%d8%a9-%d8%b9%d9%84%d9%89)، [الاتحاد](https://www.aletihad.ae/news/عربي-ودولي/4672493/-الصحة-الفلسطينية--تحذر-من-أزمة-متفاقمة-في-بنوك-الدم)) ومبادرات تبرع بين الضفة وغزة ([دمنا واحد](https://www.aljazeera.net/politics/2025/10/1/%D8%AF%D9%85%D9%86%D8%A7-%D9%88%D8%A7%D8%AD%D8%AF-%D8%AA%D9%85%D8%AF-%D8%AC%D8%B3%D9%88%D8%B1-%D8%A7%D9%84%D8%A5%D9%86%D8%B3%D8%A7%D9%86%D9%8A%D8%A9-%D8%A8%D9%8A%D9%86)) تؤكد الحاجة لإيصال الطلب للمتوافق القريب بسرعة.
+- فترات الانتظار تختلف بين الدول (مثلاً [إرشادات المملكة المتحدة](https://www.transfusionguidelines.org/dsg/wb/guidelines/fr002-frequency-of-donation) 12 أسبوعاً للرجال، و[MSKCC](https://www.mskcc.org/giving/blood/how-often-can-you-donate-blood) 56 يوماً للدم الكامل و7 أيام للصفائح) — يؤكد قرار جعلها قابلة للتعديل.
+- قرار: إضافة جداول توافق البلازما والصفائح (انظر `docs/specs/05-nabd.md` § قرارات).

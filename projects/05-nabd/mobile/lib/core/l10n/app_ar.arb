@@ -1,0 +1,193 @@
+{
+  "@@locale": "ar",
+  "appName": "نبض",
+  "tagline": "نبضك ينقذ حياة",
+  "disclaimer": "نبض أداة تنسيق فقط. شروط الأهلية استرشادية والقرار النهائي لبنك الدم بعد الفحص.",
+  "phone": "رقم الجوال",
+  "phoneHint": "05XXXXXXXX",
+  "sendCode": "أرسل رمز التحقق",
+  "otpCode": "رمز التحقق (6 أرقام)",
+  "otpSentTo": "أرسلنا رمزاً إلى {phone}",
+  "@otpSentTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "demoCode": "بيئة تجريبية: الرمز {code}",
+  "@demoCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "verify": "تحقق وادخل",
+  "changePhone": "تغيير الرقم",
+  "requiredField": "هذا الحقل مطلوب",
+  "invalidPhone": "رقم جوال غير صالح",
+  "invalidCode": "الرمز 6 أرقام",
+  "logout": "تسجيل الخروج",
+  "account": "حسابي",
+  "settings": "الإعدادات",
+  "language": "اللغة",
+  "arabic": "العربية",
+  "english": "English",
+  "theme": "المظهر",
+  "themeSystem": "حسب النظام",
+  "themeLight": "فاتح",
+  "themeDark": "داكن",
+  "retry": "إعادة المحاولة",
+  "cancel": "إلغاء",
+  "save": "حفظ",
+  "saved": "تم الحفظ",
+  "errorGeneric": "حدث خطأ غير متوقع",
+  "errorNetwork": "تعذر الاتصال بالخادم. تحقق من الإنترنت.",
+  "errorUnauthorized": "انتهت الجلسة، سجّل الدخول من جديد",
+  "errorForbidden": "هذا الحساب يستخدم لوحة التحكم على الويب",
+  "staleData": "نسخة محفوظة على الجهاز — قد لا تكون الأحدث",
+  "offlineBanner": "غير متصل بالإنترنت",
+  "home": "الرئيسية",
+  "requests": "الطلبات",
+  "myDonations": "تبرعاتي",
+  "notifications": "الإشعارات",
+  "noNotifications": "لا إشعارات بعد",
+  "markAllRead": "تعليم الكل كمقروء",
+  "completeProfile": "أكمل ملفك",
+  "completeProfileHint": "نحتاج فصيلتك ومدينتك لنرسل لك الطلبات المتوافقة القريبة فقط.",
+  "name": "الاسم",
+  "gender": "الجنس",
+  "male": "ذكر",
+  "female": "أنثى",
+  "birthYear": "سنة الميلاد",
+  "invalidBirthYear": "العمر المسموح 17–70 سنة (استرشادي)",
+  "bloodType": "فصيلة الدم",
+  "chooseBloodType": "اختر فصيلتك",
+  "city": "المدينة",
+  "useMyLocation": "استخدم موقعي التقريبي",
+  "locationHint": "يُقرَّب لنحو 1 كم ولا يُعرض لأحد. بدونه نطابقك بمدينتك فقط.",
+  "locationSet": "تم تحديد الموقع التقريبي",
+  "locationDenied": "لم يُسمح بالوصول للموقع؛ سنستخدم المدينة",
+  "radius": "نطاق الإشعارات: {km} كم",
+  "@radius": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "lastDonation": "تاريخ آخر تبرع (إن وُجد)",
+  "lastDonationLocked": "يُحسب من التبرعات المؤكدة من المستشفيات",
+  "none": "لا يوجد",
+  "startSaving": "ابدأ",
+  "available": "متاح للتبرع",
+  "availableHint": "أوقفه مؤقتاً إن كنت مسافراً أو مريضاً",
+  "eligibleNow": "يمكنك التبرع الآن",
+  "daysLeft": "{days, plural, =1{يوم واحد} =2{يومان} few{{days} أيام} many{{days} يوماً} other{{days} يوم}}",
+  "@daysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "nextEligible": "موعدك القادم (استرشادي): {date}",
+  "@nextEligible": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "youCanGiveTo": "فصيلتك تعطي: {types}",
+  "@youCanGiveTo": {
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "nearbyTitle": "طلبات قريبة متوافقة",
+  "seeAll": "عرض الكل",
+  "noRequests": "لا طلبات متوافقة قريبة الآن. سنُشعرك عند الحاجة 🤍",
+  "unitsLeft": "{n, plural, =1{وحدة متبقية} =2{وحدتان متبقيتان} few{{n} وحدات متبقية} other{{n} وحدة متبقية}}",
+  "@unitsLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "distanceKm": "{km} كم",
+  "@distanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "sameCity": "في مدينتك",
+  "department": "القسم: {name}",
+  "@department": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "expiresIn": "ينتهي {when}",
+  "@expiresIn": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "accept": "سأتبرع",
+  "decline": "لا أستطيع الآن",
+  "callBloodBank": "اتصل ببنك الدم",
+  "openMap": "الخريطة",
+  "youAccepted": "شكراً! توجّه إلى بنك الدم واذكر أنك من نبض.",
+  "youDeclined": "سجّلنا اعتذارك. يمكنك التراجع ما دام الطلب مفتوحاً.",
+  "youArrived": "سجّلت المستشفى وصولك",
+  "youDonated": "تم تأكيد تبرعك. شكراً لك 🤍",
+  "noLongerNeeded": "اكتمل الطلب ولم تعد هناك حاجة للحضور. شكراً لاستعدادك.",
+  "notEligibleYet": "لم تنته فترة انتظارك بعد",
+  "requestClosed": "هذا الطلب مغلق",
+  "patient": "المريض: {initials}",
+  "@patient": {
+    "placeholders": {
+      "initials": {
+        "type": "String"
+      }
+    }
+  },
+  "urgency_critical": "حرج",
+  "urgency_urgent": "عاجل",
+  "urgency_normal": "عادي",
+  "component_whole": "دم كامل",
+  "component_platelets": "صفائح",
+  "component_plasma": "بلازما",
+  "noDonations": "لا تبرعات مؤكدة بعد. أول تبرع قد ينقذ حتى 3 أرواح.",
+  "livesBadge": "حتى {n} أرواح",
+  "@livesBadge": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "livesBadgeHint": "تقدير شائع: كل تبرع قد يساعد حتى 3 مرضى",
+  "donationsCount": "{n, plural, =0{لا تبرعات} =1{تبرع واحد} =2{تبرعان} few{{n} تبرعات} other{{n} تبرعاً}}",
+  "@donationsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "about": "عن التطبيق",
+  "aboutText": "طلبات موثّقة من مستشفيات معتمدة فقط. لا نخزن أي بيانات صحية سوى فصيلتك وتواريخ تبرعك.",
+  "editProfile": "تعديل ملفي"
+}

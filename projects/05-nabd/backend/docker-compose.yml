@@ -1,0 +1,57 @@
+# Local development stack: docker compose up --build
+# Dashboard: http://localhost:8000/admin · API: http://localhost:8000/api/v1 · Mail: http://localhost:8025
+services:
+  app:
+    build: .
+    ports: ["8000:8000"]
+    volumes: [".:/app"]
+    env_file: .env
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      QUEUE_CONNECTION: database
+    depends_on:
+      mysql: { condition: service_healthy }
+    command: >
+      sh -c "composer install --no-interaction &&
+             php artisan migrate --force &&
+             php artisan storage:link || true &&
+             php artisan serve --host=0.0.0.0 --port=8000"
+
+  queue:
+    build: .
+    volumes: [".:/app"]
+    env_file: .env
+    environment: { DB_CONNECTION: mysql, DB_HOST: mysql, QUEUE_CONNECTION: database }
+    depends_on: [app]
+    command: php artisan queue:work --tries=2 --timeout=300
+
+  # runs `nabd:tick` every minute: expires overdue requests and sends the next donor batch
+  scheduler:
+    build: .
+    volumes: [".:/app"]
+    env_file: .env
+    environment: { DB_CONNECTION: mysql, DB_HOST: mysql, QUEUE_CONNECTION: database }
+    depends_on: [app]
+    command: php artisan schedule:work
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: nabd
+      MYSQL_USER: nabd
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: root
+    ports: ["3306:3306"]
+    volumes: [mysql-data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-psecret", "-unabd"]
+      interval: 5s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit
+    ports: ["8025:8025", "1025:1025"]
+
+volumes:
+  mysql-data:

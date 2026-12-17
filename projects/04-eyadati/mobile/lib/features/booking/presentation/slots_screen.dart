@@ -129,10 +129,16 @@ class _SlotsScreenState extends ConsumerState<SlotsScreen> {
                 childAspectRatio: 1.7,
                 children: [
                   for (final s in list.where((s) => s.available))
+                    // Four tiles on a 360dp phone are ~74dp wide: the default 24dp side padding left
+                    // ~26dp for "10:20", which wrapped onto two lines. Tight padding + scale-down keeps one line.
                     OutlinedButton(
                       key: Key('slot-${s.time}'),
+                      style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)),
                       onPressed: _busy ? null : () => _confirm(s),
-                      child: Text(s.time, textDirection: TextDirection.ltr),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(s.time, textDirection: TextDirection.ltr, maxLines: 1, softWrap: false),
+                      ),
                     ),
                 ],
               ),

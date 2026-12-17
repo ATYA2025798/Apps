@@ -16,3 +16,7 @@ First version (MVP from docs/specs/04-eyadati.md).
 - Public booking page: the honeypot no longer makes the RTL page ~10000px wide on phones.
 - Cancelling a non-cancellable appointment from the app returns the Arabic reason instead of "This action is unauthorized.".
 - Tests: 105 backend (442 assertions). Full report: docs/E2E_REPORT.ar.md.
+
+## 1.0.2 — 2026-12-17
+- Mobile: appointment time slots no longer wrap onto two lines on 360dp phones (tight button padding + one-line scale-down label). Widget test added; 24 mobile tests.
+- Re-checked: the booking honeypot and the «إضافة schedule» dashboard label were already fixed in 1.0.1 (covered by PublicPagesTest and DashboardPagesTest); no other untranslated model labels found. `screenshots/dashboard-doctor-schedule.png` predates that fix and still shows the old label.

@@ -26,7 +26,11 @@ final class Config
 
     public static function storage(string $sub = ''): string
     {
-        $p = self::dir().DIRECTORY_SEPARATOR.'storage'.($sub !== '' ? DIRECTORY_SEPARATOR.$sub : '');
+        $base = self::dir().DIRECTORY_SEPARATOR.'storage';
+        if (! is_dir($base)) {
+            @mkdir($base, 0777, true);
+        }
+        $p = $base.($sub !== '' ? DIRECTORY_SEPARATOR.$sub : '');
         if ($sub !== '' && ! str_contains(basename($sub), '.') && ! is_dir($p)) {
             @mkdir($p, 0777, true);
         }

@@ -59,11 +59,12 @@ class _DeliverFlowScreenState extends ConsumerState<DeliverFlowScreen> {
     final dues = ref.watch(dueProvider).value;
     final due = dues?.where((d) => d.paymentId == widget.paymentId).firstOrNull;
     if (dues == null) return const Scaffold(body: LoadingList());
-    if (due == null)
+    if (due == null) {
       return Scaffold(
         appBar: AppBar(),
         body: EmptyView(icon: Icons.task_alt_rounded, message: t.noDue),
       );
+    }
 
     return Scaffold(
       appBar: AppBar(title: Text('${t.recordDelivery} · ${due.orphanName}')),

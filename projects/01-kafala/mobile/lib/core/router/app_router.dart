@@ -25,10 +25,10 @@ String? redirectFor(AuthState auth, String location) {
     AuthUnknown() => location == '/splash' ? null : '/splash',
     SignedOut() => location == '/login' ? null : '/login',
     SignedIn(:final user) => switch (user.role) {
-        UserRole.agent => location.startsWith('/agent') || location == '/profile' ? null : '/agent',
-        UserRole.sponsor => location.startsWith('/sponsor') || location == '/profile' ? null : '/sponsor',
-        _ => location == '/unsupported' ? null : '/unsupported',
-      },
+      UserRole.agent => location.startsWith('/agent') || location == '/profile' ? null : '/agent',
+      UserRole.sponsor => location.startsWith('/sponsor') || location == '/profile' ? null : '/sponsor',
+      _ => location == '/unsupported' ? null : '/unsupported',
+    },
   };
 }
 
@@ -48,42 +48,81 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/unsupported',
         builder: (context, _) => Scaffold(
-          appBar: AppBar(actions: [IconButton(onPressed: () => ref.read(authProvider.notifier).logout(), icon: const Icon(Icons.logout_rounded))]),
+          appBar: AppBar(
+            actions: [IconButton(onPressed: () => ref.read(authProvider.notifier).logout(), icon: const Icon(Icons.logout_rounded))],
+          ),
           body: EmptyView(icon: Icons.desktop_windows_rounded, message: AppLocalizations.of(context).errorForbidden),
         ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => _RoleShell(shell: shell, destinations: _agentTabs(context)),
         branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/agent', builder: (_, _) => const AgentHomeScreen(), routes: [
-              GoRoute(path: 'deliver/:paymentId', builder: (_, s) => DeliverFlowScreen(paymentId: int.parse(s.pathParameters['paymentId']!))),
-            ]),
-          ]),
-          StatefulShellBranch(routes: [GoRoute(path: '/agent/uploads', builder: (_, _) => const UploadQueueScreen())]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/agent/orphans', builder: (_, _) => const AgentOrphansScreen(), routes: [
+          StatefulShellBranch(
+            routes: [
               GoRoute(
-                path: ':id/update',
-                builder: (_, s) => OrphanUpdateScreen(orphanId: int.parse(s.pathParameters['id']!), orphanName: s.extra as String?),
+                path: '/agent',
+                builder: (_, _) => const AgentHomeScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'deliver/:paymentId',
+                    builder: (_, s) => DeliverFlowScreen(paymentId: int.parse(s.pathParameters['paymentId']!)),
+                  ),
+                ],
               ),
-            ]),
-          ]),
-          StatefulShellBranch(routes: [GoRoute(path: '/agent/profile', builder: (_, _) => const ProfileScreen())]),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/agent/uploads', builder: (_, _) => const UploadQueueScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/agent/orphans',
+                builder: (_, _) => const AgentOrphansScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':id/update',
+                    builder: (_, s) => OrphanUpdateScreen(orphanId: int.parse(s.pathParameters['id']!), orphanName: s.extra as String?),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/agent/profile', builder: (_, _) => const ProfileScreen())],
+          ),
         ],
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => _RoleShell(shell: shell, destinations: _sponsorTabs(context)),
         branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/sponsor', builder: (_, _) => const SponsorshipsScreen(), routes: [
-              GoRoute(path: 'sponsorships/:id', builder: (_, s) => SponsorshipDetailScreen(sponsorship: s.extra! as Map<String, dynamic>)),
-              GoRoute(path: 'video', builder: (_, s) => VideoScreen(delivery: s.extra! as Map<String, dynamic>)),
-            ]),
-          ]),
-          StatefulShellBranch(routes: [GoRoute(path: '/sponsor/receipts', builder: (_, _) => const ReceiptsScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/sponsor/reports', builder: (_, _) => const ReportsScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/sponsor/profile', builder: (_, _) => const ProfileScreen())]),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/sponsor',
+                builder: (_, _) => const SponsorshipsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'sponsorships/:id',
+                    builder: (_, s) => SponsorshipDetailScreen(sponsorship: s.extra! as Map<String, dynamic>),
+                  ),
+                  GoRoute(
+                    path: 'video',
+                    builder: (_, s) => VideoScreen(delivery: s.extra! as Map<String, dynamic>),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/sponsor/receipts', builder: (_, _) => const ReceiptsScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/sponsor/reports', builder: (_, _) => const ReportsScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/sponsor/profile', builder: (_, _) => const ProfileScreen())],
+          ),
         ],
       ),
     ],
@@ -118,11 +157,11 @@ class _RoleShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: shell,
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: shell.currentIndex,
-          onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
-          destinations: destinations,
-        ),
-      );
+    body: shell,
+    bottomNavigationBar: NavigationBar(
+      selectedIndex: shell.currentIndex,
+      onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
+      destinations: destinations,
+    ),
+  );
 }

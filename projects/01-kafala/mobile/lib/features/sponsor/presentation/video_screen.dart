@@ -29,8 +29,10 @@ class _VideoScreenState extends ConsumerState<VideoScreen> {
   Future<void> _load() async {
     try {
       final token = await ref.read(secureStoreProvider).token();
-      final c = VideoPlayerController.networkUrl(Uri.parse(widget.delivery['video_url'] as String),
-          httpHeaders: {if (token != null) 'Authorization': 'Bearer $token'});
+      final c = VideoPlayerController.networkUrl(
+        Uri.parse(widget.delivery['video_url'] as String),
+        httpHeaders: {if (token != null) 'Authorization': 'Bearer $token'},
+      );
       await c.initialize();
       await c.play();
       if (!mounted) {
@@ -61,18 +63,21 @@ class _VideoScreenState extends ConsumerState<VideoScreen> {
         child: _error != null
             ? Text(t.errorNetwork, style: const TextStyle(color: Colors.white))
             : c == null
-                ? const CircularProgressIndicator()
-                : Column(mainAxisSize: MainAxisSize.min, children: [
-                    AspectRatio(aspectRatio: c.value.aspectRatio, child: VideoPlayer(c)),
-                    VideoProgressIndicator(c, allowScrubbing: true, padding: const EdgeInsets.all(12)),
-                    IconButton(
-                      iconSize: 56,
-                      color: Colors.white,
-                      tooltip: c.value.isPlaying ? 'pause' : 'play',
-                      icon: Icon(c.value.isPlaying ? Icons.pause_circle_rounded : Icons.play_circle_rounded),
-                      onPressed: () => setState(() => c.value.isPlaying ? c.pause() : c.play()),
-                    ),
-                  ]),
+            ? const CircularProgressIndicator()
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AspectRatio(aspectRatio: c.value.aspectRatio, child: VideoPlayer(c)),
+                  VideoProgressIndicator(c, allowScrubbing: true, padding: const EdgeInsets.all(12)),
+                  IconButton(
+                    iconSize: 56,
+                    color: Colors.white,
+                    tooltip: c.value.isPlaying ? 'pause' : 'play',
+                    icon: Icon(c.value.isPlaying ? Icons.pause_circle_rounded : Icons.play_circle_rounded),
+                    onPressed: () => setState(() => c.value.isPlaying ? c.pause() : c.play()),
+                  ),
+                ],
+              ),
       ),
     );
   }

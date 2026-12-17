@@ -134,11 +134,15 @@ final pendingCountProvider = StreamProvider<int>((ref) => ref.watch(dbProvider).
 final syncServiceProvider = Provider<SyncService>((ref) {
   final api = ref.read(apiClientProvider);
   final tusDio = Dio(BaseOptions(baseUrl: AppConfig.apiBaseUrl, connectTimeout: const Duration(seconds: 20)));
-  tusDio.interceptors.add(InterceptorsWrapper(onRequest: (o, h) async {
-    final t = await ref.read(secureStoreProvider).token();
-    if (t != null) o.headers['Authorization'] = 'Bearer $t';
-    h.next(o);
-  }));
+  tusDio.interceptors.add(
+    InterceptorsWrapper(
+      onRequest: (o, h) async {
+        final t = await ref.read(secureStoreProvider).token();
+        if (t != null) o.headers['Authorization'] = 'Bearer $t';
+        h.next(o);
+      },
+    ),
+  );
   final db = ref.read(dbProvider);
   return SyncService(
     db: db,

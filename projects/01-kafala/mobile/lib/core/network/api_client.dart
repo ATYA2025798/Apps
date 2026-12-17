@@ -13,17 +13,21 @@ typedef LocaleReader = String Function();
 /// for idempotent requests, and mapping to [ApiException].
 class ApiClient {
   ApiClient({required TokenReader token, required LocaleReader locale, Dio? dio, this.onUnauthorized})
-      : dio = dio ?? Dio(BaseOptions(baseUrl: AppConfig.apiBaseUrl)) {
+    : dio = dio ?? Dio(BaseOptions(baseUrl: AppConfig.apiBaseUrl)) {
     this.dio.options
       ..connectTimeout = const Duration(seconds: 20)
       ..receiveTimeout = const Duration(seconds: 60)
       ..headers['Accept'] = 'application/json';
-    this.dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) async {
-      final t = await token();
-      if (t != null) options.headers['Authorization'] = 'Bearer $t';
-      options.headers['Accept-Language'] = locale();
-      handler.next(options);
-    }));
+    this.dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          final t = await token();
+          if (t != null) options.headers['Authorization'] = 'Bearer $t';
+          options.headers['Accept-Language'] = locale();
+          handler.next(options);
+        },
+      ),
+    );
     this.dio.interceptors.add(RetryInterceptor(this.dio));
   }
 
@@ -33,15 +37,19 @@ class ApiClient {
   Future<Map<String, dynamic>> get(String path, {Map<String, dynamic>? query}) =>
       _wrap(() => dio.get<Map<String, dynamic>>(path, queryParameters: query));
 
-  Future<Map<String, dynamic>> post(String path, {Object? data}) =>
-      _wrap(() => dio.post<Map<String, dynamic>>(path, data: data));
+  Future<Map<String, dynamic>> post(String path, {Object? data}) => _wrap(() => dio.post<Map<String, dynamic>>(path, data: data));
 
-  Future<Map<String, dynamic>> patch(String path, {Object? data}) =>
-      _wrap(() => dio.patch<Map<String, dynamic>>(path, data: data));
+  Future<Map<String, dynamic>> patch(String path, {Object? data}) => _wrap(() => dio.patch<Map<String, dynamic>>(path, data: data));
 
   /// Generic send used by the outbox (method + path + JSON body). Returns status + body.
   Future<(int, Map<String, dynamic>)> send(String method, String path, Object? body) async {
-    final res = await _raw(() => dio.request<Map<String, dynamic>>(path, data: body, options: Options(method: method)));
+    final res = await _raw(
+      () => dio.request<Map<String, dynamic>>(
+        path,
+        data: body,
+        options: Options(method: method),
+      ),
+    );
     return (res.statusCode ?? 0, res.data ?? const <String, dynamic>{});
   }
 

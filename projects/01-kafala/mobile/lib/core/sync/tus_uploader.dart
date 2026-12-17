@@ -29,8 +29,10 @@ class TusUploader {
   /// POST /uploads/tus → absolute upload URL.
   Future<String> create({required int length, required String filename, String filetype = 'video/mp4'}) async {
     final meta = 'filename ${base64.encode(utf8.encode(filename))},filetype ${base64.encode(utf8.encode(filetype))}';
-    final res = await dio.post<void>('/uploads/tus',
-        options: Options(headers: {..._v, 'Upload-Length': '$length', 'Upload-Metadata': meta}));
+    final res = await dio.post<void>(
+      '/uploads/tus',
+      options: Options(headers: {..._v, 'Upload-Length': '$length', 'Upload-Metadata': meta}),
+    );
     final location = res.headers.value('location');
     if (location == null) throw StateError('tus: missing Location header');
     return location;
@@ -53,14 +55,18 @@ class TusUploader {
         await raf.setPosition(offset);
         final chunk = await raf.read(chunkSize);
         try {
-          final res = await dio.patch<void>(url,
-              data: Stream.fromIterable([chunk]),
-              options: Options(headers: {
+          final res = await dio.patch<void>(
+            url,
+            data: Stream.fromIterable([chunk]),
+            options: Options(
+              headers: {
                 ..._v,
                 'Upload-Offset': '$offset',
                 Headers.contentTypeHeader: 'application/offset+octet-stream',
                 Headers.contentLengthHeader: chunk.length,
-              }));
+              },
+            ),
+          );
           offset = int.parse(res.headers.value('upload-offset') ?? '${offset + chunk.length}');
         } on DioException catch (e) {
           if (e.response?.statusCode == 409) {

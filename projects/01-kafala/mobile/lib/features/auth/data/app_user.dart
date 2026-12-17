@@ -4,13 +4,13 @@ class AppUser {
   const AppUser({required this.id, required this.name, required this.phone, required this.roles, this.email, this.sponsorId});
 
   factory AppUser.fromJson(Map<String, dynamic> j) => AppUser(
-        id: j['id'] as int,
-        name: j['name'] as String,
-        phone: j['phone'] as String,
-        email: j['email'] as String?,
-        roles: (j['roles'] as List? ?? const []).map((e) => e.toString()).toList(),
-        sponsorId: j['sponsor_id'] as int?,
-      );
+    id: j['id'] as int,
+    name: j['name'] as String,
+    phone: j['phone'] as String,
+    email: j['email'] as String?,
+    roles: (j['roles'] as List? ?? const []).map((e) => e.toString()).toList(),
+    sponsorId: j['sponsor_id'] as int?,
+  );
 
   final int id;
   final String name;

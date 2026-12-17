@@ -64,9 +64,7 @@ class SyncService {
           region: Value((o['guardian'] as Map?)?['region'] as String?),
         ),
     ]);
-    await db.replaceDue([
-      for (final d in (res['due_payments'] as List? ?? const []).cast<Map<String, dynamic>>()) duePaymentFromJson(d),
-    ]);
+    await db.replaceDue([for (final d in (res['due_payments'] as List? ?? const []).cast<Map<String, dynamic>>()) duePaymentFromJson(d)]);
     for (final d in (res['deliveries'] as List? ?? const []).cast<Map<String, dynamic>>()) {
       await db.setDeliveryStatus(d['client_uuid'] as String, d['status'] as String, reason: d['rejection_reason'] as String?);
     }

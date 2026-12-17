@@ -83,38 +83,49 @@ class _VideoRecorderState extends State<VideoRecorder> {
     final c = _controller;
     if (c == null) return const Center(child: CircularProgressIndicator());
     final remaining = widget.maxSeconds - _elapsed;
-    return Stack(children: [
-      Positioned.fill(child: ClipRRect(borderRadius: BorderRadius.circular(AppTokens.radiusMD), child: CameraPreview(c))),
-      Positioned(
-        top: 12,
-        left: 12,
-        child: DecoratedBox(
-          decoration: BoxDecoration(color: _recording ? AppTokens.danger : Colors.black54, borderRadius: BorderRadius.circular(999)),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            child: Text(
-              _recording ? '● ${_fmt(_elapsed)} / ${_fmt(widget.maxSeconds)}' : t.videoLimit(widget.maxSeconds),
-              style: const TextStyle(color: Colors.white, fontFeatures: [FontFeature.tabularFigures()]),
-              textDirection: TextDirection.ltr,
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: ClipRRect(borderRadius: BorderRadius.circular(AppTokens.radiusMD), child: CameraPreview(c)),
+        ),
+        Positioned(
+          top: 12,
+          left: 12,
+          child: DecoratedBox(
+            decoration: BoxDecoration(color: _recording ? AppTokens.danger : Colors.black54, borderRadius: BorderRadius.circular(999)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: Text(
+                _recording ? '● ${_fmt(_elapsed)} / ${_fmt(widget.maxSeconds)}' : t.videoLimit(widget.maxSeconds),
+                style: const TextStyle(color: Colors.white, fontFeatures: [FontFeature.tabularFigures()]),
+                textDirection: TextDirection.ltr,
+              ),
             ),
           ),
         ),
-      ),
-      if (_recording && remaining <= 15)
-        Positioned(top: 56, left: 12, child: Text('$remaining', style: const TextStyle(color: Colors.white, fontSize: 28))),
-      Positioned(
-        bottom: 16,
-        left: 0,
-        right: 0,
-        child: Center(
-          child: FilledButton.icon(
-            style: FilledButton.styleFrom(backgroundColor: _recording ? AppTokens.danger : AppTokens.primary, minimumSize: const Size(180, 56)),
-            onPressed: _recording ? _stop : _start,
-            icon: Icon(_recording ? Icons.stop_rounded : Icons.fiber_manual_record_rounded),
-            label: Text(_recording ? t.stopRecording : t.recordVideo),
+        if (_recording && remaining <= 15)
+          Positioned(
+            top: 56,
+            left: 12,
+            child: Text('$remaining', style: const TextStyle(color: Colors.white, fontSize: 28)),
+          ),
+        Positioned(
+          bottom: 16,
+          left: 0,
+          right: 0,
+          child: Center(
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: _recording ? AppTokens.danger : AppTokens.primary,
+                minimumSize: const Size(180, 56),
+              ),
+              onPressed: _recording ? _stop : _start,
+              icon: Icon(_recording ? Icons.stop_rounded : Icons.fiber_manual_record_rounded),
+              label: Text(_recording ? t.stopRecording : t.recordVideo),
+            ),
           ),
         ),
-      ),
-    ]);
+      ],
+    );
   }
 }

@@ -3,15 +3,12 @@
 part of 'app_database.dart';
 
 // ignore_for_file: type=lint
-class $DuePaymentsTable extends DuePayments
-    with TableInfo<$DuePaymentsTable, DuePayment> {
+class $DuePaymentsTable extends DuePayments with TableInfo<$DuePaymentsTable, DuePayment> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $DuePaymentsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _paymentIdMeta = const VerificationMeta(
-    'paymentId',
-  );
+  static const VerificationMeta _paymentIdMeta = const VerificationMeta('paymentId');
   @override
   late final GeneratedColumn<int> paymentId = GeneratedColumn<int>(
     'payment_id',
@@ -20,9 +17,7 @@ class $DuePaymentsTable extends DuePayments
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _sponsorshipIdMeta = const VerificationMeta(
-    'sponsorshipId',
-  );
+  static const VerificationMeta _sponsorshipIdMeta = const VerificationMeta('sponsorshipId');
   @override
   late final GeneratedColumn<int> sponsorshipId = GeneratedColumn<int>(
     'sponsorship_id',
@@ -31,9 +26,7 @@ class $DuePaymentsTable extends DuePayments
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _periodMonthMeta = const VerificationMeta(
-    'periodMonth',
-  );
+  static const VerificationMeta _periodMonthMeta = const VerificationMeta('periodMonth');
   @override
   late final GeneratedColumn<String> periodMonth = GeneratedColumn<String>(
     'period_month',
@@ -42,9 +35,7 @@ class $DuePaymentsTable extends DuePayments
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _periodLabelMeta = const VerificationMeta(
-    'periodLabel',
-  );
+  static const VerificationMeta _periodLabelMeta = const VerificationMeta('periodLabel');
   @override
   late final GeneratedColumn<String> periodLabel = GeneratedColumn<String>(
     'period_label',
@@ -53,9 +44,7 @@ class $DuePaymentsTable extends DuePayments
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _amountIlsMinorMeta = const VerificationMeta(
-    'amountIlsMinor',
-  );
+  static const VerificationMeta _amountIlsMinorMeta = const VerificationMeta('amountIlsMinor');
   @override
   late final GeneratedColumn<int> amountIlsMinor = GeneratedColumn<int>(
     'amount_ils_minor',
@@ -64,9 +53,7 @@ class $DuePaymentsTable extends DuePayments
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _amountIlsMeta = const VerificationMeta(
-    'amountIls',
-  );
+  static const VerificationMeta _amountIlsMeta = const VerificationMeta('amountIls');
   @override
   late final GeneratedColumn<String> amountIls = GeneratedColumn<String>(
     'amount_ils',
@@ -75,9 +62,7 @@ class $DuePaymentsTable extends DuePayments
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _isSharedMeta = const VerificationMeta(
-    'isShared',
-  );
+  static const VerificationMeta _isSharedMeta = const VerificationMeta('isShared');
   @override
   late final GeneratedColumn<bool> isShared = GeneratedColumn<bool>(
     'is_shared',
@@ -85,14 +70,10 @@ class $DuePaymentsTable extends DuePayments
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_shared" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_shared" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _orphanIdMeta = const VerificationMeta(
-    'orphanId',
-  );
+  static const VerificationMeta _orphanIdMeta = const VerificationMeta('orphanId');
   @override
   late final GeneratedColumn<int> orphanId = GeneratedColumn<int>(
     'orphan_id',
@@ -101,9 +82,7 @@ class $DuePaymentsTable extends DuePayments
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _orphanNameMeta = const VerificationMeta(
-    'orphanName',
-  );
+  static const VerificationMeta _orphanNameMeta = const VerificationMeta('orphanName');
   @override
   late final GeneratedColumn<String> orphanName = GeneratedColumn<String>(
     'orphan_name',
@@ -112,9 +91,7 @@ class $DuePaymentsTable extends DuePayments
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _orphanCodeMeta = const VerificationMeta(
-    'orphanCode',
-  );
+  static const VerificationMeta _orphanCodeMeta = const VerificationMeta('orphanCode');
   @override
   late final GeneratedColumn<String> orphanCode = GeneratedColumn<String>(
     'orphan_code',
@@ -123,9 +100,7 @@ class $DuePaymentsTable extends DuePayments
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _privacyLevelMeta = const VerificationMeta(
-    'privacyLevel',
-  );
+  static const VerificationMeta _privacyLevelMeta = const VerificationMeta('privacyLevel');
   @override
   late final GeneratedColumn<String> privacyLevel = GeneratedColumn<String>(
     'privacy_level',
@@ -134,9 +109,7 @@ class $DuePaymentsTable extends DuePayments
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _guardianNameMeta = const VerificationMeta(
-    'guardianName',
-  );
+  static const VerificationMeta _guardianNameMeta = const VerificationMeta('guardianName');
   @override
   late final GeneratedColumn<String> guardianName = GeneratedColumn<String>(
     'guardian_name',
@@ -145,9 +118,7 @@ class $DuePaymentsTable extends DuePayments
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _guardianPhoneMeta = const VerificationMeta(
-    'guardianPhone',
-  );
+  static const VerificationMeta _guardianPhoneMeta = const VerificationMeta('guardianPhone');
   @override
   late final GeneratedColumn<String> guardianPhone = GeneratedColumn<String>(
     'guardian_phone',
@@ -165,9 +136,7 @@ class $DuePaymentsTable extends DuePayments
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _addressMeta = const VerificationMeta(
-    'address',
-  );
+  static const VerificationMeta _addressMeta = const VerificationMeta('address');
   @override
   late final GeneratedColumn<String> address = GeneratedColumn<String>(
     'address',
@@ -200,146 +169,77 @@ class $DuePaymentsTable extends DuePayments
   String get actualTableName => $name;
   static const String $name = 'due_payments';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<DuePayment> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<DuePayment> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('payment_id')) {
-      context.handle(
-        _paymentIdMeta,
-        paymentId.isAcceptableOrUnknown(data['payment_id']!, _paymentIdMeta),
-      );
+      context.handle(_paymentIdMeta, paymentId.isAcceptableOrUnknown(data['payment_id']!, _paymentIdMeta));
     }
     if (data.containsKey('sponsorship_id')) {
-      context.handle(
-        _sponsorshipIdMeta,
-        sponsorshipId.isAcceptableOrUnknown(
-          data['sponsorship_id']!,
-          _sponsorshipIdMeta,
-        ),
-      );
+      context.handle(_sponsorshipIdMeta, sponsorshipId.isAcceptableOrUnknown(data['sponsorship_id']!, _sponsorshipIdMeta));
     } else if (isInserting) {
       context.missing(_sponsorshipIdMeta);
     }
     if (data.containsKey('period_month')) {
-      context.handle(
-        _periodMonthMeta,
-        periodMonth.isAcceptableOrUnknown(
-          data['period_month']!,
-          _periodMonthMeta,
-        ),
-      );
+      context.handle(_periodMonthMeta, periodMonth.isAcceptableOrUnknown(data['period_month']!, _periodMonthMeta));
     } else if (isInserting) {
       context.missing(_periodMonthMeta);
     }
     if (data.containsKey('period_label')) {
-      context.handle(
-        _periodLabelMeta,
-        periodLabel.isAcceptableOrUnknown(
-          data['period_label']!,
-          _periodLabelMeta,
-        ),
-      );
+      context.handle(_periodLabelMeta, periodLabel.isAcceptableOrUnknown(data['period_label']!, _periodLabelMeta));
     } else if (isInserting) {
       context.missing(_periodLabelMeta);
     }
     if (data.containsKey('amount_ils_minor')) {
-      context.handle(
-        _amountIlsMinorMeta,
-        amountIlsMinor.isAcceptableOrUnknown(
-          data['amount_ils_minor']!,
-          _amountIlsMinorMeta,
-        ),
-      );
+      context.handle(_amountIlsMinorMeta, amountIlsMinor.isAcceptableOrUnknown(data['amount_ils_minor']!, _amountIlsMinorMeta));
     } else if (isInserting) {
       context.missing(_amountIlsMinorMeta);
     }
     if (data.containsKey('amount_ils')) {
-      context.handle(
-        _amountIlsMeta,
-        amountIls.isAcceptableOrUnknown(data['amount_ils']!, _amountIlsMeta),
-      );
+      context.handle(_amountIlsMeta, amountIls.isAcceptableOrUnknown(data['amount_ils']!, _amountIlsMeta));
     } else if (isInserting) {
       context.missing(_amountIlsMeta);
     }
     if (data.containsKey('is_shared')) {
-      context.handle(
-        _isSharedMeta,
-        isShared.isAcceptableOrUnknown(data['is_shared']!, _isSharedMeta),
-      );
+      context.handle(_isSharedMeta, isShared.isAcceptableOrUnknown(data['is_shared']!, _isSharedMeta));
     }
     if (data.containsKey('orphan_id')) {
-      context.handle(
-        _orphanIdMeta,
-        orphanId.isAcceptableOrUnknown(data['orphan_id']!, _orphanIdMeta),
-      );
+      context.handle(_orphanIdMeta, orphanId.isAcceptableOrUnknown(data['orphan_id']!, _orphanIdMeta));
     } else if (isInserting) {
       context.missing(_orphanIdMeta);
     }
     if (data.containsKey('orphan_name')) {
-      context.handle(
-        _orphanNameMeta,
-        orphanName.isAcceptableOrUnknown(data['orphan_name']!, _orphanNameMeta),
-      );
+      context.handle(_orphanNameMeta, orphanName.isAcceptableOrUnknown(data['orphan_name']!, _orphanNameMeta));
     } else if (isInserting) {
       context.missing(_orphanNameMeta);
     }
     if (data.containsKey('orphan_code')) {
-      context.handle(
-        _orphanCodeMeta,
-        orphanCode.isAcceptableOrUnknown(data['orphan_code']!, _orphanCodeMeta),
-      );
+      context.handle(_orphanCodeMeta, orphanCode.isAcceptableOrUnknown(data['orphan_code']!, _orphanCodeMeta));
     } else if (isInserting) {
       context.missing(_orphanCodeMeta);
     }
     if (data.containsKey('privacy_level')) {
-      context.handle(
-        _privacyLevelMeta,
-        privacyLevel.isAcceptableOrUnknown(
-          data['privacy_level']!,
-          _privacyLevelMeta,
-        ),
-      );
+      context.handle(_privacyLevelMeta, privacyLevel.isAcceptableOrUnknown(data['privacy_level']!, _privacyLevelMeta));
     } else if (isInserting) {
       context.missing(_privacyLevelMeta);
     }
     if (data.containsKey('guardian_name')) {
-      context.handle(
-        _guardianNameMeta,
-        guardianName.isAcceptableOrUnknown(
-          data['guardian_name']!,
-          _guardianNameMeta,
-        ),
-      );
+      context.handle(_guardianNameMeta, guardianName.isAcceptableOrUnknown(data['guardian_name']!, _guardianNameMeta));
     } else if (isInserting) {
       context.missing(_guardianNameMeta);
     }
     if (data.containsKey('guardian_phone')) {
-      context.handle(
-        _guardianPhoneMeta,
-        guardianPhone.isAcceptableOrUnknown(
-          data['guardian_phone']!,
-          _guardianPhoneMeta,
-        ),
-      );
+      context.handle(_guardianPhoneMeta, guardianPhone.isAcceptableOrUnknown(data['guardian_phone']!, _guardianPhoneMeta));
     } else if (isInserting) {
       context.missing(_guardianPhoneMeta);
     }
     if (data.containsKey('region')) {
-      context.handle(
-        _regionMeta,
-        region.isAcceptableOrUnknown(data['region']!, _regionMeta),
-      );
+      context.handle(_regionMeta, region.isAcceptableOrUnknown(data['region']!, _regionMeta));
     } else if (isInserting) {
       context.missing(_regionMeta);
     }
     if (data.containsKey('address')) {
-      context.handle(
-        _addressMeta,
-        address.isAcceptableOrUnknown(data['address']!, _addressMeta),
-      );
+      context.handle(_addressMeta, address.isAcceptableOrUnknown(data['address']!, _addressMeta));
     }
     return context;
   }
@@ -350,66 +250,21 @@ class $DuePaymentsTable extends DuePayments
   DuePayment map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return DuePayment(
-      paymentId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}payment_id'],
-      )!,
-      sponsorshipId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}sponsorship_id'],
-      )!,
-      periodMonth: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}period_month'],
-      )!,
-      periodLabel: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}period_label'],
-      )!,
-      amountIlsMinor: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}amount_ils_minor'],
-      )!,
-      amountIls: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}amount_ils'],
-      )!,
-      isShared: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}is_shared'],
-      )!,
-      orphanId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}orphan_id'],
-      )!,
-      orphanName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}orphan_name'],
-      )!,
-      orphanCode: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}orphan_code'],
-      )!,
-      privacyLevel: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}privacy_level'],
-      )!,
-      guardianName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}guardian_name'],
-      )!,
-      guardianPhone: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}guardian_phone'],
-      )!,
-      region: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}region'],
-      )!,
-      address: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}address'],
-      ),
+      paymentId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}payment_id'])!,
+      sponsorshipId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}sponsorship_id'])!,
+      periodMonth: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}period_month'])!,
+      periodLabel: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}period_label'])!,
+      amountIlsMinor: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}amount_ils_minor'])!,
+      amountIls: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}amount_ils'])!,
+      isShared: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}is_shared'])!,
+      orphanId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}orphan_id'])!,
+      orphanName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}orphan_name'])!,
+      orphanCode: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}orphan_code'])!,
+      privacyLevel: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}privacy_level'])!,
+      guardianName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}guardian_name'])!,
+      guardianPhone: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}guardian_phone'])!,
+      region: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}region'])!,
+      address: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}address']),
     );
   }
 
@@ -491,16 +346,11 @@ class DuePayment extends DataClass implements Insertable<DuePayment> {
       guardianName: Value(guardianName),
       guardianPhone: Value(guardianPhone),
       region: Value(region),
-      address: address == null && nullToAbsent
-          ? const Value.absent()
-          : Value(address),
+      address: address == null && nullToAbsent ? const Value.absent() : Value(address),
     );
   }
 
-  factory DuePayment.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory DuePayment.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return DuePayment(
       paymentId: serializer.fromJson<int>(json['paymentId']),
@@ -578,36 +428,18 @@ class DuePayment extends DataClass implements Insertable<DuePayment> {
   DuePayment copyWithCompanion(DuePaymentsCompanion data) {
     return DuePayment(
       paymentId: data.paymentId.present ? data.paymentId.value : this.paymentId,
-      sponsorshipId: data.sponsorshipId.present
-          ? data.sponsorshipId.value
-          : this.sponsorshipId,
-      periodMonth: data.periodMonth.present
-          ? data.periodMonth.value
-          : this.periodMonth,
-      periodLabel: data.periodLabel.present
-          ? data.periodLabel.value
-          : this.periodLabel,
-      amountIlsMinor: data.amountIlsMinor.present
-          ? data.amountIlsMinor.value
-          : this.amountIlsMinor,
+      sponsorshipId: data.sponsorshipId.present ? data.sponsorshipId.value : this.sponsorshipId,
+      periodMonth: data.periodMonth.present ? data.periodMonth.value : this.periodMonth,
+      periodLabel: data.periodLabel.present ? data.periodLabel.value : this.periodLabel,
+      amountIlsMinor: data.amountIlsMinor.present ? data.amountIlsMinor.value : this.amountIlsMinor,
       amountIls: data.amountIls.present ? data.amountIls.value : this.amountIls,
       isShared: data.isShared.present ? data.isShared.value : this.isShared,
       orphanId: data.orphanId.present ? data.orphanId.value : this.orphanId,
-      orphanName: data.orphanName.present
-          ? data.orphanName.value
-          : this.orphanName,
-      orphanCode: data.orphanCode.present
-          ? data.orphanCode.value
-          : this.orphanCode,
-      privacyLevel: data.privacyLevel.present
-          ? data.privacyLevel.value
-          : this.privacyLevel,
-      guardianName: data.guardianName.present
-          ? data.guardianName.value
-          : this.guardianName,
-      guardianPhone: data.guardianPhone.present
-          ? data.guardianPhone.value
-          : this.guardianPhone,
+      orphanName: data.orphanName.present ? data.orphanName.value : this.orphanName,
+      orphanCode: data.orphanCode.present ? data.orphanCode.value : this.orphanCode,
+      privacyLevel: data.privacyLevel.present ? data.privacyLevel.value : this.privacyLevel,
+      guardianName: data.guardianName.present ? data.guardianName.value : this.guardianName,
+      guardianPhone: data.guardianPhone.present ? data.guardianPhone.value : this.guardianPhone,
       region: data.region.present ? data.region.value : this.region,
       address: data.address.present ? data.address.value : this.address,
     );
@@ -888,13 +720,7 @@ class $OrphansTable extends Orphans with TableInfo<$OrphansTable, Orphan> {
   $OrphansTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
+  late final GeneratedColumn<int> id = GeneratedColumn<int>('id', aliasedName, false, type: DriftSqlType.int, requiredDuringInsert: false);
   static const VerificationMeta _codeMeta = const VerificationMeta('code');
   @override
   late final GeneratedColumn<String> code = GeneratedColumn<String>(
@@ -904,9 +730,7 @@ class $OrphansTable extends Orphans with TableInfo<$OrphansTable, Orphan> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _fullNameMeta = const VerificationMeta(
-    'fullName',
-  );
+  static const VerificationMeta _fullNameMeta = const VerificationMeta('fullName');
   @override
   late final GeneratedColumn<String> fullName = GeneratedColumn<String>(
     'full_name',
@@ -917,16 +741,8 @@ class $OrphansTable extends Orphans with TableInfo<$OrphansTable, Orphan> {
   );
   static const VerificationMeta _ageMeta = const VerificationMeta('age');
   @override
-  late final GeneratedColumn<int> age = GeneratedColumn<int>(
-    'age',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _educationStageMeta = const VerificationMeta(
-    'educationStage',
-  );
+  late final GeneratedColumn<int> age = GeneratedColumn<int>('age', aliasedName, false, type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _educationStageMeta = const VerificationMeta('educationStage');
   @override
   late final GeneratedColumn<String> educationStage = GeneratedColumn<String>(
     'education_stage',
@@ -935,9 +751,7 @@ class $OrphansTable extends Orphans with TableInfo<$OrphansTable, Orphan> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _healthSummaryMeta = const VerificationMeta(
-    'healthSummary',
-  );
+  static const VerificationMeta _healthSummaryMeta = const VerificationMeta('healthSummary');
   @override
   late final GeneratedColumn<String> healthSummary = GeneratedColumn<String>(
     'health_summary',
@@ -946,9 +760,7 @@ class $OrphansTable extends Orphans with TableInfo<$OrphansTable, Orphan> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _privacyLevelMeta = const VerificationMeta(
-    'privacyLevel',
-  );
+  static const VerificationMeta _privacyLevelMeta = const VerificationMeta('privacyLevel');
   @override
   late final GeneratedColumn<String> privacyLevel = GeneratedColumn<String>(
     'privacy_level',
@@ -957,9 +769,7 @@ class $OrphansTable extends Orphans with TableInfo<$OrphansTable, Orphan> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _guardianNameMeta = const VerificationMeta(
-    'guardianName',
-  );
+  static const VerificationMeta _guardianNameMeta = const VerificationMeta('guardianName');
   @override
   late final GeneratedColumn<String> guardianName = GeneratedColumn<String>(
     'guardian_name',
@@ -968,9 +778,7 @@ class $OrphansTable extends Orphans with TableInfo<$OrphansTable, Orphan> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _guardianPhoneMeta = const VerificationMeta(
-    'guardianPhone',
-  );
+  static const VerificationMeta _guardianPhoneMeta = const VerificationMeta('guardianPhone');
   @override
   late final GeneratedColumn<String> guardianPhone = GeneratedColumn<String>(
     'guardian_phone',
@@ -1007,91 +815,46 @@ class $OrphansTable extends Orphans with TableInfo<$OrphansTable, Orphan> {
   String get actualTableName => $name;
   static const String $name = 'orphans';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Orphan> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Orphan> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('code')) {
-      context.handle(
-        _codeMeta,
-        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
-      );
+      context.handle(_codeMeta, code.isAcceptableOrUnknown(data['code']!, _codeMeta));
     } else if (isInserting) {
       context.missing(_codeMeta);
     }
     if (data.containsKey('full_name')) {
-      context.handle(
-        _fullNameMeta,
-        fullName.isAcceptableOrUnknown(data['full_name']!, _fullNameMeta),
-      );
+      context.handle(_fullNameMeta, fullName.isAcceptableOrUnknown(data['full_name']!, _fullNameMeta));
     } else if (isInserting) {
       context.missing(_fullNameMeta);
     }
     if (data.containsKey('age')) {
-      context.handle(
-        _ageMeta,
-        age.isAcceptableOrUnknown(data['age']!, _ageMeta),
-      );
+      context.handle(_ageMeta, age.isAcceptableOrUnknown(data['age']!, _ageMeta));
     } else if (isInserting) {
       context.missing(_ageMeta);
     }
     if (data.containsKey('education_stage')) {
-      context.handle(
-        _educationStageMeta,
-        educationStage.isAcceptableOrUnknown(
-          data['education_stage']!,
-          _educationStageMeta,
-        ),
-      );
+      context.handle(_educationStageMeta, educationStage.isAcceptableOrUnknown(data['education_stage']!, _educationStageMeta));
     }
     if (data.containsKey('health_summary')) {
-      context.handle(
-        _healthSummaryMeta,
-        healthSummary.isAcceptableOrUnknown(
-          data['health_summary']!,
-          _healthSummaryMeta,
-        ),
-      );
+      context.handle(_healthSummaryMeta, healthSummary.isAcceptableOrUnknown(data['health_summary']!, _healthSummaryMeta));
     }
     if (data.containsKey('privacy_level')) {
-      context.handle(
-        _privacyLevelMeta,
-        privacyLevel.isAcceptableOrUnknown(
-          data['privacy_level']!,
-          _privacyLevelMeta,
-        ),
-      );
+      context.handle(_privacyLevelMeta, privacyLevel.isAcceptableOrUnknown(data['privacy_level']!, _privacyLevelMeta));
     } else if (isInserting) {
       context.missing(_privacyLevelMeta);
     }
     if (data.containsKey('guardian_name')) {
-      context.handle(
-        _guardianNameMeta,
-        guardianName.isAcceptableOrUnknown(
-          data['guardian_name']!,
-          _guardianNameMeta,
-        ),
-      );
+      context.handle(_guardianNameMeta, guardianName.isAcceptableOrUnknown(data['guardian_name']!, _guardianNameMeta));
     }
     if (data.containsKey('guardian_phone')) {
-      context.handle(
-        _guardianPhoneMeta,
-        guardianPhone.isAcceptableOrUnknown(
-          data['guardian_phone']!,
-          _guardianPhoneMeta,
-        ),
-      );
+      context.handle(_guardianPhoneMeta, guardianPhone.isAcceptableOrUnknown(data['guardian_phone']!, _guardianPhoneMeta));
     }
     if (data.containsKey('region')) {
-      context.handle(
-        _regionMeta,
-        region.isAcceptableOrUnknown(data['region']!, _regionMeta),
-      );
+      context.handle(_regionMeta, region.isAcceptableOrUnknown(data['region']!, _regionMeta));
     }
     return context;
   }
@@ -1102,46 +865,16 @@ class $OrphansTable extends Orphans with TableInfo<$OrphansTable, Orphan> {
   Orphan map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Orphan(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      code: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}code'],
-      )!,
-      fullName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}full_name'],
-      )!,
-      age: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}age'],
-      )!,
-      educationStage: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}education_stage'],
-      ),
-      healthSummary: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}health_summary'],
-      ),
-      privacyLevel: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}privacy_level'],
-      )!,
-      guardianName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}guardian_name'],
-      ),
-      guardianPhone: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}guardian_phone'],
-      ),
-      region: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}region'],
-      ),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      code: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}code'])!,
+      fullName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}full_name'])!,
+      age: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}age'])!,
+      educationStage: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}education_stage']),
+      healthSummary: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}health_summary']),
+      privacyLevel: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}privacy_level'])!,
+      guardianName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}guardian_name']),
+      guardianPhone: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}guardian_phone']),
+      region: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}region']),
     );
   }
 
@@ -1206,29 +939,16 @@ class Orphan extends DataClass implements Insertable<Orphan> {
       code: Value(code),
       fullName: Value(fullName),
       age: Value(age),
-      educationStage: educationStage == null && nullToAbsent
-          ? const Value.absent()
-          : Value(educationStage),
-      healthSummary: healthSummary == null && nullToAbsent
-          ? const Value.absent()
-          : Value(healthSummary),
+      educationStage: educationStage == null && nullToAbsent ? const Value.absent() : Value(educationStage),
+      healthSummary: healthSummary == null && nullToAbsent ? const Value.absent() : Value(healthSummary),
       privacyLevel: Value(privacyLevel),
-      guardianName: guardianName == null && nullToAbsent
-          ? const Value.absent()
-          : Value(guardianName),
-      guardianPhone: guardianPhone == null && nullToAbsent
-          ? const Value.absent()
-          : Value(guardianPhone),
-      region: region == null && nullToAbsent
-          ? const Value.absent()
-          : Value(region),
+      guardianName: guardianName == null && nullToAbsent ? const Value.absent() : Value(guardianName),
+      guardianPhone: guardianPhone == null && nullToAbsent ? const Value.absent() : Value(guardianPhone),
+      region: region == null && nullToAbsent ? const Value.absent() : Value(region),
     );
   }
 
-  factory Orphan.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Orphan.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Orphan(
       id: serializer.fromJson<int>(json['id']),
@@ -1276,17 +996,11 @@ class Orphan extends DataClass implements Insertable<Orphan> {
     code: code ?? this.code,
     fullName: fullName ?? this.fullName,
     age: age ?? this.age,
-    educationStage: educationStage.present
-        ? educationStage.value
-        : this.educationStage,
-    healthSummary: healthSummary.present
-        ? healthSummary.value
-        : this.healthSummary,
+    educationStage: educationStage.present ? educationStage.value : this.educationStage,
+    healthSummary: healthSummary.present ? healthSummary.value : this.healthSummary,
     privacyLevel: privacyLevel ?? this.privacyLevel,
     guardianName: guardianName.present ? guardianName.value : this.guardianName,
-    guardianPhone: guardianPhone.present
-        ? guardianPhone.value
-        : this.guardianPhone,
+    guardianPhone: guardianPhone.present ? guardianPhone.value : this.guardianPhone,
     region: region.present ? region.value : this.region,
   );
   Orphan copyWithCompanion(OrphansCompanion data) {
@@ -1295,21 +1009,11 @@ class Orphan extends DataClass implements Insertable<Orphan> {
       code: data.code.present ? data.code.value : this.code,
       fullName: data.fullName.present ? data.fullName.value : this.fullName,
       age: data.age.present ? data.age.value : this.age,
-      educationStage: data.educationStage.present
-          ? data.educationStage.value
-          : this.educationStage,
-      healthSummary: data.healthSummary.present
-          ? data.healthSummary.value
-          : this.healthSummary,
-      privacyLevel: data.privacyLevel.present
-          ? data.privacyLevel.value
-          : this.privacyLevel,
-      guardianName: data.guardianName.present
-          ? data.guardianName.value
-          : this.guardianName,
-      guardianPhone: data.guardianPhone.present
-          ? data.guardianPhone.value
-          : this.guardianPhone,
+      educationStage: data.educationStage.present ? data.educationStage.value : this.educationStage,
+      healthSummary: data.healthSummary.present ? data.healthSummary.value : this.healthSummary,
+      privacyLevel: data.privacyLevel.present ? data.privacyLevel.value : this.privacyLevel,
+      guardianName: data.guardianName.present ? data.guardianName.value : this.guardianName,
+      guardianPhone: data.guardianPhone.present ? data.guardianPhone.value : this.guardianPhone,
       region: data.region.present ? data.region.value : this.region,
     );
   }
@@ -1332,18 +1036,8 @@ class Orphan extends DataClass implements Insertable<Orphan> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    code,
-    fullName,
-    age,
-    educationStage,
-    healthSummary,
-    privacyLevel,
-    guardianName,
-    guardianPhone,
-    region,
-  );
+  int get hashCode =>
+      Object.hash(id, code, fullName, age, educationStage, healthSummary, privacyLevel, guardianName, guardianPhone, region);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1509,9 +1203,7 @@ class $SessionsTable extends Sessions with TableInfo<$SessionsTable, Session> {
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $SessionsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _clientUuidMeta = const VerificationMeta(
-    'clientUuid',
-  );
+  static const VerificationMeta _clientUuidMeta = const VerificationMeta('clientUuid');
   @override
   late final GeneratedColumn<String> clientUuid = GeneratedColumn<String>(
     'client_uuid',
@@ -1556,41 +1248,26 @@ class $SessionsTable extends Sessions with TableInfo<$SessionsTable, Session> {
   String get actualTableName => $name;
   static const String $name = 'sessions';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Session> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Session> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('client_uuid')) {
-      context.handle(
-        _clientUuidMeta,
-        clientUuid.isAcceptableOrUnknown(data['client_uuid']!, _clientUuidMeta),
-      );
+      context.handle(_clientUuidMeta, clientUuid.isAcceptableOrUnknown(data['client_uuid']!, _clientUuidMeta));
     } else if (isInserting) {
       context.missing(_clientUuidMeta);
     }
     if (data.containsKey('date')) {
-      context.handle(
-        _dateMeta,
-        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
-      );
+      context.handle(_dateMeta, date.isAcceptableOrUnknown(data['date']!, _dateMeta));
     } else if (isInserting) {
       context.missing(_dateMeta);
     }
     if (data.containsKey('region')) {
-      context.handle(
-        _regionMeta,
-        region.isAcceptableOrUnknown(data['region']!, _regionMeta),
-      );
+      context.handle(_regionMeta, region.isAcceptableOrUnknown(data['region']!, _regionMeta));
     } else if (isInserting) {
       context.missing(_regionMeta);
     }
     if (data.containsKey('status')) {
-      context.handle(
-        _statusMeta,
-        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
-      );
+      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
     }
     return context;
   }
@@ -1601,22 +1278,10 @@ class $SessionsTable extends Sessions with TableInfo<$SessionsTable, Session> {
   Session map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Session(
-      clientUuid: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}client_uuid'],
-      )!,
-      date: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}date'],
-      )!,
-      region: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}region'],
-      )!,
-      status: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}status'],
-      )!,
+      clientUuid: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}client_uuid'])!,
+      date: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}date'])!,
+      region: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}region'])!,
+      status: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
     );
   }
 
@@ -1631,12 +1296,7 @@ class Session extends DataClass implements Insertable<Session> {
   final String date;
   final String region;
   final String status;
-  const Session({
-    required this.clientUuid,
-    required this.date,
-    required this.region,
-    required this.status,
-  });
+  const Session({required this.clientUuid, required this.date, required this.region, required this.status});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1648,18 +1308,10 @@ class Session extends DataClass implements Insertable<Session> {
   }
 
   SessionsCompanion toCompanion(bool nullToAbsent) {
-    return SessionsCompanion(
-      clientUuid: Value(clientUuid),
-      date: Value(date),
-      region: Value(region),
-      status: Value(status),
-    );
+    return SessionsCompanion(clientUuid: Value(clientUuid), date: Value(date), region: Value(region), status: Value(status));
   }
 
-  factory Session.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Session.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Session(
       clientUuid: serializer.fromJson<String>(json['clientUuid']),
@@ -1679,12 +1331,7 @@ class Session extends DataClass implements Insertable<Session> {
     };
   }
 
-  Session copyWith({
-    String? clientUuid,
-    String? date,
-    String? region,
-    String? status,
-  }) => Session(
+  Session copyWith({String? clientUuid, String? date, String? region, String? status}) => Session(
     clientUuid: clientUuid ?? this.clientUuid,
     date: date ?? this.date,
     region: region ?? this.region,
@@ -1692,9 +1339,7 @@ class Session extends DataClass implements Insertable<Session> {
   );
   Session copyWithCompanion(SessionsCompanion data) {
     return Session(
-      clientUuid: data.clientUuid.present
-          ? data.clientUuid.value
-          : this.clientUuid,
+      clientUuid: data.clientUuid.present ? data.clientUuid.value : this.clientUuid,
       date: data.date.present ? data.date.value : this.date,
       region: data.region.present ? data.region.value : this.region,
       status: data.status.present ? data.status.value : this.status,
@@ -1812,15 +1457,12 @@ class SessionsCompanion extends UpdateCompanion<Session> {
   }
 }
 
-class $LocalDeliveriesTable extends LocalDeliveries
-    with TableInfo<$LocalDeliveriesTable, LocalDelivery> {
+class $LocalDeliveriesTable extends LocalDeliveries with TableInfo<$LocalDeliveriesTable, LocalDelivery> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $LocalDeliveriesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _clientUuidMeta = const VerificationMeta(
-    'clientUuid',
-  );
+  static const VerificationMeta _clientUuidMeta = const VerificationMeta('clientUuid');
   @override
   late final GeneratedColumn<String> clientUuid = GeneratedColumn<String>(
     'client_uuid',
@@ -1829,9 +1471,7 @@ class $LocalDeliveriesTable extends LocalDeliveries
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _sessionUuidMeta = const VerificationMeta(
-    'sessionUuid',
-  );
+  static const VerificationMeta _sessionUuidMeta = const VerificationMeta('sessionUuid');
   @override
   late final GeneratedColumn<String> sessionUuid = GeneratedColumn<String>(
     'session_uuid',
@@ -1840,9 +1480,7 @@ class $LocalDeliveriesTable extends LocalDeliveries
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _paymentIdMeta = const VerificationMeta(
-    'paymentId',
-  );
+  static const VerificationMeta _paymentIdMeta = const VerificationMeta('paymentId');
   @override
   late final GeneratedColumn<int> paymentId = GeneratedColumn<int>(
     'payment_id',
@@ -1851,9 +1489,7 @@ class $LocalDeliveriesTable extends LocalDeliveries
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _orphanNameMeta = const VerificationMeta(
-    'orphanName',
-  );
+  static const VerificationMeta _orphanNameMeta = const VerificationMeta('orphanName');
   @override
   late final GeneratedColumn<String> orphanName = GeneratedColumn<String>(
     'orphan_name',
@@ -1862,9 +1498,7 @@ class $LocalDeliveriesTable extends LocalDeliveries
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _periodMonthMeta = const VerificationMeta(
-    'periodMonth',
-  );
+  static const VerificationMeta _periodMonthMeta = const VerificationMeta('periodMonth');
   @override
   late final GeneratedColumn<String> periodMonth = GeneratedColumn<String>(
     'period_month',
@@ -1873,9 +1507,7 @@ class $LocalDeliveriesTable extends LocalDeliveries
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _deliveredAtMeta = const VerificationMeta(
-    'deliveredAt',
-  );
+  static const VerificationMeta _deliveredAtMeta = const VerificationMeta('deliveredAt');
   @override
   late final GeneratedColumn<DateTime> deliveredAt = GeneratedColumn<DateTime>(
     'delivered_at',
@@ -1884,9 +1516,7 @@ class $LocalDeliveriesTable extends LocalDeliveries
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _signaturePathMeta = const VerificationMeta(
-    'signaturePath',
-  );
+  static const VerificationMeta _signaturePathMeta = const VerificationMeta('signaturePath');
   @override
   late final GeneratedColumn<String> signaturePath = GeneratedColumn<String>(
     'signature_path',
@@ -1895,9 +1525,7 @@ class $LocalDeliveriesTable extends LocalDeliveries
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _videoPathMeta = const VerificationMeta(
-    'videoPath',
-  );
+  static const VerificationMeta _videoPathMeta = const VerificationMeta('videoPath');
   @override
   late final GeneratedColumn<String> videoPath = GeneratedColumn<String>(
     'video_path',
@@ -1916,9 +1544,7 @@ class $LocalDeliveriesTable extends LocalDeliveries
     requiredDuringInsert: false,
     defaultValue: const Constant('local'),
   );
-  static const VerificationMeta _rejectionReasonMeta = const VerificationMeta(
-    'rejectionReason',
-  );
+  static const VerificationMeta _rejectionReasonMeta = const VerificationMeta('rejectionReason');
   @override
   late final GeneratedColumn<String> rejectionReason = GeneratedColumn<String>(
     'rejection_reason',
@@ -1946,100 +1572,52 @@ class $LocalDeliveriesTable extends LocalDeliveries
   String get actualTableName => $name;
   static const String $name = 'local_deliveries';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<LocalDelivery> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<LocalDelivery> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('client_uuid')) {
-      context.handle(
-        _clientUuidMeta,
-        clientUuid.isAcceptableOrUnknown(data['client_uuid']!, _clientUuidMeta),
-      );
+      context.handle(_clientUuidMeta, clientUuid.isAcceptableOrUnknown(data['client_uuid']!, _clientUuidMeta));
     } else if (isInserting) {
       context.missing(_clientUuidMeta);
     }
     if (data.containsKey('session_uuid')) {
-      context.handle(
-        _sessionUuidMeta,
-        sessionUuid.isAcceptableOrUnknown(
-          data['session_uuid']!,
-          _sessionUuidMeta,
-        ),
-      );
+      context.handle(_sessionUuidMeta, sessionUuid.isAcceptableOrUnknown(data['session_uuid']!, _sessionUuidMeta));
     } else if (isInserting) {
       context.missing(_sessionUuidMeta);
     }
     if (data.containsKey('payment_id')) {
-      context.handle(
-        _paymentIdMeta,
-        paymentId.isAcceptableOrUnknown(data['payment_id']!, _paymentIdMeta),
-      );
+      context.handle(_paymentIdMeta, paymentId.isAcceptableOrUnknown(data['payment_id']!, _paymentIdMeta));
     } else if (isInserting) {
       context.missing(_paymentIdMeta);
     }
     if (data.containsKey('orphan_name')) {
-      context.handle(
-        _orphanNameMeta,
-        orphanName.isAcceptableOrUnknown(data['orphan_name']!, _orphanNameMeta),
-      );
+      context.handle(_orphanNameMeta, orphanName.isAcceptableOrUnknown(data['orphan_name']!, _orphanNameMeta));
     } else if (isInserting) {
       context.missing(_orphanNameMeta);
     }
     if (data.containsKey('period_month')) {
-      context.handle(
-        _periodMonthMeta,
-        periodMonth.isAcceptableOrUnknown(
-          data['period_month']!,
-          _periodMonthMeta,
-        ),
-      );
+      context.handle(_periodMonthMeta, periodMonth.isAcceptableOrUnknown(data['period_month']!, _periodMonthMeta));
     } else if (isInserting) {
       context.missing(_periodMonthMeta);
     }
     if (data.containsKey('delivered_at')) {
-      context.handle(
-        _deliveredAtMeta,
-        deliveredAt.isAcceptableOrUnknown(
-          data['delivered_at']!,
-          _deliveredAtMeta,
-        ),
-      );
+      context.handle(_deliveredAtMeta, deliveredAt.isAcceptableOrUnknown(data['delivered_at']!, _deliveredAtMeta));
     } else if (isInserting) {
       context.missing(_deliveredAtMeta);
     }
     if (data.containsKey('signature_path')) {
-      context.handle(
-        _signaturePathMeta,
-        signaturePath.isAcceptableOrUnknown(
-          data['signature_path']!,
-          _signaturePathMeta,
-        ),
-      );
+      context.handle(_signaturePathMeta, signaturePath.isAcceptableOrUnknown(data['signature_path']!, _signaturePathMeta));
     } else if (isInserting) {
       context.missing(_signaturePathMeta);
     }
     if (data.containsKey('video_path')) {
-      context.handle(
-        _videoPathMeta,
-        videoPath.isAcceptableOrUnknown(data['video_path']!, _videoPathMeta),
-      );
+      context.handle(_videoPathMeta, videoPath.isAcceptableOrUnknown(data['video_path']!, _videoPathMeta));
     }
     if (data.containsKey('status')) {
-      context.handle(
-        _statusMeta,
-        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
-      );
+      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
     }
     if (data.containsKey('rejection_reason')) {
-      context.handle(
-        _rejectionReasonMeta,
-        rejectionReason.isAcceptableOrUnknown(
-          data['rejection_reason']!,
-          _rejectionReasonMeta,
-        ),
-      );
+      context.handle(_rejectionReasonMeta, rejectionReason.isAcceptableOrUnknown(data['rejection_reason']!, _rejectionReasonMeta));
     }
     return context;
   }
@@ -2050,46 +1628,16 @@ class $LocalDeliveriesTable extends LocalDeliveries
   LocalDelivery map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalDelivery(
-      clientUuid: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}client_uuid'],
-      )!,
-      sessionUuid: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}session_uuid'],
-      )!,
-      paymentId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}payment_id'],
-      )!,
-      orphanName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}orphan_name'],
-      )!,
-      periodMonth: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}period_month'],
-      )!,
-      deliveredAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}delivered_at'],
-      )!,
-      signaturePath: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}signature_path'],
-      )!,
-      videoPath: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}video_path'],
-      ),
-      status: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}status'],
-      )!,
-      rejectionReason: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}rejection_reason'],
-      ),
+      clientUuid: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}client_uuid'])!,
+      sessionUuid: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}session_uuid'])!,
+      paymentId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}payment_id'])!,
+      orphanName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}orphan_name'])!,
+      periodMonth: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}period_month'])!,
+      deliveredAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}delivered_at'])!,
+      signaturePath: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}signature_path'])!,
+      videoPath: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}video_path']),
+      status: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      rejectionReason: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}rejection_reason']),
     );
   }
 
@@ -2153,20 +1701,13 @@ class LocalDelivery extends DataClass implements Insertable<LocalDelivery> {
       periodMonth: Value(periodMonth),
       deliveredAt: Value(deliveredAt),
       signaturePath: Value(signaturePath),
-      videoPath: videoPath == null && nullToAbsent
-          ? const Value.absent()
-          : Value(videoPath),
+      videoPath: videoPath == null && nullToAbsent ? const Value.absent() : Value(videoPath),
       status: Value(status),
-      rejectionReason: rejectionReason == null && nullToAbsent
-          ? const Value.absent()
-          : Value(rejectionReason),
+      rejectionReason: rejectionReason == null && nullToAbsent ? const Value.absent() : Value(rejectionReason),
     );
   }
 
-  factory LocalDelivery.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory LocalDelivery.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalDelivery(
       clientUuid: serializer.fromJson<String>(json['clientUuid']),
@@ -2219,36 +1760,20 @@ class LocalDelivery extends DataClass implements Insertable<LocalDelivery> {
     signaturePath: signaturePath ?? this.signaturePath,
     videoPath: videoPath.present ? videoPath.value : this.videoPath,
     status: status ?? this.status,
-    rejectionReason: rejectionReason.present
-        ? rejectionReason.value
-        : this.rejectionReason,
+    rejectionReason: rejectionReason.present ? rejectionReason.value : this.rejectionReason,
   );
   LocalDelivery copyWithCompanion(LocalDeliveriesCompanion data) {
     return LocalDelivery(
-      clientUuid: data.clientUuid.present
-          ? data.clientUuid.value
-          : this.clientUuid,
-      sessionUuid: data.sessionUuid.present
-          ? data.sessionUuid.value
-          : this.sessionUuid,
+      clientUuid: data.clientUuid.present ? data.clientUuid.value : this.clientUuid,
+      sessionUuid: data.sessionUuid.present ? data.sessionUuid.value : this.sessionUuid,
       paymentId: data.paymentId.present ? data.paymentId.value : this.paymentId,
-      orphanName: data.orphanName.present
-          ? data.orphanName.value
-          : this.orphanName,
-      periodMonth: data.periodMonth.present
-          ? data.periodMonth.value
-          : this.periodMonth,
-      deliveredAt: data.deliveredAt.present
-          ? data.deliveredAt.value
-          : this.deliveredAt,
-      signaturePath: data.signaturePath.present
-          ? data.signaturePath.value
-          : this.signaturePath,
+      orphanName: data.orphanName.present ? data.orphanName.value : this.orphanName,
+      periodMonth: data.periodMonth.present ? data.periodMonth.value : this.periodMonth,
+      deliveredAt: data.deliveredAt.present ? data.deliveredAt.value : this.deliveredAt,
+      signaturePath: data.signaturePath.present ? data.signaturePath.value : this.signaturePath,
       videoPath: data.videoPath.present ? data.videoPath.value : this.videoPath,
       status: data.status.present ? data.status.value : this.status,
-      rejectionReason: data.rejectionReason.present
-          ? data.rejectionReason.value
-          : this.rejectionReason,
+      rejectionReason: data.rejectionReason.present ? data.rejectionReason.value : this.rejectionReason,
     );
   }
 
@@ -2470,13 +1995,9 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
   );
-  static const VerificationMeta _clientUuidMeta = const VerificationMeta(
-    'clientUuid',
-  );
+  static const VerificationMeta _clientUuidMeta = const VerificationMeta('clientUuid');
   @override
   late final GeneratedColumn<String> clientUuid = GeneratedColumn<String>(
     'client_uuid',
@@ -2494,9 +2015,7 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _endpointMeta = const VerificationMeta(
-    'endpoint',
-  );
+  static const VerificationMeta _endpointMeta = const VerificationMeta('endpoint');
   @override
   late final GeneratedColumn<String> endpoint = GeneratedColumn<String>(
     'endpoint',
@@ -2505,9 +2024,7 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _payloadJsonMeta = const VerificationMeta(
-    'payloadJson',
-  );
+  static const VerificationMeta _payloadJsonMeta = const VerificationMeta('payloadJson');
   @override
   late final GeneratedColumn<String> payloadJson = GeneratedColumn<String>(
     'payload_json',
@@ -2516,9 +2033,7 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _attemptsMeta = const VerificationMeta(
-    'attempts',
-  );
+  static const VerificationMeta _attemptsMeta = const VerificationMeta('attempts');
   @override
   late final GeneratedColumn<int> attempts = GeneratedColumn<int>(
     'attempts',
@@ -2528,9 +2043,7 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _lastErrorMeta = const VerificationMeta(
-    'lastError',
-  );
+  static const VerificationMeta _lastErrorMeta = const VerificationMeta('lastError');
   @override
   late final GeneratedColumn<String> lastError = GeneratedColumn<String>(
     'last_error',
@@ -2547,14 +2060,10 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("failed" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("failed" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -2565,90 +2074,50 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     defaultValue: currentDateAndTime,
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    clientUuid,
-    method,
-    endpoint,
-    payloadJson,
-    attempts,
-    lastError,
-    failed,
-    createdAt,
-  ];
+  List<GeneratedColumn> get $columns => [id, clientUuid, method, endpoint, payloadJson, attempts, lastError, failed, createdAt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'outbox';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<OutboxData> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<OutboxData> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('client_uuid')) {
-      context.handle(
-        _clientUuidMeta,
-        clientUuid.isAcceptableOrUnknown(data['client_uuid']!, _clientUuidMeta),
-      );
+      context.handle(_clientUuidMeta, clientUuid.isAcceptableOrUnknown(data['client_uuid']!, _clientUuidMeta));
     } else if (isInserting) {
       context.missing(_clientUuidMeta);
     }
     if (data.containsKey('method')) {
-      context.handle(
-        _methodMeta,
-        method.isAcceptableOrUnknown(data['method']!, _methodMeta),
-      );
+      context.handle(_methodMeta, method.isAcceptableOrUnknown(data['method']!, _methodMeta));
     } else if (isInserting) {
       context.missing(_methodMeta);
     }
     if (data.containsKey('endpoint')) {
-      context.handle(
-        _endpointMeta,
-        endpoint.isAcceptableOrUnknown(data['endpoint']!, _endpointMeta),
-      );
+      context.handle(_endpointMeta, endpoint.isAcceptableOrUnknown(data['endpoint']!, _endpointMeta));
     } else if (isInserting) {
       context.missing(_endpointMeta);
     }
     if (data.containsKey('payload_json')) {
-      context.handle(
-        _payloadJsonMeta,
-        payloadJson.isAcceptableOrUnknown(
-          data['payload_json']!,
-          _payloadJsonMeta,
-        ),
-      );
+      context.handle(_payloadJsonMeta, payloadJson.isAcceptableOrUnknown(data['payload_json']!, _payloadJsonMeta));
     } else if (isInserting) {
       context.missing(_payloadJsonMeta);
     }
     if (data.containsKey('attempts')) {
-      context.handle(
-        _attemptsMeta,
-        attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta),
-      );
+      context.handle(_attemptsMeta, attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta));
     }
     if (data.containsKey('last_error')) {
-      context.handle(
-        _lastErrorMeta,
-        lastError.isAcceptableOrUnknown(data['last_error']!, _lastErrorMeta),
-      );
+      context.handle(_lastErrorMeta, lastError.isAcceptableOrUnknown(data['last_error']!, _lastErrorMeta));
     }
     if (data.containsKey('failed')) {
-      context.handle(
-        _failedMeta,
-        failed.isAcceptableOrUnknown(data['failed']!, _failedMeta),
-      );
+      context.handle(_failedMeta, failed.isAcceptableOrUnknown(data['failed']!, _failedMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     return context;
   }
@@ -2659,42 +2128,15 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
   OutboxData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return OutboxData(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      clientUuid: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}client_uuid'],
-      )!,
-      method: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}method'],
-      )!,
-      endpoint: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}endpoint'],
-      )!,
-      payloadJson: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}payload_json'],
-      )!,
-      attempts: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}attempts'],
-      )!,
-      lastError: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}last_error'],
-      ),
-      failed: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}failed'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      clientUuid: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}client_uuid'])!,
+      method: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}method'])!,
+      endpoint: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}endpoint'])!,
+      payloadJson: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}payload_json'])!,
+      attempts: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}attempts'])!,
+      lastError: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}last_error']),
+      failed: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}failed'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
     );
   }
 
@@ -2752,18 +2194,13 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
       endpoint: Value(endpoint),
       payloadJson: Value(payloadJson),
       attempts: Value(attempts),
-      lastError: lastError == null && nullToAbsent
-          ? const Value.absent()
-          : Value(lastError),
+      lastError: lastError == null && nullToAbsent ? const Value.absent() : Value(lastError),
       failed: Value(failed),
       createdAt: Value(createdAt),
     );
   }
 
-  factory OutboxData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory OutboxData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return OutboxData(
       id: serializer.fromJson<int>(json['id']),
@@ -2817,14 +2254,10 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
   OutboxData copyWithCompanion(OutboxCompanion data) {
     return OutboxData(
       id: data.id.present ? data.id.value : this.id,
-      clientUuid: data.clientUuid.present
-          ? data.clientUuid.value
-          : this.clientUuid,
+      clientUuid: data.clientUuid.present ? data.clientUuid.value : this.clientUuid,
       method: data.method.present ? data.method.value : this.method,
       endpoint: data.endpoint.present ? data.endpoint.value : this.endpoint,
-      payloadJson: data.payloadJson.present
-          ? data.payloadJson.value
-          : this.payloadJson,
+      payloadJson: data.payloadJson.present ? data.payloadJson.value : this.payloadJson,
       attempts: data.attempts.present ? data.attempts.value : this.attempts,
       lastError: data.lastError.present ? data.lastError.value : this.lastError,
       failed: data.failed.present ? data.failed.value : this.failed,
@@ -2849,17 +2282,7 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    clientUuid,
-    method,
-    endpoint,
-    payloadJson,
-    attempts,
-    lastError,
-    failed,
-    createdAt,
-  );
+  int get hashCode => Object.hash(id, clientUuid, method, endpoint, payloadJson, attempts, lastError, failed, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3013,9 +2436,7 @@ class $UploadsTable extends Uploads with TableInfo<$UploadsTable, Upload> {
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $UploadsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _deliveryUuidMeta = const VerificationMeta(
-    'deliveryUuid',
-  );
+  static const VerificationMeta _deliveryUuidMeta = const VerificationMeta('deliveryUuid');
   @override
   late final GeneratedColumn<String> deliveryUuid = GeneratedColumn<String>(
     'delivery_uuid',
@@ -3024,9 +2445,7 @@ class $UploadsTable extends Uploads with TableInfo<$UploadsTable, Upload> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _sourcePathMeta = const VerificationMeta(
-    'sourcePath',
-  );
+  static const VerificationMeta _sourcePathMeta = const VerificationMeta('sourcePath');
   @override
   late final GeneratedColumn<String> sourcePath = GeneratedColumn<String>(
     'source_path',
@@ -3035,9 +2454,7 @@ class $UploadsTable extends Uploads with TableInfo<$UploadsTable, Upload> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _compressedPathMeta = const VerificationMeta(
-    'compressedPath',
-  );
+  static const VerificationMeta _compressedPathMeta = const VerificationMeta('compressedPath');
   @override
   late final GeneratedColumn<String> compressedPath = GeneratedColumn<String>(
     'compressed_path',
@@ -3046,9 +2463,7 @@ class $UploadsTable extends Uploads with TableInfo<$UploadsTable, Upload> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _uploadUrlMeta = const VerificationMeta(
-    'uploadUrl',
-  );
+  static const VerificationMeta _uploadUrlMeta = const VerificationMeta('uploadUrl');
   @override
   late final GeneratedColumn<String> uploadUrl = GeneratedColumn<String>(
     'upload_url',
@@ -3087,9 +2502,7 @@ class $UploadsTable extends Uploads with TableInfo<$UploadsTable, Upload> {
     requiredDuringInsert: false,
     defaultValue: const Constant('queued'),
   );
-  static const VerificationMeta _attemptsMeta = const VerificationMeta(
-    'attempts',
-  );
+  static const VerificationMeta _attemptsMeta = const VerificationMeta('attempts');
   @override
   late final GeneratedColumn<int> attempts = GeneratedColumn<int>(
     'attempts',
@@ -3099,9 +2512,7 @@ class $UploadsTable extends Uploads with TableInfo<$UploadsTable, Upload> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _lastErrorMeta = const VerificationMeta(
-    'lastError',
-  );
+  static const VerificationMeta _lastErrorMeta = const VerificationMeta('lastError');
   @override
   late final GeneratedColumn<String> lastError = GeneratedColumn<String>(
     'last_error',
@@ -3110,9 +2521,7 @@ class $UploadsTable extends Uploads with TableInfo<$UploadsTable, Upload> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -3141,81 +2550,42 @@ class $UploadsTable extends Uploads with TableInfo<$UploadsTable, Upload> {
   String get actualTableName => $name;
   static const String $name = 'uploads';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Upload> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Upload> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('delivery_uuid')) {
-      context.handle(
-        _deliveryUuidMeta,
-        deliveryUuid.isAcceptableOrUnknown(
-          data['delivery_uuid']!,
-          _deliveryUuidMeta,
-        ),
-      );
+      context.handle(_deliveryUuidMeta, deliveryUuid.isAcceptableOrUnknown(data['delivery_uuid']!, _deliveryUuidMeta));
     } else if (isInserting) {
       context.missing(_deliveryUuidMeta);
     }
     if (data.containsKey('source_path')) {
-      context.handle(
-        _sourcePathMeta,
-        sourcePath.isAcceptableOrUnknown(data['source_path']!, _sourcePathMeta),
-      );
+      context.handle(_sourcePathMeta, sourcePath.isAcceptableOrUnknown(data['source_path']!, _sourcePathMeta));
     } else if (isInserting) {
       context.missing(_sourcePathMeta);
     }
     if (data.containsKey('compressed_path')) {
-      context.handle(
-        _compressedPathMeta,
-        compressedPath.isAcceptableOrUnknown(
-          data['compressed_path']!,
-          _compressedPathMeta,
-        ),
-      );
+      context.handle(_compressedPathMeta, compressedPath.isAcceptableOrUnknown(data['compressed_path']!, _compressedPathMeta));
     }
     if (data.containsKey('upload_url')) {
-      context.handle(
-        _uploadUrlMeta,
-        uploadUrl.isAcceptableOrUnknown(data['upload_url']!, _uploadUrlMeta),
-      );
+      context.handle(_uploadUrlMeta, uploadUrl.isAcceptableOrUnknown(data['upload_url']!, _uploadUrlMeta));
     }
     if (data.containsKey('offset')) {
-      context.handle(
-        _offsetMeta,
-        offset.isAcceptableOrUnknown(data['offset']!, _offsetMeta),
-      );
+      context.handle(_offsetMeta, offset.isAcceptableOrUnknown(data['offset']!, _offsetMeta));
     }
     if (data.containsKey('length')) {
-      context.handle(
-        _lengthMeta,
-        length.isAcceptableOrUnknown(data['length']!, _lengthMeta),
-      );
+      context.handle(_lengthMeta, length.isAcceptableOrUnknown(data['length']!, _lengthMeta));
     }
     if (data.containsKey('state')) {
-      context.handle(
-        _stateMeta,
-        state.isAcceptableOrUnknown(data['state']!, _stateMeta),
-      );
+      context.handle(_stateMeta, state.isAcceptableOrUnknown(data['state']!, _stateMeta));
     }
     if (data.containsKey('attempts')) {
-      context.handle(
-        _attemptsMeta,
-        attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta),
-      );
+      context.handle(_attemptsMeta, attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta));
     }
     if (data.containsKey('last_error')) {
-      context.handle(
-        _lastErrorMeta,
-        lastError.isAcceptableOrUnknown(data['last_error']!, _lastErrorMeta),
-      );
+      context.handle(_lastErrorMeta, lastError.isAcceptableOrUnknown(data['last_error']!, _lastErrorMeta));
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
     return context;
   }
@@ -3226,46 +2596,16 @@ class $UploadsTable extends Uploads with TableInfo<$UploadsTable, Upload> {
   Upload map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Upload(
-      deliveryUuid: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}delivery_uuid'],
-      )!,
-      sourcePath: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}source_path'],
-      )!,
-      compressedPath: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}compressed_path'],
-      ),
-      uploadUrl: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}upload_url'],
-      ),
-      offset: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}offset'],
-      )!,
-      length: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}length'],
-      )!,
-      state: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}state'],
-      )!,
-      attempts: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}attempts'],
-      )!,
-      lastError: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}last_error'],
-      ),
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
+      deliveryUuid: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}delivery_uuid'])!,
+      sourcePath: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source_path'])!,
+      compressedPath: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}compressed_path']),
+      uploadUrl: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}upload_url']),
+      offset: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}offset'])!,
+      length: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}length'])!,
+      state: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}state'])!,
+      attempts: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}attempts'])!,
+      lastError: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}last_error']),
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
     );
   }
 
@@ -3324,27 +2664,18 @@ class Upload extends DataClass implements Insertable<Upload> {
     return UploadsCompanion(
       deliveryUuid: Value(deliveryUuid),
       sourcePath: Value(sourcePath),
-      compressedPath: compressedPath == null && nullToAbsent
-          ? const Value.absent()
-          : Value(compressedPath),
-      uploadUrl: uploadUrl == null && nullToAbsent
-          ? const Value.absent()
-          : Value(uploadUrl),
+      compressedPath: compressedPath == null && nullToAbsent ? const Value.absent() : Value(compressedPath),
+      uploadUrl: uploadUrl == null && nullToAbsent ? const Value.absent() : Value(uploadUrl),
       offset: Value(offset),
       length: Value(length),
       state: Value(state),
       attempts: Value(attempts),
-      lastError: lastError == null && nullToAbsent
-          ? const Value.absent()
-          : Value(lastError),
+      lastError: lastError == null && nullToAbsent ? const Value.absent() : Value(lastError),
       updatedAt: Value(updatedAt),
     );
   }
 
-  factory Upload.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Upload.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Upload(
       deliveryUuid: serializer.fromJson<String>(json['deliveryUuid']),
@@ -3390,9 +2721,7 @@ class Upload extends DataClass implements Insertable<Upload> {
   }) => Upload(
     deliveryUuid: deliveryUuid ?? this.deliveryUuid,
     sourcePath: sourcePath ?? this.sourcePath,
-    compressedPath: compressedPath.present
-        ? compressedPath.value
-        : this.compressedPath,
+    compressedPath: compressedPath.present ? compressedPath.value : this.compressedPath,
     uploadUrl: uploadUrl.present ? uploadUrl.value : this.uploadUrl,
     offset: offset ?? this.offset,
     length: length ?? this.length,
@@ -3403,15 +2732,9 @@ class Upload extends DataClass implements Insertable<Upload> {
   );
   Upload copyWithCompanion(UploadsCompanion data) {
     return Upload(
-      deliveryUuid: data.deliveryUuid.present
-          ? data.deliveryUuid.value
-          : this.deliveryUuid,
-      sourcePath: data.sourcePath.present
-          ? data.sourcePath.value
-          : this.sourcePath,
-      compressedPath: data.compressedPath.present
-          ? data.compressedPath.value
-          : this.compressedPath,
+      deliveryUuid: data.deliveryUuid.present ? data.deliveryUuid.value : this.deliveryUuid,
+      sourcePath: data.sourcePath.present ? data.sourcePath.value : this.sourcePath,
+      compressedPath: data.compressedPath.present ? data.compressedPath.value : this.compressedPath,
       uploadUrl: data.uploadUrl.present ? data.uploadUrl.value : this.uploadUrl,
       offset: data.offset.present ? data.offset.value : this.offset,
       length: data.length.present ? data.length.value : this.length,
@@ -3440,18 +2763,8 @@ class Upload extends DataClass implements Insertable<Upload> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    deliveryUuid,
-    sourcePath,
-    compressedPath,
-    uploadUrl,
-    offset,
-    length,
-    state,
-    attempts,
-    lastError,
-    updatedAt,
-  );
+  int get hashCode =>
+      Object.hash(deliveryUuid, sourcePath, compressedPath, uploadUrl, offset, length, state, attempts, lastError, updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3627,64 +2940,51 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $DuePaymentsTable duePayments = $DuePaymentsTable(this);
   late final $OrphansTable orphans = $OrphansTable(this);
   late final $SessionsTable sessions = $SessionsTable(this);
-  late final $LocalDeliveriesTable localDeliveries = $LocalDeliveriesTable(
-    this,
-  );
+  late final $LocalDeliveriesTable localDeliveries = $LocalDeliveriesTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $UploadsTable uploads = $UploadsTable(this);
   @override
-  Iterable<TableInfo<Table, Object?>> get allTables =>
-      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [
-    duePayments,
-    orphans,
-    sessions,
-    localDeliveries,
-    outbox,
-    uploads,
-  ];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [duePayments, orphans, sessions, localDeliveries, outbox, uploads];
 }
 
-typedef $$DuePaymentsTableCreateCompanionBuilder =
-    DuePaymentsCompanion Function({
-      Value<int> paymentId,
-      required int sponsorshipId,
-      required String periodMonth,
-      required String periodLabel,
-      required int amountIlsMinor,
-      required String amountIls,
-      Value<bool> isShared,
-      required int orphanId,
-      required String orphanName,
-      required String orphanCode,
-      required String privacyLevel,
-      required String guardianName,
-      required String guardianPhone,
-      required String region,
-      Value<String?> address,
-    });
-typedef $$DuePaymentsTableUpdateCompanionBuilder =
-    DuePaymentsCompanion Function({
-      Value<int> paymentId,
-      Value<int> sponsorshipId,
-      Value<String> periodMonth,
-      Value<String> periodLabel,
-      Value<int> amountIlsMinor,
-      Value<String> amountIls,
-      Value<bool> isShared,
-      Value<int> orphanId,
-      Value<String> orphanName,
-      Value<String> orphanCode,
-      Value<String> privacyLevel,
-      Value<String> guardianName,
-      Value<String> guardianPhone,
-      Value<String> region,
-      Value<String?> address,
-    });
+typedef $$DuePaymentsTableCreateCompanionBuilder = DuePaymentsCompanion Function({
+  Value<int> paymentId,
+  required int sponsorshipId,
+  required String periodMonth,
+  required String periodLabel,
+  required int amountIlsMinor,
+  required String amountIls,
+  Value<bool> isShared,
+  required int orphanId,
+  required String orphanName,
+  required String orphanCode,
+  required String privacyLevel,
+  required String guardianName,
+  required String guardianPhone,
+  required String region,
+  Value<String?> address,
+});
+typedef $$DuePaymentsTableUpdateCompanionBuilder = DuePaymentsCompanion Function({
+  Value<int> paymentId,
+  Value<int> sponsorshipId,
+  Value<String> periodMonth,
+  Value<String> periodLabel,
+  Value<int> amountIlsMinor,
+  Value<String> amountIls,
+  Value<bool> isShared,
+  Value<int> orphanId,
+  Value<String> orphanName,
+  Value<String> orphanCode,
+  Value<String> privacyLevel,
+  Value<String> guardianName,
+  Value<String> guardianPhone,
+  Value<String> region,
+  Value<String?> address,
+});
 
-class $$DuePaymentsTableFilterComposer
-    extends Composer<_$AppDatabase, $DuePaymentsTable> {
+class $$DuePaymentsTableFilterComposer extends Composer<_$AppDatabase, $DuePaymentsTable> {
   $$DuePaymentsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -3692,84 +2992,38 @@ class $$DuePaymentsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get paymentId => $composableBuilder(
-    column: $table.paymentId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get paymentId => $composableBuilder(column: $table.paymentId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get sponsorshipId => $composableBuilder(
-    column: $table.sponsorshipId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get sponsorshipId => $composableBuilder(column: $table.sponsorshipId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get periodMonth => $composableBuilder(
-    column: $table.periodMonth,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get periodMonth => $composableBuilder(column: $table.periodMonth, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get periodLabel => $composableBuilder(
-    column: $table.periodLabel,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get periodLabel => $composableBuilder(column: $table.periodLabel, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get amountIlsMinor => $composableBuilder(
-    column: $table.amountIlsMinor,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get amountIlsMinor => $composableBuilder(column: $table.amountIlsMinor, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get amountIls => $composableBuilder(
-    column: $table.amountIls,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get amountIls => $composableBuilder(column: $table.amountIls, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get isShared => $composableBuilder(
-    column: $table.isShared,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<bool> get isShared => $composableBuilder(column: $table.isShared, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get orphanId => $composableBuilder(
-    column: $table.orphanId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get orphanId => $composableBuilder(column: $table.orphanId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get orphanName => $composableBuilder(
-    column: $table.orphanName,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get orphanName => $composableBuilder(column: $table.orphanName, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get orphanCode => $composableBuilder(
-    column: $table.orphanCode,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get orphanCode => $composableBuilder(column: $table.orphanCode, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get privacyLevel => $composableBuilder(
-    column: $table.privacyLevel,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get privacyLevel => $composableBuilder(column: $table.privacyLevel, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get guardianName => $composableBuilder(
-    column: $table.guardianName,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get guardianName => $composableBuilder(column: $table.guardianName, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get guardianPhone => $composableBuilder(
-    column: $table.guardianPhone,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get guardianPhone => $composableBuilder(column: $table.guardianPhone, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get region => $composableBuilder(
-    column: $table.region,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get region => $composableBuilder(column: $table.region, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get address => $composableBuilder(
-    column: $table.address,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get address => $composableBuilder(column: $table.address, builder: (column) => ColumnFilters(column));
 }
 
-class $$DuePaymentsTableOrderingComposer
-    extends Composer<_$AppDatabase, $DuePaymentsTable> {
+class $$DuePaymentsTableOrderingComposer extends Composer<_$AppDatabase, $DuePaymentsTable> {
   $$DuePaymentsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -3777,84 +3031,40 @@ class $$DuePaymentsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get paymentId => $composableBuilder(
-    column: $table.paymentId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get paymentId => $composableBuilder(column: $table.paymentId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get sponsorshipId => $composableBuilder(
-    column: $table.sponsorshipId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get sponsorshipId => $composableBuilder(column: $table.sponsorshipId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get periodMonth => $composableBuilder(
-    column: $table.periodMonth,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get periodMonth => $composableBuilder(column: $table.periodMonth, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get periodLabel => $composableBuilder(
-    column: $table.periodLabel,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get periodLabel => $composableBuilder(column: $table.periodLabel, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get amountIlsMinor => $composableBuilder(
-    column: $table.amountIlsMinor,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get amountIlsMinor =>
+      $composableBuilder(column: $table.amountIlsMinor, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get amountIls => $composableBuilder(
-    column: $table.amountIls,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get amountIls => $composableBuilder(column: $table.amountIls, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<bool> get isShared => $composableBuilder(
-    column: $table.isShared,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<bool> get isShared => $composableBuilder(column: $table.isShared, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get orphanId => $composableBuilder(
-    column: $table.orphanId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get orphanId => $composableBuilder(column: $table.orphanId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get orphanName => $composableBuilder(
-    column: $table.orphanName,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get orphanName => $composableBuilder(column: $table.orphanName, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get orphanCode => $composableBuilder(
-    column: $table.orphanCode,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get orphanCode => $composableBuilder(column: $table.orphanCode, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get privacyLevel => $composableBuilder(
-    column: $table.privacyLevel,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get privacyLevel => $composableBuilder(column: $table.privacyLevel, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get guardianName => $composableBuilder(
-    column: $table.guardianName,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get guardianName => $composableBuilder(column: $table.guardianName, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get guardianPhone => $composableBuilder(
-    column: $table.guardianPhone,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get guardianPhone =>
+      $composableBuilder(column: $table.guardianPhone, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get region => $composableBuilder(
-    column: $table.region,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get region => $composableBuilder(column: $table.region, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get address => $composableBuilder(
-    column: $table.address,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get address => $composableBuilder(column: $table.address, builder: (column) => ColumnOrderings(column));
 }
 
-class $$DuePaymentsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $DuePaymentsTable> {
+class $$DuePaymentsTableAnnotationComposer extends Composer<_$AppDatabase, $DuePaymentsTable> {
   $$DuePaymentsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -3862,68 +3072,35 @@ class $$DuePaymentsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get paymentId =>
-      $composableBuilder(column: $table.paymentId, builder: (column) => column);
+  GeneratedColumn<int> get paymentId => $composableBuilder(column: $table.paymentId, builder: (column) => column);
 
-  GeneratedColumn<int> get sponsorshipId => $composableBuilder(
-    column: $table.sponsorshipId,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get sponsorshipId => $composableBuilder(column: $table.sponsorshipId, builder: (column) => column);
 
-  GeneratedColumn<String> get periodMonth => $composableBuilder(
-    column: $table.periodMonth,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get periodMonth => $composableBuilder(column: $table.periodMonth, builder: (column) => column);
 
-  GeneratedColumn<String> get periodLabel => $composableBuilder(
-    column: $table.periodLabel,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get periodLabel => $composableBuilder(column: $table.periodLabel, builder: (column) => column);
 
-  GeneratedColumn<int> get amountIlsMinor => $composableBuilder(
-    column: $table.amountIlsMinor,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get amountIlsMinor => $composableBuilder(column: $table.amountIlsMinor, builder: (column) => column);
 
-  GeneratedColumn<String> get amountIls =>
-      $composableBuilder(column: $table.amountIls, builder: (column) => column);
+  GeneratedColumn<String> get amountIls => $composableBuilder(column: $table.amountIls, builder: (column) => column);
 
-  GeneratedColumn<bool> get isShared =>
-      $composableBuilder(column: $table.isShared, builder: (column) => column);
+  GeneratedColumn<bool> get isShared => $composableBuilder(column: $table.isShared, builder: (column) => column);
 
-  GeneratedColumn<int> get orphanId =>
-      $composableBuilder(column: $table.orphanId, builder: (column) => column);
+  GeneratedColumn<int> get orphanId => $composableBuilder(column: $table.orphanId, builder: (column) => column);
 
-  GeneratedColumn<String> get orphanName => $composableBuilder(
-    column: $table.orphanName,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get orphanName => $composableBuilder(column: $table.orphanName, builder: (column) => column);
 
-  GeneratedColumn<String> get orphanCode => $composableBuilder(
-    column: $table.orphanCode,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get orphanCode => $composableBuilder(column: $table.orphanCode, builder: (column) => column);
 
-  GeneratedColumn<String> get privacyLevel => $composableBuilder(
-    column: $table.privacyLevel,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get privacyLevel => $composableBuilder(column: $table.privacyLevel, builder: (column) => column);
 
-  GeneratedColumn<String> get guardianName => $composableBuilder(
-    column: $table.guardianName,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get guardianName => $composableBuilder(column: $table.guardianName, builder: (column) => column);
 
-  GeneratedColumn<String> get guardianPhone => $composableBuilder(
-    column: $table.guardianPhone,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get guardianPhone => $composableBuilder(column: $table.guardianPhone, builder: (column) => column);
 
-  GeneratedColumn<String> get region =>
-      $composableBuilder(column: $table.region, builder: (column) => column);
+  GeneratedColumn<String> get region => $composableBuilder(column: $table.region, builder: (column) => column);
 
-  GeneratedColumn<String> get address =>
-      $composableBuilder(column: $table.address, builder: (column) => column);
+  GeneratedColumn<String> get address => $composableBuilder(column: $table.address, builder: (column) => column);
 }
 
 class $$DuePaymentsTableTableManager
@@ -3937,10 +3114,7 @@ class $$DuePaymentsTableTableManager
           $$DuePaymentsTableAnnotationComposer,
           $$DuePaymentsTableCreateCompanionBuilder,
           $$DuePaymentsTableUpdateCompanionBuilder,
-          (
-            DuePayment,
-            BaseReferences<_$AppDatabase, $DuePaymentsTable, DuePayment>,
-          ),
+          (DuePayment, BaseReferences<_$AppDatabase, $DuePaymentsTable, DuePayment>),
           DuePayment,
           PrefetchHooks Function()
         > {
@@ -3949,12 +3123,9 @@ class $$DuePaymentsTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$DuePaymentsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$DuePaymentsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$DuePaymentsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$DuePaymentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$DuePaymentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$DuePaymentsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> paymentId = const Value.absent(),
@@ -4027,11 +3198,7 @@ class $$DuePaymentsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$DuePaymentsTable, DuePayment>(table),
-                  BaseReferences<_$AppDatabase, $DuePaymentsTable, DuePayment>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<_$AppDatabase, $DuePaymentsTable, DuePayment>(db, table, e),
                 ),
               )
               .toList(),
@@ -4050,10 +3217,7 @@ typedef $$DuePaymentsTableProcessedTableManager =
       $$DuePaymentsTableAnnotationComposer,
       $$DuePaymentsTableCreateCompanionBuilder,
       $$DuePaymentsTableUpdateCompanionBuilder,
-      (
-        DuePayment,
-        BaseReferences<_$AppDatabase, $DuePaymentsTable, DuePayment>,
-      ),
+      (DuePayment, BaseReferences<_$AppDatabase, $DuePaymentsTable, DuePayment>),
       DuePayment,
       PrefetchHooks Function()
     >;
@@ -4082,8 +3246,7 @@ typedef $$OrphansTableUpdateCompanionBuilder = OrphansCompanion Function({
   Value<String?> region,
 });
 
-class $$OrphansTableFilterComposer
-    extends Composer<_$AppDatabase, $OrphansTable> {
+class $$OrphansTableFilterComposer extends Composer<_$AppDatabase, $OrphansTable> {
   $$OrphansTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -4091,59 +3254,28 @@ class $$OrphansTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get code => $composableBuilder(
-    column: $table.code,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get code => $composableBuilder(column: $table.code, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get fullName => $composableBuilder(
-    column: $table.fullName,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get fullName => $composableBuilder(column: $table.fullName, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get age => $composableBuilder(
-    column: $table.age,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get age => $composableBuilder(column: $table.age, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get educationStage => $composableBuilder(
-    column: $table.educationStage,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get educationStage => $composableBuilder(column: $table.educationStage, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get healthSummary => $composableBuilder(
-    column: $table.healthSummary,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get healthSummary => $composableBuilder(column: $table.healthSummary, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get privacyLevel => $composableBuilder(
-    column: $table.privacyLevel,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get privacyLevel => $composableBuilder(column: $table.privacyLevel, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get guardianName => $composableBuilder(
-    column: $table.guardianName,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get guardianName => $composableBuilder(column: $table.guardianName, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get guardianPhone => $composableBuilder(
-    column: $table.guardianPhone,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get guardianPhone => $composableBuilder(column: $table.guardianPhone, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get region => $composableBuilder(
-    column: $table.region,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get region => $composableBuilder(column: $table.region, builder: (column) => ColumnFilters(column));
 }
 
-class $$OrphansTableOrderingComposer
-    extends Composer<_$AppDatabase, $OrphansTable> {
+class $$OrphansTableOrderingComposer extends Composer<_$AppDatabase, $OrphansTable> {
   $$OrphansTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -4151,59 +3283,31 @@ class $$OrphansTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get code => $composableBuilder(
-    column: $table.code,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get code => $composableBuilder(column: $table.code, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get fullName => $composableBuilder(
-    column: $table.fullName,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get fullName => $composableBuilder(column: $table.fullName, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get age => $composableBuilder(
-    column: $table.age,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get age => $composableBuilder(column: $table.age, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get educationStage => $composableBuilder(
-    column: $table.educationStage,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get educationStage =>
+      $composableBuilder(column: $table.educationStage, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get healthSummary => $composableBuilder(
-    column: $table.healthSummary,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get healthSummary =>
+      $composableBuilder(column: $table.healthSummary, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get privacyLevel => $composableBuilder(
-    column: $table.privacyLevel,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get privacyLevel => $composableBuilder(column: $table.privacyLevel, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get guardianName => $composableBuilder(
-    column: $table.guardianName,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get guardianName => $composableBuilder(column: $table.guardianName, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get guardianPhone => $composableBuilder(
-    column: $table.guardianPhone,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get guardianPhone =>
+      $composableBuilder(column: $table.guardianPhone, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get region => $composableBuilder(
-    column: $table.region,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get region => $composableBuilder(column: $table.region, builder: (column) => ColumnOrderings(column));
 }
 
-class $$OrphansTableAnnotationComposer
-    extends Composer<_$AppDatabase, $OrphansTable> {
+class $$OrphansTableAnnotationComposer extends Composer<_$AppDatabase, $OrphansTable> {
   $$OrphansTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -4211,45 +3315,25 @@ class $$OrphansTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get code =>
-      $composableBuilder(column: $table.code, builder: (column) => column);
+  GeneratedColumn<String> get code => $composableBuilder(column: $table.code, builder: (column) => column);
 
-  GeneratedColumn<String> get fullName =>
-      $composableBuilder(column: $table.fullName, builder: (column) => column);
+  GeneratedColumn<String> get fullName => $composableBuilder(column: $table.fullName, builder: (column) => column);
 
-  GeneratedColumn<int> get age =>
-      $composableBuilder(column: $table.age, builder: (column) => column);
+  GeneratedColumn<int> get age => $composableBuilder(column: $table.age, builder: (column) => column);
 
-  GeneratedColumn<String> get educationStage => $composableBuilder(
-    column: $table.educationStage,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get educationStage => $composableBuilder(column: $table.educationStage, builder: (column) => column);
 
-  GeneratedColumn<String> get healthSummary => $composableBuilder(
-    column: $table.healthSummary,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get healthSummary => $composableBuilder(column: $table.healthSummary, builder: (column) => column);
 
-  GeneratedColumn<String> get privacyLevel => $composableBuilder(
-    column: $table.privacyLevel,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get privacyLevel => $composableBuilder(column: $table.privacyLevel, builder: (column) => column);
 
-  GeneratedColumn<String> get guardianName => $composableBuilder(
-    column: $table.guardianName,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get guardianName => $composableBuilder(column: $table.guardianName, builder: (column) => column);
 
-  GeneratedColumn<String> get guardianPhone => $composableBuilder(
-    column: $table.guardianPhone,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get guardianPhone => $composableBuilder(column: $table.guardianPhone, builder: (column) => column);
 
-  GeneratedColumn<String> get region =>
-      $composableBuilder(column: $table.region, builder: (column) => column);
+  GeneratedColumn<String> get region => $composableBuilder(column: $table.region, builder: (column) => column);
 }
 
 class $$OrphansTableTableManager
@@ -4272,12 +3356,9 @@ class $$OrphansTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$OrphansTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$OrphansTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$OrphansTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$OrphansTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$OrphansTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$OrphansTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -4327,16 +3408,7 @@ class $$OrphansTableTableManager
                 region: region,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$OrphansTable, Orphan>(table),
-                  BaseReferences<_$AppDatabase, $OrphansTable, Orphan>(
-                    db,
-                    table,
-                    e,
-                  ),
-                ),
-              )
+              .map((e) => (e.readTable<$OrphansTable, Orphan>(table), BaseReferences<_$AppDatabase, $OrphansTable, Orphan>(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -4372,8 +3444,7 @@ typedef $$SessionsTableUpdateCompanionBuilder = SessionsCompanion Function({
   Value<int> rowid,
 });
 
-class $$SessionsTableFilterComposer
-    extends Composer<_$AppDatabase, $SessionsTable> {
+class $$SessionsTableFilterComposer extends Composer<_$AppDatabase, $SessionsTable> {
   $$SessionsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -4381,29 +3452,16 @@ class $$SessionsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get clientUuid => $composableBuilder(
-    column: $table.clientUuid,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get clientUuid => $composableBuilder(column: $table.clientUuid, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get date => $composableBuilder(
-    column: $table.date,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get date => $composableBuilder(column: $table.date, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get region => $composableBuilder(
-    column: $table.region,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get region => $composableBuilder(column: $table.region, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get status => $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
 }
 
-class $$SessionsTableOrderingComposer
-    extends Composer<_$AppDatabase, $SessionsTable> {
+class $$SessionsTableOrderingComposer extends Composer<_$AppDatabase, $SessionsTable> {
   $$SessionsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -4411,29 +3469,16 @@ class $$SessionsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get clientUuid => $composableBuilder(
-    column: $table.clientUuid,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get clientUuid => $composableBuilder(column: $table.clientUuid, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get date => $composableBuilder(
-    column: $table.date,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get date => $composableBuilder(column: $table.date, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get region => $composableBuilder(
-    column: $table.region,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get region => $composableBuilder(column: $table.region, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get status => $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
 }
 
-class $$SessionsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $SessionsTable> {
+class $$SessionsTableAnnotationComposer extends Composer<_$AppDatabase, $SessionsTable> {
   $$SessionsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -4441,19 +3486,13 @@ class $$SessionsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get clientUuid => $composableBuilder(
-    column: $table.clientUuid,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get clientUuid => $composableBuilder(column: $table.clientUuid, builder: (column) => column);
 
-  GeneratedColumn<String> get date =>
-      $composableBuilder(column: $table.date, builder: (column) => column);
+  GeneratedColumn<String> get date => $composableBuilder(column: $table.date, builder: (column) => column);
 
-  GeneratedColumn<String> get region =>
-      $composableBuilder(column: $table.region, builder: (column) => column);
+  GeneratedColumn<String> get region => $composableBuilder(column: $table.region, builder: (column) => column);
 
-  GeneratedColumn<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => column);
+  GeneratedColumn<String> get status => $composableBuilder(column: $table.status, builder: (column) => column);
 }
 
 class $$SessionsTableTableManager
@@ -4476,50 +3515,26 @@ class $$SessionsTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$SessionsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$SessionsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$SessionsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> clientUuid = const Value.absent(),
-                Value<String> date = const Value.absent(),
-                Value<String> region = const Value.absent(),
-                Value<String> status = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => SessionsCompanion(
-                clientUuid: clientUuid,
-                date: date,
-                region: region,
-                status: status,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String clientUuid,
-                required String date,
-                required String region,
-                Value<String> status = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => SessionsCompanion.insert(
-                clientUuid: clientUuid,
-                date: date,
-                region: region,
-                status: status,
-                rowid: rowid,
-              ),
+          createFilteringComposer: () => $$SessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$SessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$SessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> clientUuid = const Value.absent(),
+            Value<String> date = const Value.absent(),
+            Value<String> region = const Value.absent(),
+            Value<String> status = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => SessionsCompanion(clientUuid: clientUuid, date: date, region: region, status: status, rowid: rowid),
+          createCompanionCallback: ({
+            required String clientUuid,
+            required String date,
+            required String region,
+            Value<String> status = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => SessionsCompanion.insert(clientUuid: clientUuid, date: date, region: region, status: status, rowid: rowid),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) => (
-                  e.readTable<$SessionsTable, Session>(table),
-                  BaseReferences<_$AppDatabase, $SessionsTable, Session>(
-                    db,
-                    table,
-                    e,
-                  ),
-                ),
+                (e) => (e.readTable<$SessionsTable, Session>(table), BaseReferences<_$AppDatabase, $SessionsTable, Session>(db, table, e)),
               )
               .toList(),
           prefetchHooksCallback: null,
@@ -4541,37 +3556,34 @@ typedef $$SessionsTableProcessedTableManager =
       Session,
       PrefetchHooks Function()
     >;
-typedef $$LocalDeliveriesTableCreateCompanionBuilder =
-    LocalDeliveriesCompanion Function({
-      required String clientUuid,
-      required String sessionUuid,
-      required int paymentId,
-      required String orphanName,
-      required String periodMonth,
-      required DateTime deliveredAt,
-      required String signaturePath,
-      Value<String?> videoPath,
-      Value<String> status,
-      Value<String?> rejectionReason,
-      Value<int> rowid,
-    });
-typedef $$LocalDeliveriesTableUpdateCompanionBuilder =
-    LocalDeliveriesCompanion Function({
-      Value<String> clientUuid,
-      Value<String> sessionUuid,
-      Value<int> paymentId,
-      Value<String> orphanName,
-      Value<String> periodMonth,
-      Value<DateTime> deliveredAt,
-      Value<String> signaturePath,
-      Value<String?> videoPath,
-      Value<String> status,
-      Value<String?> rejectionReason,
-      Value<int> rowid,
-    });
+typedef $$LocalDeliveriesTableCreateCompanionBuilder = LocalDeliveriesCompanion Function({
+  required String clientUuid,
+  required String sessionUuid,
+  required int paymentId,
+  required String orphanName,
+  required String periodMonth,
+  required DateTime deliveredAt,
+  required String signaturePath,
+  Value<String?> videoPath,
+  Value<String> status,
+  Value<String?> rejectionReason,
+  Value<int> rowid,
+});
+typedef $$LocalDeliveriesTableUpdateCompanionBuilder = LocalDeliveriesCompanion Function({
+  Value<String> clientUuid,
+  Value<String> sessionUuid,
+  Value<int> paymentId,
+  Value<String> orphanName,
+  Value<String> periodMonth,
+  Value<DateTime> deliveredAt,
+  Value<String> signaturePath,
+  Value<String?> videoPath,
+  Value<String> status,
+  Value<String?> rejectionReason,
+  Value<int> rowid,
+});
 
-class $$LocalDeliveriesTableFilterComposer
-    extends Composer<_$AppDatabase, $LocalDeliveriesTable> {
+class $$LocalDeliveriesTableFilterComposer extends Composer<_$AppDatabase, $LocalDeliveriesTable> {
   $$LocalDeliveriesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -4579,59 +3591,29 @@ class $$LocalDeliveriesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get clientUuid => $composableBuilder(
-    column: $table.clientUuid,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get clientUuid => $composableBuilder(column: $table.clientUuid, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get sessionUuid => $composableBuilder(
-    column: $table.sessionUuid,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get sessionUuid => $composableBuilder(column: $table.sessionUuid, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get paymentId => $composableBuilder(
-    column: $table.paymentId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get paymentId => $composableBuilder(column: $table.paymentId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get orphanName => $composableBuilder(
-    column: $table.orphanName,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get orphanName => $composableBuilder(column: $table.orphanName, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get periodMonth => $composableBuilder(
-    column: $table.periodMonth,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get periodMonth => $composableBuilder(column: $table.periodMonth, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get deliveredAt => $composableBuilder(
-    column: $table.deliveredAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get deliveredAt => $composableBuilder(column: $table.deliveredAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get signaturePath => $composableBuilder(
-    column: $table.signaturePath,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get signaturePath => $composableBuilder(column: $table.signaturePath, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get videoPath => $composableBuilder(
-    column: $table.videoPath,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get videoPath => $composableBuilder(column: $table.videoPath, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get status => $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get rejectionReason => $composableBuilder(
-    column: $table.rejectionReason,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get rejectionReason =>
+      $composableBuilder(column: $table.rejectionReason, builder: (column) => ColumnFilters(column));
 }
 
-class $$LocalDeliveriesTableOrderingComposer
-    extends Composer<_$AppDatabase, $LocalDeliveriesTable> {
+class $$LocalDeliveriesTableOrderingComposer extends Composer<_$AppDatabase, $LocalDeliveriesTable> {
   $$LocalDeliveriesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -4639,59 +3621,30 @@ class $$LocalDeliveriesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get clientUuid => $composableBuilder(
-    column: $table.clientUuid,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get clientUuid => $composableBuilder(column: $table.clientUuid, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get sessionUuid => $composableBuilder(
-    column: $table.sessionUuid,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get sessionUuid => $composableBuilder(column: $table.sessionUuid, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get paymentId => $composableBuilder(
-    column: $table.paymentId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get paymentId => $composableBuilder(column: $table.paymentId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get orphanName => $composableBuilder(
-    column: $table.orphanName,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get orphanName => $composableBuilder(column: $table.orphanName, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get periodMonth => $composableBuilder(
-    column: $table.periodMonth,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get periodMonth => $composableBuilder(column: $table.periodMonth, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get deliveredAt => $composableBuilder(
-    column: $table.deliveredAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get deliveredAt => $composableBuilder(column: $table.deliveredAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get signaturePath => $composableBuilder(
-    column: $table.signaturePath,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get signaturePath =>
+      $composableBuilder(column: $table.signaturePath, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get videoPath => $composableBuilder(
-    column: $table.videoPath,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get videoPath => $composableBuilder(column: $table.videoPath, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get status => $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get rejectionReason => $composableBuilder(
-    column: $table.rejectionReason,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get rejectionReason =>
+      $composableBuilder(column: $table.rejectionReason, builder: (column) => ColumnOrderings(column));
 }
 
-class $$LocalDeliveriesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $LocalDeliveriesTable> {
+class $$LocalDeliveriesTableAnnotationComposer extends Composer<_$AppDatabase, $LocalDeliveriesTable> {
   $$LocalDeliveriesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -4699,49 +3652,25 @@ class $$LocalDeliveriesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get clientUuid => $composableBuilder(
-    column: $table.clientUuid,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get clientUuid => $composableBuilder(column: $table.clientUuid, builder: (column) => column);
 
-  GeneratedColumn<String> get sessionUuid => $composableBuilder(
-    column: $table.sessionUuid,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get sessionUuid => $composableBuilder(column: $table.sessionUuid, builder: (column) => column);
 
-  GeneratedColumn<int> get paymentId =>
-      $composableBuilder(column: $table.paymentId, builder: (column) => column);
+  GeneratedColumn<int> get paymentId => $composableBuilder(column: $table.paymentId, builder: (column) => column);
 
-  GeneratedColumn<String> get orphanName => $composableBuilder(
-    column: $table.orphanName,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get orphanName => $composableBuilder(column: $table.orphanName, builder: (column) => column);
 
-  GeneratedColumn<String> get periodMonth => $composableBuilder(
-    column: $table.periodMonth,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get periodMonth => $composableBuilder(column: $table.periodMonth, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get deliveredAt => $composableBuilder(
-    column: $table.deliveredAt,
-    builder: (column) => column,
-  );
+  GeneratedColumn<DateTime> get deliveredAt => $composableBuilder(column: $table.deliveredAt, builder: (column) => column);
 
-  GeneratedColumn<String> get signaturePath => $composableBuilder(
-    column: $table.signaturePath,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get signaturePath => $composableBuilder(column: $table.signaturePath, builder: (column) => column);
 
-  GeneratedColumn<String> get videoPath =>
-      $composableBuilder(column: $table.videoPath, builder: (column) => column);
+  GeneratedColumn<String> get videoPath => $composableBuilder(column: $table.videoPath, builder: (column) => column);
 
-  GeneratedColumn<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => column);
+  GeneratedColumn<String> get status => $composableBuilder(column: $table.status, builder: (column) => column);
 
-  GeneratedColumn<String> get rejectionReason => $composableBuilder(
-    column: $table.rejectionReason,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get rejectionReason => $composableBuilder(column: $table.rejectionReason, builder: (column) => column);
 }
 
 class $$LocalDeliveriesTableTableManager
@@ -4755,26 +3684,18 @@ class $$LocalDeliveriesTableTableManager
           $$LocalDeliveriesTableAnnotationComposer,
           $$LocalDeliveriesTableCreateCompanionBuilder,
           $$LocalDeliveriesTableUpdateCompanionBuilder,
-          (
-            LocalDelivery,
-            BaseReferences<_$AppDatabase, $LocalDeliveriesTable, LocalDelivery>,
-          ),
+          (LocalDelivery, BaseReferences<_$AppDatabase, $LocalDeliveriesTable, LocalDelivery>),
           LocalDelivery,
           PrefetchHooks Function()
         > {
-  $$LocalDeliveriesTableTableManager(
-    _$AppDatabase db,
-    $LocalDeliveriesTable table,
-  ) : super(
+  $$LocalDeliveriesTableTableManager(_$AppDatabase db, $LocalDeliveriesTable table)
+    : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$LocalDeliveriesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$LocalDeliveriesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$LocalDeliveriesTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$LocalDeliveriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$LocalDeliveriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$LocalDeliveriesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> clientUuid = const Value.absent(),
@@ -4831,11 +3752,7 @@ class $$LocalDeliveriesTableTableManager
               .map(
                 (e) => (
                   e.readTable<$LocalDeliveriesTable, LocalDelivery>(table),
-                  BaseReferences<
-                    _$AppDatabase,
-                    $LocalDeliveriesTable,
-                    LocalDelivery
-                  >(db, table, e),
+                  BaseReferences<_$AppDatabase, $LocalDeliveriesTable, LocalDelivery>(db, table, e),
                 ),
               )
               .toList(),
@@ -4854,10 +3771,7 @@ typedef $$LocalDeliveriesTableProcessedTableManager =
       $$LocalDeliveriesTableAnnotationComposer,
       $$LocalDeliveriesTableCreateCompanionBuilder,
       $$LocalDeliveriesTableUpdateCompanionBuilder,
-      (
-        LocalDelivery,
-        BaseReferences<_$AppDatabase, $LocalDeliveriesTable, LocalDelivery>,
-      ),
+      (LocalDelivery, BaseReferences<_$AppDatabase, $LocalDeliveriesTable, LocalDelivery>),
       LocalDelivery,
       PrefetchHooks Function()
     >;
@@ -4884,8 +3798,7 @@ typedef $$OutboxTableUpdateCompanionBuilder = OutboxCompanion Function({
   Value<DateTime> createdAt,
 });
 
-class $$OutboxTableFilterComposer
-    extends Composer<_$AppDatabase, $OutboxTable> {
+class $$OutboxTableFilterComposer extends Composer<_$AppDatabase, $OutboxTable> {
   $$OutboxTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -4893,54 +3806,26 @@ class $$OutboxTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get clientUuid => $composableBuilder(
-    column: $table.clientUuid,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get clientUuid => $composableBuilder(column: $table.clientUuid, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get method => $composableBuilder(
-    column: $table.method,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get method => $composableBuilder(column: $table.method, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get endpoint => $composableBuilder(
-    column: $table.endpoint,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get endpoint => $composableBuilder(column: $table.endpoint, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get payloadJson => $composableBuilder(
-    column: $table.payloadJson,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get payloadJson => $composableBuilder(column: $table.payloadJson, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get attempts => $composableBuilder(
-    column: $table.attempts,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get attempts => $composableBuilder(column: $table.attempts, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get lastError => $composableBuilder(
-    column: $table.lastError,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get lastError => $composableBuilder(column: $table.lastError, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get failed => $composableBuilder(
-    column: $table.failed,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<bool> get failed => $composableBuilder(column: $table.failed, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
 }
 
-class $$OutboxTableOrderingComposer
-    extends Composer<_$AppDatabase, $OutboxTable> {
+class $$OutboxTableOrderingComposer extends Composer<_$AppDatabase, $OutboxTable> {
   $$OutboxTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -4948,54 +3833,26 @@ class $$OutboxTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get clientUuid => $composableBuilder(
-    column: $table.clientUuid,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get clientUuid => $composableBuilder(column: $table.clientUuid, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get method => $composableBuilder(
-    column: $table.method,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get method => $composableBuilder(column: $table.method, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get endpoint => $composableBuilder(
-    column: $table.endpoint,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get endpoint => $composableBuilder(column: $table.endpoint, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get payloadJson => $composableBuilder(
-    column: $table.payloadJson,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get payloadJson => $composableBuilder(column: $table.payloadJson, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get attempts => $composableBuilder(
-    column: $table.attempts,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get attempts => $composableBuilder(column: $table.attempts, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get lastError => $composableBuilder(
-    column: $table.lastError,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get lastError => $composableBuilder(column: $table.lastError, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<bool> get failed => $composableBuilder(
-    column: $table.failed,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<bool> get failed => $composableBuilder(column: $table.failed, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 }
 
-class $$OutboxTableAnnotationComposer
-    extends Composer<_$AppDatabase, $OutboxTable> {
+class $$OutboxTableAnnotationComposer extends Composer<_$AppDatabase, $OutboxTable> {
   $$OutboxTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -5003,36 +3860,23 @@ class $$OutboxTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get clientUuid => $composableBuilder(
-    column: $table.clientUuid,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get clientUuid => $composableBuilder(column: $table.clientUuid, builder: (column) => column);
 
-  GeneratedColumn<String> get method =>
-      $composableBuilder(column: $table.method, builder: (column) => column);
+  GeneratedColumn<String> get method => $composableBuilder(column: $table.method, builder: (column) => column);
 
-  GeneratedColumn<String> get endpoint =>
-      $composableBuilder(column: $table.endpoint, builder: (column) => column);
+  GeneratedColumn<String> get endpoint => $composableBuilder(column: $table.endpoint, builder: (column) => column);
 
-  GeneratedColumn<String> get payloadJson => $composableBuilder(
-    column: $table.payloadJson,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get payloadJson => $composableBuilder(column: $table.payloadJson, builder: (column) => column);
 
-  GeneratedColumn<int> get attempts =>
-      $composableBuilder(column: $table.attempts, builder: (column) => column);
+  GeneratedColumn<int> get attempts => $composableBuilder(column: $table.attempts, builder: (column) => column);
 
-  GeneratedColumn<String> get lastError =>
-      $composableBuilder(column: $table.lastError, builder: (column) => column);
+  GeneratedColumn<String> get lastError => $composableBuilder(column: $table.lastError, builder: (column) => column);
 
-  GeneratedColumn<bool> get failed =>
-      $composableBuilder(column: $table.failed, builder: (column) => column);
+  GeneratedColumn<bool> get failed => $composableBuilder(column: $table.failed, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
 
 class $$OutboxTableTableManager
@@ -5055,12 +3899,9 @@ class $$OutboxTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$OutboxTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$OutboxTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$OutboxTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$OutboxTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$OutboxTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$OutboxTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -5107,14 +3948,8 @@ class $$OutboxTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) => (
-                  e.readTable<$OutboxTable, OutboxData>(table),
-                  BaseReferences<_$AppDatabase, $OutboxTable, OutboxData>(
-                    db,
-                    table,
-                    e,
-                  ),
-                ),
+                (e) =>
+                    (e.readTable<$OutboxTable, OutboxData>(table), BaseReferences<_$AppDatabase, $OutboxTable, OutboxData>(db, table, e)),
               )
               .toList(),
           prefetchHooksCallback: null,
@@ -5163,8 +3998,7 @@ typedef $$UploadsTableUpdateCompanionBuilder = UploadsCompanion Function({
   Value<int> rowid,
 });
 
-class $$UploadsTableFilterComposer
-    extends Composer<_$AppDatabase, $UploadsTable> {
+class $$UploadsTableFilterComposer extends Composer<_$AppDatabase, $UploadsTable> {
   $$UploadsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -5172,59 +4006,28 @@ class $$UploadsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get deliveryUuid => $composableBuilder(
-    column: $table.deliveryUuid,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get deliveryUuid => $composableBuilder(column: $table.deliveryUuid, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get sourcePath => $composableBuilder(
-    column: $table.sourcePath,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get sourcePath => $composableBuilder(column: $table.sourcePath, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get compressedPath => $composableBuilder(
-    column: $table.compressedPath,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get compressedPath => $composableBuilder(column: $table.compressedPath, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get uploadUrl => $composableBuilder(
-    column: $table.uploadUrl,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get uploadUrl => $composableBuilder(column: $table.uploadUrl, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get offset => $composableBuilder(
-    column: $table.offset,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get offset => $composableBuilder(column: $table.offset, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get length => $composableBuilder(
-    column: $table.length,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get length => $composableBuilder(column: $table.length, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get state => $composableBuilder(
-    column: $table.state,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get state => $composableBuilder(column: $table.state, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get attempts => $composableBuilder(
-    column: $table.attempts,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get attempts => $composableBuilder(column: $table.attempts, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get lastError => $composableBuilder(
-    column: $table.lastError,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get lastError => $composableBuilder(column: $table.lastError, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
 }
 
-class $$UploadsTableOrderingComposer
-    extends Composer<_$AppDatabase, $UploadsTable> {
+class $$UploadsTableOrderingComposer extends Composer<_$AppDatabase, $UploadsTable> {
   $$UploadsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -5232,59 +4035,29 @@ class $$UploadsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get deliveryUuid => $composableBuilder(
-    column: $table.deliveryUuid,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get deliveryUuid => $composableBuilder(column: $table.deliveryUuid, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get sourcePath => $composableBuilder(
-    column: $table.sourcePath,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get sourcePath => $composableBuilder(column: $table.sourcePath, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get compressedPath => $composableBuilder(
-    column: $table.compressedPath,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get compressedPath =>
+      $composableBuilder(column: $table.compressedPath, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get uploadUrl => $composableBuilder(
-    column: $table.uploadUrl,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get uploadUrl => $composableBuilder(column: $table.uploadUrl, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get offset => $composableBuilder(
-    column: $table.offset,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get offset => $composableBuilder(column: $table.offset, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get length => $composableBuilder(
-    column: $table.length,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get length => $composableBuilder(column: $table.length, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get state => $composableBuilder(
-    column: $table.state,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get state => $composableBuilder(column: $table.state, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get attempts => $composableBuilder(
-    column: $table.attempts,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get attempts => $composableBuilder(column: $table.attempts, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get lastError => $composableBuilder(
-    column: $table.lastError,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get lastError => $composableBuilder(column: $table.lastError, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
 }
 
-class $$UploadsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $UploadsTable> {
+class $$UploadsTableAnnotationComposer extends Composer<_$AppDatabase, $UploadsTable> {
   $$UploadsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -5292,41 +4065,25 @@ class $$UploadsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get deliveryUuid => $composableBuilder(
-    column: $table.deliveryUuid,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get deliveryUuid => $composableBuilder(column: $table.deliveryUuid, builder: (column) => column);
 
-  GeneratedColumn<String> get sourcePath => $composableBuilder(
-    column: $table.sourcePath,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get sourcePath => $composableBuilder(column: $table.sourcePath, builder: (column) => column);
 
-  GeneratedColumn<String> get compressedPath => $composableBuilder(
-    column: $table.compressedPath,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get compressedPath => $composableBuilder(column: $table.compressedPath, builder: (column) => column);
 
-  GeneratedColumn<String> get uploadUrl =>
-      $composableBuilder(column: $table.uploadUrl, builder: (column) => column);
+  GeneratedColumn<String> get uploadUrl => $composableBuilder(column: $table.uploadUrl, builder: (column) => column);
 
-  GeneratedColumn<int> get offset =>
-      $composableBuilder(column: $table.offset, builder: (column) => column);
+  GeneratedColumn<int> get offset => $composableBuilder(column: $table.offset, builder: (column) => column);
 
-  GeneratedColumn<int> get length =>
-      $composableBuilder(column: $table.length, builder: (column) => column);
+  GeneratedColumn<int> get length => $composableBuilder(column: $table.length, builder: (column) => column);
 
-  GeneratedColumn<String> get state =>
-      $composableBuilder(column: $table.state, builder: (column) => column);
+  GeneratedColumn<String> get state => $composableBuilder(column: $table.state, builder: (column) => column);
 
-  GeneratedColumn<int> get attempts =>
-      $composableBuilder(column: $table.attempts, builder: (column) => column);
+  GeneratedColumn<int> get attempts => $composableBuilder(column: $table.attempts, builder: (column) => column);
 
-  GeneratedColumn<String> get lastError =>
-      $composableBuilder(column: $table.lastError, builder: (column) => column);
+  GeneratedColumn<String> get lastError => $composableBuilder(column: $table.lastError, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
 
 class $$UploadsTableTableManager
@@ -5349,12 +4106,9 @@ class $$UploadsTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$UploadsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$UploadsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$UploadsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$UploadsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$UploadsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$UploadsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> deliveryUuid = const Value.absent(),
@@ -5408,16 +4162,7 @@ class $$UploadsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$UploadsTable, Upload>(table),
-                  BaseReferences<_$AppDatabase, $UploadsTable, Upload>(
-                    db,
-                    table,
-                    e,
-                  ),
-                ),
-              )
+              .map((e) => (e.readTable<$UploadsTable, Upload>(table), BaseReferences<_$AppDatabase, $UploadsTable, Upload>(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -5442,16 +4187,10 @@ typedef $$UploadsTableProcessedTableManager =
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
-  $$DuePaymentsTableTableManager get duePayments =>
-      $$DuePaymentsTableTableManager(_db, _db.duePayments);
-  $$OrphansTableTableManager get orphans =>
-      $$OrphansTableTableManager(_db, _db.orphans);
-  $$SessionsTableTableManager get sessions =>
-      $$SessionsTableTableManager(_db, _db.sessions);
-  $$LocalDeliveriesTableTableManager get localDeliveries =>
-      $$LocalDeliveriesTableTableManager(_db, _db.localDeliveries);
-  $$OutboxTableTableManager get outbox =>
-      $$OutboxTableTableManager(_db, _db.outbox);
-  $$UploadsTableTableManager get uploads =>
-      $$UploadsTableTableManager(_db, _db.uploads);
+  $$DuePaymentsTableTableManager get duePayments => $$DuePaymentsTableTableManager(_db, _db.duePayments);
+  $$OrphansTableTableManager get orphans => $$OrphansTableTableManager(_db, _db.orphans);
+  $$SessionsTableTableManager get sessions => $$SessionsTableTableManager(_db, _db.sessions);
+  $$LocalDeliveriesTableTableManager get localDeliveries => $$LocalDeliveriesTableTableManager(_db, _db.localDeliveries);
+  $$OutboxTableTableManager get outbox => $$OutboxTableTableManager(_db, _db.outbox);
+  $$UploadsTableTableManager get uploads => $$UploadsTableTableManager(_db, _db.uploads);
 }

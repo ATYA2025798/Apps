@@ -59,52 +59,63 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               constraints: const BoxConstraints(maxWidth: 420),
               child: Form(
                 key: _form,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Image.asset('assets/brand/splash-mark.png', height: 96, semanticLabel: t.appName),
-                  const SizedBox(height: 8),
-                  Text(t.appName, textAlign: TextAlign.center, style: Theme.of(context).textTheme.displaySmall?.copyWith(color: AppTokens.primary)),
-                  Text(t.tagline, textAlign: TextAlign.center, style: const TextStyle(color: AppTokens.muted)),
-                  const SizedBox(height: 32),
-                  if (expired && _error == null) _ErrorBox(t.errorUnauthorized),
-                  if (_error != null) _ErrorBox(_error!),
-                  TextFormField(
-                    key: const Key('phone'),
-                    controller: _phone,
-                    keyboardType: TextInputType.phone,
-                    textDirection: TextDirection.ltr,
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [AutofillHints.telephoneNumber],
-                    decoration: InputDecoration(labelText: t.phone, hintText: t.phoneHint, prefixIcon: const Icon(Icons.phone_rounded)),
-                    validator: (v) {
-                      if (v == null || v.trim().isEmpty) return t.requiredField;
-                      return isValidPhone(normalizeDigits(v)) ? null : t.invalidPhone;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    key: const Key('password'),
-                    controller: _password,
-                    obscureText: _obscure,
-                    autofillHints: const [AutofillHints.password],
-                    onFieldSubmitted: (_) => _submit(),
-                    decoration: InputDecoration(
-                      labelText: t.password,
-                      prefixIcon: const Icon(Icons.lock_rounded),
-                      suffixIcon: IconButton(
-                        tooltip: t.password,
-                        icon: Icon(_obscure ? Icons.visibility_rounded : Icons.visibility_off_rounded),
-                        onPressed: () => setState(() => _obscure = !_obscure),
-                      ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Image.asset('assets/brand/splash-mark.png', height: 96, semanticLabel: t.appName),
+                    const SizedBox(height: 8),
+                    Text(
+                      t.appName,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.displaySmall?.copyWith(color: AppTokens.primary),
                     ),
-                    validator: (v) => (v == null || v.isEmpty) ? t.requiredField : null,
-                  ),
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    key: const Key('loginButton'),
-                    onPressed: _busy ? null : _submit,
-                    child: _busy ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2)) : Text(t.login),
-                  ),
-                ]),
+                    Text(
+                      t.tagline,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: AppTokens.muted),
+                    ),
+                    const SizedBox(height: 32),
+                    if (expired && _error == null) _ErrorBox(t.errorUnauthorized),
+                    if (_error != null) _ErrorBox(_error!),
+                    TextFormField(
+                      key: const Key('phone'),
+                      controller: _phone,
+                      keyboardType: TextInputType.phone,
+                      textDirection: TextDirection.ltr,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const [AutofillHints.telephoneNumber],
+                      decoration: InputDecoration(labelText: t.phone, hintText: t.phoneHint, prefixIcon: const Icon(Icons.phone_rounded)),
+                      validator: (v) {
+                        if (v == null || v.trim().isEmpty) return t.requiredField;
+                        return isValidPhone(normalizeDigits(v)) ? null : t.invalidPhone;
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      key: const Key('password'),
+                      controller: _password,
+                      obscureText: _obscure,
+                      autofillHints: const [AutofillHints.password],
+                      onFieldSubmitted: (_) => _submit(),
+                      decoration: InputDecoration(
+                        labelText: t.password,
+                        prefixIcon: const Icon(Icons.lock_rounded),
+                        suffixIcon: IconButton(
+                          tooltip: t.password,
+                          icon: Icon(_obscure ? Icons.visibility_rounded : Icons.visibility_off_rounded),
+                          onPressed: () => setState(() => _obscure = !_obscure),
+                        ),
+                      ),
+                      validator: (v) => (v == null || v.isEmpty) ? t.requiredField : null,
+                    ),
+                    const SizedBox(height: 24),
+                    FilledButton(
+                      key: const Key('loginButton'),
+                      onPressed: _busy ? null : _submit,
+                      child: _busy ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2)) : Text(t.login),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -121,13 +132,17 @@ class _ErrorBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: AppTokens.danger.withValues(alpha: .1), borderRadius: BorderRadius.circular(AppTokens.radiusMD)),
-        child: Row(children: [
-          const Icon(Icons.error_outline_rounded, color: AppTokens.danger),
-          const SizedBox(width: 8),
-          Expanded(child: Text(message, style: const TextStyle(color: AppTokens.danger))),
-        ]),
-      );
+    margin: const EdgeInsets.only(bottom: 16),
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(color: AppTokens.danger.withValues(alpha: .1), borderRadius: BorderRadius.circular(AppTokens.radiusMD)),
+    child: Row(
+      children: [
+        const Icon(Icons.error_outline_rounded, color: AppTokens.danger),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(message, style: const TextStyle(color: AppTokens.danger)),
+        ),
+      ],
+    ),
+  );
 }

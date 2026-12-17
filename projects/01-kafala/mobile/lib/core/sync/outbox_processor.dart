@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:drift/drift.dart';
 
 import '../db/app_database.dart';
@@ -47,15 +48,15 @@ class OutboxProcessor {
         }
         final reason = e.fieldErrors.values.expand((v) => v).firstOrNull ?? e.message ?? e.kind.name;
         await (db.update(db.outbox)..where((o) => o.id.equals(item.id))).write(
-              OutboxCompanion(failed: const Value(true), attempts: Value(item.attempts + 1), lastError: Value(reason)),
-            );
+          OutboxCompanion(failed: const Value(true), attempts: Value(item.attempts + 1), lastError: Value(reason)),
+        );
         result.failed++;
       }
     }
     return result;
   }
 
-  Future<void> _bump(OutboxData item, String error) => (db.update(db.outbox)..where((o) => o.id.equals(item.id))).write(
-        OutboxCompanion(attempts: Value(item.attempts + 1), lastError: Value(error)),
-      );
+  Future<void> _bump(OutboxData item, String error) => (db.update(
+    db.outbox,
+  )..where((o) => o.id.equals(item.id))).write(OutboxCompanion(attempts: Value(item.attempts + 1), lastError: Value(error)));
 }

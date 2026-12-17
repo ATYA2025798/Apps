@@ -23,13 +23,20 @@ class AgentRepository {
     if (existing != null) return existing;
     final s = SessionsCompanion.insert(clientUuid: _uuid.v4(), date: today, region: region);
     await db.into(db.sessions).insert(s);
-    await db.enqueue('POST', '/agent/sessions', s.clientUuid.value,
-        jsonEncode({'client_uuid': s.clientUuid.value, 'date': today, 'region': region}));
+    await db.enqueue(
+      'POST',
+      '/agent/sessions',
+      s.clientUuid.value,
+      jsonEncode({'client_uuid': s.clientUuid.value, 'date': today, 'region': region}),
+    );
     return (db.select(db.sessions)..where((x) => x.clientUuid.equals(s.clientUuid.value))).getSingle();
   }
 
   Future<Session?> openSession() =>
-      (db.select(db.sessions)..where((s) => s.status.equals('open'))..orderBy([(s) => OrderingTerm.desc(s.date)])..limit(1))
+      (db.select(db.sessions)
+            ..where((s) => s.status.equals('open'))
+            ..orderBy([(s) => OrderingTerm.desc(s.date)])
+            ..limit(1))
           .getSingleOrNull();
 
   /// Saves the delivery locally and queues: the JSON (with the signature) and the video upload.
@@ -48,23 +55,32 @@ class AgentRepository {
     final at = (deliveredAt ?? DateTime.now()).toUtc();
 
     await db.transaction(() async {
-      await db.into(db.localDeliveries).insert(LocalDeliveriesCompanion.insert(
-            clientUuid: uuid,
-            sessionUuid: session.clientUuid,
-            paymentId: due.paymentId,
-            orphanName: due.orphanName,
-            periodMonth: due.periodMonth,
-            deliveredAt: at,
-            signaturePath: sigFile.path,
-            videoPath: Value(videoPath),
-          ));
-      await db.enqueue('POST', '/agent/deliveries', uuid, jsonEncode({
-        'client_uuid': uuid,
-        'session_uuid': session.clientUuid,
-        'payment_id': due.paymentId,
-        'delivered_at': at.toIso8601String(),
-        'signature_png': base64Encode(signaturePng),
-      }));
+      await db
+          .into(db.localDeliveries)
+          .insert(
+            LocalDeliveriesCompanion.insert(
+              clientUuid: uuid,
+              sessionUuid: session.clientUuid,
+              paymentId: due.paymentId,
+              orphanName: due.orphanName,
+              periodMonth: due.periodMonth,
+              deliveredAt: at,
+              signaturePath: sigFile.path,
+              videoPath: Value(videoPath),
+            ),
+          );
+      await db.enqueue(
+        'POST',
+        '/agent/deliveries',
+        uuid,
+        jsonEncode({
+          'client_uuid': uuid,
+          'session_uuid': session.clientUuid,
+          'payment_id': due.paymentId,
+          'delivered_at': at.toIso8601String(),
+          'signature_png': base64Encode(signaturePng),
+        }),
+      );
       await db.into(db.uploads).insert(UploadsCompanion.insert(deliveryUuid: uuid, sourcePath: videoPath));
     });
     return uuid;
@@ -72,21 +88,25 @@ class AgentRepository {
 
   Future<void> addOrphanUpdate({required int orphanId, required String type, required String body, bool visibleToSponsor = true}) {
     final uuid = _uuid.v4();
-    return db.enqueue('POST', '/agent/orphans/$orphanId/updates', uuid,
-        jsonEncode({'client_uuid': uuid, 'type': type, 'body': body, 'visible_to_sponsor': visibleToSponsor}));
+    return db.enqueue(
+      'POST',
+      '/agent/orphans/$orphanId/updates',
+      uuid,
+      jsonEncode({'client_uuid': uuid, 'type': type, 'body': body, 'visible_to_sponsor': visibleToSponsor}),
+    );
   }
 
   Stream<List<(Upload, LocalDelivery?)>> watchUploads() {
     final q = db.select(db.uploads).join([
       leftOuterJoin(db.localDeliveries, db.localDeliveries.clientUuid.equalsExp(db.uploads.deliveryUuid)),
-    ])
-      ..orderBy([OrderingTerm.desc(db.uploads.updatedAt)]);
+    ])..orderBy([OrderingTerm.desc(db.uploads.updatedAt)]);
     return q.watch().map((rows) => [for (final r in rows) (r.readTable(db.uploads), r.readTableOrNull(db.localDeliveries))]);
   }
 
   /// Manual retry from the queue screen: failed → queued again (keeps the tus URL/offset to resume).
-  Future<void> retryUpload(String deliveryUuid) => (db.update(db.uploads)..where((u) => u.deliveryUuid.equals(deliveryUuid)))
-      .write(const UploadsCompanion(state: Value('uploading'), lastError: Value(null)));
+  Future<void> retryUpload(String deliveryUuid) => (db.update(
+    db.uploads,
+  )..where((u) => u.deliveryUuid.equals(deliveryUuid))).write(const UploadsCompanion(state: Value('uploading'), lastError: Value(null)));
 
   Stream<List<Orphan>> watchOrphans() => (db.select(db.orphans)..orderBy([(o) => OrderingTerm.asc(o.fullName)])).watch();
 }

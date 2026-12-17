@@ -14,7 +14,9 @@ class ReceiptsScreen extends ConsumerWidget {
     final t = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(t.receipts)),
-      body: ref.watch(paymentsProvider).when(
+      body: ref
+          .watch(paymentsProvider)
+          .when(
             loading: () => const LoadingList(),
             error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(paymentsProvider)),
             data: (items) => items.isEmpty
@@ -28,7 +30,11 @@ class ReceiptsScreen extends ConsumerWidget {
                         minTileHeight: 64,
                         leading: const Icon(Icons.receipt_long_rounded, color: AppTokens.primary),
                         title: Text('${p['period_label']} · ${p['amount']}'),
-                        subtitle: Text('${p['receipt_number']} · ${p['paid_at']}', textDirection: TextDirection.ltr, textAlign: TextAlign.start),
+                        subtitle: Text(
+                          '${p['receipt_number']} · ${p['paid_at']}',
+                          textDirection: TextDirection.ltr,
+                          textAlign: TextAlign.start,
+                        ),
                         trailing: IconButton(
                           tooltip: t.openPdf,
                           icon: const Icon(Icons.picture_as_pdf_rounded),
@@ -50,7 +56,9 @@ class ReportsScreen extends ConsumerWidget {
     final t = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(t.reports)),
-      body: ref.watch(reportsProvider).when(
+      body: ref
+          .watch(reportsProvider)
+          .when(
             loading: () => const LoadingList(),
             error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(reportsProvider)),
             data: (items) => items.isEmpty

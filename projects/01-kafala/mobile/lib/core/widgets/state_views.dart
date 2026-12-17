@@ -16,7 +16,10 @@ class LoadingList extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       itemCount: count,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (_, _) => Container(height: 84, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(20))),
+      itemBuilder: (_, _) => Container(
+        height: 84,
+        decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(20)),
+      ),
     );
   }
 }
@@ -30,16 +33,19 @@ class EmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 56, color: Theme.of(context).colorScheme.primary.withValues(alpha: .6)),
-            const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium),
-            if (action != null) ...[const SizedBox(height: 16), action!],
-          ]),
-        ),
-      );
+    child: Padding(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 56, color: Theme.of(context).colorScheme.primary.withValues(alpha: .6)),
+          const SizedBox(height: 12),
+          Text(message, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium),
+          if (action != null) ...[const SizedBox(height: 16), action!],
+        ],
+      ),
+    ),
+  );
 }
 
 class ErrorView extends StatelessWidget {

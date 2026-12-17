@@ -125,30 +125,33 @@ class AppDatabase extends _$AppDatabase {
   Stream<List<DuePayment>> watchDue(String month) {
     final q = select(duePayments)
       ..where((d) => d.periodMonth.equals(month))
-      ..where((d) => notExistsQuery(select(localDeliveries)
-        ..where((l) => l.paymentId.equalsExp(d.paymentId) & l.status.isNotIn(['rejected']))))
+      ..where(
+        (d) => notExistsQuery(select(localDeliveries)..where((l) => l.paymentId.equalsExp(d.paymentId) & l.status.isNotIn(['rejected']))),
+      )
       ..orderBy([(d) => OrderingTerm.asc(d.orphanName)]);
     return q.watch();
   }
 
   Future<void> replaceDue(List<DuePaymentsCompanion> rows) => transaction(() async {
-        await delete(duePayments).go();
-        await batch((b) => b.insertAll(duePayments, rows));
-      });
+    await delete(duePayments).go();
+    await batch((b) => b.insertAll(duePayments, rows));
+  });
 
-  Future<void> upsertOrphans(List<OrphansCompanion> rows) =>
-      batch((b) => b.insertAllOnConflictUpdate(orphans, rows));
+  Future<void> upsertOrphans(List<OrphansCompanion> rows) => batch((b) => b.insertAllOnConflictUpdate(orphans, rows));
 
   Future<void> enqueue(String method, String endpoint, String clientUuid, String payloadJson) =>
       into(outbox).insert(OutboxCompanion.insert(clientUuid: clientUuid, method: method, endpoint: endpoint, payloadJson: payloadJson));
 
   Future<List<OutboxData>> pendingOutbox() =>
-      (select(outbox)..where((o) => o.failed.equals(false))..orderBy([(o) => OrderingTerm.asc(o.id)])).get();
+      (select(outbox)
+            ..where((o) => o.failed.equals(false))
+            ..orderBy([(o) => OrderingTerm.asc(o.id)]))
+          .get();
 
   Future<bool> hasPendingOutboxFor(String clientUuid) async =>
       (await (select(outbox)..where((o) => o.clientUuid.equals(clientUuid) & o.failed.equals(false))).get()).isNotEmpty;
 
-  Future<void> setDeliveryStatus(String clientUuid, String status, {String? reason}) =>
-      (update(localDeliveries)..where((l) => l.clientUuid.equals(clientUuid)))
-          .write(LocalDeliveriesCompanion(status: Value(status), rejectionReason: Value(reason)));
+  Future<void> setDeliveryStatus(String clientUuid, String status, {String? reason}) => (update(
+    localDeliveries,
+  )..where((l) => l.clientUuid.equals(clientUuid))).write(LocalDeliveriesCompanion(status: Value(status), rejectionReason: Value(reason)));
 }

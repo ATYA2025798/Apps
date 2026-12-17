@@ -28,32 +28,46 @@ class SponsorshipDetailScreen extends ConsumerWidget {
             labelColor: Colors.white,
             unselectedLabelColor: Colors.white70,
             indicatorColor: AppTokens.accent,
-            tabs: [Tab(text: t.deliveries), Tab(text: t.updates)],
+            tabs: [
+              Tab(text: t.deliveries),
+              Tab(text: t.updates),
+            ],
           ),
         ),
-        body: Column(children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(children: [
-              OrphanAvatar(orphan: o, radius: 36),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(o['name'] as String, style: Theme.of(context).textTheme.headlineSmall),
-                  Text('${t.ageYears(o['age'] as int)} · ${o['education_stage'] ?? ''}'),
-                  Text('${sponsorship['amount']} · ${sponsorship['frequency_label']} · ${sponsorship['share_percent']}%',
-                      style: const TextStyle(color: AppTokens.primary)),
-                ]),
+        body: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  OrphanAvatar(orphan: o, radius: 36),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(o['name'] as String, style: Theme.of(context).textTheme.headlineSmall),
+                        Text('${t.ageYears(o['age'] as int)} · ${o['education_stage'] ?? ''}'),
+                        Text(
+                          '${sponsorship['amount']} · ${sponsorship['frequency_label']} · ${sponsorship['share_percent']}%',
+                          style: const TextStyle(color: AppTokens.primary),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ]),
-          ),
-          Expanded(
-            child: TabBarView(children: [
-              _Timeline(sponsorshipId: id),
-              _Updates(orphanId: o['id'] as int),
-            ]),
-          ),
-        ]),
+            ),
+            Expanded(
+              child: TabBarView(
+                children: [
+                  _Timeline(sponsorshipId: id),
+                  _Updates(orphanId: o['id'] as int),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -67,7 +81,9 @@ class _Timeline extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
-    return ref.watch(sponsorDeliveriesProvider(sponsorshipId)).when(
+    return ref
+        .watch(sponsorDeliveriesProvider(sponsorshipId))
+        .when(
           loading: () => const LoadingList(count: 3),
           error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(sponsorDeliveriesProvider(sponsorshipId))),
           data: (items) => items.isEmpty
@@ -81,33 +97,38 @@ class _Timeline extends ConsumerWidget {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: IntrinsicHeight(
-                        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          Column(children: [
-                            Icon(Icons.circle, size: 14, color: viewed ? AppTokens.primary : AppTokens.accent),
-                            Expanded(child: VerticalDivider(width: 14, thickness: 2, color: AppTokens.primary.withValues(alpha: .25))),
-                          ]),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Card(
-                              child: ListTile(
-                                minTileHeight: 64,
-                                leading: const Icon(Icons.play_circle_fill_rounded, size: 40, color: AppTokens.primary),
-                                title: Text(d['period_label'] as String),
-                                subtitle: Text((d['delivered_at'] as String).substring(0, 10)),
-                                trailing: Chip(
-                                  label: Text(viewed ? t.watched : t.notWatched),
-                                  backgroundColor: viewed ? AppTokens.primary50 : AppTokens.accent.withValues(alpha: .2),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Column(
+                              children: [
+                                Icon(Icons.circle, size: 14, color: viewed ? AppTokens.primary : AppTokens.accent),
+                                Expanded(child: VerticalDivider(width: 14, thickness: 2, color: AppTokens.primary.withValues(alpha: .25))),
+                              ],
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Card(
+                                child: ListTile(
+                                  minTileHeight: 64,
+                                  leading: const Icon(Icons.play_circle_fill_rounded, size: 40, color: AppTokens.primary),
+                                  title: Text(d['period_label'] as String),
+                                  subtitle: Text((d['delivered_at'] as String).substring(0, 10)),
+                                  trailing: Chip(
+                                    label: Text(viewed ? t.watched : t.notWatched),
+                                    backgroundColor: viewed ? AppTokens.primary50 : AppTokens.accent.withValues(alpha: .2),
+                                  ),
+                                  onTap: d['video_url'] == null
+                                      ? null
+                                      : () async {
+                                          await context.push('/sponsor/video', extra: d);
+                                          ref.invalidate(sponsorDeliveriesProvider(sponsorshipId));
+                                        },
                                 ),
-                                onTap: d['video_url'] == null
-                                    ? null
-                                    : () async {
-                                        await context.push('/sponsor/video', extra: d);
-                                        ref.invalidate(sponsorDeliveriesProvider(sponsorshipId));
-                                      },
                               ),
                             ),
-                          ),
-                        ]),
+                          ],
+                        ),
                       ),
                     );
                   },
@@ -124,7 +145,9 @@ class _Updates extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
-    return ref.watch(orphanUpdatesProvider(orphanId)).when(
+    return ref
+        .watch(orphanUpdatesProvider(orphanId))
+        .when(
           loading: () => const LoadingList(count: 3),
           error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(orphanUpdatesProvider(orphanId))),
           data: (items) => items.isEmpty

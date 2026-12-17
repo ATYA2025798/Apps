@@ -23,7 +23,12 @@ class SponsorshipsScreen extends ConsumerWidget {
           loading: () => const LoadingList(),
           error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(sponsorshipsProvider)),
           data: (items) => items.isEmpty
-              ? ListView(children: [const SizedBox(height: 80), EmptyView(icon: Icons.volunteer_activism_rounded, message: t.noSponsorships)])
+              ? ListView(
+                  children: [
+                    const SizedBox(height: 80),
+                    EmptyView(icon: Icons.volunteer_activism_rounded, message: t.noSponsorships),
+                  ],
+                )
               : ListView.separated(
                   padding: const EdgeInsets.all(16),
                   itemCount: items.length,
@@ -38,20 +43,29 @@ class SponsorshipsScreen extends ConsumerWidget {
                         onTap: () => context.push('/sponsor/sponsorships/${s['id']}', extra: s),
                         child: Padding(
                           padding: const EdgeInsets.all(16),
-                          child: Row(children: [
-                            OrphanAvatar(orphan: o, radius: 30),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text(o['name'] as String, style: Theme.of(context).textTheme.titleMedium),
-                                Text('${t.ageYears(o['age'] as int)} · ${o['education_stage'] ?? ''}'),
-                                const SizedBox(height: 4),
-                                Text('${s['amount']} · ${s['frequency_label']}', style: const TextStyle(color: AppTokens.primary, fontWeight: FontWeight.w600)),
-                                if (last != null) Text(t.lastDelivery(last.substring(0, 10)), style: Theme.of(context).textTheme.bodySmall),
-                              ]),
-                            ),
-                            const Icon(Icons.chevron_left_rounded),
-                          ]),
+                          child: Row(
+                            children: [
+                              OrphanAvatar(orphan: o, radius: 30),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(o['name'] as String, style: Theme.of(context).textTheme.titleMedium),
+                                    Text('${t.ageYears(o['age'] as int)} · ${o['education_stage'] ?? ''}'),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      '${s['amount']} · ${s['frequency_label']}',
+                                      style: const TextStyle(color: AppTokens.primary, fontWeight: FontWeight.w600),
+                                    ),
+                                    if (last != null)
+                                      Text(t.lastDelivery(last.substring(0, 10)), style: Theme.of(context).textTheme.bodySmall),
+                                  ],
+                                ),
+                              ),
+                              const Icon(Icons.chevron_left_rounded),
+                            ],
+                          ),
                         ),
                       ),
                     );

@@ -7,3 +7,4 @@ First release (MVP per `docs/specs/06-dukkani.md`).
 - Public customer statement page `/s/{token}`.
 - Flutter app: offline till (Drift + outbox), camera barcode scanning, weighed goods, discount, cash/credit/mixed/app, USD cash with change, owner PIN flow, receipt image sharing, customers & payments offline, stock, owner daily report, cash drawer, sync alerts, Arabic/English, light/dark.
 - Tests: 109 Pest (613 assertions), 35 Flutter.
+- E2E (2026-12-17): offline sales/payments synced later go to the cash session open at sale time (was: the session open at sync time → false shortage); purchase repeater "Add item" label. Tests: 111 Pest (622 assertions). Report: docs/E2E_REPORT.ar.md.

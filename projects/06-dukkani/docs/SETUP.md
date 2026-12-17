@@ -34,7 +34,7 @@ docker compose exec app php artisan migrate --seed
 ## Useful commands
 | Command | What |
 |---|---|
-| `php artisan test` | 109 Pest tests (SQLite in memory) |
+| `php artisan test` | 111 Pest tests (SQLite in memory) |
 | `php artisan test --parallel` | same, faster |
 | `vendor/bin/pint --test` | code style |
 | `php artisan scramble:export --path=../docs/openapi.json` | regenerate the OpenAPI file |

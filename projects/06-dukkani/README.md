@@ -106,7 +106,7 @@ cd ../mobile && flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/
 **رمز المالك (PIN) التجريبي: `1234`** (يُغيّر من «إعدادات الدكان»). البيانات: بقالة واحدة، 250 صنفاً بباركودات EAN-13 صالحة (بادئة GS1 الداخلية 20/21 فلا تتعارض مع منتجات حقيقية)، 60 زبوناً منهم 35 عليهم ديون، 90 يوم مبيعات بذروة مسائية، مشتريات، أسعار صرف يومية، ورديات. **كل الأسماء والأرقام وهمية.**
 
 ## الاختبارات
-- الخادم: `php artisan test` → **109 اختبارات / 613 تأكيداً**: قواعد الدفتر (اختبار خصائص عشوائي 150 عملية: الرصيد = مجموع القيود)، البيع (الإجماليات، الربح، المخزون، الخصم، التقسيم، حد الائتمان بالـPIN متصلاً وغير متصل)، المشتريات والمتوسط المرجح، استيراد CSV، الورديات، كل نقاط الـAPI، الصلاحيات، صفحات اللوحة وإجراءاتها، الصفحة العامة، PDF وExcel وملصقات الباركود، البيانات التجريبية، و**معايير القبول الأربعة**. `vendor/bin/pint --test` نظيف.
+- الخادم: `php artisan test` → **111 اختباراً / 622 تأكيداً**: قواعد الدفتر (اختبار خصائص عشوائي 150 عملية: الرصيد = مجموع القيود)، البيع (الإجماليات، الربح، المخزون، الخصم، التقسيم، حد الائتمان بالـPIN متصلاً وغير متصل)، المشتريات والمتوسط المرجح، استيراد CSV، الورديات، كل نقاط الـAPI، الصلاحيات، صفحات اللوحة وإجراءاتها، الصفحة العامة، PDF وExcel وملصقات الباركود، البيانات التجريبية، و**معايير القبول الأربعة**. `vendor/bin/pint --test` نظيف.
 - التطبيق: `flutter test` → **35 اختباراً** (المال والسلة والتقسيم وقاعدة الحد، المزامنة والصندوق الصادر، تدفق الدخول، البيع offline، الوزن، PIN متصلاً وغير متصل، الديون والتسديد، التبويبات حسب الدور، تقرير المالك)، `flutter analyze` → 0 ملاحظات.
 
 ## خارطة الطريق
@@ -164,7 +164,7 @@ cd ../mobile && flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/
 Demo logins (password `password`): owner 0590000001 · cashiers 0590000002 / 0590000003. **Owner PIN `1234`.** One fictional shop, 250 products with valid EAN-13 (in-store GS1 prefixes 20/21), 60 customers (35 in debt), 90 days of sales with an evening peak. All names and numbers are fictional.
 
 ## Tests
-Backend: **109 Pest tests / 613 assertions** (incl. a randomised property test of balance = Σ ledger and the four spec acceptance criteria), Pint clean. Mobile: **35 Flutter tests**, `flutter analyze` 0 issues.
+Backend: **111 Pest tests / 622 assertions** (incl. a randomised property test of balance = Σ ledger and the four spec acceptance criteria), Pint clean. Mobile: **35 Flutter tests**, `flutter analyze` 0 issues.
 
 ## Roadmap
 Bluetooth ESC/POS receipts · automatic WhatsApp reminders (Cloud API) · sales returns · several shops per owner · scale barcodes with embedded weight.

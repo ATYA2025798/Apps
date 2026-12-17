@@ -8,7 +8,7 @@ Status values: `queued` · `in_progress` · `in_review` (PR open) · `done` (mer
 | 02 | تكية — Takiya | `projects/02-takiya` | `app/02-takiya` | in_review | [#2](https://github.com/ATYA2025798/Apps/pull/2) |
 | 03 | حلقات — Halaqat | `projects/03-halaqat` | `app/03-halaqat` | done | [#3](https://github.com/ATYA2025798/Apps/pull/3) |
 | 04 | عيادتي — Eyadati | `projects/04-eyadati` | `app/04-eyadati` | in_review | [#4](https://github.com/ATYA2025798/Apps/pull/4) |
-| 05 | نبض — Nabd | `projects/05-nabd` | `app/05-nabd` | in_review | [#5](https://github.com/ATYA2025798/Apps/pull/5) |
+| 05 | نبض — Nabd | `projects/05-nabd` | `app/05-nabd` | done | [#5](https://github.com/ATYA2025798/Apps/pull/5) |
 | 06 | دكاني — Dukkani | `projects/06-dukkani` | `app/06-dukkani` | done | [#9](https://github.com/ATYA2025798/Apps/pull/9) |
 | 07 | وصّل — Wassel | `projects/07-wassel` | `app/07-wassel` | in_review | [#10](https://github.com/ATYA2025798/Apps/pull/10) |
 | 08 | صيانتي — Siyanati | `projects/08-siyanati` | `app/08-siyanati` | in_review | [#6](https://github.com/ATYA2025798/Apps/pull/6) |

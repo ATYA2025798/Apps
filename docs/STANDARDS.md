@@ -53,4 +53,7 @@ lib/
 - README AR+EN complete, screenshots folder present.
 
 ## Build environment (checked 2026-12-17)
-In the cloud agent workspace, PHP and Composer are installed and npm works, but **packagist.org, pub.dev and the Flutter SDK download hosts are blocked** by the network allowlist. Until the owner allows them, the agent cannot install Laravel/Flutter packages there. Required hosts: `repo.packagist.org`, `packagist.org`, `pub.dev`, `storage.googleapis.com`, `github.com` + `codeload.github.com` (package dists, Flutter SDK).
+Cloud workspace: PHP 8.3, Composer, Node 22 preinstalled. packagist, pub.dev and storage.googleapis.com (Flutter SDK) are now allowed — `composer create-project laravel/laravel` installed Laravel 13.48 successfully.
+- Composer downloads are **slow** (several minutes): run `composer config -g process-timeout 1800` and give composer commands a 10-minute timeout; if a command times out, rerun `composer install` (it resumes).
+- Install Flutter from the official tarball listed in `https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json` (stable), extract to `~/flutter`, add to PATH. Android SDK cmdline-tools may not be downloadable; if `flutter build apk` can't run, still run `flutter analyze` and `flutter test` and say so in the PR.
+- Never retry a host the proxy refuses (403); note it and continue.

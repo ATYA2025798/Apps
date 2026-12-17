@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="432" height="432"><g transform="translate(25.6 25.6) scale(0.6)"><g stroke-linejoin="round">
+  <!-- sloped roof (sand) -->
+  <path d="M22 60 L64 24 L106 60" fill="none" stroke="#FBBF24" stroke-width="11" stroke-linecap="round"/>
+  <!-- stacked bricks forming the house, staggered like a real wall, with a doorway -->
+  <g fill="#FAFAF9">
+    <rect x="34" y="62" width="28" height="12" rx="2.5"/><rect x="66" y="62" width="28" height="12" rx="2.5"/>
+    <rect x="34" y="78" width="12" height="12" rx="2.5"/><rect x="50" y="78" width="28" height="12" rx="2.5"/><rect x="82" y="78" width="12" height="12" rx="2.5"/>
+    <rect x="34" y="94" width="20" height="12" rx="2.5"/><rect x="74" y="94" width="20" height="12" rx="2.5"/>
+  </g>
+</g></g></svg>

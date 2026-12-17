@@ -11,6 +11,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/one_line_label.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/sync_widgets.dart';
 import '../../student/presentation/student_screen.dart' show Stars, attendanceColor, attendanceIcon, attendanceLabel, attendanceStatuses;
@@ -190,16 +191,18 @@ class _StudentRow extends ConsumerWidget {
                       showSelectedIcon: false,
                       segments: [
                         for (final st in attendanceStatuses)
+                          // The icon lives inside the label (not ButtonSegment.icon): a segment icon forces
+                          // 28dp of padding + an 8dp gap, leaving ~20dp for «معذور» on a 360dp phone.
                           ButtonSegment(
                             value: st,
-                            icon: Icon(attendanceIcon(st), size: 18),
                             tooltip: attendanceLabel(t, st),
-                            label: Text(attendanceLabel(t, st), style: const TextStyle(fontSize: 12)),
+                            label: OneLineLabel(attendanceLabel(t, st), icon: attendanceIcon(st), style: const TextStyle(fontSize: 12)),
                           ),
                       ],
                       selected: {?effective},
                       style: ButtonStyle(
                         visualDensity: VisualDensity.compact,
+                        padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 4)),
                         backgroundColor: WidgetStateProperty.resolveWith(
                           (states) => states.contains(WidgetState.selected) && effective != null
                               ? attendanceColor(effective!).withValues(alpha: .18)

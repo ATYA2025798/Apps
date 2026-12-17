@@ -8,6 +8,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/quran/quran_meta.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/one_line_label.dart';
 import '../../../core/widgets/state_views.dart';
 
 /// Record a recitation: type · surah/ayah range (quick picker) · covered pages preview · stars · mistakes.
@@ -106,10 +107,13 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         SegmentedButton<String>(
+          // No check icon: it costs ~54dp per segment and wrapped «مراجعة قريبة» on 360dp phones.
+          showSelectedIcon: false,
+          style: const ButtonStyle(padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 8))),
           segments: [
-            ButtonSegment(value: 'new', label: Text(t.typeNew)),
-            ButtonSegment(value: 'near_review', label: Text(t.typeNear)),
-            ButtonSegment(value: 'far_review', label: Text(t.typeFar)),
+            ButtonSegment(value: 'new', label: OneLineLabel(t.typeNew)),
+            ButtonSegment(value: 'near_review', label: OneLineLabel(t.typeNear)),
+            ButtonSegment(value: 'far_review', label: OneLineLabel(t.typeFar)),
           ],
           selected: {_type},
           onSelectionChanged: (s) => setState(() => _type = s.first),

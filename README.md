@@ -25,7 +25,7 @@ projects/
 | 07 | وصّل — Wassel | التوصيل المحلي وتسوية النقد مع السائقين | Laravel · Filament · Reverb · Flutter | Queued |
 | 08 | [صيانتي — Siyanati](projects/08-siyanati) | محلات صيانة الجوالات: إيصال حراري بـQR يفتح حالة الجهاز بلا تطبيق، استلام موثّق ورمز قفل مشفّر، موافقة الزبون على السعر من رابط، ضمان بالـIMEI | Laravel 13 · Filament 5 · Flutter 3.50 | In review ([PR #6](https://github.com/ATYA2025798/Apps/pull/6)) |
 | 09 | [أكاديمية — Academia](projects/09-academia) | مراكز التدريب: حضور بـQR متغير موقّع يتجدد كل 30 ثانية، شهادات PDF عربية برقم تسلسلي وصفحة تحقق عامة، أقساط وتذكير واتساب | Laravel 13 · Filament 5 · Flutter 3.50 | In review ([PR #7](https://github.com/ATYA2025798/Apps/pull/7)) |
-| 10 | لياقة — Liyaqa | النادي الرياضي: اشتراكات، تجميد، دخول QR، حصص ومدربون | Laravel · Filament · Flutter | Queued |
+| 10 | [لياقة — Liyaqa](projects/10-liyaqa) | النادي الرياضي: دخول QR بدون إنترنت، تجميد محسوب، تذكير واتساب، حصص ومدربون | Laravel 13 · Filament 5 · Flutter 3.50 | In review ([PR #8](https://github.com/ATYA2025798/Apps/pull/8)) |
 
 ## Docs
 - [ROADMAP.md](ROADMAP.md) — build queue and progress

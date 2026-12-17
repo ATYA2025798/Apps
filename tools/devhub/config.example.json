@@ -1,0 +1,13 @@
+{
+    "roots": ["C:\\Projects"],
+    "php": "php",
+    "composer": "composer",
+    "flutter": "flutter",
+    "android_sdk": "",
+    "base_port": 8001,
+    "database": "sqlite",
+    "mysql": {"host": "127.0.0.1", "port": 3306, "username": "root", "password": ""},
+    "api_path": "/api/v1",
+    "dart_define": "API_BASE_URL",
+    "scan_depth": 5
+}

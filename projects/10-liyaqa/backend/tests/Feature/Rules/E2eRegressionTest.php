@@ -18,6 +18,7 @@ use App\Models\Member;
 use App\Models\Plan;
 use App\Models\Section;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Livewire\Livewire;
@@ -98,4 +99,14 @@ it('removes an unbooked duplicate when the time is changed back', function () {
     app(RescheduleSessions::class)->handle($class);
 
     expect(ClassSession::query()->where('gym_class_id', $class->id)->pluck('id')->all())->toBe([$first->id]);
+});
+
+it('does not write expected rule refusals to the error log', function () {
+    Log::spy();
+    $u = memberUser();
+    Sanctum::actingAs($u);
+    // No subscription → the booking is refused with 422 (an answer to the user, not a server error).
+    $this->postJson('/api/v1/bookings', ['class_session_id' => sessionIn($u->member->section)->id, 'client_uuid' => (string) Str::uuid()])
+        ->assertStatus(422);
+    Log::shouldNotHaveReceived('error');
 });

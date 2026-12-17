@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="432" height="432"><g transform="translate(25.6 25.6) scale(0.6)"><g stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <!-- the head of the letter waw (و) -->
+  <circle cx="72" cy="45" r="16" stroke="#0A0A0A" stroke-width="13"/>
+  <!-- its tail sweeps down and forward (leftward, the reading direction) and becomes an arrow -->
+  <path d="M88 46 C88 80 72 95 44 95" stroke="#0A0A0A" stroke-width="13"/>
+  <path d="M46 80 L26 95 L46 110 Z" fill="#0A0A0A" stroke="#0A0A0A" stroke-width="6"/>
+  <!-- speed lines behind the motion -->
+  <path d="M100 78 H112 M96 92 H106" stroke="#0A0A0A" stroke-width="7"/>
+</g></g></svg>

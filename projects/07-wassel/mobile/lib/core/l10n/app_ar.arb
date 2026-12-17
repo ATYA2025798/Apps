@@ -1,0 +1,166 @@
+{
+  "@@locale": "ar",
+  "appName": "وصّل",
+  "tagline": "تطبيق السائق — الطلب يوصل، والحساب يطابق",
+  "login": "تسجيل الدخول",
+  "phone": "رقم الجوال",
+  "phoneHint": "05XXXXXXXX",
+  "password": "كلمة المرور",
+  "requiredField": "هذا الحقل مطلوب",
+  "invalidPhone": "رقم جوال غير صالح",
+  "logout": "تسجيل الخروج",
+  "logoutConfirm": "توجد تغييرات لم تُرسل بعد وستُحذف من الجهاز عند الخروج. هل تريد الخروج؟",
+  "profile": "حسابي",
+  "settings": "الإعدادات",
+  "language": "اللغة",
+  "arabic": "العربية",
+  "english": "English",
+  "theme": "المظهر",
+  "themeSystem": "حسب النظام",
+  "themeLight": "فاتح",
+  "themeDark": "داكن",
+  "retry": "إعادة المحاولة",
+  "cancel": "إلغاء",
+  "confirm": "تأكيد",
+  "save": "حفظ",
+  "errorGeneric": "حدث خطأ غير متوقع",
+  "errorNetwork": "تعذر الاتصال بالخادم. تحقق من الإنترنت.",
+  "errorUnauthorized": "انتهت الجلسة، سجّل الدخول من جديد",
+  "errorForbidden": "ليست لديك صلاحية لهذا الإجراء",
+  "onlyDrivers": "هذا التطبيق للسائقين. التجار والموزعون يستخدمون لوحة التحكم على الويب.",
+  "offlineBanner": "غير متصل — تغييراتك تُحفظ على الجهاز وتُرسل تلقائياً",
+  "pendingSync": "{count} بانتظار الإرسال",
+  "@pendingSync": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncNow": "مزامنة الآن",
+  "lastSync": "آخر مزامنة: {time}",
+  "@lastSync": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "neverSynced": "لم تتم المزامنة بعد",
+  "tabOrders": "طلباتي",
+  "tabCustody": "عهدتي",
+  "tabHistory": "السجل",
+  "available": "أنا متاح",
+  "availableOn": "متاح لاستلام الطلبات",
+  "availableOff": "غير متصل — لن تصلك طلبات جديدة",
+  "trackingOn": "مشاركة الموقع مفعّلة — طلب في الطريق",
+  "trackingOffHint": "لا نشارك موقعك إلا أثناء توصيل طلب",
+  "locationDenied": "فعّل خدمة الموقع والإذن ليرى الزبون أين وصلت",
+  "noOrders": "لا طلبات معك الآن",
+  "noOrdersHint": "عندما يعيّن لك الموزّع طلباً سيظهر هنا.",
+  "toCollect": "اطلب من الزبون",
+  "prepaid": "مدفوع مسبقاً — لا تحصيل",
+  "feeIncluded": "يشمل رسوم التوصيل {fee}",
+  "@feeIncluded": {
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "statusNew": "جديد",
+  "statusAssigned": "معيَّن لك",
+  "statusPickedUp": "استلمته",
+  "statusOnTheWay": "في الطريق",
+  "statusDelivered": "تم التسليم",
+  "statusFailed": "فشل التسليم",
+  "statusReturned": "مرتجع",
+  "actionPickUp": "استلمت الطلب من المتجر",
+  "actionStart": "انطلقت إلى الزبون",
+  "actionDeliver": "تم التسليم",
+  "actionFail": "تعذّر التسليم",
+  "callCustomer": "اتصل بالزبون",
+  "callMerchant": "اتصل بالمتجر",
+  "openMaps": "افتح الدبوس في الخرائط",
+  "noPin": "لا يوجد دبوس — اعتمد على الوصف",
+  "pickupFrom": "الاستلام من",
+  "deliverTo": "التسليم إلى",
+  "notes": "ملاحظات",
+  "customer": "الزبون",
+  "address": "العنوان",
+  "previousAttempts": "محاولات فاشلة سابقة: {n}",
+  "@previousAttempts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "timeline": "سجل الطلب",
+  "waitingSync": "بانتظار الإرسال",
+  "proofTitle": "إثبات التسليم",
+  "takePhoto": "صوّر الطلب عند التسليم",
+  "retakePhoto": "إعادة التصوير",
+  "photoHint": "الصورة اختيارية إذا تعذّر التصوير",
+  "recipientName": "اسم المستلم",
+  "collectedAmount": "المبلغ المحصّل (₪)",
+  "expectedAmount": "المطلوب: {amount}",
+  "@expectedAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "differentAmountNote": "المبلغ مختلف عن المطلوب — اكتب السبب",
+  "note": "ملاحظة",
+  "confirmDelivery": "تأكيد التسليم",
+  "invalidAmount": "مبلغ غير صالح",
+  "failTitle": "لماذا تعذّر التسليم؟",
+  "reason_no_answer": "الزبون لا يرد",
+  "reason_wrong_address": "العنوان غير صحيح",
+  "reason_refused": "الزبون رفض الاستلام",
+  "reason_postponed": "طلب التأجيل",
+  "reason_not_enough_cash": "لا يملك المبلغ",
+  "reason_other": "سبب آخر",
+  "failNoteRequired": "اكتب السبب",
+  "secondAttemptWarning": "هذه المحاولة الثانية — سيُعاد الطلب إلى المتجر تلقائياً.",
+  "confirmFail": "تسجيل التعذّر",
+  "savedOffline": "حُفظ على الجهاز وسيُرسل عند عودة الاتصال",
+  "done": "تم",
+  "custodyTitle": "عهدتي اليوم",
+  "cashOnHand": "النقد معك",
+  "commission": "عمولتك",
+  "toHandOver": "سلّم للشركة",
+  "toHandOverHint": "النقد المحصّل ناقص عمولتك",
+  "openSince": "مفتوحة منذ {date}",
+  "@openSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "custodyOrders": "طلبات في العهدة",
+  "closedToday": "عهدات سُلّمت اليوم",
+  "received": "المستلم",
+  "difference": "الفرق",
+  "noCustody": "لا نقد في عهدتك الآن",
+  "custodyCachedNote": "آخر أرقام معروفة — اتصل بالإنترنت للتحديث",
+  "settlementsTab": "التسويات",
+  "ordersTab": "الطلبات المنتهية",
+  "noHistory": "لا يوجد سجل بعد",
+  "ordersCount": "{n} طلب",
+  "@ordersCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "problemsTitle": "تغييرات لم يقبلها الخادم",
+  "problemsHint": "راجع الموزّع بخصوصها. يمكنك إخفاؤها بعد ذلك.",
+  "dismiss": "إخفاء",
+  "trackingNotificationTitle": "وصّل",
+  "trackingNotificationText": "يشارك موقعك أثناء توصيل الطلب فقط"
+}

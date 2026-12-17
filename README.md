@@ -18,7 +18,7 @@ projects/
 |---|---------|-------|-------|--------|
 | 01 | [كفالة — Kafala](projects/01-kafala) | إدارة كفالات الأيتام مع توثيق التسليم بالفيديو | Laravel 13 · Filament 5 · Flutter 3.50 | In review ([PR #1](https://github.com/ATYA2025798/Apps/pull/1)) |
 | 02 | [تكية — Takiya](projects/02-takiya) | المطابخ الخيرية وتوزيع الوجبات بـQR بدون إنترنت | Laravel 13 · Filament 5 · Flutter 3.50 | In review ([PR #2](https://github.com/ATYA2025798/Apps/pull/2)) |
-| 03 | حلقات — Halaqat | حلقات التحفيظ وخريطة المصحف للطالب | Laravel · Filament · Flutter | Queued |
+| 03 | [حلقات — Halaqat](projects/03-halaqat) | حلقات التحفيظ: خريطة المصحف ومحرك المراجعة وحضور بلمسة بدون إنترنت | Laravel 13 · Filament 5 · Flutter 3.50 | In review ([PR #3](https://github.com/ATYA2025798/Apps/pull/3)) |
 | 04 | عيادتي — Eyadati | مواعيد وطابور موحد للعيادات الصغيرة | Laravel · Filament · Reverb · Flutter | Queued |
 | 05 | نبض — Nabd | شبكة المتبرعين بالدم وطلبات المستشفيات | Laravel · Filament · Flutter | Queued |
 | 06 | دكاني — Dukkani | نقطة بيع ودفتر ديون يعمل بدون إنترنت | Laravel · Filament · Flutter | Queued |

@@ -6,7 +6,7 @@ Status values: `queued` · `in_progress` · `in_review` (PR open) · `done` (mer
 |---|-----|--------|--------|--------|----|
 | 01 | كفالة — Kafala | `projects/01-kafala` | `app/01-kafala` | in_review | [#1](https://github.com/ATYA2025798/Apps/pull/1) |
 | 02 | تكية — Takiya | `projects/02-takiya` | `app/02-takiya` | in_review | [#2](https://github.com/ATYA2025798/Apps/pull/2) |
-| 03 | حلقات — Halaqat | `projects/03-halaqat` | `app/03-halaqat` | in_progress | |
+| 03 | حلقات — Halaqat | `projects/03-halaqat` | `app/03-halaqat` | in_review | [#3](https://github.com/ATYA2025798/Apps/pull/3) |
 | 04 | عيادتي — Eyadati | `projects/04-eyadati` | `app/04-eyadati` | queued | |
 | 05 | نبض — Nabd | `projects/05-nabd` | `app/05-nabd` | queued | |
 | 06 | دكاني — Dukkani | `projects/06-dukkani` | `app/06-dukkani` | queued | |
@@ -24,3 +24,4 @@ P1 brand · P2 backend core (models, migrations, policies, seeders) · P3 dashbo
 - 2026-12-17 · 01-kafala · done: P5,P6,P7 · PR #1 opened (Pest 121/463 ✔, Flutter analyze 0, flutter test 26 ✔) · next: 02-takiya P1 · blockers: no Android SDK (dl.google.com refused) → no APK; no Docker daemon; larastan not installable
 - 2026-12-17 · 02-takiya · done: P1 (brand) · next: P2 backend core (reuse Kafala patterns from app/01-kafala: Actions, policies, Filament LocalizedResource, tus not needed) · blockers: none new
 - 2026-12-17 · 02-takiya · done: P2,P3,P4,P5,P6,P7 · PR #2 opened (Pest 113/402 ✔, Flutter analyze 0, flutter test 33 ✔) · next: 03-halaqat P1 · blockers: no Android SDK (dl.google.com refused) → no APK, camera untested on device; no Docker daemon; larastan not installable
+- 2026-12-17 · 03-halaqat · done: P1,P2,P3,P4,P5,P6,P7 · PR #3 opened (Pest 117/434 ✔, Flutter analyze 0, flutter test 30 ✔) · next: 04-eyadati P1 · blockers: tanzil.net refused (data taken from npm quran-meta, MIT, embeds Tanzil CC BY 3.0); no Android SDK → no APK; no Docker daemon; larastan not installable

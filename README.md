@@ -20,7 +20,7 @@ projects/
 | 02 | [تكية — Takiya](projects/02-takiya) | المطابخ الخيرية وتوزيع الوجبات بـQR بدون إنترنت | Laravel 13 · Filament 5 · Flutter 3.50 | In review ([PR #2](https://github.com/ATYA2025798/Apps/pull/2)) |
 | 03 | [حلقات — Halaqat](projects/03-halaqat) | حلقات التحفيظ: خريطة المصحف ومحرك المراجعة وحضور بلمسة بدون إنترنت | Laravel 13 · Filament 5 · Flutter 3.50 | In review ([PR #3](https://github.com/ATYA2025798/Apps/pull/3)) |
 | 04 | [عيادتي — Eyadati](projects/04-eyadati) | مواعيد وطابور موحّد للعيادات الصغيرة: دمج عادل للمواعيد والحضور المباشر، شاشة تلفاز بنداء عربي، حجز بلا تطبيق | Laravel 13 · Filament 5 · Reverb · Flutter 3.50 | In review ([PR #4](https://github.com/ATYA2025798/Apps/pull/4)) |
-| 05 | نبض — Nabd | شبكة المتبرعين بالدم وطلبات المستشفيات | Laravel · Filament · Flutter | Queued |
+| 05 | [نبض — Nabd](projects/05-nabd) | شبكة متبرعين بالدم: طلبات موثّقة من المستشفيات، توافق الفصائل والمكوّنات، أهلية حسب آخر تبرع، إشعار على دفعات وإغلاق تلقائي | Laravel 13 · Filament 5 · Flutter 3.50 | In review ([PR #5](https://github.com/ATYA2025798/Apps/pull/5)) |
 | 06 | دكاني — Dukkani | نقطة بيع ودفتر ديون يعمل بدون إنترنت | Laravel · Filament · Flutter | Queued |
 | 07 | وصّل — Wassel | التوصيل المحلي وتسوية النقد مع السائقين | Laravel · Filament · Reverb · Flutter | Queued |
 | 08 | صيانتي — Siyanati | محلات صيانة الجوالات وتتبع الجهاز بـQR | Laravel · Filament · Flutter | Queued |

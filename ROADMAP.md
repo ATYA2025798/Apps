@@ -8,7 +8,7 @@ Status values: `queued` · `in_progress` · `in_review` (PR open) · `done` (mer
 | 02 | تكية — Takiya | `projects/02-takiya` | `app/02-takiya` | in_review | [#2](https://github.com/ATYA2025798/Apps/pull/2) |
 | 03 | حلقات — Halaqat | `projects/03-halaqat` | `app/03-halaqat` | in_review | [#3](https://github.com/ATYA2025798/Apps/pull/3) |
 | 04 | عيادتي — Eyadati | `projects/04-eyadati` | `app/04-eyadati` | in_review | [#4](https://github.com/ATYA2025798/Apps/pull/4) |
-| 05 | نبض — Nabd | `projects/05-nabd` | `app/05-nabd` | in_progress | |
+| 05 | نبض — Nabd | `projects/05-nabd` | `app/05-nabd` | in_review | [#5](https://github.com/ATYA2025798/Apps/pull/5) |
 | 06 | دكاني — Dukkani | `projects/06-dukkani` | `app/06-dukkani` | in_progress | |
 | 07 | وصّل — Wassel | `projects/07-wassel` | `app/07-wassel` | in_progress | |
 | 08 | صيانتي — Siyanati | `projects/08-siyanati` | `app/08-siyanati` | in_progress | |
@@ -35,3 +35,4 @@ P1 brand · P2 backend core (models, migrations, policies, seeders) · P3 dashbo
 - 2026-12-17 18:36 UTC · 08-siyanati · done: P1,P2,P3,P4 (Pest 114 ✔) · next: P5 Flutter technician app · blockers: none
 - 2026-12-17 18:37 UTC · 10-liyaqa · done: P1,P2,P3,P4 (Pest 107/454 ✔) · next: P5 Flutter app · blockers: none
 - 2026-12-17 18:41 UTC · 09-academia · done: P1,P2,P3,P4 (Pest 122/463 ✔) · next: P5 Flutter app · blockers: none new
+- 2026-12-17 · 05-nabd · done: P1,P2,P3,P4,P5,P6,P7 · PR #5 opened (Pest 297/579 ✔, Pint ✔, Flutter analyze 0, flutter test 27 ✔; independent review: 7 findings fixed) · next: none for this app · blockers: no Android SDK → no APK; no Docker daemon; FCM needs owner's google-services.json; composer source fallback rewrote the repo's git remote (fixed; warning added to STANDARDS)

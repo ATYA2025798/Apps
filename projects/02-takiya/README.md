@@ -7,7 +7,7 @@
 <img alt="Laravel 13" src="https://img.shields.io/badge/Laravel-13-FF2D20">
 <img alt="Filament 5" src="https://img.shields.io/badge/Filament-5-F59E0B">
 <img alt="Flutter 3.50" src="https://img.shields.io/badge/Flutter-3.50-02569B">
-<img alt="Tests" src="https://img.shields.io/badge/tests-113%20backend%20%C2%B7%2033%20mobile-15803D">
+<img alt="Tests" src="https://img.shields.io/badge/tests-117%20backend%20%C2%B7%2034%20mobile-15803D">
 <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-C2410C">
 </p>
 
@@ -88,8 +88,8 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
 التفاصيل وDocker: [`docs/SETUP.md`](docs/SETUP.md) · النشر: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) · دليل الاستخدام: [`docs/USER_GUIDE.ar.md`](docs/USER_GUIDE.ar.md).
 
 ## الاختبارات
-- الخادم: `php artisan test` ← **113 اختباراً / 402 تحقق ✔** (قواعد العمل، كل نقطة API، الصلاحيات، صفحات اللوحة، ومعايير القبول الخمسة بأسمائها). `pint --test` نظيف.
-- التطبيق: `flutter analyze` ← 0 مشاكل · `flutter test` ← **33 اختباراً ✔** (منطق المسح بدون إنترنت، المزامنة، الشاشات).
+- الخادم: `php artisan test` ← **117 اختباراً / 415 تحقق ✔** (قواعد العمل، كل نقطة API، الصلاحيات، صفحات اللوحة، ومعايير القبول الخمسة بأسمائها). `pint --test` نظيف.
+- التطبيق: `flutter analyze` ← 0 مشاكل · `flutter test` ← **34 اختباراً ✔** (منطق المسح بدون إنترنت، المزامنة، الشاشات).
 
 ## خارطة الطريق
 - توزيع الوجبات بالتوصيل لكبار السن وذوي الإعاقة (قائمة توصيل لكل موزع).
@@ -134,7 +134,7 @@ Laravel 13 · Filament 5 · Sanctum · Pest 4 · mPDF · Flutter 3.50 · Riverpo
 See the commands above and [`docs/SETUP.md`](docs/SETUP.md). Demo accounts: admin `0590000001`, kitchen manager `0590000002`, distributors `0590000003` / `0590000005`, donor `0590000004` — password `password`.
 
 ## Tests
-Backend: **113 Pest tests / 402 assertions** passing, Pint clean. Mobile: `flutter analyze` 0 issues, **33 tests** passing. Not run in the build environment: Docker, `flutter build apk` (no Android SDK), the camera scanner on a real device, Larastan.
+Backend: **117 Pest tests / 415 assertions** passing, Pint clean. Mobile: `flutter analyze` 0 issues, **34 tests** passing. Not run in the build environment: Docker, `flutter build apk` (no Android SDK), the camera scanner on a real device, Larastan.
 
 ## Roadmap
 Home delivery lists for elderly/disabled households · WhatsApp notice when distribution starts · cooking forecast from attendance · donor PDF with photos · multi-kitchen organisations.

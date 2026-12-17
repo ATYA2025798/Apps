@@ -32,7 +32,7 @@ class ReportDetailScreen extends ConsumerWidget {
             (s['portions_cooked'], t.portionsCooked),
             (s['portions_distributed'], t.portionsDistributed),
             (s['households_served'], t.householdsServed),
-            (s['batches'], t.cookingDays),
+            (s['cooking_days'] ?? s['batches'], t.cookingDays),
             (s['points'], t.pointsCount),
           ];
           return ListView(

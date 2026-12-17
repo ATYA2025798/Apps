@@ -45,7 +45,7 @@
         <div class="stat"><b>{{ number_format($data['portions_cooked']) }}</b><span>حصة مطبوخة</span></div>
         <div class="stat"><b>{{ number_format($data['portions_distributed']) }}</b><span>حصة موزّعة</span></div>
         <div class="stat"><b>{{ number_format($data['households_served']) }}</b><span>أسرة استفادت</span></div>
-        <div class="stat"><b>{{ $data['batches'] }}</b><span>يوم طبخ</span></div>
+        <div class="stat"><b>{{ $data['cooking_days'] }}</b><span>يوم طبخ</span></div>
         <div class="stat"><b>{{ $data['points'] }}</b><span>نقطة توزيع</span></div>
         <div class="stat"><b>{{ $data['cost_per_portion_minor'] !== null ? $fmt($data['cost_per_portion_minor']) : '—' }}</b><span>تكلفة الحصة</span></div>
     </section>

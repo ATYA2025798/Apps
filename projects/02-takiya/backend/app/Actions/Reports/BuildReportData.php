@@ -55,6 +55,8 @@ class BuildReportData
             'from' => $from->toDateString(),
             'to' => $to->toDateString(),
             'batches' => $batches->count(),
+            // Several batches can be cooked on the same day: "cooking days" counts distinct dates.
+            'cooking_days' => $batches->map(fn (CookingBatch $b) => $b->date->toDateString())->unique()->count(),
             'portions_cooked' => $cooked,
             'portions_distributed' => (int) (clone $claims)->sum('portions'),
             'households_served' => (int) (clone $claims)->distinct()->count('household_id'),

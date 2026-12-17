@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Claims\SyncClaims;
+use App\Actions\Reports\BuildReportData;
 use App\Models\CookingBatch;
 use App\Models\DistributionPoint;
 use App\Models\PublicReport;
@@ -40,4 +41,12 @@ it('includes batches on the last day of the report period', function () {
     $r = PublicReport::query()->create(['title' => 'x', 'period_from' => now()->subWeek(), 'period_to' => now()->subDay(), 'is_published' => true]);
 
     $this->get('/r/'.$r->token)->assertOk()->assertSee('طبق اليوم الأخير');
+});
+
+it('E2E regression: counts cooking days as distinct dates, not batches', function () {
+    CookingBatch::factory()->count(2)->create(['date' => now()->toDateString(), 'status' => 'closed']);
+    CookingBatch::factory()->create(['date' => now()->subDay()->toDateString(), 'status' => 'closed']);
+
+    $data = app(BuildReportData::class)->handle(['from' => now()->subWeek()->toDateString(), 'to' => now()->toDateString()]);
+    expect($data['batches'])->toBe(3)->and($data['cooking_days'])->toBe(2);
 });

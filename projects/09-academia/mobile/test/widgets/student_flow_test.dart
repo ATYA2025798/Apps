@@ -85,6 +85,7 @@ void main() {
     expect(find.text('الدرجة 82%'), findsOneWidget);
     expect(find.text('7 من 8 جلسة'), findsOneWidget);
     expect(find.text('توجد أقساط غير مسددة'), findsOneWidget);
+    expect(find.text('الدورة لم تنتهِ بعد'), findsOneWidget); // E2E: no certificate while sessions remain
   });
 
   testWidgets('payments and certificates tabs list the records', (tester) async {

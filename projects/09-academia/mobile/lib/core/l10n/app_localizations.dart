@@ -533,6 +533,12 @@ abstract class AppLocalizations {
   /// **'منسحب'**
   String get blockerDropped;
 
+  /// No description provided for @blockerInProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدورة لم تنتهِ بعد'**
+  String get blockerInProgress;
+
   /// No description provided for @noCourses.
   ///
   /// In ar, this message translates to:

@@ -2,10 +2,13 @@
 
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\SetLocaleFromHeader;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -23,4 +26,17 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+        // Framework messages are English literals; the app's clients are Arabic-first (lang/ar.json).
+        $exceptions->render(function (AuthenticationException $e, Request $request) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json(['message' => __('Unauthenticated.')], 401);
+            }
+        });
+        $denied = function (AuthorizationException|AccessDeniedHttpException $e, Request $request) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json(['message' => __($e->getMessage() ?: 'This action is unauthorized.')], 403);
+            }
+        };
+        $exceptions->render(fn (AuthorizationException $e, Request $request) => $denied($e, $request));
+        $exceptions->render(fn (AccessDeniedHttpException $e, Request $request) => $denied($e, $request));
     })->create();

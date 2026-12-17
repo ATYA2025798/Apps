@@ -8,6 +8,7 @@ use App\Models\Certificate;
 use App\Models\Enrollment;
 use App\Models\User;
 use App\Queries\EnrollmentProgress;
+use App\Support\Clock;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -30,7 +31,7 @@ class IssueCertificate
 
             $certificate = Certificate::create([
                 'enrollment_id' => $enrollment->id,
-                'serial' => $this->nextSerial($at->year),
+                'serial' => $this->nextSerial($at->setTimezone(Clock::TZ)->year),
                 'verify_token' => Str::random(40),
                 'attendance_pct' => $eligibility->attendancePct,
                 'grade_pct' => $eligibility->gradePct,
@@ -40,7 +41,7 @@ class IssueCertificate
             $enrollment->update(['status' => EnrollmentStatus::Completed]);
 
             return $certificate;
-        });
+        }, 3); // MAX(serial) FOR UPDATE can deadlock on MySQL for the first serial of a year: retry the transaction.
     }
 
     /** ACA-2026-000123 — sequential per year. */

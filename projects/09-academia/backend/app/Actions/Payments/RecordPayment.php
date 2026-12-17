@@ -6,12 +6,22 @@ use App\Enums\PaymentMethod;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Installment;
 use App\Models\User;
+use App\Support\Clock;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
-/** Mark an installment paid: method, sequential receipt number RC-YYYY-000001, ILS rate snapshot. */
+/**
+ * Mark an installment paid: method, sequential receipt number RC-YYYY-000001, ILS rate snapshot.
+ *
+ * Numbering = MAX(receipt_no) FOR UPDATE + a unique index. On MySQL two concurrent payments of the first
+ * receipt of a year both take a gap lock on the empty range and one is chosen as deadlock victim; the whole
+ * transaction is then retried (up to 3 attempts) instead of surfacing a 500. The year is the local (Gaza) year.
+ */
 class RecordPayment
 {
+    /** Retries apply only when this is the outermost transaction (Laravel rethrows inside nested ones). */
+    public const ATTEMPTS = 3;
+
     public function handle(Installment $installment, PaymentMethod $method, User $by, ?CarbonImmutable $paidAt = null): Installment
     {
         if ($installment->isPaid()) {
@@ -25,7 +35,7 @@ class RecordPayment
             if ($installment->isPaid()) {
                 throw new BusinessRuleException(__('academia.payment.already_paid'), 'installment');
             }
-            $year = $paidAt->year;
+            $year = $paidAt->setTimezone(Clock::TZ)->year;
             $prefix = 'RC-'.$year.'-';
             $last = Installment::query()->where('receipt_no', 'like', $prefix.'%')->lockForUpdate()->max('receipt_no');
             $next = $last ? ((int) substr($last, strlen($prefix))) + 1 : 1;
@@ -38,6 +48,6 @@ class RecordPayment
             ]);
 
             return $installment->refresh();
-        });
+        }, self::ATTEMPTS);
     }
 }

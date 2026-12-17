@@ -28,6 +28,7 @@ function certificateFor(array $a): Certificate
         Attendance::create(['group_session_id' => $s->id, 'student_id' => $a['student']->id, 'status' => 'present', 'method' => 'manual']);
     });
     app(RecordPayment::class)->handle($a['enrollment']->installments[0], PaymentMethod::Cash, $a['registrar']);
+    $a['group']->update(['status' => 'finished']);
 
     return app(IssueCertificate::class)->handle($a['enrollment']->refresh(), $a['registrar']);
 }

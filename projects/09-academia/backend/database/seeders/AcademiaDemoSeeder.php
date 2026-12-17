@@ -294,9 +294,10 @@ class AcademiaDemoSeeder extends Seeder
                         }
                     }
                     foreach ($e->installments()->whereNull('paid_at')->get() as $inst) {
-                        $this->pay($inst, $inst->due_date->toImmutable()->addDays(mt_rand(0, 10)), $users[Role::Registrar->value]);
+                        // Settled early when the due date is still ahead: never a payment dated in the future.
+                        $this->pay($inst, $inst->due_date->toImmutable()->addDays(mt_rand(0, 10))->min($today), $users[Role::Registrar->value]);
                     }
-                    $issued->push($issuer->handle($e, $users[Role::Registrar->value], CarbonImmutable::parse($group->end_date->toDateString())->addDays(8)));
+                    $issued->push($issuer->handle($e, $users[Role::Registrar->value], CarbonImmutable::parse($group->end_date->toDateString())->addDays(8)->min($today)));
                 }
             }
         }

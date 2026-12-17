@@ -6,6 +6,7 @@ use App\Domain\Attendance\AttendanceRate;
 use App\Domain\Certificates\Eligibility;
 use App\Domain\Grades\FinalGrade;
 use App\Enums\EnrollmentStatus;
+use App\Enums\GroupStatus;
 use App\Enums\SessionStatus;
 use App\Models\Attendance;
 use App\Models\Enrollment;
@@ -68,6 +69,18 @@ class EnrollmentProgress
             $this->enrollment->isFullyPaid(),
             $this->enrollment->activeCertificate()->exists(),
             $this->enrollment->status === EnrollmentStatus::Dropped,
+            $this->courseInProgress(),
         );
+    }
+
+    /** Sessions still to be held (scheduled/open) while the group is not marked finished. */
+    public function courseInProgress(): bool
+    {
+        $group = $this->enrollment->group;
+        if ($group->status === GroupStatus::Finished) {
+            return false;
+        }
+
+        return $group->sessions()->whereIn('status', [SessionStatus::Scheduled->value, SessionStatus::Open->value])->exists();
     }
 }

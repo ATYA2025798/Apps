@@ -39,6 +39,7 @@ return [
         'payment' => 'Unpaid installments',
         'already_issued' => 'Certificate already issued',
         'dropped' => 'Dropped',
+        'in_progress' => 'Course not finished yet (sessions still to be held)',
     ],
     'certificate' => [
         'already_revoked' => 'The certificate is already revoked.',

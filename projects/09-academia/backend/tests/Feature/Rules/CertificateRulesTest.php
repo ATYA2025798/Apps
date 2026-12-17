@@ -57,12 +57,15 @@ it('computes attendance %, final grade and payment state for an enrollment', fun
     grade($this->a['group'], $this->a['student'], 72);
     $p = EnrollmentProgress::for($this->e);
     expect($p->heldSessions())->toBe(8)->and($p->attendedSessions())->toBe(6)->and($p->attendancePct())->toBe(75.0)
-        ->and($p->gradePct())->toBe(72.0)->and($p->eligibility()->reasons)->toBe(['payment']);
+        ->and($p->gradePct())->toBe(72.0)->and($p->eligibility()->reasons)->toBe(['in_progress', 'payment']);
+    $this->a['group']->update(['status' => 'finished']);
+    expect(EnrollmentProgress::for($this->e->refresh())->eligibility()->reasons)->toBe(['payment']);
 });
 
 it('refuses to issue when attendance, grade or payment fall short', function () {
     attend($this->a['group'], $this->a['student'], 8, 5); // 62.5%
     grade($this->a['group'], $this->a['student'], 50);
+    $this->a['group']->update(['status' => 'finished']);
     expect(fn () => app(IssueCertificate::class)->handle($this->e, $this->a['registrar']))
         ->toThrow(BusinessRuleException::class, __('academia.eligibility.attendance'));
     expect(EnrollmentProgress::for($this->e)->eligibility()->reasons)->toBe(['attendance', 'grade', 'payment']);
@@ -72,6 +75,7 @@ it('issues a certificate with serial ACA-YYYY-NNNNNN and a random verify token',
     attend($this->a['group'], $this->a['student'], 8, 8);
     grade($this->a['group'], $this->a['student'], 90);
     payAll($this->e, $this->a['registrar']);
+    $this->a['group']->update(['status' => 'finished']);
 
     $c = app(IssueCertificate::class)->handle($this->e, $this->a['registrar']);
     expect($c->serial)->toBe('ACA-2026-000001')
@@ -94,6 +98,7 @@ it('bulk-issues to eligible students only and explains the others', function () 
     grade($this->a['group'], $weak, 80);
     payAll($this->e, $this->a['registrar']);
     payAll($weakEnrollment, $this->a['registrar']);
+    $this->a['group']->update(['status' => 'finished']);
 
     $r = app(BulkIssueCertificates::class)->handle($this->a['group'], $this->a['registrar']);
     expect($r['issued'])->toHaveCount(1)->and($r['issued'][0]->enrollment_id)->toBe($this->e->id)
@@ -110,6 +115,7 @@ it('bulk-issues to eligible students only and explains the others', function () 
 it('revokes with a reason, once', function () {
     attend($this->a['group'], $this->a['student'], 4, 4);
     payAll($this->e, $this->a['registrar']);
+    $this->a['group']->update(['status' => 'finished']);
     $c = app(IssueCertificate::class)->handle($this->e, $this->a['registrar']);
     expect(fn () => app(RevokeCertificate::class)->handle($c, '  '))->toThrow(BusinessRuleException::class);
     app(RevokeCertificate::class)->handle($c, 'خطأ في الاسم');
@@ -128,4 +134,21 @@ it('treats an older valid certificate as active even when a newer duplicate was 
     $make('ACA-2026-000011', now()->toDateTimeString());
     expect($this->e->activeCertificate()->first()?->id)->toBe($valid->id)
         ->and(EnrollmentProgress::for($this->e)->eligibility()->reasons)->toContain('already_issued');
+});
+
+it('E2E: refuses a certificate while the course still has sessions to hold (100% of 1 session is not enough)', function () {
+    // Found in the E2E cycle: a fully-paid student who attended the first session of a running group was "eligible".
+    attend($this->a['group'], $this->a['student'], 1, 1);
+    payAll($this->e, $this->a['registrar']);
+    expect(EnrollmentProgress::for($this->e)->eligibility()->reasons)->toBe(['in_progress'])
+        ->and(fn () => app(IssueCertificate::class)->handle($this->e, $this->a['registrar']))
+        ->toThrow(BusinessRuleException::class, __('academia.eligibility.in_progress'));
+    expect(app(BulkIssueCertificates::class)->handle($this->a['group'], $this->a['registrar'])['issued'])->toBe([]);
+
+    // Once every remaining session is held (or cancelled), the rule is lifted even before the group is marked finished.
+    $this->a['group']->sessions()->where('status', 'scheduled')->get()->each(function ($s) {
+        $s->update(['status' => SessionStatus::Closed]);
+        Attendance::create(['group_session_id' => $s->id, 'student_id' => $this->a['student']->id, 'status' => 'present', 'method' => 'manual']);
+    });
+    expect(EnrollmentProgress::for($this->e->refresh())->eligibility()->eligible())->toBeTrue();
 });

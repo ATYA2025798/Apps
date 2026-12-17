@@ -240,6 +240,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get blockerDropped => 'Dropped';
 
   @override
+  String get blockerInProgress => 'Course not finished yet';
+
+  @override
   String get noCourses => 'You are not enrolled in any course yet.';
 
   @override

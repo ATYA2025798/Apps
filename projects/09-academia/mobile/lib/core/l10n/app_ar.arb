@@ -89,6 +89,7 @@
   "blockerGrade": "الدرجة أقل من المطلوب",
   "blockerPayment": "توجد أقساط غير مسددة",
   "blockerDropped": "منسحب",
+  "blockerInProgress": "الدورة لم تنتهِ بعد",
   "noCourses": "لم تسجّل في أي دورة بعد.",
   "browseCatalog": "تصفح الدورات",
   "noInstallments": "لا أقساط.",

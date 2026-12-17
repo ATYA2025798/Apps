@@ -74,7 +74,7 @@ Map<String, dynamic> groupJson() => {
   'next_session': sessionJson(),
 };
 
-Map<String, dynamic> enrollmentJson({double attendance = 87.5, double? grade = 82, List<String> blockers = const ['payment']}) => {
+Map<String, dynamic> enrollmentJson({double attendance = 87.5, double? grade = 82, List<String> blockers = const ['in_progress', 'payment']}) => {
   'id': 5,
   'status': 'active',
   'status_label': 'نشط',

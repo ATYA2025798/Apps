@@ -240,6 +240,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get blockerDropped => 'منسحب';
 
   @override
+  String get blockerInProgress => 'الدورة لم تنتهِ بعد';
+
+  @override
   String get noCourses => 'لم تسجّل في أي دورة بعد.';
 
   @override

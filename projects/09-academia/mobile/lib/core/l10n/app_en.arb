@@ -73,6 +73,7 @@
   "blockerGrade": "Grade below the minimum",
   "blockerPayment": "Unpaid installments",
   "blockerDropped": "Dropped",
+  "blockerInProgress": "Course not finished yet",
   "noCourses": "You are not enrolled in any course yet.",
   "browseCatalog": "Browse courses",
   "noInstallments": "No installments.",

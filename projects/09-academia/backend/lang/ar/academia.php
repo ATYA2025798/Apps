@@ -39,6 +39,7 @@ return [
         'payment' => 'أقساط غير مسددة',
         'already_issued' => 'صدرت له شهادة',
         'dropped' => 'منسحب',
+        'in_progress' => 'الدورة لم تنتهِ بعد (جلسات لم تُعقد)',
     ],
     'certificate' => [
         'already_revoked' => 'الشهادة ملغاة مسبقاً.',

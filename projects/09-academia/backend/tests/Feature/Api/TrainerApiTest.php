@@ -71,3 +71,19 @@ it('lists the roster when some students have no attendance record yet', function
     expect($rows[$late->id]['status'])->toBeNull()->and($rows[$late->id]['status_label'])->toBeNull()
         ->and($rows[$this->a['student']->id]['status'])->toBe('present');
 });
+
+it('E2E: answers refusals and validation errors in Arabic, not in English', function () {
+    // The app sends its locale (Accept-Language: ar); Symfony's test requests default to English.
+    $this->withHeader('Accept-Language', 'ar');
+    // another trainer's group → policy denial
+    $this->withToken($this->token)->getJson('/api/v1/trainer/groups/'.$this->otherGroup->id.'/sessions')
+        ->assertForbidden()->assertJsonPath('message', 'غير مصرّح لك بهذا الإجراء.');
+    // a trainer token on the student-only scan endpoint
+    $this->withToken($this->token)->postJson('/api/v1/attendance/scan', ['payload' => 'x'])
+        ->assertForbidden()->assertJsonPath('message', 'غير مصرّح لك بهذا الإجراء.');
+    switchUser();
+    $this->withToken('nope')->getJson('/api/v1/me')->assertUnauthorized()->assertJsonPath('message', 'يجب تسجيل الدخول أولاً.');
+    switchUser();
+    $this->withToken($this->token)->postJson('/api/v1/sessions/'.$this->a['today']->id.'/attendance/manual', [])
+        ->assertStatus(422)->assertJsonPath('errors.student_id.0', 'حقل الطالب مطلوب.');
+});

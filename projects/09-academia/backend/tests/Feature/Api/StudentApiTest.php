@@ -24,7 +24,7 @@ it('lists my enrollments with attendance and certificate progress', function () 
         ->assertJsonPath('data.0.attendance_pct', 50)
         ->assertJsonPath('data.0.balance_minor', 60000)
         ->assertJsonPath('data.0.certificate_eligible', false)
-        ->assertJsonPath('data.0.certificate_blockers', ['attendance', 'payment']);
+        ->assertJsonPath('data.0.certificate_blockers', ['in_progress', 'attendance', 'payment']);
 });
 
 it('shows my upcoming schedule starting today with my attendance', function () {
@@ -51,6 +51,7 @@ it('lists my installments and certificates only', function () {
         $s->update(['status' => 'closed']);
         Attendance::create(['group_session_id' => $s->id, 'student_id' => $this->a['student']->id, 'status' => 'present', 'method' => 'manual']);
     });
+    $this->a['group']->update(['status' => 'finished']);
     $c = app(IssueCertificate::class)->handle($this->a['enrollment']->refresh(), $this->a['registrar']);
 
     $this->withToken($this->token)->getJson('/api/v1/me/installments')->assertOk()

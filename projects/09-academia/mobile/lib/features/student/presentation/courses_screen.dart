@@ -58,6 +58,7 @@ class EnrollmentCard extends StatelessWidget {
     'grade' => t.blockerGrade,
     'payment' => t.blockerPayment,
     'dropped' => t.blockerDropped,
+    'in_progress' => t.blockerInProgress,
     _ => b,
   };
 

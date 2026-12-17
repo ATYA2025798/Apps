@@ -21,10 +21,15 @@ final class Eligibility
         bool $fullyPaid,
         bool $hasActiveCertificate = false,
         bool $dropped = false,
+        bool $courseInProgress = false,
     ): self {
         $reasons = [];
         if ($dropped) {
             $reasons[] = 'dropped';
+        }
+        if ($courseInProgress) {
+            // A certificate attests the whole course: 100% of the first session out of ten is not "attendance ≥ min".
+            $reasons[] = 'in_progress';
         }
         if ($hasActiveCertificate) {
             $reasons[] = 'already_issued';

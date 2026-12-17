@@ -1,0 +1,8 @@
+{
+    "This action is unauthorized.": "غير مصرّح لك بهذا الإجراء.",
+    "Unauthenticated.": "يجب تسجيل الدخول أولاً.",
+    "Too Many Attempts.": "محاولات كثيرة، حاول بعد قليل.",
+    "Not Found": "غير موجود",
+    "(and :count more error)": "(وخطأ آخر)",
+    "(and :count more errors)": "(و:count أخطاء أخرى)"
+}

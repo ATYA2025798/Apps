@@ -100,6 +100,7 @@ it('bulk-issues certificates and lets the admin revoke one', function () {
     $this->actingAs($this->a['admin']);
     $this->a['group']->sessions()->limit(2)->get()->each(fn ($s) => $s->update(['status' => 'closed']) && Attendance::create(['group_session_id' => $s->id, 'student_id' => $this->a['student']->id, 'status' => 'present', 'method' => 'manual']));
     $this->a['enrollment']->installments()->update(['paid_at' => now()]);
+    $this->a['group']->update(['status' => 'finished']);
     Livewire::test(Resources\Groups\Pages\EditGroup::class, ['record' => $this->a['group']->id])->callAction('bulkIssue')->assertNotified();
     $c = Certificate::firstOrFail();
     Livewire::test(Resources\Certificates\Pages\ManageCertificates::class)

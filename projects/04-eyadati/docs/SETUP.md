@@ -40,7 +40,7 @@ docker compose exec app php artisan migrate --seed
 |---|---|
 | `php artisan eyadati:housekeeping` | skip called patients who did not come in (no-show timeout) and mark past unattended bookings as no-show — scheduled every minute |
 | `php artisan scramble:export --path=../docs/openapi.json` | regenerate the OpenAPI file |
-| `php artisan test` | 102 Pest tests (SQLite in memory) |
+| `php artisan test` | 105 Pest tests (SQLite in memory) |
 | `vendor/bin/pint --test` | code style |
 
 ## Demo accounts (password `password`)

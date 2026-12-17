@@ -8,12 +8,14 @@ use App\Filament\Concerns\ScopesToUser;
 use App\Filament\Resources\Doctors\Pages\CreateDoctor;
 use App\Filament\Resources\Doctors\Pages\EditDoctor;
 use App\Filament\Resources\Doctors\Pages\ListDoctors;
+use App\Filament\Resources\Doctors\Pages\ViewDoctor;
 use App\Filament\Resources\Doctors\RelationManagers\ExceptionsRelationManager;
 use App\Filament\Resources\Doctors\RelationManagers\SchedulesRelationManager;
 use App\Models\Doctor;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -75,7 +77,11 @@ class DoctorResource extends Resource
                 TextColumn::make('user.phone')->label(__('admin.fields.user'))->toggleable(),
                 IconColumn::make('is_active')->label(__('admin.fields.is_active'))->boolean(),
             ])
-            ->recordActions([EditAction::make()]);
+            ->recordActions([
+                // Reception may not edit a doctor but manages his days off / delays from the view page.
+                ViewAction::make()->visible(fn (Doctor $record) => ! auth()->user()->can('update', $record)),
+                EditAction::make(),
+            ]);
     }
 
     public static function getRelations(): array
@@ -88,6 +94,7 @@ class DoctorResource extends Resource
         return [
             'index' => ListDoctors::route('/'),
             'create' => CreateDoctor::route('/create'),
+            'view' => ViewDoctor::route('/{record}'),
             'edit' => EditDoctor::route('/{record}/edit'),
         ];
     }

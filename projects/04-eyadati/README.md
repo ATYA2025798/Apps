@@ -8,7 +8,7 @@
 <img alt="Filament 5" src="https://img.shields.io/badge/Filament-5-F59E0B">
 <img alt="Reverb" src="https://img.shields.io/badge/Reverb-WebSockets-0369A1">
 <img alt="Flutter 3.50" src="https://img.shields.io/badge/Flutter-3.50-02569B">
-<img alt="Tests" src="https://img.shields.io/badge/tests-102%20backend%20%C2%B7%2023%20mobile-15803D">
+<img alt="Tests" src="https://img.shields.io/badge/tests-105%20backend%20%C2%B7%2023%20mobile-15803D">
 <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-0369A1">
 </p>
 
@@ -118,7 +118,7 @@ cd ../mobile && flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/
 كل الأسماء والأرقام وهمية.
 
 ## الاختبارات
-- الخادم: `php artisan test` → **102 اختباراً / 420 تأكيداً** (خوارزمية الدمج، الخانات والاستثناءات، منع الحجز المزدوج مع اختبار سباق، انتقالات التذكرة، التخطي التلقائي، التنبيه عند بقاء 3، الـAPI، الصلاحيات، صفحات اللوحة، الصفحات العامة، معايير القبول). `vendor/bin/pint --test` نظيف.
+- الخادم: `php artisan test` → **105 اختبارات / 442 تأكيداً** (خوارزمية الدمج، الخانات والاستثناءات، منع الحجز المزدوج مع اختبار سباق، انتقالات التذكرة، التخطي التلقائي، التنبيه عند بقاء 3، الـAPI، الصلاحيات، صفحات اللوحة، الصفحات العامة، معايير القبول). `vendor/bin/pint --test` نظيف.
 - التطبيق: `flutter test` → **23 اختباراً**، `flutter analyze` → 0 ملاحظات.
 
 ## خارطة الطريق
@@ -174,7 +174,7 @@ Laravel 13 · Sanctum · Reverb · spatie/permission · activitylog · Scramble 
 See the commands above and [docs/SETUP.md](docs/SETUP.md). Demo accounts (password `password`): 0590000001 clinic admin · 0590000002 reception · 0590000003 doctor · 0590000004 patient (OTP code `123456`). All names and numbers are fictional.
 
 ## Tests
-Backend: **102 Pest tests / 420 assertions**, Pint clean. Mobile: **23 tests**, `flutter analyze` 0 issues.
+Backend: **105 Pest tests / 442 assertions**, Pint clean. Mobile: **23 tests**, `flutter analyze` 0 issues.
 
 ## Roadmap
 FCM push notifications · real SMS OTP provider · automatic WhatsApp Cloud API reminders · QR self check-in · drag-and-drop on the queue board · multi-branch owners.

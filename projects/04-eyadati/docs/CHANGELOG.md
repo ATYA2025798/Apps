@@ -9,3 +9,10 @@ First version (MVP from docs/specs/04-eyadati.md).
 - REST API v1 (25 routes) with OTP sign-in for patients; OpenAPI export.
 - Flutter app: patient (OTP, booking, my turn live, appointments) and doctor (Next screen).
 - Tests: 102 backend (420 assertions), 23 mobile.
+
+## 1.0.1 — 2026-12-17 (E2E fixes)
+- Reception can open a doctor (read-only view page) and add days off / delays; previously only the admin-only edit page showed them.
+- Arabic labels for the schedule / exception relation managers ("إضافة استثناء" instead of "إضافة schedule exception").
+- Public booking page: the honeypot no longer makes the RTL page ~10000px wide on phones.
+- Cancelling a non-cancellable appointment from the app returns the Arabic reason instead of "This action is unauthorized.".
+- Tests: 105 backend (442 assertions). Full report: docs/E2E_REPORT.ar.md.

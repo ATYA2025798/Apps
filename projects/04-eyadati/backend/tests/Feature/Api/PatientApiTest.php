@@ -48,7 +48,9 @@ it('lists and cancels my appointments (DELETE appointments/{id})', function () {
     $id = $this->postJson('/api/v1/appointments', bookPayload($this->s))->json('data.id');
     $this->getJson('/api/v1/appointments?scope=upcoming')->assertOk()->assertJsonCount(1, 'data');
     $this->deleteJson("/api/v1/appointments/{$id}")->assertOk()->assertJsonPath('data.status', 'cancelled');
-    $this->deleteJson("/api/v1/appointments/{$id}")->assertForbidden();
+    $this->deleteJson("/api/v1/appointments/{$id}")->assertForbidden()
+        // E2E 2026-12-17: the reason is the localised one, not Laravel's English "This action is unauthorized."
+        ->assertJsonPath('message', __('eyadati.errors.not_cancellable'));
 });
 
 it('cannot see or cancel another patient\'s appointment', function () {

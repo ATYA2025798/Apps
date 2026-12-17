@@ -11,6 +11,12 @@ it('shows the public booking page without login', function () {
     $this->get('/book/unknown-clinic')->assertNotFound();
 });
 
+// E2E 2026-12-17: a honeypot at left:-9999px made the RTL page ~10000px wide on phones (horizontal scroll, slots off-screen).
+it('hides the booking honeypot without pushing the RTL page sideways', function () {
+    $this->get('/book/'.$this->s['clinic']->slug)->assertOk()
+        ->assertSee('name="website"', false)->assertDontSee('-9999px', false)->assertSee('clip-path:inset(50%)', false);
+});
+
 it('returns only free slots for the public page', function () {
     book($this->s['doctor'], '09:00');
     $r = $this->getJson('/book/'.$this->s['clinic']->slug.'/slots?doctor='.$this->s['doctor']->id.'&date=2026-12-19')->assertOk();

@@ -168,3 +168,30 @@ it('updates the clinic queue rules', function () {
         ->assertHasNoActionErrors();
     expect($this->s['clinic']->refresh()->walk_in_every)->toBe(3);
 });
+
+// E2E 2026-12-17: reception could not reach the days off / delays (only on the admin-only edit page).
+it('lets reception add a day off or a delay from the doctor view page, without editing the doctor', function () {
+    $this->actingAs($this->s['reception']);
+    $doctor = $this->s['doctor'];
+    $this->get(Resources\Doctors\DoctorResource::getUrl('edit', ['record' => $doctor]))->assertForbidden();
+    $this->get(Resources\Doctors\DoctorResource::getUrl('view', ['record' => $doctor]))->assertOk()
+        ->assertSee(__('admin.resources.exception.many'));
+
+    Livewire::test(Resources\Doctors\RelationManagers\ExceptionsRelationManager::class, ['ownerRecord' => $doctor, 'pageClass' => Resources\Doctors\Pages\ViewDoctor::class])
+        ->assertOk()
+        ->callAction(TestAction::make('create')->table(), ['date' => '2026-12-22', 'type' => 'delay', 'delay_minutes' => 30, 'note' => 'تأخير'])
+        ->assertHasNoFormErrors();
+    expect($doctor->exceptions()->where('type', 'delay')->value('delay_minutes'))->toBe(30);
+
+    // The weekly schedule stays read-only for reception.
+    Livewire::test(Resources\Doctors\RelationManagers\SchedulesRelationManager::class, ['ownerRecord' => $doctor, 'pageClass' => Resources\Doctors\Pages\ViewDoctor::class])
+        ->assertOk()->assertActionHidden(TestAction::make('create')->table());
+});
+
+it('labels the schedule and exception relation managers in Arabic (no raw model names)', function () {
+    $this->actingAs($this->s['admin']);
+    Livewire::test(Resources\Doctors\RelationManagers\ExceptionsRelationManager::class, ['ownerRecord' => $this->s['doctor'], 'pageClass' => Resources\Doctors\Pages\EditDoctor::class])
+        ->assertSee(__('admin.resources.exception.one'))->assertDontSee('schedule exception');
+    Livewire::test(Resources\Doctors\RelationManagers\SchedulesRelationManager::class, ['ownerRecord' => $this->s['doctor'], 'pageClass' => Resources\Doctors\Pages\EditDoctor::class])
+        ->assertSee(__('admin.resources.schedule.one'))->assertDontSee('إضافة schedule');
+});

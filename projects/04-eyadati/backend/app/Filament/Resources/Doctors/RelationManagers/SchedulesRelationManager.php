@@ -25,6 +25,16 @@ class SchedulesRelationManager extends RelationManager
         return __('admin.resources.schedule.many');
     }
 
+    protected static function getModelLabel(): ?string
+    {
+        return __('admin.resources.schedule.one');
+    }
+
+    protected static function getPluralModelLabel(): ?string
+    {
+        return __('admin.resources.schedule.many');
+    }
+
     public function isReadOnly(): bool
     {
         return ! auth()->user()->can('manageSchedules', $this->getOwnerRecord());

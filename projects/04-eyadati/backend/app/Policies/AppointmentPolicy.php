@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
 class AppointmentPolicy
 {
@@ -32,9 +33,14 @@ class AppointmentPolicy
     }
 
     /** Reception, or the patient who owns it, while it is still only booked. */
-    public function cancel(User $user, Appointment $a): bool
+    public function cancel(User $user, Appointment $a): Response
     {
-        return $a->status === AppointmentStatus::Booked && ($this->staff($user, $a->clinic_id) || $this->owns($user, $a));
+        if (! $this->staff($user, $a->clinic_id) && ! $this->owns($user, $a)) {
+            return Response::deny();
+        }
+
+        // Localised reason (the app shows it as is), not Laravel's English "This action is unauthorized."
+        return $a->status === AppointmentStatus::Booked ? Response::allow() : Response::deny(__('eyadati.errors.not_cancellable'));
     }
 
     public function delete(User $user, Appointment $a): bool

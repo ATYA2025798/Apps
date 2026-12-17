@@ -28,7 +28,8 @@
         <label for="phone">{{ __('eyadati.public.phone') }}</label>
         <input id="phone" name="phone" value="{{ old('phone') }}" required inputmode="tel" dir="ltr" placeholder="{{ __('eyadati.public.phone_hint') }}" autocomplete="tel">
 
-        <div style="position:absolute;left:-9999px" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+        {{-- Honeypot, visually hidden without pushing the RTL page sideways (left:-9999px made it ~10000px wide on phones). --}}
+        <div style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
         <button type="submit">{{ __('eyadati.public.book') }}</button>
         <p class="muted">{{ $clinic->address }} · <span class="ltr">{{ $clinic->phone }}</span></p>
     </form>

@@ -27,6 +27,16 @@ class ExceptionsRelationManager extends RelationManager
         return __('admin.resources.exception.many');
     }
 
+    protected static function getModelLabel(): ?string
+    {
+        return __('admin.resources.exception.one');
+    }
+
+    protected static function getPluralModelLabel(): ?string
+    {
+        return __('admin.resources.exception.many');
+    }
+
     public function isReadOnly(): bool
     {
         return ! auth()->user()->can('manageExceptions', $this->getOwnerRecord());

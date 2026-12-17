@@ -1,17 +1,18 @@
-# kafala
+# كفالة — تطبيق Flutter
 
-A new Flutter project.
+تطبيق Android لدورين: **الوسيط الميداني** (يعمل بدون إنترنت) و**الكافل**. التفاصيل الكاملة في [`../docs/SETUP.md`](../docs/SETUP.md) و[`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md).
 
-## Getting Started
+```bash
+flutter pub get
+flutter analyze        # 0 issues
+flutter test           # 26 tests
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
+```
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```
+lib/
+  core/      config · theme (from brand/tokens.json) · l10n (ar, en) · network (dio) · storage · db (Drift) · sync (outbox, tus, upload queue) · router · widgets
+  features/  auth · agent · sponsor   (data/ + presentation/)
+```
+- `applicationId com.atya.kafala`, `minSdk 24`, `targetSdk 36`. Release signing from `android/key.properties` (not committed).
+- Drift code is generated (`dart run build_runner build`); the generated `app_database.g.dart` is committed so the app builds without codegen.

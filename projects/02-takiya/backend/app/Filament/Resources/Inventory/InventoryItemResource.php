@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Inventory;
 
 use App\Actions\Inventory\RecordInventoryMovement;
+use App\Enums\Currency;
 use App\Enums\MovementSource;
 use App\Enums\MovementType;
 use App\Exceptions\BusinessRuleException;
@@ -11,7 +12,6 @@ use App\Filament\Resources\Inventory\Pages\ManageInventoryItems;
 use App\Filament\Resources\Movements\InventoryMovementResource;
 use App\Models\InventoryItem;
 use App\Support\Money;
-use App\Enums\Currency;
 use App\Support\Qty;
 use BackedEnum;
 use Filament\Actions\Action;

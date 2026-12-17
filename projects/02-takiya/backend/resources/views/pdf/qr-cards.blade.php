@@ -19,7 +19,7 @@
                     <td class="card">
                         <table style="width:100%; border:0;"><tr>
                             <td style="border:0; padding:0; vertical-align:top;">
-                                <div class="org">{{ $org }} — تكية</div>
+                                <div class="org">{{ $org }}</div>
                                 <div class="name">{{ $h->head_name }}</div>
                                 <div class="meta">
                                     رقم البطاقة: <span class="card-no">{{ $h->card_number }}</span><br>

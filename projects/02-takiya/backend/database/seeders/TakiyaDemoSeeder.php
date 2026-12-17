@@ -163,7 +163,9 @@ class TakiyaDemoSeeder extends Seeder
             $currency = ['USD', 'ILS', 'JOD'][$i % 3];
             $record->handle([
                 'donor_id' => $donor->id, 'type' => DonationType::Cash, 'currency' => $currency,
-                'amount_minor' => match ($currency) { 'JOD' => mt_rand(50, 400) * 1000, default => mt_rand(100, 1500) * 100 },
+                'amount_minor' => match ($currency) {
+                    'JOD' => mt_rand(50, 400) * 1000, default => mt_rand(100, 1500) * 100
+                },
                 'batch_id' => $i % 2 ? $batches[$i % 14]->id : null,
                 'received_at' => now()->subDays(mt_rand(0, 14))->toDateString(),
             ]);

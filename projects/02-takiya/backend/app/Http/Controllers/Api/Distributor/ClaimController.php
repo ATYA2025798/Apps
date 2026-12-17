@@ -10,6 +10,7 @@ use App\Models\MealClaim;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Carbon;
 
 class ClaimController extends Controller
 {
@@ -33,7 +34,7 @@ class ClaimController extends Controller
             ->where('batch_id', $data['batch'])
             ->where(fn ($q) => $q->where('point_id', $point->id)
                 ->orWhereHas('household', fn ($h) => $h->where('default_point_id', $point->id)))
-            ->when($data['updated_since'] ?? null, fn ($q, $since) => $q->where('updated_at', '>', $since))
+            ->when($data['updated_since'] ?? null, fn ($q, $since) => $q->where('updated_at', '>', Carbon::parse($since)->utc()))
             ->orderBy('id')
             ->paginate($data['per_page'] ?? 500);
 

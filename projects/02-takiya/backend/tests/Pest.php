@@ -1,21 +1,16 @@
 <?php
 
-use App\Actions\Deliveries\AttachVideo;
-use App\Actions\Deliveries\OpenDeliverySession;
-use App\Actions\Deliveries\RecordDelivery;
-use App\Actions\Payments\RecordPayment;
-use App\Actions\Sponsorships\CreateSponsorship;
+use App\Actions\Batches\AdvanceBatch;
+use App\Actions\Batches\SaveAllocations;
+use App\Enums\BatchStatus;
 use App\Enums\Role;
-use App\Models\Delivery;
-use App\Models\ExchangeRate;
-use App\Models\Orphan;
-use App\Models\Payment;
-use App\Models\Sponsor;
-use App\Models\Sponsorship;
+use App\Models\CookingBatch;
+use App\Models\DistributionPoint;
+use App\Models\Household;
 use App\Models\User;
-use App\Models\Video;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -24,6 +19,7 @@ pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->beforeEach(function () {
         $this->seed(RolesSeeder::class);
+        Storage::fake('public');
         Storage::fake('local');
     })
     ->in('Feature', 'Unit');
@@ -38,67 +34,56 @@ function admin(): User
     return userWithRole(Role::Admin);
 }
 
-function officer(): User
+function kitchen(): User
 {
-    return userWithRole(Role::Officer);
+    return userWithRole(Role::KitchenManager);
 }
 
-function agent(): User
+function distributor(?DistributionPoint $point = null): User
 {
-    return userWithRole(Role::Agent);
+    $u = userWithRole(Role::Distributor);
+    if ($point) {
+        $u->points()->attach($point);
+    }
+
+    return $u;
+}
+
+/** A batch already in "distributing" with portions allocated to the given points. */
+function openBatch(array $pointPortions, int $cooked = 500, array $attrs = []): CookingBatch
+{
+    $batch = CookingBatch::factory()->create(['portions_cooked' => $cooked] + $attrs);
+    app(SaveAllocations::class)->handle($batch, $pointPortions);
+    app(AdvanceBatch::class)->handle($batch, BatchStatus::Cooking);
+
+    return app(AdvanceBatch::class)->handle($batch, BatchStatus::Distributing);
 }
 
 /**
- * A complete, consistent fixture: agent → orphan (reviewed) → sponsor (with app login) → sponsorship → USD rate → payment.
+ * Standard field scenario: one point, a distributor assigned to it, an open batch, households.
  *
- * @return array{agent: User, sponsorUser: User, sponsor: Sponsor, orphan: Orphan, sponsorship: Sponsorship, payment: Payment, month: string}
+ * @return array{point: DistributionPoint, distributor: User, batch: CookingBatch, households: Collection<int, Household>}
  */
-function kafalaScenario(array $orphanAttrs = []): array
+function field(int $households = 3): array
 {
-    $agent = agent();
-    $sponsorUser = userWithRole(Role::Sponsor);
-    $sponsor = Sponsor::factory()->create(['user_id' => $sponsorUser->id, 'preferred_currency' => 'USD']);
-    $orphan = Orphan::factory()->create(['agent_id' => $agent->id] + $orphanAttrs);
-    if (! ExchangeRate::query()->where('from_currency', 'USD')->exists()) {
-        ExchangeRate::factory()->create(['from_currency' => 'USD', 'rate' => '3.700000', 'date' => now()->subYear()->toDateString()]);
-    }
-    $month = now('Asia/Gaza')->format('Y-m');
-    $sponsorship = app(CreateSponsorship::class)->handle([
-        'orphan_id' => $orphan->id, 'sponsor_id' => $sponsor->id, 'amount_minor' => 5000, 'currency' => 'USD',
-        'frequency' => 'monthly', 'start_date' => now()->subMonths(3)->startOfMonth()->toDateString(),
-    ]);
-    $payment = app(RecordPayment::class)->handle([
-        'sponsorship_id' => $sponsorship->id, 'amount_minor' => 5000, 'currency' => 'USD',
-        'period_month' => $month, 'paid_at' => now()->toDateString(), 'method' => 'bank_transfer',
-    ]);
+    $point = DistributionPoint::factory()->create();
+    $distributor = distributor($point);
+    $batch = openBatch([$point->id => 300]);
+    $hh = Household::factory()->count($households)->sequence(
+        ['members_count' => 2], ['members_count' => 5], ['members_count' => 9],
+    )->create(['default_point_id' => $point->id]);
 
-    return compact('agent', 'sponsorUser', 'sponsor', 'orphan', 'sponsorship', 'payment', 'month');
+    return ['point' => $point, 'distributor' => $distributor, 'batch' => $batch, 'households' => $hh];
 }
 
-function signaturePng(): string
+function claimPayload(array $f, Household $h, array $over = []): array
 {
-    return base64_encode(base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='));
-}
-
-/** Records a delivery for the scenario's payment through the API-level action, optionally with an uploaded video. */
-function recordDelivery(array $s, bool $withVideo = true): Delivery
-{
-    $session = app(OpenDeliverySession::class)->handle($s['agent'], [
-        'client_uuid' => (string) Str::uuid(), 'date' => now()->toDateString(), 'region' => 'غزة',
-    ]);
-    $delivery = app(RecordDelivery::class)->handle($s['agent'], [
-        'client_uuid' => (string) Str::uuid(), 'session_uuid' => $session->client_uuid,
-        'payment_id' => $s['payment']->id, 'delivered_at' => now()->toDateTimeString(), 'signature_png' => signaturePng(),
-    ]);
-    if ($withVideo) {
-        $video = Video::create([
-            'upload_id' => (string) Str::uuid(), 'uploaded_by' => $s['agent']->id,
-            'upload_length' => 10, 'upload_offset' => 10, 'path' => 'videos/test.mp4', 'mime' => 'video/mp4',
-            'processing_status' => 'ready',
-        ]);
-        Storage::disk('local')->put('videos/test.mp4', '0123456789');
-        app(AttachVideo::class)->handle($s['agent'], $delivery, $video->upload_id);
-    }
-
-    return $delivery->refresh();
+    return $over + [
+        'client_uuid' => (string) Str::uuid(),
+        'household_id' => $h->id,
+        'batch_id' => $f['batch']->id,
+        'point_id' => $f['point']->id,
+        'claimed_at' => now()->subMinutes(5)->toIso8601String(),
+        'device_id' => 'device-A',
+    ];
 }

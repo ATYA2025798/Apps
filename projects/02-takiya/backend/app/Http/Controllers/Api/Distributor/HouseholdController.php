@@ -7,6 +7,7 @@ use App\Http\Resources\HouseholdResource;
 use App\Models\Household;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Carbon;
 
 class HouseholdController extends Controller
 {
@@ -28,7 +29,7 @@ class HouseholdController extends Controller
         $households = Household::query()
             ->where('default_point_id', $point->id)
             ->when($data['updated_since'] ?? null,
-                fn ($q, $since) => $q->withTrashed()->where('updated_at', '>', $since),
+                fn ($q, $since) => $q->withTrashed()->where('updated_at', '>', Carbon::parse($since)->utc()),
             )
             ->orderBy('id')
             ->paginate($data['per_page'] ?? 200);

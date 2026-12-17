@@ -6,7 +6,6 @@ use App\Enums\Role;
 use App\Filament\Concerns\LocalizedResource;
 use App\Filament\Resources\Points\Pages\ManagePoints;
 use App\Models\DistributionPoint;
-use App\Models\User;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;

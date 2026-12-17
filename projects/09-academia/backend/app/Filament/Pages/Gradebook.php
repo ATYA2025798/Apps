@@ -60,7 +60,7 @@ class Gradebook extends Page
     {
         $u = auth()->user();
 
-        return Group::query()->when(! $u->isOffice(), fn ($q) => $q->taughtBy($u))->whereIn('status', ['running', 'finished'])
+        return Group::query()->when(! $u->isOffice(), fn ($query) => $query->taughtBy($u))->whereIn('status', ['running', 'finished'])
             ->with('course')->orderByDesc('start_date')->get()->mapWithKeys(fn ($g) => [$g->id => $g->label()])->all();
     }
 

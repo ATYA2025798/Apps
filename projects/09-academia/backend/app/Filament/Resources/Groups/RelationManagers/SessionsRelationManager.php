@@ -48,7 +48,7 @@ class SessionsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn ($q) => $q->withCount(['attendances as present_count' => fn ($a) => $a->whereIn('status', ['present', 'late'])]))
+            ->modifyQueryUsing(fn ($query) => $query->withCount(['attendances as present_count' => fn ($a) => $a->whereIn('status', ['present', 'late'])]))
             ->columns([
                 TextColumn::make('number')->label(__('admin.fields.number')),
                 TextColumn::make('date')->label(__('admin.fields.date'))->date('Y-m-d (l)'),

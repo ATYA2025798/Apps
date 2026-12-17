@@ -35,8 +35,8 @@ class PdfRenderer
             'fontDir' => array_merge($defaultFontDirs, [public_path('fonts')]),
             'fontdata' => $defaultFontData + [
                 'amiri' => [
-                    'R' => 'Amiri-Regular.ttf',
-                    'B' => 'Amiri-Bold.ttf',
+                    'R' => 'AmiriPdf-Regular.ttf',
+                    'B' => 'AmiriPdf-Bold.ttf',
                     'useOTL' => 0xFF,
                     'useKashida' => 75,
                 ],

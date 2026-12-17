@@ -88,10 +88,10 @@ class EnrollmentResource extends Resource
     {
         return $table
             ->defaultSort('enrolled_at', 'desc')
-            ->modifyQueryUsing(fn (Builder $q) => $q->with(['student', 'group.course'])->withSum(['installments as paid_sum' => fn ($i) => $i->whereNotNull('paid_at')], 'amount_minor'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['student', 'group.course'])->withSum(['installments as paid_sum' => fn ($i) => $i->whereNotNull('paid_at')], 'amount_minor'))
             ->columns([
                 TextColumn::make('student.name')->label(__('admin.fields.student'))->description(fn (Enrollment $e) => $e->student->phone)
-                    ->searchable(query: fn (Builder $q, string $s) => $q->whereHas('student', fn ($x) => $x->where('name', 'like', "%{$s}%")->orWhere('phone', 'like', "%{$s}%"))),
+                    ->searchable(query: fn (Builder $query, string $search) => $query->whereHas('student', fn ($x) => $x->where('name', 'like', "%{$search}%")->orWhere('phone', 'like', "%{$search}%"))),
                 TextColumn::make('group.code')->label(__('admin.fields.group'))->description(fn (Enrollment $e) => $e->group->course->title)->wrap(),
                 TextColumn::make('price_minor')->label(__('admin.fields.price_after'))->state(fn (Enrollment $e) => $e->currency->format($e->price_minor)),
                 TextColumn::make('paid_sum')->label(__('admin.fields.paid'))->state(fn (Enrollment $e) => $e->currency->format((int) $e->paid_sum)),

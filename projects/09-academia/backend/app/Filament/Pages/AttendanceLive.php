@@ -50,9 +50,9 @@ class AttendanceLive extends Page
         $u = auth()->user();
 
         return GroupSession::query()->whereDate('date', Clock::today())
-            ->whereHas('group', fn ($q) => $u->isOffice() ? $q : $q->taughtBy($u))
+            ->whereHas('group', fn ($query) => $u->isOffice() ? $query : $query->taughtBy($u))
             ->with(['group.course', 'group.room', 'group.trainer'])
-            ->withCount(['attendances as present_count' => fn ($q) => $q->whereIn('status', ['present', 'late'])])
+            ->withCount(['attendances as present_count' => fn ($query) => $query->whereIn('status', ['present', 'late'])])
             ->orderBy('start_time')->get();
     }
 

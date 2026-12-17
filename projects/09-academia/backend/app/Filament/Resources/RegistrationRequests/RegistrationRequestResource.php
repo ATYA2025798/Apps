@@ -57,7 +57,7 @@ class RegistrationRequestResource extends Resource
     {
         return $table
             ->defaultSort('created_at', 'desc')
-            ->modifyQueryUsing(fn (Builder $q) => $q->with(['course', 'group']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['course', 'group']))
             ->columns([
                 TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->description(fn (RegistrationRequest $r) => $r->phone),
                 TextColumn::make('course.title')->label(__('admin.fields.course'))->wrap()->description(fn (RegistrationRequest $r) => $r->group?->code),

@@ -61,7 +61,7 @@ class WeeklyCalendar extends Page
         $u = auth()->user();
         $sessions = GroupSession::query()
             ->whereDate('date', '>=', $start->toDateString())->whereDate('date', '<=', $end->toDateString())
-            ->whereHas('group', fn ($q) => $u->isOffice() ? $q : $q->taughtBy($u))
+            ->whereHas('group', fn ($query) => $u->isOffice() ? $query : $query->taughtBy($u))
             ->with(['group.course', 'group.room', 'group.trainer'])
             ->orderBy('start_time')->get()
             ->groupBy(fn ($s) => $s->date->toDateString());

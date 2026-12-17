@@ -101,7 +101,7 @@ class GroupResource extends Resource
     {
         return $table
             ->defaultSort('start_date', 'desc')
-            ->modifyQueryUsing(fn (Builder $q) => $q->with(['course', 'trainer', 'room'])->withCount('attendingEnrollments'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['course', 'trainer', 'room'])->withCount('attendingEnrollments'))
             ->columns([
                 TextColumn::make('code')->label(__('admin.fields.code'))->searchable()->sortable(),
                 TextColumn::make('course.title')->label(__('admin.fields.course'))->searchable()->wrap(),

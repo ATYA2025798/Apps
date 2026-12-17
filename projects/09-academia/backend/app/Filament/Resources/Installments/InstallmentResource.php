@@ -84,10 +84,10 @@ class InstallmentResource extends Resource
     {
         return $table
             ->defaultSort('due_date')
-            ->modifyQueryUsing(fn (Builder $q) => $q->with(['enrollment.student', 'enrollment.group.course']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['enrollment.student', 'enrollment.group.course']))
             ->columns([
                 TextColumn::make('enrollment.student.name')->label(__('admin.fields.student'))->description(fn (Installment $i) => $i->enrollment->student->phone)
-                    ->searchable(query: fn (Builder $q, string $s) => $q->whereHas('enrollment.student', fn ($x) => $x->where('name', 'like', "%{$s}%")->orWhere('phone', 'like', "%{$s}%"))),
+                    ->searchable(query: fn (Builder $query, string $search) => $query->whereHas('enrollment.student', fn ($x) => $x->where('name', 'like', "%{$search}%")->orWhere('phone', 'like', "%{$search}%"))),
                 TextColumn::make('enrollment.group.code')->label(__('admin.fields.group'))->description(fn (Installment $i) => $i->enrollment->group->course->title)->wrap()->toggleable(),
                 TextColumn::make('sequence')->label(__('admin.fields.sequence')),
                 TextColumn::make('amount_minor')->label(__('admin.fields.amount'))->state(fn (Installment $i) => $i->formattedAmount()),
@@ -97,9 +97,9 @@ class InstallmentResource extends Resource
                 TextColumn::make('reminded_at')->label(__('admin.fields.reminded_at'))->since()->placeholder('—')->toggleable(),
             ])
             ->filters([
-                Filter::make('needs_reminder')->label(__('admin.filters.needs_reminder'))->default()->query(fn (Builder $q) => $q->needsReminder()),
-                Filter::make('overdue')->label(__('admin.filters.overdue'))->query(fn (Builder $q) => $q->overdue()),
-                Filter::make('unpaid')->label(__('admin.filters.unpaid'))->query(fn (Builder $q) => $q->unpaid()),
+                Filter::make('needs_reminder')->label(__('admin.filters.needs_reminder'))->default()->query(fn (Builder $query) => $query->needsReminder()),
+                Filter::make('overdue')->label(__('admin.filters.overdue'))->query(fn (Builder $query) => $query->overdue()),
+                Filter::make('unpaid')->label(__('admin.filters.unpaid'))->query(fn (Builder $query) => $query->unpaid()),
                 SelectFilter::make('payment_method')->label(__('admin.fields.payment_method'))->options(PaymentMethod::class),
             ])
             ->recordActions([static::remindAction(), static::payAction()]);

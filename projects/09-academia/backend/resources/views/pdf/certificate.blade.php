@@ -4,9 +4,9 @@
 <style>
     @page { margin: 0; background-color: #FFFDF7; }
     body { font-family: amiri; color: {{ $ink }}; }
-    .frame { position: fixed; left: 9mm; right: 9mm; top: 9mm; bottom: 9mm; border: 1.6mm solid {{ $indigo }}; }
-    .inner { position: fixed; left: 12.5mm; right: 12.5mm; top: 12.5mm; bottom: 12.5mm; border: 0.4mm solid {{ $gold }}; }
-    .content { position: fixed; left: 22mm; right: 22mm; top: 20mm; text-align: center; }
+    .frame { position: fixed; left: 9mm; top: 9mm; width: 279mm; height: 192mm; border: 1.6mm solid {{ $indigo }}; }
+    .inner { position: fixed; left: 12.5mm; top: 12.5mm; width: 272mm; height: 185mm; border: 0.4mm solid {{ $gold }}; }
+    .content { position: fixed; left: 22mm; top: 20mm; width: 253mm; text-align: center; }
     .academy { font-family: plex; font-size: 14pt; font-weight: bold; color: {{ $indigo }}; }
     .title { font-size: 40pt; font-weight: bold; color: {{ $gold }}; margin-top: 4mm; }
     .intro { font-size: 17pt; margin-top: 4mm; }
@@ -14,7 +14,7 @@
     .rule { width: 110mm; margin: 1mm auto 0 auto; border-top: 0.4mm solid {{ $gold }}; }
     .course { font-size: 24pt; font-weight: bold; color: {{ $indigo }}; margin-top: 2mm; }
     .meta { font-size: 15pt; margin-top: 3mm; }
-    .footer { position: fixed; left: 22mm; right: 22mm; bottom: 19mm; }
+    .footer { position: fixed; left: 22mm; top: 158mm; width: 253mm; }
     .footer td { font-family: plex; font-size: 10.5pt; vertical-align: bottom; }
     .label { color: #55537A; font-size: 9pt; }
     .stamp { position: fixed; top: 80mm; left: 70mm; width: 157mm; text-align: center; font-family: plex; font-size: 64pt; font-weight: bold; color: #B91C1C; border: 2mm solid #B91C1C; rotate: -15; }
@@ -42,7 +42,7 @@
         <tr>
             <td width="35%" style="text-align: right;">
                 <div class="label">{{ __('academia.certificate.trainer', [], 'ar') }}</div>
-                <div style="font-size: 13pt; font-weight: bold;">{{ $group->trainer->name }}</div>
+                <div dir="rtl" style="font-size: 13pt; font-weight: bold;">{{ $group->trainer->name }}</div>
             </td>
             <td width="30%" style="text-align: center;">
                 <div class="label">{{ __('academia.certificate.serial', [], 'ar') }}</div>

@@ -28,7 +28,7 @@ class EnrollmentsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn ($q) => $q->with(['student', 'group.course']))
+            ->modifyQueryUsing(fn ($query) => $query->with(['student', 'group.course']))
             ->columns([
                 TextColumn::make('student.name')->label(__('admin.fields.student'))->searchable(),
                 TextColumn::make('status')->label(__('admin.fields.status'))->badge(),

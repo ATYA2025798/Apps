@@ -71,7 +71,7 @@ class StudentResource extends Resource
             ])
             ->filters([
                 TernaryFilter::make('app')->label(__('admin.fields.app_account'))
-                    ->queries(true: fn (Builder $q) => $q->whereNotNull('user_id'), false: fn (Builder $q) => $q->whereNull('user_id')),
+                    ->queries(true: fn (Builder $query) => $query->whereNotNull('user_id'), false: fn (Builder $query) => $query->whereNull('user_id')),
             ])
             ->recordActions([
                 Action::make('activate')->label(__('admin.actions.activate_app'))->icon(Heroicon::OutlinedDevicePhoneMobile)->color('success')

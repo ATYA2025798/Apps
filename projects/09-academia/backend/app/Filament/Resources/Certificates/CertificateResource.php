@@ -64,11 +64,11 @@ class CertificateResource extends Resource
     {
         return $table
             ->defaultSort('issued_at', 'desc')
-            ->modifyQueryUsing(fn (Builder $q) => $q->with(['enrollment.student', 'enrollment.group.course']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['enrollment.student', 'enrollment.group.course']))
             ->columns([
                 TextColumn::make('serial')->label(__('admin.fields.serial'))->searchable()->copyable()->fontFamily('mono'),
                 TextColumn::make('enrollment.student.name')->label(__('admin.fields.student'))
-                    ->searchable(query: fn (Builder $q, string $s) => $q->whereHas('enrollment.student', fn ($x) => $x->where('name', 'like', "%{$s}%"))),
+                    ->searchable(query: fn (Builder $query, string $search) => $query->whereHas('enrollment.student', fn ($x) => $x->where('name', 'like', "%{$search}%"))),
                 TextColumn::make('enrollment.group.course.title')->label(__('admin.fields.course'))->wrap(),
                 TextColumn::make('attendance_pct')->label(__('admin.fields.attendance_pct'))->suffix('%')->toggleable(),
                 TextColumn::make('grade_pct')->label(__('admin.fields.grade_pct'))->suffix('%')->placeholder('—')->toggleable(),
@@ -79,8 +79,8 @@ class CertificateResource extends Resource
                     ->tooltip(fn (Certificate $c) => $c->revoke_reason),
             ])
             ->filters([
-                Filter::make('valid')->label(__('admin.filters.valid'))->query(fn (Builder $q) => $q->whereNull('revoked_at')),
-                Filter::make('revoked')->label(__('admin.filters.revoked'))->query(fn (Builder $q) => $q->whereNotNull('revoked_at')),
+                Filter::make('valid')->label(__('admin.filters.valid'))->query(fn (Builder $query) => $query->whereNull('revoked_at')),
+                Filter::make('revoked')->label(__('admin.filters.revoked'))->query(fn (Builder $query) => $query->whereNotNull('revoked_at')),
             ])
             ->recordActions([
                 Action::make('pdf')->label(__('admin.actions.pdf'))->icon(Heroicon::OutlinedArrowDownTray)->color('gray')

@@ -11,7 +11,7 @@ final class DemoUsersSeeder
     public const USERS = [
         ['0590000001', 'مدير الأكاديمية (تجريبي)', 'admin@academia.test', Role::Admin],
         ['0590000002', 'مسؤولة التسجيل (تجريبي)', 'registrar@academia.test', Role::Registrar],
-        ['0590000003', 'م. سامي الحلبي (تجريبي)', 'trainer@academia.test', Role::Trainer],
+        ['0590000003', 'م. سامي الحلبي', 'trainer@academia.test', Role::Trainer],
         ['0590000004', 'طالب تجريبي', null, Role::Student],
     ];
 }

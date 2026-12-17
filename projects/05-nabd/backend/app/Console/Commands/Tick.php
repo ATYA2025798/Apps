@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Actions\Requests\CloseRequest;
 use App\Actions\Requests\NotifyNextBatch;
 use App\Enums\RequestStatus;
+use App\Exceptions\BusinessRuleException;
 use App\Models\BloodRequest;
 use Illuminate\Console\Command;
 
@@ -25,14 +26,23 @@ class Tick extends Command
             ->where('status', RequestStatus::Open->value)
             ->where('expires_at', '<=', now())
             ->each(function (BloodRequest $r) use ($close, &$expired) {
-                $close->handle($r, RequestStatus::Expired);
-                $expired++;
+                try {
+                    $close->handle($r, RequestStatus::Expired);
+                    $expired++;
+                } catch (BusinessRuleException) {
+                    // closed meanwhile (fulfilled/cancelled) — nothing to do
+                }
             });
 
         $notified = 0;
         BloodRequest::query()->open()->with('hospital')->each(function (BloodRequest $r) use ($notify, &$notified) {
-            if (NotifyNextBatch::isDue($r)) {
-                $notified += $notify->handle($r);
+            if (! NotifyNextBatch::isDue($r)) {
+                return;
+            }
+            try {
+                $notified += $notify->handle($r, onlyIfDue: true);
+            } catch (\Throwable $e) {
+                report($e); // one failing request must not stop the others this minute
             }
         });
 

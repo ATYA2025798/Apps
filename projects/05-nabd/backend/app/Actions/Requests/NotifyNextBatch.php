@@ -17,32 +17,40 @@ class NotifyNextBatch
 {
     public function __construct(private DonorMatcher $matcher) {}
 
-    public function handle(BloodRequest $request): int
+    /**
+     * @param  bool  $onlyIfDue  the scheduler passes true: the due check is repeated under the row lock so a
+     *                           concurrent run (creation, "notify now", another tick) cannot send the same batch twice.
+     */
+    public function handle(BloodRequest $request, bool $onlyIfDue = false): int
     {
-        if (! $request->isOpen() || $request->unitsRemaining() === 0) {
-            return 0;
-        }
-
-        $batch = $this->matcher->candidates($request, Settings::get('batch_size'));
-        $batchNo = $request->last_batch_no + 1;
-        $now = now();
-
-        DB::transaction(function () use ($request, $batch, $batchNo, $now) {
-            foreach ($batch as $m) {
-                RequestNotification::query()->create([
-                    'blood_request_id' => $request->id,
-                    'donor_id' => $m['donor']->id,
-                    'batch_no' => $batchNo,
-                    'distance_km' => $m['distance_km'],
-                    'notified_at' => $now,
-                ]);
+        [$locked, $batch] = DB::transaction(function () use ($request, $onlyIfDue) {
+            $locked = BloodRequest::query()->with('hospital')->lockForUpdate()->find($request->id);
+            if (! $locked || ! $locked->isOpen() || $locked->unitsRemaining() === 0 || ! $locked->hospital?->isVerified()) {
+                return [$locked, collect()];
             }
+            if ($onlyIfDue && ! self::isDue($locked)) {
+                return [$locked, collect()];
+            }
+
+            $batch = $this->matcher->candidates($locked, Settings::get('batch_size'));
+            $batchNo = $locked->last_batch_no + 1;
+            $now = now();
+            RequestNotification::query()->insertOrIgnore($batch->map(fn (array $m) => [
+                'blood_request_id' => $locked->id,
+                'donor_id' => $m['donor']->id,
+                'batch_no' => $batchNo,
+                'distance_km' => $m['distance_km'],
+                'notified_at' => $now,
+            ])->all());
             // the batch clock advances even when nobody matched, so the next attempt waits for the interval
-            $request->forceFill(['last_batch_no' => $batch->isEmpty() ? $request->last_batch_no : $batchNo, 'last_batch_at' => $now])->save();
+            $locked->forceFill(['last_batch_no' => $batch->isEmpty() ? $locked->last_batch_no : $batchNo, 'last_batch_at' => $now])->save();
+
+            return [$locked, $batch];
         });
 
+        $request->setRawAttributes($locked?->getAttributes() ?? $request->getAttributes(), true);
         foreach ($batch as $m) {
-            $m['donor']->user?->notify(new NewBloodRequest($request, $m['distance_km']));
+            $m['donor']->user?->notify(new NewBloodRequest($locked, $m['distance_km']));
         }
 
         return $batch->count();

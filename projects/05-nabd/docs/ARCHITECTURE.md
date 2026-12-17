@@ -45,7 +45,7 @@ erDiagram
 
 **Matching rule (spec §3):** donor type ∈ `BloodCompatibility::donorsFor(recipient, component)` ∧ available ∧ active user ∧ `Eligibility::isEligible` ∧ (distance ≤ donor radius when both sides have coordinates, else same city) — sorted by distance (unmeasured same-city matches last), then the oldest last donation.
 
-**Respond → confirm → close:** `RespondToRequest` (accept requires open request, compatibility, eligibility, reach or a prior notification; decline allowed until arrival) → hospital `UpdateResponseStatus::arrived / noShow / confirmDonation` → `RecordDonation` creates a confirmed donation, moves the donor's last donation forward, increments `units_received` → `CloseRequest(Fulfilled)` when nothing is missing: sets `fulfilled_at`, marks pending responses `released_at` and notifies them.
+**Respond → confirm → close:** `RespondToRequest` (accept requires open request, compatibility, eligibility, reach or a prior notification; decline allowed until arrival) → hospital `UpdateResponseStatus::arrived / noShow / confirmDonation` → `RecordDonation` creates a confirmed donation, moves the donor's last donation forward, increments `units_received` → `CloseRequest(Fulfilled)` when nothing is missing: sets `fulfilled_at`, marks responses that are still `accepted` (not yet arrived) `released_at` and notifies them. Closing, batching and response changes re-read the row under `lockForUpdate()` so concurrent runs cannot overwrite a final status or send a batch twice.
 
 ## Decisions
 - **Compatibility per component:** the spec defines red cells; plasma (reversed ABO) and platelets (ABO-identical + Rh rule) were added because matching plasma with the red-cell table would be wrong. All guidance only.

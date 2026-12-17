@@ -12,9 +12,11 @@ use App\Models\Donation;
 use App\Models\Donor;
 use App\Models\Hospital;
 use App\Support\Clock;
+use App\Support\Phone;
 use BackedEnum;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -51,12 +53,14 @@ class DonationResource extends Resource
         $isAdmin = (bool) auth()->user()?->isAdmin();
 
         return $schema->components([
-            Select::make('donor_id')->label(__('admin.fields.donor'))->required()->searchable()
-                ->getSearchResultsUsing(fn (string $search) => Donor::query()
-                    ->where(fn ($q) => $q->where('phone', 'like', "%{$search}%")->orWhere('name', 'like', "%{$search}%"))
-                    ->limit(20)->get()->mapWithKeys(fn (Donor $d) => [$d->id => $d->name.' · '.$d->phone.' · '.$d->blood_type->value]))
-                ->getOptionLabelUsing(fn ($value) => Donor::query()->find($value)?->name)
-                ->helperText(__('admin.help.search_donor')),
+            // privacy: exact phone match only, and the form never lists donors or shows other numbers
+            TextInput::make('donor_phone')->label(__('admin.fields.donor_phone'))->tel()->required()
+                ->regex(Phone::ANY_REGEX)->extraInputAttributes(['dir' => 'ltr'])->live(onBlur: true)
+                ->helperText(function (?string $state) {
+                    $donor = $state ? Donor::query()->where('phone', $state)->first() : null;
+
+                    return $donor ? __('admin.help.donor_found', ['name' => $donor->name, 'type' => $donor->blood_type->value]) : __('admin.help.search_donor');
+                }),
             Select::make('hospital_id')->label(__('admin.fields.hospital'))->visible($isAdmin)->required($isAdmin)
                 ->options(fn () => Hospital::query()->verified()->pluck('name', 'id')),
             Select::make('component')->label(__('admin.fields.component'))->options(Component::class)->default(Component::Whole->value)->required(),
@@ -70,7 +74,8 @@ class DonationResource extends Resource
         $user = auth()->user();
         try {
             return app(RecordDonation::class)->handle(
-                donor: Donor::query()->findOrFail($data['donor_id']),
+                donor: Donor::query()->where('phone', $data['donor_phone'])->first()
+                    ?? throw new BusinessRuleException(__('admin.help.donor_not_found'), 'donor_phone'),
                 hospitalId: (int) ($user->isAdmin() ? $data['hospital_id'] : $user->hospital_id),
                 component: Component::from($data['component'] instanceof Component ? $data['component']->value : $data['component']),
                 date: substr((string) $data['donated_on'], 0, 10),

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Closes an open request (fulfilled automatically, cancelled by the hospital, expired by the scheduler) and tells
- * donors who accepted but have not donated that the need is over (spec §3).
+ * donors who accepted but have not arrived that the need is over (spec §3).
  */
 class CloseRequest
 {
@@ -21,11 +21,13 @@ class CloseRequest
         if ($as === RequestStatus::Open) {
             throw new \InvalidArgumentException('Cannot close as open.');
         }
-        if ($request->status !== RequestStatus::Open) {
-            throw new BusinessRuleException(__('nabd.errors.request_closed'), 'status');
-        }
-
         $pending = DB::transaction(function () use ($request, $as) {
+            // re-read under a row lock: a concurrent fulfil / cancel / expiry must not overwrite a final status
+            $fresh = BloodRequest::query()->lockForUpdate()->findOrFail($request->id);
+            if ($fresh->status !== RequestStatus::Open) {
+                throw new BusinessRuleException(__('nabd.errors.request_closed'), 'status');
+            }
+            $request->setRawAttributes($fresh->getAttributes(), true);
             $request->forceFill([
                 'status' => $as,
                 'closed_at' => now(),
@@ -33,7 +35,8 @@ class CloseRequest
             ])->save();
 
             $pending = $request->responses()->with('donor.user')
-                ->whereIn('status', [ResponseStatus::Accepted->value, ResponseStatus::Arrived->value])
+                // spec §3: thank those who accepted and have not arrived (arrived donors are already at the blood bank)
+                ->where('status', ResponseStatus::Accepted->value)
                 ->whereNull('released_at')->get();
             RequestResponse::query()->whereKey($pending->modelKeys())->update(['released_at' => now()]);
 

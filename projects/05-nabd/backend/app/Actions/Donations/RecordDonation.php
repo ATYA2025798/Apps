@@ -37,6 +37,10 @@ class RecordDonation
         if ($date > Clock::today()) {
             throw new BusinessRuleException(__('nabd.errors.future_date'), 'donated_on');
         }
+        // a donation answering a request cannot predate the request (it feeds the donor's eligibility)
+        if ($request && $date < $request->created_at->setTimezone(Clock::TZ)->toDateString()) {
+            throw new BusinessRuleException(__('nabd.errors.before_request'), 'donated_on');
+        }
 
         $donation = DB::transaction(function () use ($donor, $hospitalId, $component, $date, $by, $request, $response) {
             $donation = new Donation([

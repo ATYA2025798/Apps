@@ -8,6 +8,7 @@ use App\Filament\Pages\Settings;
 use App\Filament\Resources;
 use App\Filament\Widgets;
 use App\Models\BloodRequest;
+use App\Models\Donation;
 use App\Models\Donor;
 use App\Models\Hospital;
 use App\Support\Settings as NabdSettings;
@@ -133,4 +134,20 @@ it('does not let hospital staff delete donors', function () {
     $this->actingAs($this->h['staff']);
     Livewire::test(Resources\Donors\Pages\ManageDonors::class)
         ->assertActionHidden(TestAction::make('delete')->table($this->donor));
+});
+
+it('records a walk-in donation by exact phone only', function () {
+    $this->actingAs($this->h['staff']);
+    $d = donor();
+    Livewire::test(Resources\Donations\Pages\ManageDonations::class)
+        ->callAction('create', ['donor_phone' => substr($d->phone, 0, 6), 'component' => 'whole', 'donated_on' => '2026-12-17'])
+        ->assertHasActionErrors(['donor_phone']);
+    Livewire::test(Resources\Donations\Pages\ManageDonations::class)
+        ->callAction('create', ['donor_phone' => '0599999999', 'component' => 'whole', 'donated_on' => '2026-12-17']);
+    expect(Donation::query()->count())->toBe(0);
+
+    Livewire::test(Resources\Donations\Pages\ManageDonations::class)
+        ->callAction('create', ['donor_phone' => $d->phone, 'component' => 'whole', 'donated_on' => '2026-12-17'])
+        ->assertHasNoActionErrors();
+    expect($d->confirmedDonations()->count())->toBe(1)->and($d->refresh()->last_donation_at->toDateString())->toBe('2026-12-17');
 });

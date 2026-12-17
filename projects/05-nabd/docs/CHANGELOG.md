@@ -6,4 +6,4 @@
 - Dashboard (Filament 5): stats and charts, requests with a live response board, donors, hospitals, donations, settings, users.
 - API v1 (25 endpoints) with OpenAPI export.
 - Flutter donor app: OTP sign-in, registration grid, eligibility countdown, availability, nearby requests, accept/call/map, donations and lives badge, notifications, Arabic/English, light/dark.
-- Tests: 291 backend (Pest), 27 mobile.
+- Tests: 297 backend (Pest), 27 mobile.

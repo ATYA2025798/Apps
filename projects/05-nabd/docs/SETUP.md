@@ -31,7 +31,7 @@ docker compose exec app php artisan migrate --seed
 |---|---|
 | `php artisan nabd:tick` | expire overdue requests and notify the next batch of donors (scheduled every minute) |
 | `php artisan scramble:export --path=../docs/openapi.json` | regenerate the OpenAPI file |
-| `php artisan test` | 291 Pest tests (SQLite in memory) |
+| `php artisan test` | 297 Pest tests (SQLite in memory) |
 | `vendor/bin/pint --test` | code style |
 
 ## Demo accounts (password `password`)

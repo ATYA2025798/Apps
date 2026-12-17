@@ -19,6 +19,7 @@ return [
         'not_eligible' => 'Your waiting period is not over yet. You can donate from :date.',
         'out_of_reach' => 'This request is outside your area.',
         'future_date' => 'The donation date cannot be in the future.',
+        'before_request' => 'The donation date cannot be before the request.',
         'profile_required' => 'Complete your profile first.',
         'baseline_locked' => 'The last donation date cannot change once hospitals have confirmed your donations.',
     ],

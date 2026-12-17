@@ -2,6 +2,7 @@
 
 use App\Actions\Requests\CloseRequest;
 use App\Actions\Requests\CreateBloodRequest;
+use App\Actions\Requests\NotifyNextBatch;
 use App\Actions\Requests\RespondToRequest;
 use App\Actions\Requests\UpdateResponseStatus;
 use App\Enums\BloodType;
@@ -10,6 +11,7 @@ use App\Enums\ResponseStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\BloodRequest;
 use App\Models\Donation;
+use App\Models\RequestNotification;
 use App\Notifications\DonationConfirmed;
 use App\Notifications\RequestNoLongerNeeded;
 use Illuminate\Support\Facades\Notification;
@@ -128,3 +130,50 @@ it('marks no-shows and refuses to confirm them later', function () {
 
     $this->status->confirmDonation($resp, $this->h['staff']);
 })->throws(BusinessRuleException::class);
+
+it('does not tell donors who already arrived that the need is over', function () {
+    $r = bloodRequest($this->h['hospital'], BloodType::OPos, ['units_needed' => 1]);
+    [$a, $b] = [donor(), donor()];
+    $ra = $this->respond->handle($a, $r, 'accept');
+    $rb = $this->respond->handle($b, $r, 'accept');
+    $this->status->arrived($rb);
+    $this->status->confirmDonation($ra, $this->h['staff']);
+
+    expect($rb->refresh()->released_at)->toBeNull()->and($rb->status)->toBe(ResponseStatus::Arrived);
+    Notification::assertNotSentTo($b->user, RequestNoLongerNeeded::class);
+});
+
+it('never overwrites a final status when closing races', function () {
+    $r = bloodRequest($this->h['hospital']);
+    $stale = BloodRequest::query()->find($r->id); // loaded before another process fulfils it
+    app(CloseRequest::class)->handle($r, RequestStatus::Fulfilled);
+
+    expect(fn () => app(CloseRequest::class)->handle($stale, RequestStatus::Expired))->toThrow(BusinessRuleException::class);
+    expect($r->refresh()->status)->toBe(RequestStatus::Fulfilled)->and($r->fulfilled_at)->not->toBeNull();
+});
+
+it('does not send a due batch twice when two runs overlap', function () {
+    collect(range(1, 30))->each(fn () => donor());
+    $r = bloodRequest($this->h['hospital']);
+    $first = app(NotifyNextBatch::class)->handle($r);
+    $stale = BloodRequest::query()->find($r->id);
+    $stale->last_batch_at = null; // a run that loaded the request before the first batch was stamped
+    expect($first)->toBe(20)
+        ->and(app(NotifyNextBatch::class)->handle($stale, onlyIfDue: true))->toBe(0)
+        ->and(RequestNotification::query()->count())->toBe(20);
+});
+
+it('stops notifying when the hospital loses its verification', function () {
+    collect(range(1, 5))->each(fn () => donor());
+    $r = bloodRequest($this->h['hospital']);
+    $this->h['hospital']->unverify();
+    expect(app(NotifyNextBatch::class)->handle($r))->toBe(0);
+});
+
+it('rejects a request donation dated before the request', function () {
+    $r = bloodRequest($this->h['hospital']);
+    $resp = $this->respond->handle(donor(), $r, 'accept');
+    expect(fn () => $this->status->confirmDonation($resp, $this->h['staff'], '2026-12-01'))
+        ->toThrow(BusinessRuleException::class, __('nabd.errors.before_request'));
+    expect($resp->refresh()->status)->toBe(ResponseStatus::Accepted);
+});

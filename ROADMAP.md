@@ -9,7 +9,7 @@ Status values: `queued` · `in_progress` · `in_review` (PR open) · `done` (mer
 | 03 | حلقات — Halaqat | `projects/03-halaqat` | `app/03-halaqat` | done | [#3](https://github.com/ATYA2025798/Apps/pull/3) |
 | 04 | عيادتي — Eyadati | `projects/04-eyadati` | `app/04-eyadati` | in_review | [#4](https://github.com/ATYA2025798/Apps/pull/4) |
 | 05 | نبض — Nabd | `projects/05-nabd` | `app/05-nabd` | in_review | [#5](https://github.com/ATYA2025798/Apps/pull/5) |
-| 06 | دكاني — Dukkani | `projects/06-dukkani` | `app/06-dukkani` | in_review | [#9](https://github.com/ATYA2025798/Apps/pull/9) |
+| 06 | دكاني — Dukkani | `projects/06-dukkani` | `app/06-dukkani` | done | [#9](https://github.com/ATYA2025798/Apps/pull/9) |
 | 07 | وصّل — Wassel | `projects/07-wassel` | `app/07-wassel` | in_review | [#10](https://github.com/ATYA2025798/Apps/pull/10) |
 | 08 | صيانتي — Siyanati | `projects/08-siyanati` | `app/08-siyanati` | in_review | [#6](https://github.com/ATYA2025798/Apps/pull/6) |
 | 09 | أكاديمية — Academia | `projects/09-academia` | `app/09-academia` | in_review | [#7](https://github.com/ATYA2025798/Apps/pull/7) |
@@ -49,3 +49,4 @@ P1 brand · P2 backend core (models, migrations, policies, seeders) · P3 dashbo
 - 2026-12-17 22:20 UTC · 12-imar · claimed by a new run
 - 2026-12-17 22:21 UTC · 13-muwalledi · claimed by a new run
 - 2026-12-17 22:45 UTC · 10-liyaqa · PR #8 merged by the owner → done
+- 2026-12-17 22:45 UTC · 06-dukkani · PR #9 merged by the owner → done

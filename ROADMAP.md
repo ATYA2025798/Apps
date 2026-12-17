@@ -21,3 +21,4 @@ P1 brand · P2 backend core (models, migrations, policies, seeders) · P3 dashbo
 <!-- The agent appends one line per run: date · app · phases done · next step · blockers -->
 - 2026-12-17 · 01-kafala · done: P1,P2,P3,P4 (121 Pest tests green) · next: P5 Flutter app · blockers: larastan not installable (phpstan dist via api.github.com refused; source too heavy)
 - 2026-12-17 · 01-kafala · done: P5,P6,P7 · PR #1 opened (Pest 121/463 ✔, Flutter analyze 0, flutter test 26 ✔) · next: 02-takiya P1 · blockers: no Android SDK (dl.google.com refused) → no APK; no Docker daemon; larastan not installable
+- 2026-12-17 · 02-takiya · done: P1 (brand) · next: P2 backend core (reuse Kafala patterns from app/01-kafala: Actions, policies, Filament LocalizedResource, tus not needed) · blockers: none new

@@ -30,8 +30,8 @@
    C:\Projects\Sanad
    C:\Projects\FullMark
    ```
-   لكل تطبيق من العشرة فرعه الخاص حتى تُدمج الـPRs، لذلك شغّل **`clone-apps.bat C:\Projects`**: ينسخ كل فرع في مجلد مستقل
-   (`C:\Projects\01-kafala` … `C:\Projects\10-liyaqa`)، وإن كانت منسوخة يحدّثها بـ`git pull`. بعد الدمج في main تكفي نسخة واحدة.
+   التطبيقات العشرة مدموجة في main، فشغّل **`clone-apps.bat C:\Projects`**: ينسخ المستودع إلى `C:\Projects\Apps`
+   (أو يحدّثه بـ`git pull` إن كان موجوداً). DevHub يجد العشرة داخل `Apps\projects\`.
 2. انسخ مجلد `tools\devhub` إلى أي مكان (مثلاً `C:\DevHub`) وشغّل **`devhub.bat`** بنقرتين. تُفتح الصفحة في المتصفح.
 3. أول مرة تفتح «الإعدادات»: اكتب `C:\Projects` في «مجلدات المشاريع»، واضغط **فحص الأدوات** للتأكد أن PHP وComposer وFlutter وadb والمحاكي كلها ✔.
    إن كان Flutter أو PHP خارج PATH ضع مسارهما الكامل (مثل `C:\src\flutter\bin\flutter.bat`).

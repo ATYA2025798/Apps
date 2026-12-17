@@ -1,0 +1,168 @@
+<?php
+
+namespace App\Actions\Dispense;
+
+use App\Actions\Stock\MoveStock;
+use App\Enums\ConflictKind;
+use App\Enums\MovementType;
+use App\Enums\PaymentMethod;
+use App\Exceptions\BusinessRuleException;
+use App\Models\Batch;
+use App\Models\Dispense;
+use App\Models\StockConflict;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Records one dispense (sale) with FEFO allocation on the server:
+ *  - each line is taken from the pharmacy's unexpired batches, earliest expiry first, across as many batches as needed;
+ *  - an expired batch is never dispensed — a line the app pinned to an expired batch is not taken from stock;
+ *  - quantity never goes negative.
+ * Online (created_offline = false): any shortfall or expired batch → the whole dispense is rejected (422).
+ * Offline sync: the sale already happened, so it is accepted; stock is taken down to zero and every shortfall /
+ * expired batch becomes a StockConflict for the owner to review. Idempotent by client_uuid.
+ *
+ * @return array{dispense: Dispense, duplicate: bool}
+ */
+class RecordDispense
+{
+    public function __construct(private MoveStock $move) {}
+
+    /** @param array<string, mixed> $data validated by DispenseRules */
+    public function handle(User $pharmacist, array $data): array
+    {
+        $pharmacyId = $pharmacist->pharmacy_id ?? throw new BusinessRuleException(__('dawai.errors.no_pharmacy'), 'pharmacy');
+
+        if ($existing = Dispense::withTrashed()->where('client_uuid', $data['client_uuid'])->first()) {
+            if ((int) $existing->pharmacy_id !== (int) $pharmacyId) {
+                throw new BusinessRuleException(__('dawai.errors.uuid_conflict'), 'client_uuid');
+            }
+
+            return ['dispense' => $existing->load('items', 'conflicts'), 'duplicate' => true];
+        }
+
+        $offline = (bool) ($data['created_offline'] ?? false);
+        $items = $this->mergeLines($data['items']);
+
+        $dispense = DB::transaction(function () use ($pharmacist, $pharmacyId, $data, $offline, $items) {
+            $dispense = Dispense::query()->create([
+                'pharmacy_id' => $pharmacyId,
+                'pharmacist_id' => $pharmacist->id,
+                'number' => $this->nextNumber($pharmacyId),
+                'payment_method' => $data['payment_method'] ?? PaymentMethod::Cash->value,
+                'with_prescription' => (bool) ($data['with_prescription'] ?? false),
+                'client_uuid' => $data['client_uuid'],
+                'created_offline' => $offline,
+                'dispensed_at' => CarbonImmutable::parse($data['dispensed_at'])->utc(),
+            ]);
+
+            $total = 0;
+            $conflict = false;
+            foreach ($items as $line) {
+                $medicineId = (int) $line['medicine_id'];
+                $want = (int) $line['quantity'];
+                $unitPrice = $line['unit_price_minor'];
+
+                // A line pinned (by the offline app) to a batch of ours that has expired: never dispensed.
+                if (! empty($line['batch_id'])) {
+                    $pinned = Batch::query()->where('pharmacy_id', $pharmacyId)->where('medicine_id', $medicineId)->find($line['batch_id']);
+                    if ($pinned && $pinned->isExpired()) {
+                        if (! $offline) {
+                            throw new BusinessRuleException(__('dawai.errors.batch_expired', ['batch' => $pinned->batch_no]), 'items');
+                        }
+                        $price = $unitPrice ?? $pinned->sale_price_minor;
+                        $dispense->items()->create(['medicine_id' => $medicineId, 'batch_id' => null, 'quantity' => $want,
+                            'unit_price_minor' => $price, 'line_total_minor' => $price * $want]);
+                        $total += $price * $want;
+                        StockConflict::query()->create(['pharmacy_id' => $pharmacyId, 'dispense_id' => $dispense->id,
+                            'medicine_id' => $medicineId, 'batch_id' => $pinned->id, 'kind' => ConflictKind::ExpiredBatch,
+                            'requested_qty' => $want, 'fulfilled_qty' => 0, 'note' => __('dawai.notes.expired_batch_line', ['batch' => $pinned->batch_no])]);
+                        $conflict = true;
+
+                        continue;
+                    }
+                }
+
+                $batches = Batch::query()->where('pharmacy_id', $pharmacyId)->where('medicine_id', $medicineId)
+                    ->fefo()->lockForUpdate()->get();
+                $left = $want;
+                $lastPrice = null;
+                foreach ($batches as $batch) {
+                    if ($left === 0) {
+                        break;
+                    }
+                    $take = min($left, $batch->available());
+                    if ($take <= 0) {
+                        continue;
+                    }
+                    $price = $unitPrice ?? $batch->sale_price_minor;
+                    $lastPrice = $price;
+                    $item = $dispense->items()->create(['medicine_id' => $medicineId, 'batch_id' => $batch->id, 'quantity' => $take,
+                        'unit_price_minor' => $price, 'line_total_minor' => $price * $take]);
+                    $this->move->handle($batch, MovementType::Dispense, -$take, $pharmacist, null, $dispense);
+                    $total += $item->line_total_minor;
+                    $left -= $take;
+                }
+
+                if ($left > 0) {
+                    if (! $offline) {
+                        throw new BusinessRuleException(__('dawai.errors.insufficient', ['available' => $want - $left]), 'items');
+                    }
+                    $price = $unitPrice ?? $lastPrice ?? $this->lastKnownPrice($pharmacyId, $medicineId);
+                    $dispense->items()->create(['medicine_id' => $medicineId, 'batch_id' => null, 'quantity' => $left,
+                        'unit_price_minor' => $price, 'line_total_minor' => $price * $left]);
+                    $total += $price * $left;
+                    StockConflict::query()->create(['pharmacy_id' => $pharmacyId, 'dispense_id' => $dispense->id,
+                        'medicine_id' => $medicineId, 'kind' => ConflictKind::Insufficient,
+                        'requested_qty' => $want, 'fulfilled_qty' => $want - $left]);
+                    $conflict = true;
+                }
+            }
+
+            $dispense->update(['total_minor' => $total, 'has_conflict' => $conflict]);
+
+            return $dispense;
+        });
+
+        return ['dispense' => $dispense->load('items', 'conflicts'), 'duplicate' => false];
+    }
+
+    /**
+     * Same medicine twice in one cart → one line (keeps FEFO allocation simple and correct).
+     * Lines pinned to different batches stay separate so an expired pin is still detected.
+     *
+     * @param  list<array<string, mixed>>  $lines
+     * @return list<array{medicine_id:int, quantity:int, batch_id:?int, unit_price_minor:?int}>
+     */
+    private function mergeLines(array $lines): array
+    {
+        $out = [];
+        foreach ($lines as $l) {
+            $key = $l['medicine_id'].':'.($l['batch_id'] ?? '').':'.($l['unit_price_minor'] ?? '');
+            if (isset($out[$key])) {
+                $out[$key]['quantity'] += (int) $l['quantity'];
+            } else {
+                $out[$key] = ['medicine_id' => (int) $l['medicine_id'], 'quantity' => (int) $l['quantity'],
+                    'batch_id' => isset($l['batch_id']) ? (int) $l['batch_id'] : null,
+                    'unit_price_minor' => isset($l['unit_price_minor']) ? (int) $l['unit_price_minor'] : null];
+            }
+        }
+
+        return array_values($out);
+    }
+
+    private function lastKnownPrice(int $pharmacyId, int $medicineId): int
+    {
+        return (int) (Batch::withTrashed()->where('pharmacy_id', $pharmacyId)->where('medicine_id', $medicineId)
+            ->latest('id')->value('sale_price_minor') ?? 0);
+    }
+
+    private function nextNumber(int $pharmacyId): string
+    {
+        // Runs inside the transaction; the unique (pharmacy_id, number) index guards against a race.
+        $seq = Dispense::withTrashed()->where('pharmacy_id', $pharmacyId)->lockForUpdate()->count() + 1;
+
+        return sprintf('D%d-%06d', $pharmacyId, $seq);
+    }
+}

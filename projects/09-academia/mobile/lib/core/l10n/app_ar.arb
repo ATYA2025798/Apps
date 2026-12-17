@@ -1,0 +1,213 @@
+{
+  "@@locale": "ar",
+  "appName": "أكاديمية",
+  "tagline": "حضورٌ موثّق وشهادةٌ تُصدَّق",
+  "login": "تسجيل الدخول",
+  "loginHint": "ادخل برقم جوالك وكلمة المرور التي أرسلها لك مركز التدريب.",
+  "phone": "رقم الجوال",
+  "phoneHint": "05XXXXXXXX",
+  "password": "كلمة المرور",
+  "requiredField": "هذا الحقل مطلوب",
+  "invalidPhone": "أدخل رقماً بصيغة 05XXXXXXXX أو دولية +970…",
+  "retry": "إعادة المحاولة",
+  "errorNetwork": "لا يوجد اتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.",
+  "errorUnauthorized": "انتهت الجلسة. سجّل الدخول من جديد.",
+  "errorForbidden": "هذا الحساب لا يملك صلاحية لهذه الشاشة.",
+  "errorGeneric": "حدث خطأ غير متوقع.",
+  "staleData": "نسخة محفوظة — لا يوجد اتصال",
+  "offline": "أنت غير متصل",
+  "profile": "حسابي",
+  "settings": "الإعدادات",
+  "language": "اللغة",
+  "arabic": "العربية",
+  "english": "English",
+  "theme": "المظهر",
+  "themeSystem": "حسب النظام",
+  "themeLight": "فاتح",
+  "themeDark": "داكن",
+  "logout": "تسجيل الخروج",
+  "about": "عن التطبيق",
+  "attribution": "خطوط IBM Plex Sans Arabic وAmiri برخصة SIL OFL 1.1.",
+  "changePassword": "تغيير كلمة المرور",
+  "currentPassword": "كلمة المرور الحالية",
+  "newPassword": "كلمة المرور الجديدة",
+  "confirmPassword": "تأكيد كلمة المرور",
+  "passwordChanged": "تم تغيير كلمة المرور",
+  "passwordTooShort": "6 أحرف على الأقل",
+  "passwordsDontMatch": "كلمتا المرور غير متطابقتين",
+  "save": "حفظ",
+  "cancel": "إلغاء",
+  "close": "إغلاق",
+  "home": "الرئيسية",
+  "schedule": "جدولي",
+  "myCourses": "دوراتي",
+  "payments": "مدفوعاتي",
+  "certificates": "شهاداتي",
+  "catalog": "كتالوج الدورات",
+  "hello": "أهلاً {name}",
+  "@hello": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "nextSession": "الجلسة القادمة",
+  "noUpcoming": "لا جلسات قادمة في الأسبوعين القادمين.",
+  "today": "اليوم",
+  "scanAttendance": "مسح الحضور",
+  "scanHint": "امسح الرمز المعروض على شاشة القاعة خلال الجلسة.",
+  "room": "القاعة",
+  "trainer": "المدرب",
+  "scanTitle": "مسح رمز الحضور",
+  "pointCamera": "وجّه الكاميرا نحو رمز QR على شاشة القاعة",
+  "sending": "جارٍ تسجيل الحضور…",
+  "notAcademiaQr": "هذا ليس رمز حضور أكاديمية.",
+  "cameraDenied": "اسمح للتطبيق باستخدام الكاميرا من الإعدادات لمسح رمز الحضور.",
+  "offlineScan": "المسح يحتاج اتصالاً بالإنترنت لأن الرمز يتجدد كل 30 ثانية.",
+  "scanAgain": "امسح مرة أخرى",
+  "done": "تم",
+  "noSessions": "لا جلسات في هذه الفترة.",
+  "attendance": "الحضور",
+  "grade": "الدرجة",
+  "minRequired": "المطلوب {pct}%",
+  "@minRequired": {
+    "placeholders": {
+      "pct": {}
+    }
+  },
+  "sessionsOf": "{attended} من {held} جلسة",
+  "@sessionsOf": {
+    "placeholders": {
+      "attended": {},
+      "held": {}
+    }
+  },
+  "balance": "المتبقي",
+  "paid": "المدفوع",
+  "eligible": "مؤهل للشهادة",
+  "hasCertificate": "صدرت الشهادة",
+  "blockerAttendance": "الحضور أقل من المطلوب",
+  "blockerGrade": "الدرجة أقل من المطلوب",
+  "blockerPayment": "توجد أقساط غير مسددة",
+  "blockerDropped": "منسحب",
+  "noCourses": "لم تسجّل في أي دورة بعد.",
+  "browseCatalog": "تصفح الدورات",
+  "noInstallments": "لا أقساط.",
+  "dueOn": "يستحق {date}",
+  "@dueOn": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "paidOn": "دُفع {date}",
+  "@paidOn": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "receipt": "إيصال {no}",
+  "@receipt": {
+    "placeholders": {
+      "no": {}
+    }
+  },
+  "totalDue": "المستحق غير المدفوع",
+  "installmentN": "القسط {n}",
+  "@installmentN": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "noCertificates": "لا شهادات بعد. تصدر الشهادة عند إتمام شروط الدورة.",
+  "revoked": "ملغاة",
+  "valid": "صالحة",
+  "verify": "صفحة التحقق",
+  "share": "مشاركة",
+  "downloadPdf": "PDF",
+  "serial": "الرقم التسلسلي",
+  "issuedOn": "صدرت {date}",
+  "@issuedOn": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "shareText": "شهادتي في «{course}» — رقم {serial}. تحقق منها: {url}",
+  "@shareText": {
+    "placeholders": {
+      "course": {},
+      "serial": {},
+      "url": {}
+    }
+  },
+  "noCatalog": "لا دورات منشورة حالياً.",
+  "hours": "{n} ساعة",
+  "@hours": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "openGroups": "مجموعات مفتوحة: {n}",
+  "@openGroups": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "registerOnline": "سجّل مبدئياً",
+  "startsOn": "تبدأ {date}",
+  "@startsOn": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "myGroups": "مجموعاتي",
+  "noGroups": "لا مجموعات مسندة إليك.",
+  "sessions": "الجلسات",
+  "students": "الطلاب",
+  "studentsCount": "{n} طالب",
+  "@studentsCount": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "heldOf": "{held} من {total} جلسة",
+  "@heldOf": {
+    "placeholders": {
+      "held": {},
+      "total": {}
+    }
+  },
+  "openSession": "فتح الجلسة",
+  "closeSession": "إغلاق الجلسة",
+  "closeConfirm": "سيُسجَّل كل من لم يحضر غائباً. إغلاق الجلسة؟",
+  "showQr": "عرض رمز QR",
+  "qrRefreshIn": "يتجدد خلال {s} ث",
+  "@qrRefreshIn": {
+    "placeholders": {
+      "s": {}
+    }
+  },
+  "presentCount": "{present} / {total} حاضر",
+  "@presentCount": {
+    "placeholders": {
+      "present": {},
+      "total": {}
+    }
+  },
+  "manualAttendance": "الحضور اليدوي",
+  "statusPresent": "حاضر",
+  "statusLate": "متأخر",
+  "statusAbsent": "غائب",
+  "statusExcused": "معذور",
+  "notRecorded": "لم يُسجَّل",
+  "sessionN": "الجلسة {n}",
+  "@sessionN": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "nextSessionOn": "القادمة: {date}",
+  "@nextSessionOn": {
+    "placeholders": {
+      "date": {}
+    }
+  }
+}

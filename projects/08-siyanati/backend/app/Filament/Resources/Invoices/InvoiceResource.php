@@ -53,10 +53,10 @@ class InvoiceResource extends Resource
 
         return $table
             ->defaultSort('created_at', 'desc')
-            ->modifyQueryUsing(fn (Builder $q) => $q->with(['ticket.customer', 'ticket.device']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['ticket.customer', 'ticket.device']))
             ->columns([
                 TextColumn::make('ticket.number')->label(__('admin.fields.number'))->searchable()->weight('bold')
-                    ->url(fn (Invoice $i) => TicketResource::getUrl('view', ['record' => $i->ticket_id])),
+                    ->url(fn (Invoice $record) => TicketResource::getUrl('view', ['record' => $record->ticket_id])),
                 TextColumn::make('ticket.customer.name')->label(__('admin.fields.customer')),
                 TextColumn::make('labor')->label(__('admin.fields.labor'))->formatStateUsing($money)->toggleable(),
                 TextColumn::make('parts_total')->label(__('admin.fields.parts_total'))->formatStateUsing($money)->toggleable(),
@@ -70,18 +70,18 @@ class InvoiceResource extends Resource
             ])
             ->filters([
                 TernaryFilter::make('paid')->label(__('admin.fields.paid'))
-                    ->queries(true: fn (Builder $q) => $q->paid(), false: fn (Builder $q) => $q->where(fn ($w) => $w->whereNull('paid_at')->orWhere('remaining', '>', 0))),
+                    ->queries(true: fn (Builder $query) => $query->paid(), false: fn (Builder $query) => $query->where(fn ($w) => $w->whereNull('paid_at')->orWhere('remaining', '>', 0))),
                 SelectFilter::make('payment_method')->label(__('admin.fields.payment_method'))->options(PaymentMethod::class),
                 Filter::make('range')->schema([
                     DatePicker::make('from')->label(__('admin.reports.from')),
                     DatePicker::make('to')->label(__('admin.reports.to')),
-                ])->query(fn (Builder $q, array $data) => $q
+                ])->query(fn (Builder $query, array $data) => $query
                     ->when($data['from'] ?? null, fn ($w, $v) => $w->where('paid_at', '>=', Clock::at(substr((string) $v, 0, 10), '00:00')))
                     ->when($data['to'] ?? null, fn ($w, $v) => $w->where('paid_at', '<', Clock::at(substr((string) $v, 0, 10), '00:00')->addDay()))),
             ])
             ->recordActions([
                 Action::make('open')->label(__('admin.resources.ticket.one'))->icon(Heroicon::OutlinedArrowTopRightOnSquare)->color('gray')
-                    ->url(fn (Invoice $i) => TicketResource::getUrl('view', ['record' => $i->ticket_id])),
+                    ->url(fn (Invoice $record) => TicketResource::getUrl('view', ['record' => $record->ticket_id])),
             ]);
     }
 

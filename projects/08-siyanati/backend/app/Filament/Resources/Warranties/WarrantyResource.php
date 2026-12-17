@@ -59,22 +59,22 @@ class WarrantyResource extends Resource
     {
         return $table
             ->defaultSort('ends_at', 'desc')
-            ->modifyQueryUsing(fn (Builder $q) => $q->with(['ticket.customer', 'device']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['ticket.customer', 'device']))
             ->columns([
                 TextColumn::make('ticket.number')->label(__('admin.fields.number'))->searchable()->weight('bold')
-                    ->url(fn (Warranty $w) => TicketResource::getUrl('view', ['record' => $w->ticket_id])),
+                    ->url(fn (Warranty $record) => TicketResource::getUrl('view', ['record' => $record->ticket_id])),
                 TextColumn::make('ticket.customer.name')->label(__('admin.fields.customer')),
-                TextColumn::make('device.model')->label(__('admin.fields.device'))->formatStateUsing(fn (Warranty $w) => $w->device?->title())
-                    ->description(fn (Warranty $w) => $w->device?->imei),
+                TextColumn::make('device.model')->label(__('admin.fields.device'))->formatStateUsing(fn (Warranty $record) => $record->device?->title())
+                    ->description(fn (Warranty $record) => $record->device?->imei),
                 TextColumn::make('days')->label(__('admin.fields.days'))->sortable(),
                 TextColumn::make('covers')->label(__('admin.fields.covers'))->limit(40)->toggleable(),
                 TextColumn::make('starts_at')->label(__('admin.fields.starts_at'))->date('Y-m-d', Clock::TZ)->sortable(),
                 TextColumn::make('ends_at')->label(__('admin.fields.ends_at'))->date('Y-m-d', Clock::TZ)->sortable(),
-                IconColumn::make('active')->label(__('admin.fields.active'))->boolean()->state(fn (Warranty $w) => $w->isActive()),
+                IconColumn::make('active')->label(__('admin.fields.active'))->boolean()->state(fn (Warranty $record) => $record->isActive()),
             ])
             ->filters([
                 TernaryFilter::make('active')->label(__('admin.fields.active'))->default(true)
-                    ->queries(true: fn (Builder $q) => $q->active(), false: fn (Builder $q) => $q->where('ends_at', '<=', now())),
+                    ->queries(true: fn (Builder $query) => $query->active(), false: fn (Builder $query) => $query->where('ends_at', '<=', now())),
             ])
             ->recordActions([EditAction::make()]);
     }

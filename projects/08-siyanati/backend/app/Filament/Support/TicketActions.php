@@ -141,7 +141,7 @@ final class TicketActions
         return Part::query()->search($search)->where('quantity', '>', 0)
             ->orderByRaw('CASE WHEN compatible_models LIKE ? THEN 0 ELSE 1 END', ['%'.str_replace(['%', '_'], '', $model).'%'])
             ->orderBy('name')->limit(50)->get()
-            ->mapWithKeys(fn (Part $p) => [$p->id => $p->name.' — '.Money::format($p->sell_price).' ('.$p->quantity.')'])->all();
+            ->mapWithKeys(fn (Part $record) => [$record->id => $record->name.' — '.Money::format($record->sell_price).' ('.$record->quantity.')'])->all();
     }
 
     public static function addPhoto(): Action
@@ -186,7 +186,7 @@ final class TicketActions
             ->action(fn (Ticket $record, array $data) => self::run(function () use ($record, $data) {
                 app(IssueInvoice::class)->handle($record, (int) $data['labor'], (int) ($data['discount'] ?? 0),
                     $data['amount_paid'] !== null ? (int) $data['amount_paid'] : null,
-                    filled($data['payment_method'] ?? null) ? PaymentMethod::from($data['payment_method']) : null, auth()->user());
+                    filled($data['payment_method'] ?? null) ? ($data['payment_method'] instanceof PaymentMethod ? $data['payment_method'] : PaymentMethod::from($data['payment_method'])) : null, auth()->user());
                 Notification::make()->success()->title(__('admin.actions.invoice_saved'))->send();
             }));
     }

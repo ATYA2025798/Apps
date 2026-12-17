@@ -80,11 +80,11 @@ class PartResource extends Resource
                     ->visible(fn () => auth()->user()->isOwner()),
                 TextColumn::make('sell_price')->label(__('admin.fields.sell_price'))->formatStateUsing(fn ($state) => Money::format($state))->sortable(),
                 TextColumn::make('quantity')->label(__('admin.fields.stock'))->sortable()->badge()
-                    ->color(fn (Part $p) => $p->quantity === 0 ? 'danger' : ($p->isLow() ? 'warning' : 'success')),
+                    ->color(fn (Part $record) => $record->quantity === 0 ? 'danger' : ($record->isLow() ? 'warning' : 'success')),
                 TextColumn::make('usages_sum_quantity')->sum('usages', 'quantity')->label(__('admin.reports.count'))->sortable()->toggleable(),
             ])
             ->filters([
-                Filter::make('low')->label(__('admin.widgets.low_stock'))->query(fn (Builder $q) => $q->lowStock()),
+                Filter::make('low')->label(__('admin.widgets.low_stock'))->query(fn (Builder $query) => $query->lowStock()),
             ])
             ->recordActions([
                 Action::make('restock')->label('+')->tooltip(__('admin.fields.quantity'))->icon(Heroicon::OutlinedPlus)->color('success')

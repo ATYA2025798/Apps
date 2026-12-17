@@ -90,7 +90,7 @@ class UserResource extends Resource
                 TextColumn::make('roles.name')->label(__('admin.fields.role'))->badge()
                     ->formatStateUsing(fn (string $state) => Role::tryFrom($state)?->label() ?? $state)
                     ->color(fn (string $state) => Role::tryFrom($state)?->color() ?? 'gray'),
-                TextColumn::make('assigned_tickets_count')->counts(['assignedTickets' => fn (Builder $q) => $q->open()])
+                TextColumn::make('assigned_tickets_count')->counts(['assignedTickets' => fn (Builder $query) => $query->open()])
                     ->label(__('admin.widgets.open_tickets')),
                 IconColumn::make('is_active')->label(__('admin.fields.is_active'))->boolean(),
             ])

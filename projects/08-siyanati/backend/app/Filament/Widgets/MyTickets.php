@@ -28,12 +28,12 @@ class MyTickets extends TableWidget
             ->query(fn () => Ticket::query()->where('technician_id', auth()->id())->open()->with(['device', 'customer'])->byPriority())
             ->columns([
                 TextColumn::make('number')->label(__('admin.fields.number'))->weight('bold'),
-                TextColumn::make('device.model')->label(__('admin.fields.device'))->formatStateUsing(fn (Ticket $t) => $t->device?->title()),
+                TextColumn::make('device.model')->label(__('admin.fields.device'))->formatStateUsing(fn (Ticket $record) => $record->device?->title()),
                 TextColumn::make('status')->label(__('admin.fields.status'))->badge(),
                 TextColumn::make('priority')->label(__('admin.fields.priority'))->badge(),
                 TextColumn::make('due_at')->label(__('admin.fields.due_at'))->dateTime('Y-m-d H:i', Clock::TZ)
-                    ->color(fn (Ticket $t) => $t->isOverdue() ? 'danger' : null),
+                    ->color(fn (Ticket $record) => $record->isOverdue() ? 'danger' : null),
             ])
-            ->recordUrl(fn (Ticket $t) => TicketResource::getUrl('view', ['record' => $t]));
+            ->recordUrl(fn (Ticket $record) => TicketResource::getUrl('view', ['record' => $record]));
     }
 }

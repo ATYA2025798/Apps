@@ -46,7 +46,7 @@ class DeviceResource extends Resource
     {
         return $schema->components([
             Select::make('customer_id')->label(__('admin.fields.customer'))->required()->searchable()
-                ->getSearchResultsUsing(fn (string $s) => Customer::query()->where('name', 'like', "%{$s}%")->orWhere('phone', 'like', "%{$s}%")->limit(20)->pluck('name', 'id')->all())
+                ->getSearchResultsUsing(fn (string $search) => Customer::query()->where('name', 'like', "%{$search}%")->orWhere('phone', 'like', "%{$search}%")->limit(20)->pluck('name', 'id')->all())
                 ->getOptionLabelUsing(fn ($value) => Customer::query()->find($value)?->name),
             Select::make('type')->label(__('admin.fields.type'))->options(DeviceType::class)->required(),
             TextInput::make('brand')->label(__('admin.fields.brand'))->required()->maxLength(60),
@@ -62,17 +62,17 @@ class DeviceResource extends Resource
     {
         return $table
             ->defaultSort('created_at', 'desc')
-            ->modifyQueryUsing(fn (Builder $q) => $q->with('customer')->withCount(['warranties as active_warranties_count' => fn ($w) => $w->where('ends_at', '>', now())]))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('customer')->withCount(['warranties as active_warranties_count' => fn ($w) => $w->where('ends_at', '>', now())]))
             ->columns([
                 TextColumn::make('type')->label(__('admin.fields.type'))->badge(),
                 TextColumn::make('brand')->label(__('admin.fields.brand'))->searchable()->sortable(),
                 TextColumn::make('model')->label(__('admin.fields.model'))->searchable()->sortable(),
                 TextColumn::make('imei')->label(__('admin.fields.imei'))->searchable()->copyable()->placeholder('—'),
                 TextColumn::make('serial')->label(__('admin.fields.serial'))->searchable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('customer.name')->label(__('admin.fields.customer'))->description(fn (Device $d) => $d->customer?->phone),
+                TextColumn::make('customer.name')->label(__('admin.fields.customer'))->description(fn (Device $record) => $record->customer?->phone),
                 TextColumn::make('tickets_count')->counts('tickets')->label(__('admin.fields.tickets_count'))->sortable(),
                 IconColumn::make('active_warranties_count')->label(__('admin.fields.under_warranty'))->boolean()
-                    ->state(fn (Device $d) => ($d->active_warranties_count ?? 0) > 0),
+                    ->state(fn (Device $record) => ($record->active_warranties_count ?? 0) > 0),
             ])
             ->filters([
                 SelectFilter::make('type')->label(__('admin.fields.type'))->options(DeviceType::class),

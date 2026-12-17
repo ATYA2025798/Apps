@@ -93,34 +93,34 @@ class TicketResource extends Resource
     {
         return $table
             ->defaultSort('created_at', 'desc')
-            ->modifyQueryUsing(fn (Builder $q) => $q->with(['customer', 'device', 'technician', 'invoice']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['customer', 'device', 'technician', 'invoice']))
             ->columns([
                 TextColumn::make('number')->label(__('admin.fields.number'))->searchable()->sortable()->weight('bold')
                     ->extraAttributes(['dir' => 'ltr']),
-                TextColumn::make('customer.name')->label(__('admin.fields.customer'))->description(fn (Ticket $t) => $t->customer?->phone)
-                    ->searchable(query: fn (Builder $q, string $s) => $q->whereHas('customer', fn ($c) => $c->where('name', 'like', "%{$s}%")->orWhere('phone', 'like', "%{$s}%"))),
-                TextColumn::make('device.model')->label(__('admin.fields.device'))->formatStateUsing(fn (Ticket $t) => $t->device?->title())
-                    ->description(fn (Ticket $t) => $t->device?->imei)
-                    ->searchable(query: fn (Builder $q, string $s) => $q->whereHas('device', fn ($d) => $d->where('model', 'like', "%{$s}%")->orWhere('brand', 'like', "%{$s}%")->orWhere('imei', 'like', "%{$s}%"))),
+                TextColumn::make('customer.name')->label(__('admin.fields.customer'))->description(fn (Ticket $record) => $record->customer?->phone)
+                    ->searchable(query: fn (Builder $query, string $search) => $query->whereHas('customer', fn ($c) => $c->where('name', 'like', "%{$search}%")->orWhere('phone', 'like', "%{$search}%"))),
+                TextColumn::make('device.model')->label(__('admin.fields.device'))->formatStateUsing(fn (Ticket $record) => $record->device?->title())
+                    ->description(fn (Ticket $record) => $record->device?->imei)
+                    ->searchable(query: fn (Builder $query, string $search) => $query->whereHas('device', fn ($d) => $d->where('model', 'like', "%{$search}%")->orWhere('brand', 'like', "%{$search}%")->orWhere('imei', 'like', "%{$search}%"))),
                 TextColumn::make('status')->label(__('admin.fields.status'))->badge()->sortable(),
                 TextColumn::make('priority')->label(__('admin.fields.priority'))->badge()->sortable(),
                 TextColumn::make('technician.name')->label(__('admin.fields.technician'))->placeholder('—'),
                 IconColumn::make('warranty_claim_of')->label(__('admin.fields.under_warranty'))->boolean()
-                    ->state(fn (Ticket $t) => $t->warranty_claim_of !== null)->trueIcon(Heroicon::OutlinedShieldCheck)->falseIcon('')->toggleable(),
+                    ->state(fn (Ticket $record) => $record->warranty_claim_of !== null)->trueIcon(Heroicon::OutlinedShieldCheck)->falseIcon('')->toggleable(),
                 TextColumn::make('due_at')->label(__('admin.fields.due_at'))->dateTime('Y-m-d H:i', Clock::TZ)->sortable()
-                    ->color(fn (Ticket $t) => $t->isOverdue() ? 'danger' : null),
+                    ->color(fn (Ticket $record) => $record->isOverdue() ? 'danger' : null),
                 TextColumn::make('invoice.remaining')->label(__('admin.fields.remaining'))->formatStateUsing(fn ($state) => Money::format($state))
                     ->placeholder('—')->toggleable(),
                 TextColumn::make('created_at')->label(__('admin.fields.created_at'))->since(Clock::TZ)->sortable()->toggleable(),
             ])
             ->filters([
-                Filter::make('open')->label(__('admin.widgets.open_tickets'))->default()->query(fn (Builder $q) => $q->open()),
+                Filter::make('open')->label(__('admin.widgets.open_tickets'))->default()->query(fn (Builder $query) => $query->open()),
                 SelectFilter::make('status')->label(__('admin.fields.status'))->options(TicketStatus::class)->multiple(),
                 SelectFilter::make('priority')->label(__('admin.fields.priority'))->options(TicketPriority::class),
                 SelectFilter::make('technician_id')->label(__('admin.fields.technician'))->options(fn () => static::technicianOptions()),
                 TernaryFilter::make('warranty')->label(__('admin.fields.under_warranty'))
-                    ->queries(true: fn (Builder $q) => $q->whereNotNull('warranty_claim_of'), false: fn (Builder $q) => $q->whereNull('warranty_claim_of')),
-                Filter::make('overdue')->label(__('admin.kanban.overdue'))->query(fn (Builder $q) => $q->open()
+                    ->queries(true: fn (Builder $query) => $query->whereNotNull('warranty_claim_of'), false: fn (Builder $query) => $query->whereNull('warranty_claim_of')),
+                Filter::make('overdue')->label(__('admin.kanban.overdue'))->query(fn (Builder $query) => $query->open()
                     ->where('status', '!=', TicketStatus::Ready->value)->where('due_at', '<', now())),
             ])
             ->recordActions([ViewAction::make()]);

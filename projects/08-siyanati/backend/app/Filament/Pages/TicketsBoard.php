@@ -79,7 +79,7 @@ class TicketsBoard extends Page
                 ->orWhereHas('device', fn ($d) => $d->where('model', 'like', "%{$s}%")->orWhere('brand', 'like', "%{$s}%")->orWhere('imei', 'like', "%{$s}%")));
         }
 
-        return $q->limit(400)->get()->groupBy(fn (Ticket $t) => $t->status->value);
+        return $q->limit(400)->get()->groupBy(fn (Ticket $record) => $record->status->value);
     }
 
     /** Buttons on a card: simple moves only. @return array<string, string> */

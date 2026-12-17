@@ -114,7 +114,7 @@ class IntakeWizard extends Page
                     Select::make('device_id')->label(__('admin.fields.existing_device'))->live()
                         ->visible(fn (Get $get) => filled($get('customer_id')))
                         ->options(fn (Get $get) => Device::query()->where('customer_id', $get('customer_id'))->get()
-                            ->mapWithKeys(fn (Device $d) => [$d->id => $d->title().($d->imei ? ' · '.$d->imei : '')])->all()),
+                            ->mapWithKeys(fn (Device $record) => [$record->id => $record->title().($record->imei ? ' · '.$record->imei : '')])->all()),
                     Grid::make(3)->visible(fn (Get $get) => blank($get('device_id')))->schema([
                         Select::make('type')->label(__('admin.fields.type'))->options(DeviceType::class)->required(fn (Get $get) => blank($get('device_id'))),
                         TextInput::make('brand')->label(__('admin.fields.brand'))->maxLength(60)->datalist(array_keys(DeviceCatalog::MODELS + DeviceCatalog::LAPTOPS))
@@ -177,7 +177,8 @@ class IntakeWizard extends Page
 
     public function create(): void
     {
-        $data = $this->form->getState();
+        // enum-backed selects hand back enum instances; the action takes plain values
+        $data = array_map(fn ($v) => $v instanceof \BackedEnum ? $v->value : (is_array($v) ? array_map(fn ($x) => $x instanceof \BackedEnum ? $x->value : $x, $v) : $v), $this->form->getState());
         $data['photos'] = array_values(array_filter(array_map(fn ($side) => $data['photo_'.$side] ?? null, ['front', 'back', 'left', 'right'])));
         foreach (['front', 'back', 'left', 'right'] as $side) {
             unset($data['photo_'.$side]);

@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'nav' => ['daily' => 'العمل اليومي', 'people' => 'الأشخاص', 'clinic' => 'العيادة'],
+    'resources' => [
+        'clinic' => ['one' => 'إعدادات العيادة', 'many' => 'إعدادات العيادة'],
+        'doctor' => ['one' => 'طبيب', 'many' => 'الأطباء والجداول'],
+        'schedule' => ['one' => 'فترة عمل', 'many' => 'الجدول الأسبوعي'],
+        'exception' => ['one' => 'استثناء', 'many' => 'الإجازات والتأخير'],
+        'patient' => ['one' => 'مريض', 'many' => 'المرضى'],
+        'appointment' => ['one' => 'موعد', 'many' => 'المواعيد'],
+        'user' => ['one' => 'مستخدم', 'many' => 'المستخدمون'],
+    ],
+    'sections' => ['settings' => 'الإعدادات', 'queue_rules' => 'قواعد الطابور', 'links' => 'الروابط العامة', 'basic' => 'البيانات الأساسية'],
+    'fields' => [
+        'name' => 'الاسم', 'address' => 'العنوان', 'phone' => 'الجوال', 'email' => 'البريد', 'clinic' => 'العيادة', 'slug' => 'المعرّف في الرابط',
+        'working_hours' => 'ساعات العمل', 'avg_visit_minutes' => 'متوسط الزيارة الافتراضي (دقيقة)', 'avg_visit_help' => 'يُستخدم حتى تتوفر 10 زيارات فعلية للطبيب.',
+        'walk_in_every' => 'مريض مباشر بعد كل (N) مواعيد', 'late_grace_minutes' => 'مهلة التأخير عن الموعد (دقيقة)',
+        'late_grace_help' => 'من يصل بعدها يُرتّب كحضور مباشر.', 'no_show_minutes' => 'مهلة عدم الحضور بعد النداء (دقيقة)',
+        'booking_days_ahead' => 'الحجز مسموح حتى (يوماً)', 'display_url' => 'رابط شاشة التلفاز', 'booking_url' => 'رابط الحجز العام',
+        'specialty' => 'التخصص', 'fee' => 'رسوم الكشف', 'currency' => 'العملة', 'room' => 'الغرفة', 'is_active' => 'نشط', 'user' => 'حساب الدخول',
+        'weekday' => 'اليوم', 'starts_at' => 'من', 'ends_at' => 'إلى', 'slot_minutes' => 'طول الموعد (دقيقة)', 'walk_in_capacity' => 'سعة الحضور المباشر',
+        'date' => 'التاريخ', 'type' => 'النوع', 'delay_minutes' => 'التأخير (دقيقة)', 'note' => 'ملاحظة',
+        'birth_year' => 'سنة الميلاد', 'appointments_count' => 'المواعيد', 'last_visit' => 'آخر موعد',
+        'doctor' => 'الطبيب', 'patient' => 'المريض', 'time' => 'الوقت', 'source' => 'المصدر', 'status' => 'الحالة', 'code' => 'رمز المتابعة',
+        'ticket' => 'التذكرة', 'reminded_at' => 'ذُكّر', 'created_at' => 'أُنشئ', 'password' => 'كلمة المرور', 'password_help' => 'اتركها فارغة لعدم التغيير.',
+        'roles' => 'الدور', 'doctor_profile' => 'ملف الطبيب', 'new_patient' => 'مريض جديد', 'patient_name' => 'اسم المريض', 'patient_phone' => 'جوال المريض',
+        'number' => 'الرقم', 'kind' => 'النوع', 'checked_in_at' => 'الوصول', 'cancel_reason' => 'سبب الإلغاء',
+    ],
+    'filters' => ['today' => 'اليوم', 'upcoming' => 'القادمة', 'past' => 'السابقة', 'date_from' => 'من تاريخ', 'date_to' => 'إلى تاريخ'],
+    'actions' => [
+        'check_in' => 'تسجيل حضور', 'cancel' => 'إلغاء', 'remind' => 'تذكير واتساب', 'open_display' => 'فتح شاشة التلفاز', 'open_booking' => 'فتح صفحة الحجز',
+        'walk_in' => 'حضور مباشر', 'call_next' => 'التالي', 'start' => 'بدء الكشف', 'skip' => 'لم يحضر', 'recall' => 'إعادة النداء',
+        'restore' => 'إرجاع', 'promote' => 'تقديم للدور التالي', 'finish' => 'إنهاء الكشف', 'regenerate_key' => 'تغيير مفتاح الشاشة',
+        'saved' => 'تم الحفظ', 'checked_in' => 'سُجّل الحضور — الرقم :number', 'walk_in_added' => 'أُضيف حضور مباشر — الرقم :number',
+        'called' => 'نودي الرقم :number', 'nobody' => 'لا أحد بالانتظار',
+    ],
+    'queue' => [
+        'title' => 'لوحة الطابور', 'waiting' => 'بالانتظار', 'current' => 'الحالي', 'done' => 'منتهٍ', 'skipped' => 'تم تخطيهم',
+        'empty' => 'لا أحد', 'eta' => '~:minutes د', 'avg' => 'متوسط الزيارة: :minutes د', 'late' => 'متأخر',
+        'promoted' => 'مُقدَّم', 'pick_doctor' => 'الطبيب', 'appointment_at' => 'موعد :time', 'arrived' => 'وصل :time',
+        'auto_refresh' => 'يتحدث تلقائياً كل 5 ثوانٍ', 'today_appointments' => 'مواعيد اليوم بانتظار الحضور',
+    ],
+    'widgets' => [
+        'patients_today' => 'مرضى اليوم', 'patients_today_desc' => 'انتهى :done · بالانتظار :waiting',
+        'avg_wait' => 'متوسط الانتظار اليوم', 'avg_wait_desc' => 'من الوصول حتى النداء', 'minutes' => ':n دقيقة',
+        'no_show_rate' => 'نسبة عدم الحضور (30 يوماً)', 'no_show_desc' => ':n من :total موعداً',
+        'booked_today' => 'مواعيد اليوم', 'booked_today_desc' => 'لم يحضر بعد :n',
+        'peak_hours' => 'أوقات الذروة (الوصول حسب الساعة، آخر 30 يوماً)', 'arrivals' => 'الوصول',
+        'daily_visits' => 'الزيارات يومياً (آخر 30 يوماً)', 'appointments' => 'بموعد', 'walk_ins' => 'مباشر',
+    ],
+];

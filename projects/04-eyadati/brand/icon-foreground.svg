@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="432" height="432"><g transform="translate(25.6 25.6) scale(0.6)"><g stroke-linejoin="round" stroke-linecap="round">
+  <!-- speech bubble (talk to the clinic / your turn is called) with a tail at the bottom-left -->
+  <path d="M30 18 H98 A16 16 0 0 1 114 34 V78 A16 16 0 0 1 98 94 H52 L30 114 L34 94 H30 A16 16 0 0 1 14 78 V34 A16 16 0 0 1 30 18 Z" fill="#0369A1"/>
+  <!-- medical cross (generic plus, not the Red Cross/Crescent emblem: rounded, teal, inside a bubble) -->
+  <path d="M56 32 H72 V48 H88 V64 H72 V80 H56 V64 H40 V48 H56 Z" fill="#14B8A6" stroke="#14B8A6" stroke-width="4"/>
+  <circle cx="64" cy="56" r="5" fill="#F0F9FF"/>
+</g></g></svg>

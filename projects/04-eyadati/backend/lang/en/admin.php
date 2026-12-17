@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'nav' => ['daily' => 'Daily work', 'people' => 'People', 'clinic' => 'Clinic'],
+    'resources' => [
+        'clinic' => ['one' => 'Clinic settings', 'many' => 'Clinic settings'],
+        'doctor' => ['one' => 'Doctor', 'many' => 'Doctors & schedules'],
+        'schedule' => ['one' => 'Working block', 'many' => 'Weekly schedule'],
+        'exception' => ['one' => 'Exception', 'many' => 'Days off & delays'],
+        'patient' => ['one' => 'Patient', 'many' => 'Patients'],
+        'appointment' => ['one' => 'Appointment', 'many' => 'Appointments'],
+        'user' => ['one' => 'User', 'many' => 'Users'],
+    ],
+    'sections' => ['settings' => 'Settings', 'queue_rules' => 'Queue rules', 'links' => 'Public links', 'basic' => 'Basic data'],
+    'fields' => [
+        'name' => 'Name', 'address' => 'Address', 'phone' => 'Mobile', 'email' => 'Email', 'clinic' => 'Clinic', 'slug' => 'URL slug',
+        'working_hours' => 'Working hours', 'avg_visit_minutes' => 'Default visit length (min)', 'avg_visit_help' => 'Used until the doctor has 10 real visits.',
+        'walk_in_every' => 'One walk-in after every (N) appointments', 'late_grace_minutes' => 'Late arrival grace (min)',
+        'late_grace_help' => 'Arriving later than this is ordered as a walk-in.', 'no_show_minutes' => 'No-show timeout after call (min)',
+        'booking_days_ahead' => 'Booking allowed up to (days)', 'display_url' => 'TV display link', 'booking_url' => 'Public booking link',
+        'specialty' => 'Specialty', 'fee' => 'Fee', 'currency' => 'Currency', 'room' => 'Room', 'is_active' => 'Active', 'user' => 'Login account',
+        'weekday' => 'Day', 'starts_at' => 'From', 'ends_at' => 'To', 'slot_minutes' => 'Slot length (min)', 'walk_in_capacity' => 'Walk-in capacity',
+        'date' => 'Date', 'type' => 'Type', 'delay_minutes' => 'Delay (min)', 'note' => 'Note',
+        'birth_year' => 'Birth year', 'appointments_count' => 'Appointments', 'last_visit' => 'Last appointment',
+        'doctor' => 'Doctor', 'patient' => 'Patient', 'time' => 'Time', 'source' => 'Source', 'status' => 'Status', 'code' => 'Tracking code',
+        'ticket' => 'Ticket', 'reminded_at' => 'Reminded', 'created_at' => 'Created', 'password' => 'Password', 'password_help' => 'Leave empty to keep.',
+        'roles' => 'Role', 'doctor_profile' => 'Doctor profile', 'new_patient' => 'New patient', 'patient_name' => 'Patient name', 'patient_phone' => 'Patient mobile',
+        'number' => 'Number', 'kind' => 'Kind', 'checked_in_at' => 'Arrived', 'cancel_reason' => 'Cancel reason',
+    ],
+    'filters' => ['today' => 'Today', 'upcoming' => 'Upcoming', 'past' => 'Past', 'date_from' => 'From', 'date_to' => 'To'],
+    'actions' => [
+        'check_in' => 'Check in', 'cancel' => 'Cancel', 'remind' => 'WhatsApp reminder', 'open_display' => 'Open TV display', 'open_booking' => 'Open booking page',
+        'walk_in' => 'Walk-in', 'call_next' => 'Next', 'start' => 'Start visit', 'skip' => 'No-show', 'recall' => 'Call again',
+        'restore' => 'Restore', 'promote' => 'Move to next', 'finish' => 'Finish visit', 'regenerate_key' => 'Change display key',
+        'saved' => 'Saved', 'checked_in' => 'Checked in — number :number', 'walk_in_added' => 'Walk-in added — number :number',
+        'called' => 'Called number :number', 'nobody' => 'Nobody is waiting',
+    ],
+    'queue' => [
+        'title' => 'Queue board', 'waiting' => 'Waiting', 'current' => 'Current', 'done' => 'Done', 'skipped' => 'Skipped',
+        'empty' => 'Nobody', 'eta' => '~:minutes min', 'avg' => 'Avg visit: :minutes min', 'late' => 'Late',
+        'promoted' => 'Moved up', 'pick_doctor' => 'Doctor', 'appointment_at' => 'Appt :time', 'arrived' => 'Arrived :time',
+        'auto_refresh' => 'Refreshes every 5 seconds', 'today_appointments' => 'Today\'s appointments not checked in',
+    ],
+    'widgets' => [
+        'patients_today' => 'Patients today', 'patients_today_desc' => 'Done :done · waiting :waiting',
+        'avg_wait' => 'Average wait today', 'avg_wait_desc' => 'From arrival to call', 'minutes' => ':n min',
+        'no_show_rate' => 'No-show rate (30 days)', 'no_show_desc' => ':n of :total appointments',
+        'booked_today' => 'Appointments today', 'booked_today_desc' => 'Not arrived yet: :n',
+        'peak_hours' => 'Peak hours (arrivals by hour, last 30 days)', 'arrivals' => 'Arrivals',
+        'daily_visits' => 'Visits per day (last 30 days)', 'appointments' => 'Appointment', 'walk_ins' => 'Walk-in',
+    ],
+];

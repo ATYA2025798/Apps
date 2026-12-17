@@ -4,7 +4,6 @@ namespace App\Actions\Queue;
 
 use App\Enums\AppointmentStatus;
 use App\Enums\TicketStatus;
-use App\Models\Clinic;
 use App\Models\QueueTicket;
 
 /** Spec §3: a called patient who has not come in after N minutes (default 10) is skipped. Runs every minute. */

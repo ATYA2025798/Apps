@@ -28,6 +28,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Filament\Support\Exceptions\Halt;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
@@ -108,21 +109,21 @@ class AppointmentResource extends Resource
             return app(BookAppointment::class)->handle($data, AppointmentSource::from($data['source']), auth()->user())['appointment'];
         } catch (BusinessRuleException $e) {
             Notification::make()->danger()->title($e->getMessage())->send();
-            throw new \Filament\Support\Exceptions\Halt;
+            throw new Halt;
         }
     }
 
     public static function table(Table $table): Table
     {
         return $table
-            ->defaultSort(fn (Builder $q) => $q->orderBy('date', 'desc')->orderBy('time'))
-            ->modifyQueryUsing(fn (Builder $q) => $q->with(['doctor', 'patient', 'ticket']))
+            ->defaultSort(fn (Builder $query) => $query->orderBy('date', 'desc')->orderBy('time'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['doctor', 'patient', 'ticket']))
             ->columns([
                 TextColumn::make('date')->label(__('admin.fields.date'))->date('Y-m-d')->sortable(),
                 TextColumn::make('time')->label(__('admin.fields.time'))->sortable(),
                 TextColumn::make('doctor.name')->label(__('admin.fields.doctor')),
                 TextColumn::make('patient.name')->label(__('admin.fields.patient'))->description(fn (Appointment $a) => $a->patient?->phone)
-                    ->searchable(query: fn (Builder $q, string $search) => $q->whereHas('patient', fn ($p) => $p->where('name', 'like', "%{$search}%")->orWhere('phone', 'like', "%{$search}%"))),
+                    ->searchable(query: fn (Builder $query, string $search) => $query->whereHas('patient', fn ($p) => $p->where('name', 'like', "%{$search}%")->orWhere('phone', 'like', "%{$search}%"))),
                 TextColumn::make('source')->label(__('admin.fields.source'))->badge(),
                 TextColumn::make('status')->label(__('admin.fields.status'))->badge(),
                 TextColumn::make('ticket.number')->label(__('admin.fields.ticket'))->placeholder('—'),
@@ -130,15 +131,15 @@ class AppointmentResource extends Resource
                 TextColumn::make('reminded_at')->label(__('admin.fields.reminded_at'))->since()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                Filter::make('today')->label(__('admin.filters.today'))->default()->query(fn (Builder $q) => $q->where('date', Clock::today())),
-                Filter::make('upcoming')->label(__('admin.filters.upcoming'))->query(fn (Builder $q) => $q->where('date', '>=', Clock::today())),
+                Filter::make('today')->label(__('admin.filters.today'))->default()->query(fn (Builder $query) => $query->where('date', Clock::today())),
+                Filter::make('upcoming')->label(__('admin.filters.upcoming'))->query(fn (Builder $query) => $query->where('date', '>=', Clock::today())),
                 SelectFilter::make('doctor_id')->label(__('admin.fields.doctor'))->options(fn () => static::doctorOptions()),
                 SelectFilter::make('status')->label(__('admin.fields.status'))->options(AppointmentStatus::class),
                 SelectFilter::make('source')->label(__('admin.fields.source'))->options(AppointmentSource::class),
                 Filter::make('range')->schema([
                     DatePicker::make('from')->label(__('admin.filters.date_from')),
                     DatePicker::make('to')->label(__('admin.filters.date_to')),
-                ])->query(fn (Builder $q, array $data) => $q
+                ])->query(fn (Builder $query, array $data) => $query
                     ->when($data['from'] ?? null, fn ($q, $v) => $q->where('date', '>=', substr((string) $v, 0, 10)))
                     ->when($data['to'] ?? null, fn ($q, $v) => $q->where('date', '<=', substr((string) $v, 0, 10)))),
             ])

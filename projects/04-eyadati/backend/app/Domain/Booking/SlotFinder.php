@@ -16,7 +16,7 @@ use Carbon\CarbonImmutable;
  * (day off → none; delay → the day starts later; custom hours → replace the blocks), minus slots
  * already held by an active appointment, minus past slots, within the clinic's booking window.
  */
-final class SlotFinder
+class SlotFinder
 {
     /** @return list<array{time: string, available: bool}> */
     public function slots(Doctor $doctor, string $date, ?CarbonImmutable $now = null): array

@@ -45,7 +45,7 @@ class SchedulesRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn ($q) => $q->orderByRaw("CASE weekday WHEN 'sat' THEN 0 WHEN 'sun' THEN 1 WHEN 'mon' THEN 2 WHEN 'tue' THEN 3 WHEN 'wed' THEN 4 WHEN 'thu' THEN 5 ELSE 6 END")->orderBy('starts_at'))
+            ->modifyQueryUsing(fn ($query) => $query->orderByRaw("CASE weekday WHEN 'sat' THEN 0 WHEN 'sun' THEN 1 WHEN 'mon' THEN 2 WHEN 'tue' THEN 3 WHEN 'wed' THEN 4 WHEN 'thu' THEN 5 ELSE 6 END")->orderBy('starts_at'))
             ->columns([
                 TextColumn::make('weekday')->label(__('admin.fields.weekday'))->badge(),
                 TextColumn::make('starts_at')->label(__('admin.fields.starts_at')),

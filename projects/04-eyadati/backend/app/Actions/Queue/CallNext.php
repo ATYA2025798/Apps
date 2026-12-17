@@ -3,7 +3,6 @@
 namespace App\Actions\Queue;
 
 use App\Domain\Queue\QueueSnapshot;
-use App\Enums\AppointmentStatus;
 use App\Enums\TicketStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Doctor;

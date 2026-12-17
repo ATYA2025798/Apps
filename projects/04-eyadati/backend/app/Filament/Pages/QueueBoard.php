@@ -7,6 +7,7 @@ use App\Actions\Queue\CallNext;
 use App\Actions\Queue\CheckInAppointment;
 use App\Actions\Queue\FinishVisit;
 use App\Actions\Queue\TicketTransition;
+use App\Domain\Queue\QueueEntry;
 use App\Domain\Queue\QueueOrder;
 use App\Domain\Queue\QueueSnapshot;
 use App\Enums\AppointmentStatus;
@@ -90,7 +91,7 @@ class QueueBoard extends Page
                     'doctor' => $d,
                     'snapshot' => $s,
                     'late' => collect($s->waiting)->filter(fn (QueueTicket $t) => $t->appointment
-                        && QueueOrder::isLate(new \App\Domain\Queue\QueueEntry($t->id, $t->checked_in_at, $t->appointment->startsAt()), $late))->pluck('id')->all(),
+                        && QueueOrder::isLate(new QueueEntry($t->id, $t->checked_in_at, $t->appointment->startsAt()), $late))->pluck('id')->all(),
                     'done' => $s->tickets->filter(fn ($t) => $t->status->value === 'done')->sortByDesc('done_at')->take(5),
                     'skipped' => $s->tickets->filter(fn ($t) => $t->status->value === 'skipped'),
                 ];

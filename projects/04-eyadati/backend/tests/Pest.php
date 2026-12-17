@@ -7,6 +7,7 @@ use App\Enums\Role;
 use App\Models\Appointment;
 use App\Models\Clinic;
 use App\Models\Doctor;
+use App\Models\QueueTicket;
 use App\Models\Schedule;
 use App\Models\User;
 use App\Support\Clock;
@@ -69,7 +70,7 @@ function at(string $time): void
     Date::setTestNow(CarbonImmutable::parse(Clock::today().' '.$time, 'Asia/Gaza'));
 }
 
-function checkIn(Appointment $a, ?string $time = null): App\Models\QueueTicket
+function checkIn(Appointment $a, ?string $time = null): QueueTicket
 {
     if ($time) {
         at($time);

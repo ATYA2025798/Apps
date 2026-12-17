@@ -3,6 +3,7 @@
 namespace App\Enums;
 
 use App\Enums\Concerns\HasLabel;
+use Carbon\CarbonInterface;
 use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasLabel as HasLabelContract;
 
@@ -24,7 +25,7 @@ enum Weekday: string implements HasColor, HasLabelContract
     }
 
     /** Weekday of a calendar date. */
-    public static function fromDate(\Carbon\CarbonInterface $date): self
+    public static function fromDate(CarbonInterface $date): self
     {
         return self::from(strtolower(substr($date->englishDayOfWeek, 0, 3)));
     }

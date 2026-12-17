@@ -11,7 +11,6 @@ use App\Exceptions\BusinessRuleException;
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
 use App\Models\Clinic;
-use App\Models\Doctor;
 use App\Support\Clock;
 use App\Support\Phone;
 use Illuminate\Http\JsonResponse;

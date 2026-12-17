@@ -1,26 +1,22 @@
-# عيادتي — تطبيق Android (Flutter)
+# Siyanati — technician app (Flutter)
 
-تطبيق المريض والطبيب. التفاصيل في `../README.md` و `../docs/`.
-
-## التشغيل
 ```bash
 flutter pub get
-flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1     # emulator → local backend
+flutter analyze && flutter test                                         # 0 issues · 27 tests
+flutter test tool/screenshots/render_screens_test.dart --update-goldens # re-render ../screenshots/app-*.png
 ```
 
-## البنية
-```
-lib/core/      theme (من brand/tokens.json) · router (حسب الدور) · network (dio + CachedApi بنسخة محفوظة) · realtime (QueueLive: عميل Reverb + polling 15 ث) · storage · l10n (ar/en)
-lib/features/  auth (OTP للمريض، كلمة مرور للطبيب) · booking (العيادة، الطبيب، الخانات، مواعيدي) · ticket (دوري) · doctor (زر التالي)
-```
-لا يوجد Drift/outbox في هذا التطبيق عمداً: الحجز يحتاج تأكيداً فورياً من الخادم (الخانات تتغير كل دقيقة)، والطابور مشترك لحظياً مع الاستقبال والشاشة. آخر نسخة ناجحة من البيانات تُحفظ في SharedPreferences وتُعرض عند الانقطاع، وطلب الحجز يحمل `client_uuid` فلا يتكرر عند إعادة المحاولة.
+- Package `com.atya.siyanati`, minSdk 24, targetSdk 36. Permissions: Internet, Camera (QR + photos).
+- Structure: `lib/core` (theme from `brand/tokens.json`, router, network, storage, l10n, widgets) · `lib/features/{auth,tickets,scan}`.
+- Arabic RTL by default, English in «حسابي». Western digits for dates and money.
 
-## الاختبارات
-`flutter test` → 23 اختباراً (QueueLive: الاشتراك والـping والـpolling، النماذج وقاعدة «بقي 3»، التوجيه حسب الدور، تدفق الدخول OTP وكلمة المرور، دوري، الحجز بـclient_uuid، الإلغاء، شاشة الطبيب). `flutter analyze` → 0 ملاحظات.
-
-## الإصدار
-1. ضع keystore الخاص بك و `android/key.properties` (لا يُرفعان إلى git).
+## Release build (owner)
+1. Create your own keystore (never commit it) and `android/key.properties`:
+   ```
+   storePassword=… keyPassword=… keyAlias=upload storeFile=/path/to/upload-keystore.jks
+   ```
 2. `flutter build appbundle --dart-define=API_BASE_URL=https://your-domain/api/v1`
-3. الأيقونات وشاشة البداية: `dart run flutter_launcher_icons` و `dart run flutter_native_splash:create`.
+3. Upload the `.aab` from `build/app/outputs/bundle/release/` to a closed testing track (see `../docs/PLAY_STORE.md`).
 
-لم يُبنَ APK في بيئة البناء (Android SDK غير متاح: dl.google.com محجوب).
+لم يُبنَ APK في بيئة البناء (لا يوجد Android SDK)؛ `flutter analyze` و`flutter test` شُغّلا بنجاح.

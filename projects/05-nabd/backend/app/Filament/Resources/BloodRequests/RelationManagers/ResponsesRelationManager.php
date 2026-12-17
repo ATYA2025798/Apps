@@ -50,7 +50,7 @@ class ResponsesRelationManager extends RelationManager
 
         return $table
             ->poll('10s')
-            ->modifyQueryUsing(fn (Builder $q) => $q->with('donor')
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('donor')
                 ->orderByRaw("case status when 'arrived' then 0 when 'accepted' then 1 when 'donated' then 2 when 'no_show' then 3 else 4 end")
                 ->orderByDesc('updated_at'))
             ->columns([

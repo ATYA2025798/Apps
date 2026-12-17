@@ -129,7 +129,7 @@ class BloodRequestResource extends Resource
         return $table
             ->defaultSort('created_at', 'desc')
             ->poll('30s')
-            ->modifyQueryUsing(fn (Builder $q) => $q->with('hospital'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('hospital'))
             ->columns([
                 TextColumn::make('blood_type')->label(__('admin.fields.blood_type'))->badge()->sortable(),
                 TextColumn::make('component')->label(__('admin.fields.component'))->badge(),
@@ -146,9 +146,8 @@ class BloodRequestResource extends Resource
                 SelectFilter::make('status')->label(__('admin.fields.status'))->options(RequestStatus::class)->default(RequestStatus::Open->value),
                 SelectFilter::make('blood_type')->label(__('admin.fields.blood_type'))->options(BloodType::options()),
                 SelectFilter::make('urgency')->label(__('admin.fields.urgency'))->options(Urgency::class),
-                SelectFilter::make('hospital_id')->label(__('admin.fields.hospital'))
-                    ->options(fn () => Hospital::query()->visibleTo(auth()->user())->pluck('name', 'id'))
-                    ->visible(fn () => auth()->user()?->isAdmin()),
+                ...(auth()->user()?->isAdmin() ? [SelectFilter::make('hospital_id')->label(__('admin.fields.hospital'))
+                    ->options(fn () => Hospital::query()->pluck('name', 'id'))] : []),
             ])
             ->recordActions([ViewAction::make()]);
     }

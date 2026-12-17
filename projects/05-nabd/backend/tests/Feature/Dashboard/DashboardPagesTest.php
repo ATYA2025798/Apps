@@ -1,0 +1,120 @@
+<?php
+
+use App\Actions\Requests\RespondToRequest;
+use App\Enums\BloodType;
+use App\Enums\RequestStatus;
+use App\Enums\ResponseStatus;
+use App\Filament\Pages\Settings;
+use App\Filament\Resources;
+use App\Filament\Widgets;
+use App\Models\BloodRequest;
+use App\Models\Hospital;
+use App\Support\Settings as NabdSettings;
+use Filament\Actions\Testing\TestAction;
+use Filament\Pages\Dashboard;
+use Livewire\Livewire;
+
+beforeEach(function () {
+    $this->admin = admin();
+    $this->h = hospitalSetup();
+    $this->request = bloodRequest($this->h['hospital'], BloodType::OPos, ['units_needed' => 1]);
+    $this->donor = donor();
+    $this->response = app(RespondToRequest::class)->handle($this->donor, $this->request, 'accept');
+});
+
+it('renders every dashboard page for the admin', function (string $page) {
+    $this->actingAs($this->admin);
+    Livewire::test($page)->assertOk();
+})->with([
+    Dashboard::class,
+    Settings::class,
+    Resources\BloodRequests\Pages\ListBloodRequests::class,
+    Resources\BloodRequests\Pages\CreateBloodRequestPage::class,
+    Resources\Donors\Pages\ManageDonors::class,
+    Resources\Hospitals\Pages\ManageHospitals::class,
+    Resources\Donations\Pages\ManageDonations::class,
+    Resources\Users\Pages\ManageUsers::class,
+    Widgets\NabdStats::class,
+    Widgets\OpenRequestsByTypeChart::class,
+    Widgets\EligibleDonorsByTypeChart::class,
+]);
+
+it('renders the live follow-up page with the responses board', function () {
+    $this->actingAs($this->h['staff']);
+    Livewire::test(Resources\BloodRequests\Pages\ViewBloodRequest::class, ['record' => $this->request->id])->assertOk();
+    Livewire::test(Resources\BloodRequests\RelationManagers\ResponsesRelationManager::class, [
+        'ownerRecord' => $this->request, 'pageClass' => Resources\BloodRequests\Pages\ViewBloodRequest::class,
+    ])->assertOk()->assertCanSeeTableRecords([$this->response])->assertSee($this->donor->phone);
+});
+
+it('confirms a donation from the responses board and fulfils the request', function () {
+    $this->actingAs($this->h['staff']);
+    Livewire::test(Resources\BloodRequests\RelationManagers\ResponsesRelationManager::class, [
+        'ownerRecord' => $this->request, 'pageClass' => Resources\BloodRequests\Pages\ViewBloodRequest::class,
+    ])->callAction(TestAction::make('confirm')->table($this->response), ['donated_on' => '2026-12-17'])->assertHasNoActionErrors();
+
+    expect($this->response->refresh()->status)->toBe(ResponseStatus::Donated)
+        ->and($this->request->refresh()->status)->toBe(RequestStatus::Fulfilled);
+});
+
+it('creates a request from the dashboard form', function () {
+    donor(BloodType::ONeg);
+    $this->actingAs($this->h['staff']);
+    Livewire::test(Resources\BloodRequests\Pages\CreateBloodRequestPage::class)
+        ->fillForm(['blood_type' => 'B+', 'component' => 'whole', 'units_needed' => 3, 'urgency' => 'critical',
+            'expires_in_hours' => 6, 'patient_initials' => 'ع.ح', 'department' => 'الجراحة'])
+        ->call('create')->assertHasNoFormErrors();
+
+    $r = BloodRequest::query()->latest('id')->first();
+    expect($r->blood_type)->toBe(BloodType::BPos)->and($r->hospital_id)->toBe($this->h['hospital']->id)
+        ->and($r->notifications()->count())->toBe(2); // O+ helper donor + O- donor
+});
+
+it('keeps the create page away from staff of an unverified hospital', function () {
+    $pending = hospitalSetup(verified: false);
+    $this->actingAs($pending['staff']);
+    $this->get(Resources\BloodRequests\BloodRequestResource::getUrl('create'))->assertForbidden();
+});
+
+it('cancels a request from the follow-up page', function () {
+    $this->actingAs($this->h['staff']);
+    Livewire::test(Resources\BloodRequests\Pages\ViewBloodRequest::class, ['record' => $this->request->id])
+        ->callAction('cancel')->assertHasNoActionErrors();
+    expect($this->request->refresh()->status)->toBe(RequestStatus::Cancelled);
+});
+
+it('lets the admin verify a hospital', function () {
+    $pending = Hospital::factory()->create();
+    $this->actingAs($this->admin);
+    Livewire::test(Resources\Hospitals\Pages\ManageHospitals::class)
+        ->callAction(TestAction::make('verify')->table($pending))->assertHasNoActionErrors();
+    expect($pending->refresh()->isVerified())->toBeTrue();
+});
+
+it('saves the waiting periods from the settings page', function () {
+    $this->actingAs($this->admin);
+    Livewire::test(Settings::class)
+        ->fillForm(['waiting_days_whole' => 84, 'waiting_days_platelets' => 7, 'waiting_days_plasma' => 28,
+            'batch_size' => 20, 'batch_interval_minutes' => 15, 'lives_per_donation' => 3])
+        ->call('save')->assertHasNoFormErrors();
+    expect(NabdSettings::get('waiting_days_whole'))->toBe(84);
+});
+
+it('scopes staff pages and blocks admin-only ones', function () {
+    $other = hospitalSetup();
+    $foreign = bloodRequest($other['hospital']);
+    $this->actingAs($this->h['staff']);
+
+    $this->get('/admin')->assertOk();
+    $this->get(Resources\BloodRequests\BloodRequestResource::getUrl('index'))->assertOk();
+    $this->get(Resources\BloodRequests\BloodRequestResource::getUrl('view', ['record' => $foreign]))->assertNotFound();
+    $this->get(Resources\Users\UserResource::getUrl('index'))->assertForbidden();
+    $this->get(Settings::getUrl())->assertForbidden();
+    Livewire::test(Resources\BloodRequests\Pages\ListBloodRequests::class)
+        ->assertCanSeeTableRecords([$this->request])->assertCanNotSeeTableRecords([$foreign]);
+});
+
+it('keeps donors out of the dashboard', function () {
+    $this->actingAs($this->donor->user);
+    $this->get('/admin')->assertForbidden();
+});

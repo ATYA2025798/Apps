@@ -1,16 +1,12 @@
 <?php
 
-use App\Actions\Booking\BookAppointment;
-use App\Actions\Queue\CheckInAppointment;
-use App\Enums\AppointmentSource;
+use App\Enums\BloodType;
+use App\Enums\Component;
 use App\Enums\Role;
-use App\Models\Appointment;
-use App\Models\Clinic;
-use App\Models\Doctor;
-use App\Models\QueueTicket;
-use App\Models\Schedule;
+use App\Models\BloodRequest;
+use App\Models\Donor;
+use App\Models\Hospital;
 use App\Models\User;
-use App\Support\Clock;
 use Carbon\CarbonImmutable;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -21,60 +17,52 @@ pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->beforeEach(function () {
         $this->seed(RolesSeeder::class);
-        // Saturday 2026-12-19, 08:00 Gaza time — a working day for the default test schedule.
-        Date::setTestNow(CarbonImmutable::parse('2026-12-19 08:00', 'Asia/Gaza'));
+        // Thursday 2026-12-17, 10:00 Gaza time
+        Date::setTestNow(CarbonImmutable::parse('2026-12-17 10:00', 'Asia/Gaza'));
     })
     ->afterEach(fn () => Date::setTestNow())
     ->in('Feature');
 
-function userWithRole(Role $role, array $attrs = []): User
+pest()->extend(TestCase::class)->in('Unit');
+
+/** Gaza City centre used by the helpers below. */
+const GAZA = [31.52, 34.45];
+
+function admin(): User
 {
-    return User::factory()->create($attrs)->assignRole($role->value);
+    return User::factory()->admin()->create();
 }
 
-/**
- * A clinic with one doctor working every day 09:00–13:00 (15-minute slots, walk-in capacity 10),
- * its admin, receptionist, the doctor's login and a patient app user.
- *
- * @return array{clinic: Clinic, doctor: Doctor, admin: User, reception: User, doctorUser: User, patient: User}
- */
-function clinicSetup(array $clinicAttrs = []): array
+/** A verified hospital in Gaza City (with coordinates) and one staff login. @return array{hospital: Hospital, staff: User} */
+function hospitalSetup(array $attrs = [], bool $verified = true): array
 {
-    $clinic = Clinic::factory()->create($clinicAttrs);
-    $admin = userWithRole(Role::ClinicAdmin, ['clinic_id' => $clinic->id]);
-    $reception = userWithRole(Role::Receptionist, ['clinic_id' => $clinic->id]);
-    $doctorUser = userWithRole(Role::Doctor, ['clinic_id' => $clinic->id]);
-    $patient = userWithRole(Role::Patient, ['email' => null]);
-    $doctor = Doctor::factory()->create(['clinic_id' => $clinic->id, 'user_id' => $doctorUser->id, 'name' => 'د. اختبار']);
-    foreach (['sat', 'sun', 'mon', 'tue', 'wed', 'thu', 'fri'] as $day) {
-        Schedule::factory()->create(['doctor_id' => $doctor->id, 'weekday' => $day, 'starts_at' => '09:00', 'ends_at' => '13:00', 'slot_minutes' => 15, 'walk_in_capacity' => 10]);
+    $hospital = Hospital::factory()->create($attrs + ['city' => 'غزة', 'lat' => GAZA[0], 'lng' => GAZA[1]]);
+    if ($verified) {
+        $hospital->forceFill(['verified_at' => now()])->save();
     }
+    $staff = User::factory()->staff($hospital->id)->create();
 
-    return compact('clinic', 'doctor', 'admin', 'reception', 'doctorUser', 'patient');
+    return ['hospital' => $hospital->refresh(), 'staff' => $staff];
 }
 
-/** Book a slot for a fictional patient (phone generated from the time). */
-function book(Doctor $doctor, string $time, ?string $date = null, array $over = []): Appointment
+/** A donor (with user) near Gaza City by default. */
+function donor(BloodType $type = BloodType::OPos, array $attrs = []): Donor
 {
-    $date ??= Clock::today();
-
-    return app(BookAppointment::class)->handle($over + [
-        'doctor_id' => $doctor->id, 'date' => $date, 'time' => $time,
-        'name' => 'مريض '.$time, 'phone' => '0597'.str_pad(str_replace(':', '', $time), 6, '0', STR_PAD_LEFT),
-    ], AppointmentSource::Phone)['appointment'];
+    return Donor::factory()->create($attrs + ['blood_type' => $type, 'city' => 'غزة', 'lat' => GAZA[0], 'lng' => GAZA[1]]);
 }
 
-/** Move the clock to a local Gaza time today. */
-function at(string $time): void
+function bloodRequest(Hospital $hospital, BloodType $type = BloodType::OPos, array $attrs = []): BloodRequest
 {
-    Date::setTestNow(CarbonImmutable::parse(Clock::today().' '.$time, 'Asia/Gaza'));
+    return BloodRequest::factory()->create($attrs + ['hospital_id' => $hospital->id, 'blood_type' => $type, 'component' => Component::Whole]);
 }
 
-function checkIn(Appointment $a, ?string $time = null): QueueTicket
+/** Move the clock (Gaza local time). */
+function travel(string $when): void
 {
-    if ($time) {
-        at($time);
-    }
+    Date::setTestNow(CarbonImmutable::parse($when, 'Asia/Gaza'));
+}
 
-    return app(CheckInAppointment::class)->handle($a);
+function asRole(Role $role): User
+{
+    return User::factory()->withRole($role)->create();
 }

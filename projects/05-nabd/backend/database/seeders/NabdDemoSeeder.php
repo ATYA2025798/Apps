@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Actions\Requests\NotifyNextBatch;
+use App\Domain\Compatibility\BloodCompatibility;
 use App\Enums\BloodType;
 use App\Enums\Component;
 use App\Enums\Gender;
@@ -222,7 +223,7 @@ class NabdDemoSeeder extends Seeder
         ]);
         $request->forceFill(['created_at' => $createdAt, 'updated_at' => $createdAt, 'last_batch_no' => 1, 'last_batch_at' => $createdAt])->save();
 
-        $compatible = array_values(array_filter($donors, fn (Donor $d) => \App\Domain\Compatibility\BloodCompatibility::canDonate($d->blood_type, $type) && $d->id !== $donors[0]->id));
+        $compatible = array_values(array_filter($donors, fn (Donor $d) => BloodCompatibility::canDonate($d->blood_type, $type) && $d->id !== $donors[0]->id));
         shuffle($compatible);
         $received = 0;
         $minutes = mt_rand(45, 600); // time to fulfil

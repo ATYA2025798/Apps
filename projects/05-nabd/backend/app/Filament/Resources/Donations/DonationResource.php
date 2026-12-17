@@ -86,7 +86,7 @@ class DonationResource extends Resource
     {
         return $table
             ->defaultSort('donated_on', 'desc')
-            ->modifyQueryUsing(fn (Builder $q) => $q->with(['donor', 'hospital']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['donor', 'hospital']))
             ->columns([
                 TextColumn::make('donated_on')->label(__('admin.fields.donated_on'))->date('Y-m-d')->sortable(),
                 TextColumn::make('donor.name')->label(__('admin.fields.donor'))->searchable(),
@@ -98,8 +98,8 @@ class DonationResource extends Resource
             ])
             ->filters([
                 SelectFilter::make('component')->label(__('admin.fields.component'))->options(Component::class),
-                SelectFilter::make('hospital_id')->label(__('admin.fields.hospital'))
-                    ->options(fn () => Hospital::query()->pluck('name', 'id'))->visible(fn () => auth()->user()?->isAdmin()),
+                ...(auth()->user()?->isAdmin() ? [SelectFilter::make('hospital_id')->label(__('admin.fields.hospital'))
+                    ->options(fn () => Hospital::query()->pluck('name', 'id'))] : []),
             ]);
     }
 

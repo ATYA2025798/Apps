@@ -149,7 +149,7 @@ class DonorController extends Controller
     }
 
     /** `POST requests/{id}/respond` {action: accept|decline}. */
-    public function respond(Request $request, BloodRequest $bloodRequest, RespondToRequest $respond): ResponseResource
+    public function respond(Request $request, BloodRequest $bloodRequest, RespondToRequest $respond): JsonResponse
     {
         $data = $request->validate(['action' => ['required', 'in:accept,decline']]);
         $donor = $this->donor($request);
@@ -159,7 +159,7 @@ class DonorController extends Controller
             404,
         );
 
-        return new ResponseResource($respond->handle($donor, $bloodRequest, $data['action']));
+        return (new ResponseResource($respond->handle($donor, $bloodRequest, $data['action'])))->response()->setStatusCode(200);
     }
 
     /** Donation history + impact badge. */

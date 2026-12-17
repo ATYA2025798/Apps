@@ -54,7 +54,7 @@ class DonorResource extends Resource
     {
         return $table
             ->defaultSort('created_at', 'desc')
-            ->modifyQueryUsing(fn (Builder $q) => $q->with('confirmedDonations')->withCount('confirmedDonations'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('confirmedDonations')->withCount('confirmedDonations'))
             ->columns([
                 TextColumn::make('name')->label(__('admin.fields.name'))->searchable(),
                 TextColumn::make('phone')->label(__('admin.fields.phone'))->searchable()->extraAttributes(['dir' => 'ltr']),

@@ -6,6 +6,7 @@ use App\Domain\Eligibility\Eligibility;
 use App\Enums\Component;
 use App\Models\Donor;
 use App\Support\Settings;
+use Carbon\CarbonImmutable;
 
 /** Eligibility payload shared by the profile and `GET donor/eligibility`. */
 final class EligibilityResource
@@ -16,7 +17,7 @@ final class EligibilityResource
         $next = Eligibility::nextEligibleAt($donor);
         $daysLeft = Eligibility::daysLeft($donor);
         $last = $donor->lastDonatedOn();
-        $total = $next && $last ? (int) \Carbon\CarbonImmutable::parse($last, 'UTC')->diffInDays($next) : 0;
+        $total = $next && $last ? (int) CarbonImmutable::parse($last, 'UTC')->diffInDays($next) : 0;
 
         return [
             'eligible' => $daysLeft === 0,

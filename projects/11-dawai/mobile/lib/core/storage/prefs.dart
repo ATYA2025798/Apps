@@ -1,0 +1,36 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Small, non-secret preferences: language, theme, sync cursor, cached user, guest mode.
+class Prefs {
+  Prefs(this._p);
+
+  final SharedPreferences _p;
+
+  static Future<Prefs> load() async => Prefs(await SharedPreferences.getInstance());
+
+  Locale get locale => Locale(_p.getString('locale') ?? 'ar');
+  Future<void> setLocale(Locale l) => _p.setString('locale', l.languageCode);
+
+  ThemeMode get themeMode => ThemeMode.values.byName(_p.getString('theme') ?? 'system');
+  Future<void> setThemeMode(ThemeMode m) => _p.setString('theme', m.name);
+
+  String? get catalogCursor => _p.getString('catalog_cursor');
+  Future<void> setCatalogCursor(String? v) => v == null ? _p.remove('catalog_cursor') : _p.setString('catalog_cursor', v);
+
+  DateTime? get lastSyncAt => DateTime.tryParse(_p.getString('last_sync_at') ?? '');
+  Future<void> setLastSyncAt(DateTime t) => _p.setString('last_sync_at', t.toIso8601String());
+
+  String? get userJson => _p.getString('user');
+  Future<void> setUserJson(String? v) => v == null ? _p.remove('user') : _p.setString('user', v);
+
+  /// A patient browsing without an account (search only).
+  bool get guest => _p.getBool('guest') ?? false;
+  Future<void> setGuest(bool v) => _p.setBool('guest', v);
+
+  Future<void> clearSession() async {
+    for (final k in ['user', 'catalog_cursor', 'last_sync_at', 'guest']) {
+      await _p.remove(k);
+    }
+  }
+}

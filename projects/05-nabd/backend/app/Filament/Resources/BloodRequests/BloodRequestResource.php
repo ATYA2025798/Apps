@@ -104,7 +104,7 @@ class BloodRequestResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make()->columns(4)->schema([
+            Section::make()->columns(4)->columnSpanFull()->schema([
                 TextEntry::make('blood_type')->label(__('admin.fields.blood_type'))->badge()->size('lg'),
                 TextEntry::make('component')->label(__('admin.fields.component'))->badge(),
                 TextEntry::make('urgency')->label(__('admin.fields.urgency'))->badge(),

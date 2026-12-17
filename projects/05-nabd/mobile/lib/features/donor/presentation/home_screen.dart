@@ -126,7 +126,7 @@ class _EligibilityCard extends StatelessWidget {
               ),
             const SizedBox(height: 8),
             Text(
-              t.youCanGiveTo(redCellRecipients(profile.bloodType).join('  ')),
+              t.youCanGiveTo(redCellRecipients(profile.bloodType).map((x) => '\u2066$x\u2069').join('  ')), // LTR isolates keep "O+" readable in RTL
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall,
             ),

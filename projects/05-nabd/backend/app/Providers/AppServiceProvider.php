@@ -4,8 +4,6 @@ namespace App\Providers;
 
 use App\Auth\LogOtpSender;
 use App\Auth\OtpSender;
-use App\Messaging\MessagingChannel;
-use App\Messaging\WaMeChannel;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -15,7 +13,6 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(MessagingChannel::class, WaMeChannel::class);
         $this->app->bind(OtpSender::class, LogOtpSender::class);
     }
 

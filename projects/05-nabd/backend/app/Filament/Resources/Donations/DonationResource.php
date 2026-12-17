@@ -1,0 +1,110 @@
+<?php
+
+namespace App\Filament\Resources\Donations;
+
+use App\Actions\Donations\RecordDonation;
+use App\Enums\Component;
+use App\Exceptions\BusinessRuleException;
+use App\Filament\Concerns\LocalizedResource;
+use App\Filament\Concerns\ScopesToUser;
+use App\Filament\Resources\Donations\Pages\ManageDonations;
+use App\Models\Donation;
+use App\Models\Donor;
+use App\Models\Hospital;
+use App\Support\Clock;
+use BackedEnum;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Notifications\Notification;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Support\Exceptions\Halt;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+
+/** Confirmed donations; hospitals can also record walk-in donations (not linked to a request). */
+class DonationResource extends Resource
+{
+    use LocalizedResource, ScopesToUser;
+
+    protected static ?string $model = Donation::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBeaker;
+
+    protected static ?int $navigationSort = 2;
+
+    protected static function labelKey(): string
+    {
+        return 'donation';
+    }
+
+    protected static function groupKey(): string
+    {
+        return 'requests';
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        $isAdmin = (bool) auth()->user()?->isAdmin();
+
+        return $schema->components([
+            Select::make('donor_id')->label(__('admin.fields.donor'))->required()->searchable()
+                ->getSearchResultsUsing(fn (string $search) => Donor::query()
+                    ->where(fn ($q) => $q->where('phone', 'like', "%{$search}%")->orWhere('name', 'like', "%{$search}%"))
+                    ->limit(20)->get()->mapWithKeys(fn (Donor $d) => [$d->id => $d->name.' · '.$d->phone.' · '.$d->blood_type->value]))
+                ->getOptionLabelUsing(fn ($value) => Donor::query()->find($value)?->name)
+                ->helperText(__('admin.help.search_donor')),
+            Select::make('hospital_id')->label(__('admin.fields.hospital'))->visible($isAdmin)->required($isAdmin)
+                ->options(fn () => Hospital::query()->verified()->pluck('name', 'id')),
+            Select::make('component')->label(__('admin.fields.component'))->options(Component::class)->default(Component::Whole->value)->required(),
+            DatePicker::make('donated_on')->label(__('admin.fields.donated_on'))->default(Clock::today())->maxDate(Clock::today())->required(),
+        ])->columns(2);
+    }
+
+    /** @param array<string, mixed> $data */
+    public static function record(array $data): Donation
+    {
+        $user = auth()->user();
+        try {
+            return app(RecordDonation::class)->handle(
+                donor: Donor::query()->findOrFail($data['donor_id']),
+                hospitalId: (int) ($user->isAdmin() ? $data['hospital_id'] : $user->hospital_id),
+                component: Component::from($data['component'] instanceof Component ? $data['component']->value : $data['component']),
+                date: substr((string) $data['donated_on'], 0, 10),
+                by: $user,
+            );
+        } catch (BusinessRuleException $e) {
+            Notification::make()->danger()->title($e->getMessage())->send();
+            throw new Halt;
+        }
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->defaultSort('donated_on', 'desc')
+            ->modifyQueryUsing(fn (Builder $q) => $q->with(['donor', 'hospital']))
+            ->columns([
+                TextColumn::make('donated_on')->label(__('admin.fields.donated_on'))->date('Y-m-d')->sortable(),
+                TextColumn::make('donor.name')->label(__('admin.fields.donor'))->searchable(),
+                TextColumn::make('donor.blood_type')->label(__('admin.fields.blood_type'))->badge(),
+                TextColumn::make('component')->label(__('admin.fields.component'))->badge(),
+                TextColumn::make('hospital.name')->label(__('admin.fields.hospital')),
+                TextColumn::make('blood_request_id')->label(__('admin.fields.request'))->placeholder(__('admin.walk_in'))
+                    ->formatStateUsing(fn ($state) => '#'.$state),
+            ])
+            ->filters([
+                SelectFilter::make('component')->label(__('admin.fields.component'))->options(Component::class),
+                SelectFilter::make('hospital_id')->label(__('admin.fields.hospital'))
+                    ->options(fn () => Hospital::query()->pluck('name', 'id'))->visible(fn () => auth()->user()?->isAdmin()),
+            ]);
+    }
+
+    public static function getPages(): array
+    {
+        return ['index' => ManageDonations::route('/')];
+    }
+}

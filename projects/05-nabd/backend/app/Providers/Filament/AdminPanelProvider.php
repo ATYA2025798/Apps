@@ -30,27 +30,27 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login(Login::class)
-            ->brandName('عيادتي')
+            ->brandName('نبض')
             ->brandLogo(asset('brand/logo.svg'))
             ->darkModeBrandLogo(asset('brand/logo-on-dark.svg'))
             ->brandLogoHeight('2.5rem')
             ->favicon(asset('favicon.svg'))
             ->darkMode(true)
             ->defaultAvatarProvider(LocalAvatarProvider::class)
-            ->font('IBM Plex Sans Arabic', url: asset('fonts/fonts.css'), provider: LocalFontProvider::class)
+            ->font('Cairo', url: asset('fonts/fonts.css'), provider: LocalFontProvider::class)
             ->colors([
-                'primary' => Color::hex('#0369A1'),
-                'warning' => Color::hex('#B45309'),
-                'danger' => Color::hex('#B91C1C'),
+                'primary' => Color::hex('#B91C1C'),
+                'warning' => Color::hex('#C2410C'),
+                'danger' => Color::hex('#86198F'),
                 'success' => Color::hex('#15803D'),
-                'info' => Color::hex('#6D28D9'),
-                'gray' => Color::Slate,
-                'accent' => Color::hex('#14B8A6'),
+                'info' => Color::hex('#1D4ED8'),
+                'gray' => Color::Stone,
+                'accent' => Color::hex('#F43F5E'),
             ])
             ->navigationGroups([
-                NavigationGroup::make('daily')->label(fn () => __('admin.nav.daily')),
+                NavigationGroup::make('requests')->label(fn () => __('admin.nav.requests')),
                 NavigationGroup::make('people')->label(fn () => __('admin.nav.people')),
-                NavigationGroup::make('clinic')->label(fn () => __('admin.nav.clinic')),
+                NavigationGroup::make('system')->label(fn () => __('admin.nav.system')),
             ])
             ->sidebarCollapsibleOnDesktop()
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')

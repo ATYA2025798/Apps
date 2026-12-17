@@ -56,6 +56,12 @@ it('renders the group view/edit pages with sessions, roster and assessments', fu
     }
 });
 
+it('E2E: labels the "add assessment" button in Arabic (no English class name)', function () {
+    $this->actingAs($this->a['admin']);
+    Livewire::test(Resources\Groups\RelationManagers\AssessmentsRelationManager::class, ['ownerRecord' => $this->a['group'], 'pageClass' => Resources\Groups\Pages\ViewGroup::class])
+        ->assertSee('إضافة تقييم')->assertDontSee('assessment');
+});
+
 it('creates a group from the form and generates its sessions', function () {
     $this->actingAs($this->a['admin']);
     Livewire::test(Resources\Groups\Pages\CreateGroup::class)

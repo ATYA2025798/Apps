@@ -327,7 +327,7 @@ class AcademiaDemoSeeder extends Seeder
         $discount = mt_rand(1, 100) <= 20 ? (int) round($course->price_minor * [0.1, 0.15, 0.2][mt_rand(0, 2)] / 100) * 100 : 0;
         $plan = $demo || mt_rand(1, 100) <= 55 ? PaymentPlan::Installments : PaymentPlan::Full;
         $count = $plan === PaymentPlan::Full ? 1 : ($demo ? 3 : mt_rand(2, 4));
-        $enrolledAt = $group->start_date->toImmutable()->subDays(mt_rand(3, 20));
+        $enrolledAt = $group->start_date->toImmutable()->subDays(mt_rand(3, 20))->min($today); // never in the future
         $dropped = ! $demo && $phase !== 'upcoming' && mt_rand(1, 100) <= 5;
         $enrollment = Enrollment::create([
             'student_id' => $student->id, 'group_id' => $group->id,
@@ -362,7 +362,7 @@ class AcademiaDemoSeeder extends Seeder
     private function pay(Installment $inst, CarbonImmutable $day, User $by): void
     {
         $this->receiptSeq++;
-        $paidAt = $day->setTime(mt_rand(9, 17), mt_rand(0, 59));
+        $paidAt = $day->setTime(mt_rand(9, 17), mt_rand(0, 59))->min(Clock::now()); // today's payments: not later than now
         $inst->update([
             'paid_at' => $paidAt->utc(),
             'payment_method' => [PaymentMethod::Cash, PaymentMethod::Cash, PaymentMethod::Wallet, PaymentMethod::BankTransfer][mt_rand(0, 3)],

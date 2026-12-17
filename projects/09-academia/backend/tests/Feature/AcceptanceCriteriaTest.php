@@ -101,3 +101,15 @@ it('AC4: a revoked certificate PDF carries the "ملغاة" stamp', function () 
     expect(Normalizer::normalize((string) shell_exec('pdftotext '.escapeshellarg($path).' -'), Normalizer::FORM_KC))->toContain('ملغاة');
     unlink($path);
 })->skip(! is_executable('/usr/bin/pdftotext'), 'pdftotext not installed');
+
+it('E2E: keeps the closing quote of a course title that ends with a Latin word («… Laravel»)', function () {
+    $this->a['course']->update(['title' => 'تطوير تطبيقات الويب باستخدام Laravel']);
+    $c = certificateFor($this->a);
+    $path = tempnam(sys_get_temp_dir(), 'cert');
+    file_put_contents($path, app(CertificatePdf::class)->render($c->refresh()));
+    $text = (string) shell_exec('pdftotext '.escapeshellarg($path).' -');
+    unlink($path);
+    // Visual order, RTL line: the logical closing » is drawn (mirrored) as « right before "Laravel".
+    // Before the fix mPDF resolved it LTR and drew a stray glyph there instead.
+    expect($text)->toContain('«Laravel');
+})->skip(! is_executable('/usr/bin/pdftotext'), 'pdftotext not installed');

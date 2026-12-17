@@ -7,7 +7,7 @@
 <img alt="Laravel 13" src="https://img.shields.io/badge/Laravel-13-FF2D20">
 <img alt="Filament 5" src="https://img.shields.io/badge/Filament-5-F59E0B">
 <img alt="Flutter 3.50" src="https://img.shields.io/badge/Flutter-3.50-02569B">
-<img alt="Tests" src="https://img.shields.io/badge/tests-124%20backend%20%C2%B7%2025%20mobile-15803D">
+<img alt="Tests" src="https://img.shields.io/badge/tests-132%20backend%20%C2%B7%2025%20mobile-15803D">
 <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-3730A3">
 </p>
 
@@ -102,7 +102,7 @@ cd ../mobile && flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/
 
 ## الاختبارات
 ```bash
-cd backend && php artisan test        # 124 اختباراً · 471 تأكيداً
+cd backend && php artisan test        # 132 اختباراً · 498 تأكيداً
 ./vendor/bin/pint --test               # نظيف
 cd ../mobile && flutter analyze && flutter test   # 0 ملاحظات · 25 اختباراً
 ```
@@ -159,7 +159,7 @@ Laravel 13 · Filament 5 · Sanctum · spatie/permission · spatie/activitylog �
 See the commands above (Docker for the backend, `flutter run` for the app) and [docs/SETUP.md](docs/SETUP.md). Demo logins (password `password`): admin `0590000001`, registrar `0590000002`, trainer `0590000003`, student `0590000004`. All seeded people are fictional.
 
 ### Tests
-Backend: **124 Pest tests, 471 assertions**, Pint clean. Mobile: **25 tests**, `flutter analyze` 0 issues. Each spec acceptance criterion has a named test in `backend/tests/Feature/AcceptanceCriteriaTest.php`.
+Backend: **132 Pest tests, 498 assertions**, Pint clean. Mobile: **25 tests**, `flutter analyze` 0 issues. Each spec acceptance criterion has a named test in `backend/tests/Feature/AcceptanceCriteriaTest.php`.
 
 ### Roadmap
 Push notifications (FCM), in-app quizzes, group announcements and surveys, Open Badges / LinkedIn sharing, local e-wallet payments, WhatsApp Cloud API reminders.

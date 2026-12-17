@@ -25,6 +25,17 @@ class AssessmentsRelationManager extends RelationManager
         return __('admin.resources.assessment.many');
     }
 
+    /** Without these the create button read "إضافة assessment" (class name). */
+    protected static function getModelLabel(): ?string
+    {
+        return __('admin.resources.assessment.one');
+    }
+
+    protected static function getPluralModelLabel(): ?string
+    {
+        return __('admin.resources.assessment.many');
+    }
+
     /** Editable on the view page too (trainers cannot open the edit page); policies still guard each action. */
     public function isReadOnly(): bool
     {

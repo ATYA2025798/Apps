@@ -32,7 +32,7 @@
 <header>
     <div>
         <h1>{{ $s->group->course->title }}</h1>
-        <div class="sub">{{ $s->group->code }} · {{ $s->group->room?->name }} · {{ $s->topic }}</div>
+        <div class="sub">{{ collect([$s->group->code, $s->group->room?->name, $s->topic])->filter()->implode(' · ') }}</div>
     </div>
     <img src="{{ asset('brand/logo-on-dark.svg') }}" alt="">
 </header>

@@ -31,7 +31,8 @@
     <div class="name">{{ $student->name }}</div>
     <div class="rule"></div>
     <div class="intro">{{ __('academia.certificate.completed', [], 'ar') }}</div>
-    <div class="course">«{{ $course->title }}»</div>
+    {{-- <bdi> keeps the closing » right when the title ends with a Latin word ("… Laravel»"); mPDF mirrored it otherwise. --}}
+    <div class="course">«<bdi>{{ $course->title }}</bdi>»</div>
     <div class="meta">
         {{ __('academia.certificate.hours', ['hours' => $course->duration_hours], 'ar') }}
         — {{ __('academia.certificate.period', ['from' => $group->start_date->format('Y/m/d'), 'to' => $group->end_date->format('Y/m/d')], 'ar') }}

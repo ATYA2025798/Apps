@@ -15,7 +15,7 @@ Status values: `queued` · `in_progress` · `in_review` (PR open) · `done` (mer
 | 09 | أكاديمية — Academia | `projects/09-academia` | `app/09-academia` | in_review | [#7](https://github.com/ATYA2025798/Apps/pull/7) |
 | 10 | لياقة — Liyaqa | `projects/10-liyaqa` | `app/10-liyaqa` | in_review | [#8](https://github.com/ATYA2025798/Apps/pull/8) |
 | 11 | دوائي — Dawai | `projects/11-dawai` | `app/11-dawai` | in_progress | |
-| 12 | إعمار — I'mar | `projects/12-imar` | `app/12-imar` | queued | |
+| 12 | إعمار — I'mar | `projects/12-imar` | `app/12-imar` | in_progress | |
 | 13 | مولّدي — Muwalledi | `projects/13-muwalledi` | `app/13-muwalledi` | queued | |
 
 ## Build phases per app (tick in the progress log)
@@ -46,3 +46,4 @@ P1 brand · P2 backend core (models, migrations, policies, seeders) · P3 dashbo
 - 2026-12-17 19:47 UTC · 07-wassel · done: P1,P2,P3,P4,P5,P6,P7 · PR #10 opened (Pest 151/559 ✔, Pint ✔, Flutter analyze 0, flutter test 33 ✔) · blockers: no Android SDK → no APK; no Docker daemon; live Reverb not run; OSM tiles blocked in build env; larastan not installable
 - 2026-12-17 · 11-dawai, 12-imar, 13-muwalledi · added to the queue by the owner (research + spec) · next: parallel runs
 - 2026-12-17 22:20 UTC · 11-dawai · claimed by a new run
+- 2026-12-17 22:20 UTC · 12-imar · claimed by a new run

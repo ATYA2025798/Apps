@@ -56,11 +56,11 @@ return [
         /*
          * Description rendered on the home page of the API documentation (`/docs/api`).
          */
-        'description' => 'Takiya API v1 — تكية. Auth: Bearer token from POST /api/v1/auth/login. Errors: {message, errors}. Claims sync is idempotent by client_uuid.',
+        'description' => 'Liyaqa API v1 — لياقة. Auth: Bearer token from POST /api/v1/auth/login. Errors: {message, errors}. Check-in batches, bookings and measurements are idempotent by client_uuid. Dates Y-m-d are Asia/Gaza calendar dates; instants are ISO-8601.',
     ],
 
     'ui' => [
-        'title' => 'Takiya API',
+        'title' => 'Liyaqa API',
     ],
 
     /*

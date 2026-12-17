@@ -16,7 +16,6 @@ use App\Enums\SubscriptionStatus;
 use App\Models\Booking;
 use App\Models\ClassSession;
 use App\Models\GymClass;
-use App\Models\Measurement;
 use App\Models\Member;
 use App\Models\Plan;
 use App\Models\Section;
@@ -187,7 +186,7 @@ class LiyaqaDemoSeeder extends Seeder
         app(GenerateSessions::class)->handle(28, Clock::addDays($today, -14));
 
         // bookings: fill sessions 40–90% with eligible members of the section
-        ClassSession::query()->with('gymClass')->get()->each(function (ClassSession $s) use ($members, $today) {
+        ClassSession::query()->with('gymClass')->get()->each(function (ClassSession $s) use ($members) {
             $date = Clock::today($s->starts_at);
             $eligible = $members->filter(fn (Member $m) => $m->section_id === $s->gymClass->section_id)
                 ->map(fn (Member $m) => [$m, $m->subscriptionOn($date)])

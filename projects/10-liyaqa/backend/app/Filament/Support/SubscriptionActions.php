@@ -58,7 +58,7 @@ final class SubscriptionActions
                 }
                 if ((float) ($data['pay_now'] ?? 0) > 0) {
                     self::run(fn () => app(RecordPayment::class)->handle($sub, Money::parse((string) $data['pay_now'], $plan->currency),
-                        $plan->currency, PaymentMethod::from($data['method'] ?? 'cash'), auth()->user()));
+                        $plan->currency, self::enum(PaymentMethod::class, $data['method'] ?? 'cash'), auth()->user()));
                 }
                 Notification::make()->title(__('admin.messages.subscribed', ['start' => $sub->start_date, 'end' => $sub->end_date]))->success()->send();
             });
@@ -109,15 +109,15 @@ final class SubscriptionActions
                 TextInput::make('amount')->label(__('admin.fields.amount'))->numeric()->required()->minValue(0.01),
                 Select::make('currency')->label(__('admin.fields.currency'))->options(Currency::class)->required()->live(),
                 TextInput::make('rate')->label(__('admin.fields.rate_to_ils'))->regex('/^\d+(\.\d{1,6})?$/')
-                    ->visible(fn (Get $get) => $get('currency') && $get('currency') !== 'ILS')
-                    ->placeholder(fn (Get $get) => $get('currency') && $get('currency') !== 'ILS' ? Setting::get(strtolower($get('currency')).'_to_ils') : null),
+                    ->visible(fn (Get $get) => self::foreign($get('currency')))
+                    ->placeholder(fn (Get $get) => self::foreign($get('currency')) ? Setting::get(strtolower(self::enum(Currency::class, $get('currency'))->value).'_to_ils') : null),
                 Select::make('method')->label(__('admin.fields.method'))->options(PaymentMethod::class)->required(),
                 TextInput::make('notes')->label(__('admin.fields.notes'))->maxLength(255),
             ])
             ->action(function (array $data, Subscription $record) {
-                $currency = Currency::from($data['currency']);
+                $currency = self::enum(Currency::class, $data['currency']);
                 $p = self::run(fn () => app(RecordPayment::class)->handle($record, Money::parse((string) $data['amount'], $currency), $currency,
-                    PaymentMethod::from($data['method']), auth()->user(), ($data['rate'] ?? null) ?: null, null, $data['notes'] ?? null));
+                    self::enum(PaymentMethod::class, $data['method']), auth()->user(), ($data['rate'] ?? null) ?: null, null, $data['notes'] ?? null));
                 if ($p) {
                     Notification::make()->title(__('admin.messages.payment_recorded', ['no' => $p->receipt_no]))->success()->send();
                 }
@@ -142,6 +142,24 @@ final class SubscriptionActions
         $pdf = app(ReceiptPdf::class)->render($payment);
 
         return response()->streamDownload(fn () => print ($pdf), 'receipt-'.$payment->receipt_no.'.pdf', ['Content-Type' => 'application/pdf']);
+    }
+
+    /**
+     * Filament selects bound to enum options may hand back the enum itself or its value.
+     *
+     * @template T of \BackedEnum
+     *
+     * @param  class-string<T>  $enum
+     * @return T
+     */
+    private static function enum(string $enum, mixed $value): \BackedEnum
+    {
+        return $value instanceof $enum ? $value : $enum::from($value);
+    }
+
+    private static function foreign(mixed $currency): bool
+    {
+        return $currency !== null && $currency !== '' && self::enum(Currency::class, $currency) !== Currency::ILS;
     }
 
     /** Run a business action; show its rule violation as a danger notification instead of a crash. */

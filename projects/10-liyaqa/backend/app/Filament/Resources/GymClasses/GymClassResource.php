@@ -65,7 +65,7 @@ class GymClassResource extends Resource
     {
         return $table
             ->defaultSort('weekday')
-            ->modifyQueryUsing(fn ($q) => $q->with(['trainer.user', 'section']))
+            ->modifyQueryUsing(fn ($query) => $query->with(['trainer.user', 'section']))
             ->columns([
                 TextColumn::make('name')->label(__('admin.fields.name'))->searchable(),
                 TextColumn::make('weekday')->label(__('admin.fields.weekday'))->formatStateUsing(fn ($state) => __('enums.weekday.'.$state))->sortable(),

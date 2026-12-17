@@ -51,7 +51,7 @@ class CheckInResource extends Resource
         return $table
             ->defaultSort('checked_at', 'desc')
             ->poll('30s')
-            ->modifyQueryUsing(fn (Builder $q) => $q->with(['member', 'section', 'checker']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['member', 'section', 'checker']))
             ->columns([
                 TextColumn::make('checked_at')->label(__('admin.fields.checked_at'))->sortable()->formatStateUsing(fn (CheckIn $r) => Fmt::local($r->checked_at)),
                 TextColumn::make('member.name')->label(__('admin.fields.member'))->searchable()->placeholder(fn (CheckIn $r) => $r->scanned_token ? '?' : '—')
@@ -71,7 +71,7 @@ class CheckInResource extends Resource
                 SelectFilter::make('section_id')->label(__('admin.fields.section'))->relationship('section', 'name'),
                 TernaryFilter::make('counted')->label(__('admin.fields.counted')),
                 Filter::make('today')->label(__('admin.widgets.checkins_today'))->default()
-                    ->query(fn (Builder $q) => $q->whereBetween('checked_at', Clock::dayRange(Clock::today()))),
+                    ->query(fn (Builder $query) => $query->whereBetween('checked_at', Clock::dayRange(Clock::today()))),
             ]);
     }
 

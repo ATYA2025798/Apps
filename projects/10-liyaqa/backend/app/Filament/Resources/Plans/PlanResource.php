@@ -51,7 +51,7 @@ class PlanResource extends Resource
             Select::make('currency')->label(__('admin.fields.currency'))->options(Currency::class)->default(Currency::ILS->value)->required()->live(),
             TextInput::make('price_minor')->label(__('admin.fields.price'))->numeric()->minValue(0)->required()
                 ->formatStateUsing(fn ($state, ?Plan $record) => $state === null ? null : $state / ($record?->currency->minorUnit() ?? 100))
-                ->dehydrateStateUsing(fn ($state, Get $get) => Money::parse((string) $state, Currency::from($get('currency') ?: 'ILS'))),
+                ->dehydrateStateUsing(fn ($state, Get $get) => Money::parse((string) $state, ($c = $get('currency')) instanceof Currency ? $c : Currency::from($c ?: 'ILS'))),
             TextInput::make('class_limit')->label(__('admin.fields.class_limit'))->helperText(__('admin.fields.class_limit_help'))
                 ->numeric()->integer()->minValue(0)->maxValue(500),
             TextInput::make('max_freeze_days')->label(__('admin.fields.max_freeze_days'))->numeric()->integer()->minValue(0)->maxValue(180)->default(0)->required(),

@@ -7,7 +7,8 @@ use Mpdf\Config\FontVariables;
 use Mpdf\Mpdf;
 
 /**
- * Arabic-capable PDF rendering with mPDF + Cairo (OTL shaping on, RTL by default).
+ * Arabic-capable PDF rendering with mPDF + Cairo. resources/fonts/CairoPdf-*.ttf are Cairo (OFL) with the GDEF
+ * MarkGlyphSets table removed (mPDF does not support it); see docs/ARCHITECTURE.md. (OTL shaping on, RTL by default).
  */
 class PdfRenderer
 {
@@ -33,11 +34,11 @@ class PdfRenderer
             'mode' => 'utf-8',
             'format' => $format,
             'tempDir' => $tmp,
-            'fontDir' => array_merge($defaultFontDirs, [public_path('fonts')]),
+            'fontDir' => array_merge($defaultFontDirs, [resource_path('fonts')]),
             'fontdata' => $defaultFontData + [
                 'cairo' => [
-                    'R' => 'Cairo-Regular.ttf',
-                    'B' => 'Cairo-Bold.ttf',
+                    'R' => 'CairoPdf-Regular.ttf',
+                    'B' => 'CairoPdf-Bold.ttf',
                     'useOTL' => 0xFF,
                     'useKashida' => 75,
                 ],

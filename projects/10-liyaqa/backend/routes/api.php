@@ -1,32 +1,44 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\Distributor;
-use App\Http\Controllers\Api\Donor;
+use App\Http\Controllers\Api\Member;
+use App\Http\Controllers\Api\Reception;
+use App\Http\Controllers\Api\Trainer;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
     Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
-    Route::middleware(['auth:sanctum'])->group(function () {
-        Route::middleware('throttle:api')->group(function () {
-            Route::post('auth/logout', [AuthController::class, 'logout']);
-            Route::get('me', [AuthController::class, 'me']);
+    Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
+        Route::post('auth/logout', [AuthController::class, 'logout']);
+        Route::get('me', [AuthController::class, 'me']);
+
+        // ---- Member app ----
+        Route::middleware('role:member')->group(function () {
+            Route::get('me/membership', [Member\MembershipController::class, 'show']);
+            Route::get('me/progress', [Member\ProgressController::class, 'show']);
+            Route::get('me/bookings', [Member\BookingController::class, 'index']);
+            Route::get('classes', [Member\ClassController::class, 'index']);
+            Route::post('bookings', [Member\BookingController::class, 'store']);
+            Route::delete('bookings/{booking}', [Member\BookingController::class, 'destroy']);
         });
 
-        // ---- Distributor (field app, offline-first) ----
-        Route::middleware(['role:distributor', 'throttle:api'])->prefix('distributor')->group(function () {
-            Route::get('points', [Distributor\PointController::class, 'index']);
-            Route::get('today', [Distributor\TodayController::class, 'show']);
-            Route::get('households', [Distributor\HouseholdController::class, 'index']);
-            Route::get('claims', [Distributor\ClaimController::class, 'index']);
-            Route::post('claims/batch', [Distributor\ClaimController::class, 'batch']);
+        // ---- Reception (offline-first scanner) ----
+        Route::middleware('role:reception,admin')->prefix('reception')->group(function () {
+            Route::get('sections', [Reception\SectionController::class, 'index']);
+            Route::get('members', [Reception\MemberController::class, 'index']);
+            Route::post('check-ins/batch', [Reception\CheckInController::class, 'batch']);
+            Route::get('today', [Reception\CheckInController::class, 'today']);
         });
 
-        // ---- Donor ----
-        Route::middleware(['role:donor', 'throttle:api'])->prefix('donor')->group(function () {
-            Route::get('reports', [Donor\ReportController::class, 'index']);
-            Route::get('reports/{report}', [Donor\ReportController::class, 'show']);
+        // ---- Trainer ----
+        Route::middleware('role:trainer')->prefix('trainer')->group(function () {
+            Route::get('members', [Trainer\MemberController::class, 'index']);
+            Route::get('members/{member}', [Trainer\MemberController::class, 'show']);
+            Route::post('members/{member}/measurements', [Trainer\MemberController::class, 'storeMeasurement']);
+            Route::put('members/{member}/workout-plan', [Trainer\MemberController::class, 'updatePlan']);
+            Route::get('sessions', [Trainer\SessionController::class, 'index']);
+            Route::post('sessions/{session}/attendance', [Trainer\SessionController::class, 'attendance']);
         });
     });
 });

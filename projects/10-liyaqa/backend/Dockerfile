@@ -1,4 +1,4 @@
-# Development image for Takiya backend (Laravel 13, PHP 8.3) — includes for video thumbnails.
+# Development image for the Liyaqa backend (Laravel 13, PHP 8.3) — gd for QR codes, intl, bcmath.
 FROM php:8.3-cli
 
 RUN apt-get update \
@@ -7,8 +7,8 @@ RUN apt-get update \
     && docker-php-ext-install pdo_mysql zip gd intl bcmath pcntl \
     && rm -rf /var/lib/apt/lists/*
 
-# PDF rendering (QR cards)
-RUN { echo "upload_max_filesize=64M"; echo "post_max_size=64M"; echo "memory_limit=512M"; } > /usr/local/etc/php/conf.d/takiya.ini
+# PDF rendering (member cards, receipts)
+RUN { echo "upload_max_filesize=64M"; echo "post_max_size=64M"; echo "memory_limit=512M"; } > /usr/local/etc/php/conf.d/liyaqa.ini
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 

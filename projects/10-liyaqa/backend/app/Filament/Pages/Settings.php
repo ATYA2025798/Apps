@@ -3,7 +3,6 @@
 namespace App\Filament\Pages;
 
 use App\Models\Setting;
-use App\Support\PortionRules;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
@@ -15,11 +14,12 @@ use Filament\Schemas\Components\Form;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 
+/** Spec §5 "Settings": gym identity (receipts, cards, WhatsApp text), exchange rates, reminder and refund windows. */
 class Settings extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
 
     /** @var array<string, mixed> */
     public ?array $data = [];
@@ -51,20 +51,16 @@ class Settings extends Page
 
     public function form(Schema $schema): Schema
     {
+        $rate = '/^\d+(\.\d{1,6})?$/';
+
         return $schema->statePath('data')->columns(2)->components([
-            TextInput::make('org_name')->label(__('admin.fields.org_name'))->required()->maxLength(120),
-            TextInput::make('org_phone')->label(__('admin.fields.org_phone'))->required()->maxLength(20)->extraInputAttributes(['dir' => 'ltr']),
-            TextInput::make('portion_rules')->label(__('admin.fields.portion_rules'))->required()->maxLength(100)
-                ->helperText(fn (?string $state) => __('admin.fields.portion_rules_help').(PortionRules::isValid((string) $state) ? ' — '.PortionRules::parse((string) $state)->describe() : ''))
-                ->live(onBlur: true)
-                ->rule(fn () => function (string $attribute, $value, \Closure $fail) {
-                    if (! PortionRules::isValid((string) $value)) {
-                        $fail(__('admin.messages.invalid_portion_rules'));
-                    }
-                })
-                ->extraInputAttributes(['dir' => 'ltr'])->columnSpanFull(),
-            TextInput::make('usd_to_ils')->label(__('admin.fields.usd_to_ils'))->required()->regex('/^\d+(\.\d{1,6})?$/')->extraInputAttributes(['dir' => 'ltr']),
-            TextInput::make('jod_to_ils')->label(__('admin.fields.jod_to_ils'))->required()->regex('/^\d+(\.\d{1,6})?$/')->extraInputAttributes(['dir' => 'ltr']),
+            TextInput::make('gym_name')->label(__('admin.fields.gym_name'))->required()->maxLength(120),
+            TextInput::make('gym_phone')->label(__('admin.fields.gym_phone'))->required()->maxLength(20)->extraInputAttributes(['dir' => 'ltr']),
+            TextInput::make('gym_address')->label(__('admin.fields.gym_address'))->maxLength(200)->columnSpanFull(),
+            TextInput::make('usd_to_ils')->label(__('admin.fields.usd_to_ils'))->required()->regex($rate)->extraInputAttributes(['dir' => 'ltr']),
+            TextInput::make('jod_to_ils')->label(__('admin.fields.jod_to_ils'))->required()->regex($rate)->extraInputAttributes(['dir' => 'ltr']),
+            TextInput::make('reminder_days')->label(__('admin.fields.reminder_days'))->required()->numeric()->integer()->minValue(1)->maxValue(14),
+            TextInput::make('cancel_refund_hours')->label(__('admin.fields.cancel_refund_hours'))->required()->numeric()->integer()->minValue(0)->maxValue(48),
         ]);
     }
 

@@ -37,14 +37,14 @@ services:
   mysql:
     image: mysql:8.4
     environment:
-      MYSQL_DATABASE: takiya
-      MYSQL_USER: takiya
+      MYSQL_DATABASE: liyaqa
+      MYSQL_USER: liyaqa
       MYSQL_PASSWORD: secret
       MYSQL_ROOT_PASSWORD: root
     ports: ["3306:3306"]
     volumes: [mysql-data:/var/lib/mysql]
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-psecret", "-utakiya"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-psecret", "-uliyaqa"]
       interval: 5s
       retries: 20
 

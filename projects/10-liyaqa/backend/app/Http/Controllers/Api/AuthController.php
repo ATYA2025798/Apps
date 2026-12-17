@@ -23,17 +23,17 @@ class AuthController extends Controller
 
         $user = User::query()->where('phone', $data['phone'])->first();
         if (! $user || ! Hash::check($data['password'], $user->password)) {
-            throw ValidationException::withMessages(['phone' => [__('takiya.errors.invalid_credentials')]]);
+            throw ValidationException::withMessages(['phone' => [__('liyaqa.errors.invalid_credentials')]]);
         }
-        if (! $user->is_active || ! $user->hasAnyRole(['distributor', 'donor', 'admin', 'kitchen_manager'])) {
-            throw ValidationException::withMessages(['phone' => [__('takiya.errors.inactive_account')]]);
+        if (! $user->is_active || $user->getRoleNames()->isEmpty()) {
+            throw ValidationException::withMessages(['phone' => [__('liyaqa.errors.inactive_account')]]);
         }
 
         $token = $user->createToken($data['device_name'] ?? 'mobile', $user->getRoleNames()->all());
 
         return response()->json([
             'token' => $token->plainTextToken,
-            'user' => new UserResource($user->load('donor')),
+            'user' => new UserResource($user->load(['member', 'trainer'])),
         ]);
     }
 
@@ -46,6 +46,6 @@ class AuthController extends Controller
 
     public function me(Request $request): UserResource
     {
-        return new UserResource($request->user()->load('donor'));
+        return new UserResource($request->user()->load(['member', 'trainer']));
     }
 }

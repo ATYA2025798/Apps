@@ -1,28 +1,48 @@
 <?php
 
-use App\Actions\Batches\AdvanceBatch;
-use App\Actions\Batches\SaveAllocations;
-use App\Enums\BatchStatus;
+use App\Actions\Subscriptions\SubscribeMember;
 use App\Enums\Role;
-use App\Models\CookingBatch;
-use App\Models\DistributionPoint;
-use App\Models\Household;
+use App\Models\ClassSession;
+use App\Models\GymClass;
+use App\Models\Member;
+use App\Models\Plan;
+use App\Models\Section;
+use App\Models\Subscription;
+use App\Models\Trainer;
 use App\Models\User;
+use App\Support\Clock;
+use Carbon\CarbonImmutable;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Collection;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Tests\TestCase;
+
+/** Every test runs at a fixed instant: Saturday 2026-12-19 10:00 in Gaza (08:00 UTC). */
+const TEST_NOW = '2026-12-19 10:00:00';
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->beforeEach(function () {
+        travelToLocal(TEST_NOW);
         $this->seed(RolesSeeder::class);
         Storage::fake('public');
-        Storage::fake('local');
     })
-    ->in('Feature', 'Unit');
+    ->in('Feature');
+
+pest()->extend(TestCase::class)
+    ->beforeEach(fn () => travelToLocal(TEST_NOW))
+    ->in('Unit');
+
+/** Freeze time at a Gaza-local wall-clock moment. */
+function travelToLocal(string $local): CarbonImmutable
+{
+    $at = CarbonImmutable::parse($local, 'Asia/Gaza');
+    Carbon::setTestNow($at->utc());
+    CarbonImmutable::setTestNow($at->utc());
+
+    return $at;
+}
 
 function userWithRole(Role $role, array $attrs = []): User
 {
@@ -34,56 +54,54 @@ function admin(): User
     return userWithRole(Role::Admin);
 }
 
-function kitchen(): User
+function reception(): User
 {
-    return userWithRole(Role::KitchenManager);
+    return userWithRole(Role::Reception);
 }
 
-function distributor(?DistributionPoint $point = null): User
+function trainerUser(): User
 {
-    $u = userWithRole(Role::Distributor);
-    if ($point) {
-        $u->points()->attach($point);
-    }
+    $u = userWithRole(Role::Trainer);
+    Trainer::factory()->create(['user_id' => $u->id]);
 
-    return $u;
+    return $u->refresh();
 }
 
-/** A batch already in "distributing" with portions allocated to the given points. */
-function openBatch(array $pointPortions, int $cooked = 500, array $attrs = []): CookingBatch
+/** A member linked to a login account, in $section (default: a new men's section open all day). */
+function memberUser(?Section $section = null, array $attrs = []): User
 {
-    $batch = CookingBatch::factory()->create(['portions_cooked' => $cooked] + $attrs);
-    app(SaveAllocations::class)->handle($batch, $pointPortions);
-    app(AdvanceBatch::class)->handle($batch, BatchStatus::Cooking);
+    $u = userWithRole(Role::Member);
+    Member::factory()->create(['user_id' => $u->id, 'section_id' => ($section ?? Section::factory()->create())->id] + $attrs);
 
-    return app(AdvanceBatch::class)->handle($batch, BatchStatus::Distributing);
+    return $u->refresh();
 }
 
-/**
- * Standard field scenario: one point, a distributor assigned to it, an open batch, households.
- *
- * @return array{point: DistributionPoint, distributor: User, batch: CookingBatch, households: Collection<int, Household>}
- */
-function field(int $households = 3): array
+function d(int $offset): string
 {
-    $point = DistributionPoint::factory()->create();
-    $distributor = distributor($point);
-    $batch = openBatch([$point->id => 300]);
-    $hh = Household::factory()->count($households)->sequence(
-        ['members_count' => 2], ['members_count' => 5], ['members_count' => 9],
-    )->create(['default_point_id' => $point->id]);
-
-    return ['point' => $point, 'distributor' => $distributor, 'batch' => $batch, 'households' => $hh];
+    return Clock::addDays(Clock::today(), $offset);
 }
 
-function claimPayload(array $f, Household $h, array $over = []): array
+/** Subscription covering [today+$from, today+$to] for $member. */
+function subscribe(Member $member, ?Plan $plan = null, int $from = -5, int $to = 24, array $attrs = []): Subscription
 {
-    return $over + [
-        'client_uuid' => (string) Str::uuid(),
-        'household_id' => $h->id,
-        'batch_id' => $f['batch']->id,
-        'point_id' => $f['point']->id,
-        'claimed_at' => now()->subMinutes(5)->toIso8601String(),
-        'device_id' => 'device-A',
-    ];
+    $plan ??= Plan::factory()->create();
+
+    return Subscription::factory()->create([
+        'member_id' => $member->id, 'plan_id' => $plan->id, 'start_date' => d($from), 'end_date' => d($to),
+        'price_minor' => $plan->price_minor, 'currency' => $plan->currency,
+    ] + $attrs);
+}
+
+function renew(Member $member, Plan $plan): Subscription
+{
+    return app(SubscribeMember::class)->handle($member, $plan);
+}
+
+/** A future session (default: tomorrow 18:00 Gaza) of a class in $section. */
+function sessionIn(Section $section, string $localStart = '2026-12-20 18:00', int $capacity = 10, ?Trainer $trainer = null): ClassSession
+{
+    $class = GymClass::factory()->create(['section_id' => $section->id, 'capacity' => $capacity] + ($trainer ? ['trainer_id' => $trainer->id] : []));
+    $start = CarbonImmutable::parse($localStart, 'Asia/Gaza')->utc();
+
+    return ClassSession::create(['gym_class_id' => $class->id, 'starts_at' => $start, 'ends_at' => $start->addHour(), 'capacity' => $capacity]);
 }

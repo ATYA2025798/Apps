@@ -96,7 +96,7 @@ class MemberResource extends Resource
 
         return $table
             ->defaultSort('id', 'desc')
-            ->modifyQueryUsing(fn (Builder $q) => $q->with(['section', 'subscriptions' => fn ($s) => $s->where('status', '!=', 'cancelled')->orderByDesc('end_date')]))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['section', 'subscriptions' => fn ($s) => $s->where('status', '!=', 'cancelled')->orderByDesc('end_date')]))
             ->columns([
                 ImageColumn::make('photo_path')->label('')->disk('public')->circular()->imageSize(36),
                 TextColumn::make('membership_no')->label(__('admin.fields.membership_no'))->searchable()->sortable(),
@@ -115,18 +115,18 @@ class MemberResource extends Resource
                 SelectFilter::make('section_id')->label(__('admin.fields.section'))->relationship('section', 'name'),
                 SelectFilter::make('subscription')->label(__('admin.fields.status'))
                     ->options(array_merge(SubscriptionStatus::options(), ['none' => __('enums.deny_reason.no_subscription')]))
-                    ->query(function (Builder $q, array $data) use ($today) {
+                    ->query(function (Builder $query, array $data) use ($today) {
                         return match ($data['value'] ?? null) {
-                            null, '' => $q,
-                            'none' => $q->whereDoesntHave('subscriptions'),
-                            'expired' => $q->whereDoesntHave('subscriptions', fn ($s) => $s->whereIn('status', ['active', 'frozen'])->where('end_date', '>=', $today))
+                            null, '' => $query,
+                            'none' => $query->whereDoesntHave('subscriptions'),
+                            'expired' => $query->whereDoesntHave('subscriptions', fn ($s) => $s->whereIn('status', ['active', 'frozen'])->where('end_date', '>=', $today))
                                 ->whereHas('subscriptions'),
-                            default => $q->whereHas('subscriptions', fn ($s) => $s->where('status', $data['value'])
+                            default => $query->whereHas('subscriptions', fn ($s) => $s->where('status', $data['value'])
                                 ->when(in_array($data['value'], ['active', 'frozen'], true), fn ($w) => $w->where('end_date', '>=', $today))),
                         };
                     }),
                 Filter::make('expiring')->label(__('admin.widgets.expiring'))
-                    ->query(fn (Builder $q) => $q->whereHas('subscriptions', fn ($s) => $s->where('status', 'active')
+                    ->query(fn (Builder $query) => $query->whereHas('subscriptions', fn ($s) => $s->where('status', 'active')
                         ->whereBetween('end_date', [$today, Clock::addDays($today, 7)]))),
                 TernaryFilter::make('is_active')->label(__('admin.fields.is_active')),
             ])

@@ -4,6 +4,7 @@ namespace App\Services\Pdf;
 
 use App\Models\Member;
 use App\Models\Setting;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 /** Membership cards with QR (spec §5 "Members (بطاقة PDF)"): A4, 8 cards per page (2 × 4) for cutting. */
@@ -16,7 +17,7 @@ class MemberCardPdf
     /** @param Collection<int, Member> $members */
     public function render(Collection $members): string
     {
-        $cards = $members->load(['section'])->map(fn (Member $m) => [
+        $cards = EloquentCollection::make($members->all())->load(['section'])->map(fn (Member $m) => [
             'member' => $m,
             'subscription' => $m->latestSubscription(),
             'qr' => QrCode::png($m->qr_token),

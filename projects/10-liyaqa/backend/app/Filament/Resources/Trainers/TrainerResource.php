@@ -12,7 +12,6 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Group;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -42,14 +41,11 @@ class TrainerResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(2)->components([
-            Group::make()->relationship('user')->columns(2)->columnSpanFull()
-                ->mutateRelationshipDataBeforeCreateUsing(fn (array $data) => $data + ['password' => 'password', 'is_active' => true])
-                ->schema([
-                    TextInput::make('name')->label(__('admin.fields.name'))->required()->maxLength(120),
-                    TextInput::make('phone')->label(__('admin.fields.phone'))->tel()->required()->unique('users', 'phone', ignoreRecord: true)
-                        ->regex('/^(05\d{8}|\+[1-9]\d{7,14})$/')->extraInputAttributes(['dir' => 'ltr'])
-                        ->helperText(fn (string $operation) => $operation === 'create' ? __('admin.messages.trainer_user_help') : null),
-                ]),
+            TextInput::make('name')->label(__('admin.fields.name'))->required()->maxLength(120),
+            TextInput::make('phone')->label(__('admin.fields.phone'))->tel()->required()
+                ->unique('users', 'phone', ignorable: fn (?Trainer $record) => $record?->user)
+                ->regex('/^(05\d{8}|\+[1-9]\d{7,14})$/')->extraInputAttributes(['dir' => 'ltr'])
+                ->helperText(fn (string $operation) => $operation === 'create' ? __('admin.messages.trainer_user_help') : null),
             TextInput::make('specialty')->label(__('admin.fields.specialty'))->maxLength(120),
             Toggle::make('is_active')->label(__('admin.fields.is_active'))->default(true),
             Textarea::make('bio')->label(__('admin.fields.bio'))->maxLength(1000)->columnSpanFull(),
@@ -61,7 +57,7 @@ class TrainerResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn ($q) => $q->with('user')->withCount('members'))
+            ->modifyQueryUsing(fn ($query) => $query->with('user')->withCount('members'))
             ->columns([
                 TextColumn::make('user.name')->label(__('admin.fields.name'))->searchable(),
                 TextColumn::make('user.phone')->label(__('admin.fields.phone')),
@@ -69,7 +65,16 @@ class TrainerResource extends Resource
                 TextColumn::make('members_count')->label(__('admin.fields.members_count')),
                 IconColumn::make('is_active')->label(__('admin.fields.is_active'))->boolean(),
             ])
-            ->recordActions([EditAction::make()]);
+            ->recordActions([
+                EditAction::make()
+                    ->mutateRecordDataUsing(fn (array $data, Trainer $record) => $data + ['name' => $record->user?->name, 'phone' => $record->user?->phone])
+                    ->using(function (Trainer $record, array $data) {
+                        $record->user?->update(['name' => $data['name'], 'phone' => $data['phone']]);
+                        $record->update(collect($data)->only(['specialty', 'bio', 'is_active'])->all());
+
+                        return $record;
+                    }),
+            ]);
     }
 
     public static function getPages(): array

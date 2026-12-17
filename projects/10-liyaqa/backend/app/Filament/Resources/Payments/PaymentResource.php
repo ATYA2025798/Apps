@@ -9,6 +9,7 @@ use App\Filament\Resources\Payments\Pages\ManagePayments;
 use App\Filament\Support\Fmt;
 use App\Filament\Support\SubscriptionActions;
 use App\Models\Payment;
+use App\Support\Clock;
 use BackedEnum;
 use Filament\Forms\Components\DatePicker;
 use Filament\Resources\Resource;
@@ -50,7 +51,7 @@ class PaymentResource extends Resource
     {
         return $table
             ->defaultSort('paid_at', 'desc')
-            ->modifyQueryUsing(fn (Builder $q) => $q->with(['subscription.member', 'subscription.plan', 'receiver']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['subscription.member', 'subscription.plan', 'receiver']))
             ->columns([
                 TextColumn::make('receipt_no')->label(__('admin.fields.receipt_no'))->searchable(),
                 TextColumn::make('paid_at')->label(__('admin.fields.paid_at'))->sortable()->formatStateUsing(fn (Payment $r) => Fmt::local($r->paid_at)),
@@ -69,9 +70,9 @@ class PaymentResource extends Resource
                 Filter::make('period')->schema([
                     DatePicker::make('from')->label(__('admin.fields.from_date'))->native(false),
                     DatePicker::make('to')->label(__('admin.fields.to_date'))->native(false),
-                ])->query(fn (Builder $q, array $data) => $q
-                    ->when($data['from'] ?? null, fn ($w, $d) => $w->where('paid_at', '>=', \App\Support\Clock::dayRange(substr($d, 0, 10))[0]))
-                    ->when($data['to'] ?? null, fn ($w, $d) => $w->where('paid_at', '<=', \App\Support\Clock::dayRange(substr($d, 0, 10))[1]))),
+                ])->query(fn (Builder $query, array $data) => $query
+                    ->when($data['from'] ?? null, fn ($w, $d) => $w->where('paid_at', '>=', Clock::dayRange(substr($d, 0, 10))[0]))
+                    ->when($data['to'] ?? null, fn ($w, $d) => $w->where('paid_at', '<=', Clock::dayRange(substr($d, 0, 10))[1]))),
             ])
             ->recordActions([SubscriptionActions::receipt()]);
     }

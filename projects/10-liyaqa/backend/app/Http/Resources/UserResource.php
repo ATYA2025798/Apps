@@ -18,7 +18,8 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'locale' => $this->locale,
             'roles' => $this->getRoleNames()->values(),
-            'donor_id' => $this->whenLoaded('donor', fn () => $this->donor?->id),
+            'member_id' => $this->whenLoaded('member', fn () => $this->member?->id),
+            'trainer_id' => $this->whenLoaded('trainer', fn () => $this->trainer?->id),
         ];
     }
 }

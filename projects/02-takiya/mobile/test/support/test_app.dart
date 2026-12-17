@@ -21,6 +21,21 @@ import 'package:takiya/features/donor/data/donor_repository.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
+/// The distributor's assigned points, served without the network.
+class FakePointsApi extends PointsApi {
+  FakePointsApi(this.items) : super(MockApi());
+
+  final List<Json> items;
+
+  @override
+  Future<List<Map<String, dynamic>>> points() async => items;
+}
+
+const pointsFixture = <Json>[
+  {'id': 1, 'name': 'نقطة مدرسة الرمال', 'area': 'الرمال', 'households_count': 120},
+  {'id': 2, 'name': 'نقطة مخيم الشاطئ', 'area': 'الشاطئ', 'households_count': 80},
+];
+
 class MockApi extends Mock implements ApiClient {}
 
 class FakeDonorRepository implements DonorRepository {
@@ -81,6 +96,7 @@ Future<AppDatabase> pumpTakiya(
   Today? today,
   List<HouseholdsCompanion> households = const [],
   FakeDonorRepository? donor,
+  List<Json> points = pointsFixture,
   String locale = 'ar',
 }) async {
   SharedPreferences.setMockInitialValues({'locale': locale, 'point_id': ?pointId, if (today != null) 'today': jsonEncode(today.toJson())});
@@ -100,6 +116,7 @@ Future<AppDatabase> pumpTakiya(
         autoSyncProvider.overrideWithValue(null),
         syncNowProvider.overrideWithValue(() async => SyncState.idle),
         donorRepositoryProvider.overrideWithValue(donor ?? FakeDonorRepository()),
+        pointsApiProvider.overrideWithValue(FakePointsApi(points)),
       ],
       child: const TakiyaApp(),
     ),

@@ -25,7 +25,9 @@ String? redirectFor(AuthState auth, int? pointId, String location) {
     SignedOut() => location == '/login' ? null : '/login',
     SignedIn(:final user) => switch (user.role) {
       UserRole.distributor when pointId == null => location == '/points' ? null : '/points',
-      UserRole.distributor => location.startsWith('/distributor') || location == '/points' ? null : '/distributor',
+      // Once a point is chosen the picker is done: leaving '/points' allowed here kept the distributor stuck on it.
+      // Changing the point goes through choose(null) (profile), which brings the picker back via the branch above.
+      UserRole.distributor => location.startsWith('/distributor') ? null : '/distributor',
       UserRole.donor => location.startsWith('/donor') ? null : '/donor',
       _ => location == '/unsupported' ? null : '/unsupported',
     },

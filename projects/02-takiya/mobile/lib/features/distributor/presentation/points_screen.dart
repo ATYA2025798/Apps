@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
@@ -45,8 +46,9 @@ class PointsScreen extends ConsumerWidget {
                           subtitle: Text('${p['area']} · ${t.householdsCount(p['households_count'] as int? ?? 0)}'),
                           trailing: const Icon(Icons.chevron_left_rounded),
                           onTap: () async {
-                            await ref.read(pointProvider.notifier).choose(p['id'] as int);
+                            await ref.read(pointProvider.notifier).choose((p['id'] as num).toInt());
                             unawaited(ref.read(syncNowProvider)());
+                            if (context.mounted) context.go('/distributor');
                           },
                         ),
                       ),

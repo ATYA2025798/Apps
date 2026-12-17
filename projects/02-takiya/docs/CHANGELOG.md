@@ -1,5 +1,8 @@
 # Changelog — تكية
 
+## 1.0.1 — 2026-12-17
+- Fix (Flutter): choosing a distribution point after login did nothing — the router still allowed `/points` once a point was set, so the distributor stayed on the picker. The redirect now sends a distributor with a point to `/distributor`, and the picker navigates there after the choice. Widget tests cover login → pick point → home and profile → change point → home (37 Flutter tests).
+
 ## 1.0.0 — 2026-12-17
 - Brand identity (logo: steam-heart pot, Tajawal, terracotta palette).
 - Laravel 13 backend: points, households (QR tokens), cooking batches with allocations and closing stats, claims with DB-level one-per-batch rule and conflict storage, stock ledger, donors/donations (cash ILS snapshot, in-kind → stock), public reports.

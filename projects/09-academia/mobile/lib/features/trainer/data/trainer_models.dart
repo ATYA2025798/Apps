@@ -58,7 +58,7 @@ class QrRotation {
 }
 
 class RosterRow {
-  const RosterRow({required this.studentId, required this.name, this.status, this.statusLabel, this.method});
+  const RosterRow({required this.studentId, required this.name, this.status, this.statusLabel, this.method, this.methodLabel});
 
   factory RosterRow.fromJson(Json j) => RosterRow(
     studentId: j['student_id'] as int,
@@ -66,6 +66,7 @@ class RosterRow {
     status: j['status'] as String?,
     statusLabel: j['status_label'] as String?,
     method: j['method'] as String?,
+    methodLabel: j['method_label'] as String?,
   );
 
   final int studentId;
@@ -73,6 +74,9 @@ class RosterRow {
   final String? status;
   final String? statusLabel;
   final String? method;
+
+  /// Localized label from the server (e.g. «مسح رمز QR»); never show [method] raw.
+  final String? methodLabel;
 }
 
 class StudentProgress {

@@ -779,6 +779,24 @@ abstract class AppLocalizations {
   /// **'لم يُسجَّل'**
   String get notRecorded;
 
+  /// No description provided for @methodQr.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح رمز QR'**
+  String get methodQr;
+
+  /// No description provided for @methodManual.
+  ///
+  /// In ar, this message translates to:
+  /// **'يدوي'**
+  String get methodManual;
+
+  /// No description provided for @methodSystem.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقائي'**
+  String get methodSystem;
+
   /// No description provided for @sessionN.
   ///
   /// In ar, this message translates to:

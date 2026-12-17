@@ -391,6 +391,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notRecorded => 'Not recorded';
 
   @override
+  String get methodQr => 'QR scan';
+
+  @override
+  String get methodManual => 'Manual';
+
+  @override
+  String get methodSystem => 'Automatic';
+
+  @override
   String sessionN(Object n) {
     return 'Session $n';
   }

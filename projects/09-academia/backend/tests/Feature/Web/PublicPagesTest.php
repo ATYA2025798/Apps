@@ -2,6 +2,7 @@
 
 use App\Actions\Sessions\OpenSession;
 use App\Domain\Attendance\QrToken;
+use App\Enums\AttendanceMethod;
 use App\Models\Course;
 use App\Models\Group;
 use App\Models\RegistrationRequest;
@@ -29,6 +30,19 @@ it('validates the form and blocks bots via the honeypot', function () {
     $this->post($url, ['name' => 'س', 'phone' => '123'])->assertSessionHasErrors(['name', 'phone']);
     $this->post($url, ['name' => 'سلمى', 'phone' => '0599123456', 'website' => 'spam'])->assertSessionHasErrors('website');
     expect(RegistrationRequest::count())->toBe(0);
+});
+
+it('hides the honeypot in place without an off-screen offset that widens the RTL page', function () {
+    $html = $this->get('/courses/'.$this->a['course']->slug)->assertOk()->assertSee('name="website"', false)->getContent();
+    preg_match('/\.hp\s*\{([^}]*)\}/', $html, $m);
+    expect($m[1] ?? '')->toContain('clip-path:inset(50%)')->toContain('width:1px')
+        ->not->toMatch('/(left|right)\s*:\s*-\d{3,}px/')
+        ->and($html)->not->toMatch('/-9999px/');
+});
+
+it('labels attendance methods in Arabic, never with the raw code', function () {
+    expect(AttendanceMethod::Qr->label('ar'))->toBe('مسح رمز QR')
+        ->and(AttendanceMethod::Qr->label('en'))->toBe('QR scan');
 });
 
 it('returns 404 for an unknown certificate token', function () {

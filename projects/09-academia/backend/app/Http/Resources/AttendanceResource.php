@@ -19,6 +19,7 @@ class AttendanceResource extends JsonResource
             'status' => $this->status->value,
             'status_label' => $this->status->label(),
             'method' => $this->method->value,
+            'method_label' => $this->method->label(),
             'scanned_at' => $this->scanned_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

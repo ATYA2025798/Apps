@@ -124,6 +124,7 @@ class TrainerController extends Controller
                 'status' => $r?->status->value,
                 'status_label' => $r?->status->label(),
                 'method' => $r?->method->value,
+                'method_label' => $r?->method->label(),
                 'scanned_at' => $r?->scanned_at?->toIso8601String(),
             ];
         })->sortBy('name')->values();

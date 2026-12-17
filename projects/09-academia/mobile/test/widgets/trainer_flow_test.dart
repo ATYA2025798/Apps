@@ -89,6 +89,18 @@ void main() {
     verify(() => api.post('/sessions/11/attendance/manual', data: {'student_id': 2, 'status': 'excused'})).called(1);
   });
 
+  testWidgets('roster shows the attendance method translated, never the raw code', (tester) async {
+    final data = roster('open', studentStatus: 'present');
+    (data['data'] as List)[1] = {'student_id': 2, 'name': 'سارة الزين', 'status': 'present', 'status_label': 'حاضر', 'method': 'manual', 'method_label': 'يدوي (الخادم)'};
+    when(() => api.get('/sessions/11/attendance', query: any(named: 'query'))).thenAnswer((_) async => data);
+    await pumpAcademia(tester, auth: MockAuthRepository(), restoredUser: trainerUser, api: api);
+    await tapKey(tester, 'group-7');
+    await tapKey(tester, 'session-11');
+    expect(find.text('qr'), findsNothing);
+    expect(find.text('مسح رمز QR'), findsOneWidget); // no method_label → local fallback
+    expect(find.text('يدوي (الخادم)'), findsOneWidget); // server label wins
+  });
+
   testWidgets('students tab lists attendance and grade', (tester) async {
     await pumpAcademia(tester, auth: MockAuthRepository(), restoredUser: trainerUser, api: api);
     await tapKey(tester, 'group-7');

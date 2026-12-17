@@ -114,6 +114,9 @@
   "statusAbsent": "Absent",
   "statusExcused": "Excused",
   "notRecorded": "Not recorded",
+  "methodQr": "QR scan",
+  "methodManual": "Manual",
+  "methodSystem": "Automatic",
   "sessionN": "Session {n}",
   "nextSessionOn": "Next: {date}"
 }

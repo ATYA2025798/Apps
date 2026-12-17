@@ -45,7 +45,7 @@ return [
         'excused' => 'معذور',
     ],
     'attendance_method' => [
-        'qr' => 'مسح QR',
+        'qr' => 'مسح رمز QR',
         'manual' => 'يدوي',
         'system' => 'تلقائي',
     ],

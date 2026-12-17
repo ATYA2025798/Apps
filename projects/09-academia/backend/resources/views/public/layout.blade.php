@@ -32,7 +32,8 @@
         .error { background:#FEE2E2; color:#7F1D1D; padding:12px; border-radius:10px; margin-bottom:12px; }
         .ok { background:#DCFCE7; color:#14532D; padding:12px; border-radius:10px; margin-bottom:12px; }
         .ltr { direction:ltr; unicode-bidi:embed; }
-        .hp { position:absolute; left:-9999px; }
+        /* Honeypot: visually hidden in place (no off-screen offset, which widened the RTL page). */
+        .hp { position:absolute; width:1px; height:1px; min-height:0; padding:0; margin:-1px; border:0; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; opacity:0; }
         table { width:100%; border-collapse:collapse; }
         td { padding:8px 4px; border-top:1px solid #E5E7F5; }
         footer { text-align:center; padding:16px; }

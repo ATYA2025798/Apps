@@ -1957,6 +1957,12 @@
                                                             "null"
                                                         ]
                                                     },
+                                                    "method_label": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
                                                     "scanned_at": {
                                                         "type": [
                                                             "string",
@@ -1970,6 +1976,7 @@
                                                     "status",
                                                     "status_label",
                                                     "method",
+                                                    "method_label",
                                                     "scanned_at"
                                                 ]
                                             }
@@ -2155,6 +2162,9 @@
                             "system"
                         ]
                     },
+                    "method_label": {
+                        "type": "string"
+                    },
                     "scanned_at": {
                         "type": [
                             "string",
@@ -2175,6 +2185,7 @@
                     "status",
                     "status_label",
                     "method",
+                    "method_label",
                     "scanned_at",
                     "updated_at"
                 ],

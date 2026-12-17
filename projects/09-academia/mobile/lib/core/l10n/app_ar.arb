@@ -199,6 +199,9 @@
   "statusAbsent": "غائب",
   "statusExcused": "معذور",
   "notRecorded": "لم يُسجَّل",
+  "methodQr": "مسح رمز QR",
+  "methodManual": "يدوي",
+  "methodSystem": "تلقائي",
   "sessionN": "الجلسة {n}",
   "@sessionN": {
     "placeholders": {

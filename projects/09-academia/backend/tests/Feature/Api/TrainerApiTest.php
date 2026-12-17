@@ -43,11 +43,12 @@ it('opens a session, serves rotating QR payloads, takes manual attendance and cl
         ->assertHeader('Cache-Control', 'no-store, private');
     expect(app(QrToken::class)->verify($qr->json('payload'), CarbonImmutable::now()))->toBe($sid);
 
-    $this->withToken($this->token)->postJson("/api/v1/sessions/{$sid}/attendance/manual", ['student_id' => $this->a['student']->id, 'status' => 'excused'])
-        ->assertCreated()->assertJsonPath('data.status', 'excused')->assertJsonPath('data.method', 'manual');
+    $this->withToken($this->token)->withHeader('Accept-Language', 'ar')->postJson("/api/v1/sessions/{$sid}/attendance/manual", ['student_id' => $this->a['student']->id, 'status' => 'excused'])
+        ->assertCreated()->assertJsonPath('data.status', 'excused')->assertJsonPath('data.method', 'manual')->assertJsonPath('data.method_label', 'يدوي');
     $this->withToken($this->token)->postJson("/api/v1/sessions/{$sid}/attendance/manual", ['student_id' => $this->a['student']->id, 'status' => 'bogus'])
         ->assertStatus(422);
-    $this->withToken($this->token)->getJson("/api/v1/sessions/{$sid}/attendance")->assertOk()->assertJsonPath('data.0.status', 'excused');
+    $this->withToken($this->token)->getJson("/api/v1/sessions/{$sid}/attendance")->assertOk()->assertJsonPath('data.0.status', 'excused')
+        ->assertJsonPath('data.0.method_label', 'يدوي');
 
     $this->withToken($this->token)->postJson("/api/v1/sessions/{$sid}/close")->assertOk()->assertJsonPath('session.status', 'closed');
     expect(Attendance::count())->toBe(1);

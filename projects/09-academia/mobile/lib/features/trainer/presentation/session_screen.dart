@@ -103,7 +103,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                   child: ListTile(
                     key: Key('roster-${r.studentId}'),
                     title: Text(r.name),
-                    subtitle: r.method == null ? null : Text(r.method!, style: const TextStyle(color: AppTokens.muted)),
+                    subtitle: r.method == null ? null : Text(r.methodLabel ?? attendanceMethodLabel(t, r.method!), style: const TextStyle(color: AppTokens.muted)),
                     trailing: session.isScheduled
                         ? null
                         : PopupMenuButton<String>(

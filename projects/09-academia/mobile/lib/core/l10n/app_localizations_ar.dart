@@ -390,6 +390,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notRecorded => 'لم يُسجَّل';
 
   @override
+  String get methodQr => 'مسح رمز QR';
+
+  @override
+  String get methodManual => 'يدوي';
+
+  @override
+  String get methodSystem => 'تلقائي';
+
+  @override
   String sessionN(Object n) {
     return 'الجلسة $n';
   }

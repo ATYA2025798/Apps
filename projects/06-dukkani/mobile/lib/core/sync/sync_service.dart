@@ -59,7 +59,12 @@ class SyncService {
       if (chunk.isEmpty) return;
       final Map<String, dynamic> res;
       try {
-        res = await api.post('/sales/batch', data: {'sales': [for (final o in chunk) jsonDecode(o.payloadJson)]});
+        res = await api.post(
+          '/sales/batch',
+          data: {
+            'sales': [for (final o in chunk) jsonDecode(o.payloadJson)],
+          },
+        );
       } on ApiException catch (e) {
         if (e.isRetryable) {
           await db.bumpAttempts([for (final o in chunk) o.clientUuid], e.message ?? e.kind.name);
@@ -82,7 +87,9 @@ class SyncService {
       final ok = r['status'] == 'created' || r['status'] == 'duplicate';
       await db.markOutbox(uuid, status: ok ? 'done' : 'rejected', error: r['error'] as String?, needsReview: r['needs_review'] == true);
       if (ok && r['number'] != null) {
-        await (db.update(db.receipts)..where((x) => x.clientUuid.equals(uuid))).write(ReceiptsCompanion(number: Value(r['number'] as String)));
+        await (db.update(
+          db.receipts,
+        )..where((x) => x.clientUuid.equals(uuid))).write(ReceiptsCompanion(number: Value(r['number'] as String)));
       }
     }
   });
@@ -106,7 +113,10 @@ class SyncService {
       await db.delete(db.categories).go();
     }
     await db.upsertCatalog(
-      [for (final c in cats.where((c) => c['deleted'] != true)) CategoriesCompanion.insert(id: Value(c['id'] as int), name: c['name'] as String, sort: Value(c['sort'] as int? ?? 0))],
+      [
+        for (final c in cats.where((c) => c['deleted'] != true))
+          CategoriesCompanion.insert(id: Value(c['id'] as int), name: c['name'] as String, sort: Value(c['sort'] as int? ?? 0)),
+      ],
       [for (final c in cats.where((c) => c['deleted'] == true)) c['id'] as int],
       [for (final p in products.where((p) => p['deleted'] != true)) productFromJson(p)],
       [for (final p in products.where((p) => p['deleted'] == true)) p['id'] as int],

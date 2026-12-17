@@ -21,7 +21,14 @@ class ShopInfo {
 }
 
 class AppUser {
-  const AppUser({required this.id, required this.name, required this.phone, required this.roleName, this.shop, this.permissions = const {}});
+  const AppUser({
+    required this.id,
+    required this.name,
+    required this.phone,
+    required this.roleName,
+    this.shop,
+    this.permissions = const {},
+  });
 
   factory AppUser.fromJson(Map<String, dynamic> j) => AppUser(
     id: j['id'] as int,
@@ -50,5 +57,12 @@ class AppUser {
   /// Profit and purchase cost are owner-only (server enforced; the UI just hides them).
   bool get canViewReports => permissions['view_reports'] ?? isOwner;
 
-  Map<String, dynamic> toJson() => {'id': id, 'name': name, 'phone': phone, 'role': roleName, 'shop': shop?.toJson(), 'permissions': permissions};
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'phone': phone,
+    'role': roleName,
+    'shop': shop?.toJson(),
+    'permissions': permissions,
+  };
 }

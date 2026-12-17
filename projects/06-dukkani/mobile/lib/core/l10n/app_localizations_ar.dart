@@ -76,8 +76,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorGeneric => 'حدث خطأ غير متوقع.';
 
   @override
-  String get offlineBanner =>
-      'أنت غير متصل — البيع والتسديد يُحفظان على الجهاز ويُرفعان تلقائياً.';
+  String get offlineBanner => 'أنت غير متصل — البيع والتسديد يُحفظان على الجهاز ويُرفعان تلقائياً.';
 
   @override
   String get syncNow => 'مزامنة الآن';
@@ -239,8 +238,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get wrongPin => 'الرمز غير صحيح';
 
   @override
-  String get pinOfflineNote =>
-      'أنت غير متصل: سيتحقق الخادم من الرمز عند المزامنة، والرمز الخاطئ يجعل البيع «يحتاج مراجعة».';
+  String get pinOfflineNote => 'أنت غير متصل: سيتحقق الخادم من الرمز عند المزامنة، والرمز الخاطئ يجعل البيع «يحتاج مراجعة».';
 
   @override
   String get receipt => 'الإيصال';
@@ -270,8 +268,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get torch => 'الكشاف';
 
   @override
-  String get cameraError =>
-      'تعذّر تشغيل الكاميرا. اسمح بالوصول للكاميرا أو ابحث بالاسم.';
+  String get cameraError => 'تعذّر تشغيل الكاميرا. اسمح بالوصول للكاميرا أو ابحث بالاسم.';
 
   @override
   String get searchCustomers => 'ابحث بالاسم أو الجوال';
@@ -283,8 +280,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get name => 'الاسم';
 
   @override
-  String get newCustomerLimitNote =>
-      'يحصل الزبون الجديد على حد الائتمان الافتراضي، والمالك يعدّله من اللوحة.';
+  String get newCustomerLimitNote => 'يحصل الزبون الجديد على حد الائتمان الافتراضي، والمالك يعدّله من اللوحة.';
 
   @override
   String get inDebtOnly => 'عليهم ديون';
@@ -329,8 +325,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statement => 'كشف الحساب';
 
   @override
-  String get statementOffline =>
-      'كشف الحساب يحتاج اتصالاً. الرصيد أعلاه محدّث بما على هذا الجهاز.';
+  String get statementOffline => 'كشف الحساب يحتاج اتصالاً. الرصيد أعلاه محدّث بما على هذا الجهاز.';
 
   @override
   String get noEntries => 'لا قيود بعد.';
@@ -441,8 +436,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get expectedCash => 'النقد المتوقع';
 
   @override
-  String get expectedNote =>
-      'المتوقع = رصيد البداية + النقد من المبيعات + تسديدات الديون النقدية (بعد المزامنة).';
+  String get expectedNote => 'المتوقع = رصيد البداية + النقد من المبيعات + تسديدات الديون النقدية (بعد المزامنة).';
 
   @override
   String get sessionClosed => 'أُغلقت الوردية';
@@ -466,8 +460,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noSyncProblems => 'كل شيء مرفوع.';
 
   @override
-  String get needsReviewNote =>
-      'بيع فوق الحد بدون رمز مالك صحيح — بانتظار مراجعة المالك.';
+  String get needsReviewNote => 'بيع فوق الحد بدون رمز مالك صحيح — بانتظار مراجعة المالك.';
 
   @override
   String get kindSale => 'فاتورة';
@@ -517,8 +510,7 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'يوجد $count عناصر لم تُرفع بعد وستُحذف من الجهاز عند الخروج. هل تريد الخروج؟',
+      other: 'يوجد $count عناصر لم تُرفع بعد وستُحذف من الجهاز عند الخروج. هل تريد الخروج؟',
       one: 'يوجد عنصر لم يُرفع بعد وسيُحذف من الجهاز عند الخروج. هل تريد الخروج؟',
     );
     return '$_temp0';

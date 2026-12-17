@@ -76,8 +76,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorGeneric => 'Something went wrong.';
 
   @override
-  String get offlineBanner =>
-      'You are offline — sales and payments are saved on the phone and uploaded automatically.';
+  String get offlineBanner => 'You are offline — sales and payments are saved on the phone and uploaded automatically.';
 
   @override
   String get syncNow => 'Sync now';
@@ -188,8 +187,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payApp => 'App';
 
   @override
-  String get chooseCustomerRequired =>
-      'Choose the customer (required for credit)';
+  String get chooseCustomerRequired => 'Choose the customer (required for credit)';
 
   @override
   String get chooseCustomerOptional => 'Customer (optional)';
@@ -240,8 +238,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wrongPin => 'Wrong PIN';
 
   @override
-  String get pinOfflineNote =>
-      'You are offline: the server checks the PIN at sync; a wrong PIN flags the sale for review.';
+  String get pinOfflineNote => 'You are offline: the server checks the PIN at sync; a wrong PIN flags the sale for review.';
 
   @override
   String get receipt => 'Receipt';
@@ -271,8 +268,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get torch => 'Torch';
 
   @override
-  String get cameraError =>
-      'Cannot start the camera. Allow camera access or search by name.';
+  String get cameraError => 'Cannot start the camera. Allow camera access or search by name.';
 
   @override
   String get searchCustomers => 'Search by name or phone';
@@ -284,8 +280,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get name => 'Name';
 
   @override
-  String get newCustomerLimitNote =>
-      'New customers get the default credit limit; the owner can change it in the dashboard.';
+  String get newCustomerLimitNote => 'New customers get the default credit limit; the owner can change it in the dashboard.';
 
   @override
   String get inDebtOnly => 'In debt';
@@ -324,15 +319,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noPhoneForWhatsapp => 'No phone number to send the statement to.';
 
   @override
-  String get whatsappAfterSync =>
-      'WhatsApp works after the customer is synced.';
+  String get whatsappAfterSync => 'WhatsApp works after the customer is synced.';
 
   @override
   String get statement => 'Statement';
 
   @override
-  String get statementOffline =>
-      'The statement needs a connection. The balance above includes what is on this phone.';
+  String get statementOffline => 'The statement needs a connection. The balance above includes what is on this phone.';
 
   @override
   String get noEntries => 'No entries yet.';
@@ -443,8 +436,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expectedCash => 'Expected cash';
 
   @override
-  String get expectedNote =>
-      'Expected = opening float + cash from sales + cash debt payments (after sync).';
+  String get expectedNote => 'Expected = opening float + cash from sales + cash debt payments (after sync).';
 
   @override
   String get sessionClosed => 'Session closed';
@@ -468,8 +460,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noSyncProblems => 'Everything is uploaded.';
 
   @override
-  String get needsReviewNote =>
-      'Over-limit sale without a valid owner PIN — waiting for the owner\'s review.';
+  String get needsReviewNote => 'Over-limit sale without a valid owner PIN — waiting for the owner\'s review.';
 
   @override
   String get kindSale => 'Receipt';
@@ -500,12 +491,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String receiptsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count receipts',
-      one: '1 receipt',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count receipts', one: '1 receipt');
     return '$_temp0';
   }
 
@@ -514,8 +500,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count items are not uploaded yet and will be deleted from this phone. Sign out?',
+      other: '$count items are not uploaded yet and will be deleted from this phone. Sign out?',
       one: '1 item is not uploaded yet and will be deleted from this phone. Sign out?',
     );
     return '$_temp0';

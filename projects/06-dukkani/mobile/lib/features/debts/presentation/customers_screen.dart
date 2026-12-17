@@ -58,12 +58,30 @@ class CustomersScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             child: Row(
               children: [
-                FilterChip(key: const Key('debtOnlyChip'), label: Text(t.inDebtOnly), selected: f.debtOnly, onSelected: (v) => ref.read(_filter.notifier).set(debtOnly: v)),
-                const Spacer(),
+                FilterChip(
+                  key: const Key('debtOnlyChip'),
+                  label: Text(t.inDebtOnly),
+                  selected: f.debtOnly,
+                  onSelected: (v) => ref.read(_filter.notifier).set(debtOnly: v),
+                ),
+                const SizedBox(width: 8),
                 if (list.value != null)
-                  Text('${t.total}: ', style: Theme.of(context).textTheme.bodySmall),
-                if (list.value != null)
-                  MoneyText(list.value!.fold<int>(0, (s, e) => s + (e.$2 > 0 ? e.$2 : 0)), style: const TextStyle(fontWeight: FontWeight.w800)),
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: FittedBox(
+                        child: Row(
+                          children: [
+                            Text('${t.total}: ', style: Theme.of(context).textTheme.bodySmall),
+                            MoneyText(
+                              list.value!.fold<int>(0, (s, e) => s + (e.$2 > 0 ? e.$2 : 0)),
+                              style: const TextStyle(fontWeight: FontWeight.w800),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

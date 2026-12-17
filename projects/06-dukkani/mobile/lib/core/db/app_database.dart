@@ -142,7 +142,10 @@ class AppDatabase extends _$AppDatabase {
       q.where((c) => c.name.like(like) | c.phone.like(like));
     }
     q.orderBy([(c) => OrderingTerm.asc(c.name)]);
-    return q.watch().asyncMap((rows) async {
+    // re-run when either the customers or the outbox (pending debts/payments) change
+    final trigger = customSelect('SELECT 1', readsFrom: {customers, outbox}).watch();
+    return trigger.asyncMap((_) async {
+      final rows = await q.get();
       final pending = await pendingEffects();
       final out = [for (final c in rows) (c, c.balanceMinor + (pending[c.key] ?? 0))];
       return inDebtOnly ? out.where((e) => e.$2 > 0).toList() : out;
@@ -199,7 +202,10 @@ class AppDatabase extends _$AppDatabase {
   /// Rejected items + those that keep failing, for the "sync problems" list.
   Stream<List<OutboxData>> watchProblems() =>
       (select(outbox)
-            ..where((o) => o.status.equals('rejected') | o.needsReview.equals(true) | (o.status.equals('pending') & o.attempts.isBiggerThanValue(0)))
+            ..where(
+              (o) =>
+                  o.status.equals('rejected') | o.needsReview.equals(true) | (o.status.equals('pending') & o.attempts.isBiggerThanValue(0)),
+            )
             ..orderBy([(o) => OrderingTerm.desc(o.id)]))
           .watch();
 

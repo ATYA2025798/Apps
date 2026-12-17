@@ -144,12 +144,24 @@ class _LineTile extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (!line.byWeight) ...[
-            IconButton(tooltip: t.decrease, onPressed: () => set(cart.increment(line.productId, -1)), icon: const Icon(Icons.remove_circle_outline_rounded)),
+            IconButton(
+              tooltip: t.decrease,
+              onPressed: () => set(cart.increment(line.productId, -1)),
+              icon: const Icon(Icons.remove_circle_outline_rounded),
+            ),
             Text(Qty.display(line.qtyMilli), style: const TextStyle(fontWeight: FontWeight.w800)),
-            IconButton(key: Key('inc-${line.productId}'), tooltip: t.increase, onPressed: () => set(cart.increment(line.productId, 1)), icon: const Icon(Icons.add_circle_outline_rounded)),
+            IconButton(
+              key: Key('inc-${line.productId}'),
+              tooltip: t.increase,
+              onPressed: () => set(cart.increment(line.productId, 1)),
+              icon: const Icon(Icons.add_circle_outline_rounded),
+            ),
           ] else
             IconButton(tooltip: t.remove, onPressed: () => set(cart.remove(line.productId)), icon: const Icon(Icons.close_rounded)),
-          SizedBox(width: 84, child: MoneyText(line.totalMinor, style: const TextStyle(fontWeight: FontWeight.w700))),
+          SizedBox(
+            width: 84,
+            child: MoneyText(line.totalMinor, style: const TextStyle(fontWeight: FontWeight.w700)),
+          ),
         ],
       ),
     );

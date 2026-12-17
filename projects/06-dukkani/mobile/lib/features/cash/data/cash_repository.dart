@@ -1,7 +1,16 @@
 import '../../../core/network/api_client.dart';
 
 class CashSession {
-  const CashSession({required this.id, required this.openedAt, required this.openingMinor, required this.expectedMinor, required this.salesCount, this.closedAt, this.countedMinor, this.differenceMinor});
+  const CashSession({
+    required this.id,
+    required this.openedAt,
+    required this.openingMinor,
+    required this.expectedMinor,
+    required this.salesCount,
+    this.closedAt,
+    this.countedMinor,
+    this.differenceMinor,
+  });
 
   factory CashSession.fromJson(Map<String, dynamic> j) => CashSession(
     id: j['id'] as int,
@@ -36,10 +45,12 @@ class CashRepository {
     return s == null ? null : CashSession.fromJson((s as Map).cast<String, dynamic>());
   }
 
-  Future<CashSession> open(int openingMinor) async =>
-      CashSession.fromJson(((await api.post('/cash-sessions/open', data: {'opening_minor': openingMinor}))['session'] as Map).cast<String, dynamic>());
+  Future<CashSession> open(int openingMinor) async => CashSession.fromJson(
+    ((await api.post('/cash-sessions/open', data: {'opening_minor': openingMinor}))['session'] as Map).cast<String, dynamic>(),
+  );
 
   Future<CashSession> close(int countedMinor, {String? note}) async => CashSession.fromJson(
-    ((await api.post('/cash-sessions/close', data: {'counted_minor': countedMinor, 'note': ?note}))['session'] as Map).cast<String, dynamic>(),
+    ((await api.post('/cash-sessions/close', data: {'counted_minor': countedMinor, 'note': ?note}))['session'] as Map)
+        .cast<String, dynamic>(),
   );
 }

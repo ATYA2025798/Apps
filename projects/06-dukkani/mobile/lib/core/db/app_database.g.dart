@@ -3,21 +3,14 @@
 part of 'app_database.dart';
 
 // ignore_for_file: type=lint
-class $CategoriesTable extends Categories
-    with TableInfo<$CategoriesTable, Category> {
+class $CategoriesTable extends Categories with TableInfo<$CategoriesTable, Category> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $CategoriesTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
+  late final GeneratedColumn<int> id = GeneratedColumn<int>('id', aliasedName, false, type: DriftSqlType.int, requiredDuringInsert: false);
   static const VerificationMeta _nameMeta = const VerificationMeta('name');
   @override
   late final GeneratedColumn<String> name = GeneratedColumn<String>(
@@ -45,28 +38,19 @@ class $CategoriesTable extends Categories
   String get actualTableName => $name;
   static const String $name = 'categories';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Category> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Category> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('name')) {
-      context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
-      );
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
     if (data.containsKey('sort')) {
-      context.handle(
-        _sortMeta,
-        sort.isAcceptableOrUnknown(data['sort']!, _sortMeta),
-      );
+      context.handle(_sortMeta, sort.isAcceptableOrUnknown(data['sort']!, _sortMeta));
     }
     return context;
   }
@@ -77,18 +61,9 @@ class $CategoriesTable extends Categories
   Category map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Category(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      name: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}name'],
-      )!,
-      sort: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}sort'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      sort: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}sort'])!,
     );
   }
 
@@ -113,17 +88,10 @@ class Category extends DataClass implements Insertable<Category> {
   }
 
   CategoriesCompanion toCompanion(bool nullToAbsent) {
-    return CategoriesCompanion(
-      id: Value(id),
-      name: Value(name),
-      sort: Value(sort),
-    );
+    return CategoriesCompanion(id: Value(id), name: Value(name), sort: Value(sort));
   }
 
-  factory Category.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Category.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Category(
       id: serializer.fromJson<int>(json['id']),
@@ -141,11 +109,7 @@ class Category extends DataClass implements Insertable<Category> {
     };
   }
 
-  Category copyWith({int? id, String? name, int? sort}) => Category(
-    id: id ?? this.id,
-    name: name ?? this.name,
-    sort: sort ?? this.sort,
-  );
+  Category copyWith({int? id, String? name, int? sort}) => Category(id: id ?? this.id, name: name ?? this.name, sort: sort ?? this.sort);
   Category copyWithCompanion(CategoriesCompanion data) {
     return Category(
       id: data.id.present ? data.id.value : this.id,
@@ -168,49 +132,21 @@ class Category extends DataClass implements Insertable<Category> {
   int get hashCode => Object.hash(id, name, sort);
   @override
   bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is Category &&
-          other.id == this.id &&
-          other.name == this.name &&
-          other.sort == this.sort);
+      identical(this, other) || (other is Category && other.id == this.id && other.name == this.name && other.sort == this.sort);
 }
 
 class CategoriesCompanion extends UpdateCompanion<Category> {
   final Value<int> id;
   final Value<String> name;
   final Value<int> sort;
-  const CategoriesCompanion({
-    this.id = const Value.absent(),
-    this.name = const Value.absent(),
-    this.sort = const Value.absent(),
-  });
-  CategoriesCompanion.insert({
-    this.id = const Value.absent(),
-    required String name,
-    this.sort = const Value.absent(),
-  }) : name = Value(name);
-  static Insertable<Category> custom({
-    Expression<int>? id,
-    Expression<String>? name,
-    Expression<int>? sort,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (name != null) 'name': name,
-      if (sort != null) 'sort': sort,
-    });
+  const CategoriesCompanion({this.id = const Value.absent(), this.name = const Value.absent(), this.sort = const Value.absent()});
+  CategoriesCompanion.insert({this.id = const Value.absent(), required String name, this.sort = const Value.absent()}) : name = Value(name);
+  static Insertable<Category> custom({Expression<int>? id, Expression<String>? name, Expression<int>? sort}) {
+    return RawValuesInsertable({if (id != null) 'id': id, if (name != null) 'name': name, if (sort != null) 'sort': sort});
   }
 
-  CategoriesCompanion copyWith({
-    Value<int>? id,
-    Value<String>? name,
-    Value<int>? sort,
-  }) {
-    return CategoriesCompanion(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      sort: sort ?? this.sort,
-    );
+  CategoriesCompanion copyWith({Value<int>? id, Value<String>? name, Value<int>? sort}) {
+    return CategoriesCompanion(id: id ?? this.id, name: name ?? this.name, sort: sort ?? this.sort);
   }
 
   @override
@@ -246,16 +182,8 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
   $ProductsTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
-    'categoryId',
-  );
+  late final GeneratedColumn<int> id = GeneratedColumn<int>('id', aliasedName, false, type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta('categoryId');
   @override
   late final GeneratedColumn<int> categoryId = GeneratedColumn<int>(
     'category_id',
@@ -273,9 +201,7 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _barcodeMeta = const VerificationMeta(
-    'barcode',
-  );
+  static const VerificationMeta _barcodeMeta = const VerificationMeta('barcode');
   @override
   late final GeneratedColumn<String> barcode = GeneratedColumn<String>(
     'barcode',
@@ -294,9 +220,7 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     requiredDuringInsert: false,
     defaultValue: const Constant('piece'),
   );
-  static const VerificationMeta _soldByWeightMeta = const VerificationMeta(
-    'soldByWeight',
-  );
+  static const VerificationMeta _soldByWeightMeta = const VerificationMeta('soldByWeight');
   @override
   late final GeneratedColumn<bool> soldByWeight = GeneratedColumn<bool>(
     'sold_by_weight',
@@ -304,14 +228,10 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("sold_by_weight" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("sold_by_weight" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _priceMinorMeta = const VerificationMeta(
-    'priceMinor',
-  );
+  static const VerificationMeta _priceMinorMeta = const VerificationMeta('priceMinor');
   @override
   late final GeneratedColumn<int> priceMinor = GeneratedColumn<int>(
     'price_minor',
@@ -320,9 +240,7 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _costMinorMeta = const VerificationMeta(
-    'costMinor',
-  );
+  static const VerificationMeta _costMinorMeta = const VerificationMeta('costMinor');
   @override
   late final GeneratedColumn<int> costMinor = GeneratedColumn<int>(
     'cost_minor',
@@ -331,9 +249,7 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _stockMilliMeta = const VerificationMeta(
-    'stockMilli',
-  );
+  static const VerificationMeta _stockMilliMeta = const VerificationMeta('stockMilli');
   @override
   late final GeneratedColumn<int> stockMilli = GeneratedColumn<int>(
     'stock_milli',
@@ -343,9 +259,7 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _lowStockMilliMeta = const VerificationMeta(
-    'lowStockMilli',
-  );
+  static const VerificationMeta _lowStockMilliMeta = const VerificationMeta('lowStockMilli');
   @override
   late final GeneratedColumn<int> lowStockMilli = GeneratedColumn<int>(
     'low_stock_milli',
@@ -355,9 +269,7 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _imageUrlMeta = const VerificationMeta(
-    'imageUrl',
-  );
+  static const VerificationMeta _imageUrlMeta = const VerificationMeta('imageUrl');
   @override
   late final GeneratedColumn<String> imageUrl = GeneratedColumn<String>(
     'image_url',
@@ -366,9 +278,7 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _isActiveMeta = const VerificationMeta(
-    'isActive',
-  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta('isActive');
   @override
   late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
     'is_active',
@@ -376,9 +286,7 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_active" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_active" IN (0, 1))'),
     defaultValue: const Constant(true),
   );
   @override
@@ -402,90 +310,48 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
   String get actualTableName => $name;
   static const String $name = 'products';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Product> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Product> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('category_id')) {
-      context.handle(
-        _categoryIdMeta,
-        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
-      );
+      context.handle(_categoryIdMeta, categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta));
     }
     if (data.containsKey('name')) {
-      context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
-      );
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
     if (data.containsKey('barcode')) {
-      context.handle(
-        _barcodeMeta,
-        barcode.isAcceptableOrUnknown(data['barcode']!, _barcodeMeta),
-      );
+      context.handle(_barcodeMeta, barcode.isAcceptableOrUnknown(data['barcode']!, _barcodeMeta));
     }
     if (data.containsKey('unit')) {
-      context.handle(
-        _unitMeta,
-        unit.isAcceptableOrUnknown(data['unit']!, _unitMeta),
-      );
+      context.handle(_unitMeta, unit.isAcceptableOrUnknown(data['unit']!, _unitMeta));
     }
     if (data.containsKey('sold_by_weight')) {
-      context.handle(
-        _soldByWeightMeta,
-        soldByWeight.isAcceptableOrUnknown(
-          data['sold_by_weight']!,
-          _soldByWeightMeta,
-        ),
-      );
+      context.handle(_soldByWeightMeta, soldByWeight.isAcceptableOrUnknown(data['sold_by_weight']!, _soldByWeightMeta));
     }
     if (data.containsKey('price_minor')) {
-      context.handle(
-        _priceMinorMeta,
-        priceMinor.isAcceptableOrUnknown(data['price_minor']!, _priceMinorMeta),
-      );
+      context.handle(_priceMinorMeta, priceMinor.isAcceptableOrUnknown(data['price_minor']!, _priceMinorMeta));
     } else if (isInserting) {
       context.missing(_priceMinorMeta);
     }
     if (data.containsKey('cost_minor')) {
-      context.handle(
-        _costMinorMeta,
-        costMinor.isAcceptableOrUnknown(data['cost_minor']!, _costMinorMeta),
-      );
+      context.handle(_costMinorMeta, costMinor.isAcceptableOrUnknown(data['cost_minor']!, _costMinorMeta));
     }
     if (data.containsKey('stock_milli')) {
-      context.handle(
-        _stockMilliMeta,
-        stockMilli.isAcceptableOrUnknown(data['stock_milli']!, _stockMilliMeta),
-      );
+      context.handle(_stockMilliMeta, stockMilli.isAcceptableOrUnknown(data['stock_milli']!, _stockMilliMeta));
     }
     if (data.containsKey('low_stock_milli')) {
-      context.handle(
-        _lowStockMilliMeta,
-        lowStockMilli.isAcceptableOrUnknown(
-          data['low_stock_milli']!,
-          _lowStockMilliMeta,
-        ),
-      );
+      context.handle(_lowStockMilliMeta, lowStockMilli.isAcceptableOrUnknown(data['low_stock_milli']!, _lowStockMilliMeta));
     }
     if (data.containsKey('image_url')) {
-      context.handle(
-        _imageUrlMeta,
-        imageUrl.isAcceptableOrUnknown(data['image_url']!, _imageUrlMeta),
-      );
+      context.handle(_imageUrlMeta, imageUrl.isAcceptableOrUnknown(data['image_url']!, _imageUrlMeta));
     }
     if (data.containsKey('is_active')) {
-      context.handle(
-        _isActiveMeta,
-        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
-      );
+      context.handle(_isActiveMeta, isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta));
     }
     return context;
   }
@@ -496,54 +362,18 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
   Product map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Product(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      categoryId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}category_id'],
-      ),
-      name: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}name'],
-      )!,
-      barcode: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}barcode'],
-      ),
-      unit: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}unit'],
-      )!,
-      soldByWeight: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}sold_by_weight'],
-      )!,
-      priceMinor: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}price_minor'],
-      )!,
-      costMinor: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}cost_minor'],
-      ),
-      stockMilli: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}stock_milli'],
-      )!,
-      lowStockMilli: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}low_stock_milli'],
-      )!,
-      imageUrl: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}image_url'],
-      ),
-      isActive: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}is_active'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      categoryId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}category_id']),
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      barcode: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}barcode']),
+      unit: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}unit'])!,
+      soldByWeight: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}sold_by_weight'])!,
+      priceMinor: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}price_minor'])!,
+      costMinor: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}cost_minor']),
+      stockMilli: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}stock_milli'])!,
+      lowStockMilli: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}low_stock_milli'])!,
+      imageUrl: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}image_url']),
+      isActive: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}is_active'])!,
     );
   }
 
@@ -611,32 +441,21 @@ class Product extends DataClass implements Insertable<Product> {
   ProductsCompanion toCompanion(bool nullToAbsent) {
     return ProductsCompanion(
       id: Value(id),
-      categoryId: categoryId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(categoryId),
+      categoryId: categoryId == null && nullToAbsent ? const Value.absent() : Value(categoryId),
       name: Value(name),
-      barcode: barcode == null && nullToAbsent
-          ? const Value.absent()
-          : Value(barcode),
+      barcode: barcode == null && nullToAbsent ? const Value.absent() : Value(barcode),
       unit: Value(unit),
       soldByWeight: Value(soldByWeight),
       priceMinor: Value(priceMinor),
-      costMinor: costMinor == null && nullToAbsent
-          ? const Value.absent()
-          : Value(costMinor),
+      costMinor: costMinor == null && nullToAbsent ? const Value.absent() : Value(costMinor),
       stockMilli: Value(stockMilli),
       lowStockMilli: Value(lowStockMilli),
-      imageUrl: imageUrl == null && nullToAbsent
-          ? const Value.absent()
-          : Value(imageUrl),
+      imageUrl: imageUrl == null && nullToAbsent ? const Value.absent() : Value(imageUrl),
       isActive: Value(isActive),
     );
   }
 
-  factory Product.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Product.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Product(
       id: serializer.fromJson<int>(json['id']),
@@ -702,25 +521,15 @@ class Product extends DataClass implements Insertable<Product> {
   Product copyWithCompanion(ProductsCompanion data) {
     return Product(
       id: data.id.present ? data.id.value : this.id,
-      categoryId: data.categoryId.present
-          ? data.categoryId.value
-          : this.categoryId,
+      categoryId: data.categoryId.present ? data.categoryId.value : this.categoryId,
       name: data.name.present ? data.name.value : this.name,
       barcode: data.barcode.present ? data.barcode.value : this.barcode,
       unit: data.unit.present ? data.unit.value : this.unit,
-      soldByWeight: data.soldByWeight.present
-          ? data.soldByWeight.value
-          : this.soldByWeight,
-      priceMinor: data.priceMinor.present
-          ? data.priceMinor.value
-          : this.priceMinor,
+      soldByWeight: data.soldByWeight.present ? data.soldByWeight.value : this.soldByWeight,
+      priceMinor: data.priceMinor.present ? data.priceMinor.value : this.priceMinor,
       costMinor: data.costMinor.present ? data.costMinor.value : this.costMinor,
-      stockMilli: data.stockMilli.present
-          ? data.stockMilli.value
-          : this.stockMilli,
-      lowStockMilli: data.lowStockMilli.present
-          ? data.lowStockMilli.value
-          : this.lowStockMilli,
+      stockMilli: data.stockMilli.present ? data.stockMilli.value : this.stockMilli,
+      lowStockMilli: data.lowStockMilli.present ? data.lowStockMilli.value : this.lowStockMilli,
       imageUrl: data.imageUrl.present ? data.imageUrl.value : this.imageUrl,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
     );
@@ -746,20 +555,8 @@ class Product extends DataClass implements Insertable<Product> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    categoryId,
-    name,
-    barcode,
-    unit,
-    soldByWeight,
-    priceMinor,
-    costMinor,
-    stockMilli,
-    lowStockMilli,
-    imageUrl,
-    isActive,
-  );
+  int get hashCode =>
+      Object.hash(id, categoryId, name, barcode, unit, soldByWeight, priceMinor, costMinor, stockMilli, lowStockMilli, imageUrl, isActive);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -942,8 +739,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   }
 }
 
-class $CustomersTable extends Customers
-    with TableInfo<$CustomersTable, Customer> {
+class $CustomersTable extends Customers with TableInfo<$CustomersTable, Customer> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -957,9 +753,7 @@ class $CustomersTable extends Customers
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _serverIdMeta = const VerificationMeta(
-    'serverId',
-  );
+  static const VerificationMeta _serverIdMeta = const VerificationMeta('serverId');
   @override
   late final GeneratedColumn<int> serverId = GeneratedColumn<int>(
     'server_id',
@@ -968,9 +762,7 @@ class $CustomersTable extends Customers
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _clientUuidMeta = const VerificationMeta(
-    'clientUuid',
-  );
+  static const VerificationMeta _clientUuidMeta = const VerificationMeta('clientUuid');
   @override
   late final GeneratedColumn<String> clientUuid = GeneratedColumn<String>(
     'client_uuid',
@@ -997,9 +789,7 @@ class $CustomersTable extends Customers
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _balanceMinorMeta = const VerificationMeta(
-    'balanceMinor',
-  );
+  static const VerificationMeta _balanceMinorMeta = const VerificationMeta('balanceMinor');
   @override
   late final GeneratedColumn<int> balanceMinor = GeneratedColumn<int>(
     'balance_minor',
@@ -1009,9 +799,7 @@ class $CustomersTable extends Customers
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _creditLimitMinorMeta = const VerificationMeta(
-    'creditLimitMinor',
-  );
+  static const VerificationMeta _creditLimitMinorMeta = const VerificationMeta('creditLimitMinor');
   @override
   late final GeneratedColumn<int> creditLimitMinor = GeneratedColumn<int>(
     'credit_limit_minor',
@@ -1020,9 +808,7 @@ class $CustomersTable extends Customers
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _statementUrlMeta = const VerificationMeta(
-    'statementUrl',
-  );
+  static const VerificationMeta _statementUrlMeta = const VerificationMeta('statementUrl');
   @override
   late final GeneratedColumn<String> statementUrl = GeneratedColumn<String>(
     'statement_url',
@@ -1031,9 +817,7 @@ class $CustomersTable extends Customers
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _whatsappUrlMeta = const VerificationMeta(
-    'whatsappUrl',
-  );
+  static const VerificationMeta _whatsappUrlMeta = const VerificationMeta('whatsappUrl');
   @override
   late final GeneratedColumn<String> whatsappUrl = GeneratedColumn<String>(
     'whatsapp_url',
@@ -1043,98 +827,46 @@ class $CustomersTable extends Customers
     requiredDuringInsert: false,
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    key,
-    serverId,
-    clientUuid,
-    name,
-    phone,
-    balanceMinor,
-    creditLimitMinor,
-    statementUrl,
-    whatsappUrl,
-  ];
+  List<GeneratedColumn> get $columns => [key, serverId, clientUuid, name, phone, balanceMinor, creditLimitMinor, statementUrl, whatsappUrl];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'customers';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Customer> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Customer> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('key')) {
-      context.handle(
-        _keyMeta,
-        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
-      );
+      context.handle(_keyMeta, key.isAcceptableOrUnknown(data['key']!, _keyMeta));
     } else if (isInserting) {
       context.missing(_keyMeta);
     }
     if (data.containsKey('server_id')) {
-      context.handle(
-        _serverIdMeta,
-        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
-      );
+      context.handle(_serverIdMeta, serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta));
     }
     if (data.containsKey('client_uuid')) {
-      context.handle(
-        _clientUuidMeta,
-        clientUuid.isAcceptableOrUnknown(data['client_uuid']!, _clientUuidMeta),
-      );
+      context.handle(_clientUuidMeta, clientUuid.isAcceptableOrUnknown(data['client_uuid']!, _clientUuidMeta));
     }
     if (data.containsKey('name')) {
-      context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
-      );
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
     if (data.containsKey('phone')) {
-      context.handle(
-        _phoneMeta,
-        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
-      );
+      context.handle(_phoneMeta, phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta));
     }
     if (data.containsKey('balance_minor')) {
-      context.handle(
-        _balanceMinorMeta,
-        balanceMinor.isAcceptableOrUnknown(
-          data['balance_minor']!,
-          _balanceMinorMeta,
-        ),
-      );
+      context.handle(_balanceMinorMeta, balanceMinor.isAcceptableOrUnknown(data['balance_minor']!, _balanceMinorMeta));
     }
     if (data.containsKey('credit_limit_minor')) {
-      context.handle(
-        _creditLimitMinorMeta,
-        creditLimitMinor.isAcceptableOrUnknown(
-          data['credit_limit_minor']!,
-          _creditLimitMinorMeta,
-        ),
-      );
+      context.handle(_creditLimitMinorMeta, creditLimitMinor.isAcceptableOrUnknown(data['credit_limit_minor']!, _creditLimitMinorMeta));
     }
     if (data.containsKey('statement_url')) {
-      context.handle(
-        _statementUrlMeta,
-        statementUrl.isAcceptableOrUnknown(
-          data['statement_url']!,
-          _statementUrlMeta,
-        ),
-      );
+      context.handle(_statementUrlMeta, statementUrl.isAcceptableOrUnknown(data['statement_url']!, _statementUrlMeta));
     }
     if (data.containsKey('whatsapp_url')) {
-      context.handle(
-        _whatsappUrlMeta,
-        whatsappUrl.isAcceptableOrUnknown(
-          data['whatsapp_url']!,
-          _whatsappUrlMeta,
-        ),
-      );
+      context.handle(_whatsappUrlMeta, whatsappUrl.isAcceptableOrUnknown(data['whatsapp_url']!, _whatsappUrlMeta));
     }
     return context;
   }
@@ -1145,42 +877,15 @@ class $CustomersTable extends Customers
   Customer map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Customer(
-      key: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}key'],
-      )!,
-      serverId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}server_id'],
-      ),
-      clientUuid: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}client_uuid'],
-      ),
-      name: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}name'],
-      )!,
-      phone: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}phone'],
-      ),
-      balanceMinor: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}balance_minor'],
-      )!,
-      creditLimitMinor: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}credit_limit_minor'],
-      ),
-      statementUrl: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}statement_url'],
-      ),
-      whatsappUrl: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}whatsapp_url'],
-      ),
+      key: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}key'])!,
+      serverId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}server_id']),
+      clientUuid: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}client_uuid']),
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      phone: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}phone']),
+      balanceMinor: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}balance_minor'])!,
+      creditLimitMinor: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}credit_limit_minor']),
+      statementUrl: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}statement_url']),
+      whatsappUrl: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}whatsapp_url']),
     );
   }
 
@@ -1241,33 +946,18 @@ class Customer extends DataClass implements Insertable<Customer> {
   CustomersCompanion toCompanion(bool nullToAbsent) {
     return CustomersCompanion(
       key: Value(key),
-      serverId: serverId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(serverId),
-      clientUuid: clientUuid == null && nullToAbsent
-          ? const Value.absent()
-          : Value(clientUuid),
+      serverId: serverId == null && nullToAbsent ? const Value.absent() : Value(serverId),
+      clientUuid: clientUuid == null && nullToAbsent ? const Value.absent() : Value(clientUuid),
       name: Value(name),
-      phone: phone == null && nullToAbsent
-          ? const Value.absent()
-          : Value(phone),
+      phone: phone == null && nullToAbsent ? const Value.absent() : Value(phone),
       balanceMinor: Value(balanceMinor),
-      creditLimitMinor: creditLimitMinor == null && nullToAbsent
-          ? const Value.absent()
-          : Value(creditLimitMinor),
-      statementUrl: statementUrl == null && nullToAbsent
-          ? const Value.absent()
-          : Value(statementUrl),
-      whatsappUrl: whatsappUrl == null && nullToAbsent
-          ? const Value.absent()
-          : Value(whatsappUrl),
+      creditLimitMinor: creditLimitMinor == null && nullToAbsent ? const Value.absent() : Value(creditLimitMinor),
+      statementUrl: statementUrl == null && nullToAbsent ? const Value.absent() : Value(statementUrl),
+      whatsappUrl: whatsappUrl == null && nullToAbsent ? const Value.absent() : Value(whatsappUrl),
     );
   }
 
-  factory Customer.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Customer.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Customer(
       key: serializer.fromJson<String>(json['key']),
@@ -1314,9 +1004,7 @@ class Customer extends DataClass implements Insertable<Customer> {
     name: name ?? this.name,
     phone: phone.present ? phone.value : this.phone,
     balanceMinor: balanceMinor ?? this.balanceMinor,
-    creditLimitMinor: creditLimitMinor.present
-        ? creditLimitMinor.value
-        : this.creditLimitMinor,
+    creditLimitMinor: creditLimitMinor.present ? creditLimitMinor.value : this.creditLimitMinor,
     statementUrl: statementUrl.present ? statementUrl.value : this.statementUrl,
     whatsappUrl: whatsappUrl.present ? whatsappUrl.value : this.whatsappUrl,
   );
@@ -1324,23 +1012,13 @@ class Customer extends DataClass implements Insertable<Customer> {
     return Customer(
       key: data.key.present ? data.key.value : this.key,
       serverId: data.serverId.present ? data.serverId.value : this.serverId,
-      clientUuid: data.clientUuid.present
-          ? data.clientUuid.value
-          : this.clientUuid,
+      clientUuid: data.clientUuid.present ? data.clientUuid.value : this.clientUuid,
       name: data.name.present ? data.name.value : this.name,
       phone: data.phone.present ? data.phone.value : this.phone,
-      balanceMinor: data.balanceMinor.present
-          ? data.balanceMinor.value
-          : this.balanceMinor,
-      creditLimitMinor: data.creditLimitMinor.present
-          ? data.creditLimitMinor.value
-          : this.creditLimitMinor,
-      statementUrl: data.statementUrl.present
-          ? data.statementUrl.value
-          : this.statementUrl,
-      whatsappUrl: data.whatsappUrl.present
-          ? data.whatsappUrl.value
-          : this.whatsappUrl,
+      balanceMinor: data.balanceMinor.present ? data.balanceMinor.value : this.balanceMinor,
+      creditLimitMinor: data.creditLimitMinor.present ? data.creditLimitMinor.value : this.creditLimitMinor,
+      statementUrl: data.statementUrl.present ? data.statementUrl.value : this.statementUrl,
+      whatsappUrl: data.whatsappUrl.present ? data.whatsappUrl.value : this.whatsappUrl,
     );
   }
 
@@ -1361,17 +1039,7 @@ class Customer extends DataClass implements Insertable<Customer> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    key,
-    serverId,
-    clientUuid,
-    name,
-    phone,
-    balanceMinor,
-    creditLimitMinor,
-    statementUrl,
-    whatsappUrl,
-  );
+  int get hashCode => Object.hash(key, serverId, clientUuid, name, phone, balanceMinor, creditLimitMinor, statementUrl, whatsappUrl);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1534,9 +1202,7 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $ReceiptsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _clientUuidMeta = const VerificationMeta(
-    'clientUuid',
-  );
+  static const VerificationMeta _clientUuidMeta = const VerificationMeta('clientUuid');
   @override
   late final GeneratedColumn<String> clientUuid = GeneratedColumn<String>(
     'client_uuid',
@@ -1554,9 +1220,7 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _totalMinorMeta = const VerificationMeta(
-    'totalMinor',
-  );
+  static const VerificationMeta _totalMinorMeta = const VerificationMeta('totalMinor');
   @override
   late final GeneratedColumn<int> totalMinor = GeneratedColumn<int>(
     'total_minor',
@@ -1565,9 +1229,7 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _discountMinorMeta = const VerificationMeta(
-    'discountMinor',
-  );
+  static const VerificationMeta _discountMinorMeta = const VerificationMeta('discountMinor');
   @override
   late final GeneratedColumn<int> discountMinor = GeneratedColumn<int>(
     'discount_minor',
@@ -1577,9 +1239,7 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _paymentMethodMeta = const VerificationMeta(
-    'paymentMethod',
-  );
+  static const VerificationMeta _paymentMethodMeta = const VerificationMeta('paymentMethod');
   @override
   late final GeneratedColumn<String> paymentMethod = GeneratedColumn<String>(
     'payment_method',
@@ -1588,9 +1248,7 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _paidCashMinorMeta = const VerificationMeta(
-    'paidCashMinor',
-  );
+  static const VerificationMeta _paidCashMinorMeta = const VerificationMeta('paidCashMinor');
   @override
   late final GeneratedColumn<int> paidCashMinor = GeneratedColumn<int>(
     'paid_cash_minor',
@@ -1600,9 +1258,7 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _paidAppMinorMeta = const VerificationMeta(
-    'paidAppMinor',
-  );
+  static const VerificationMeta _paidAppMinorMeta = const VerificationMeta('paidAppMinor');
   @override
   late final GeneratedColumn<int> paidAppMinor = GeneratedColumn<int>(
     'paid_app_minor',
@@ -1612,9 +1268,7 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _debtMinorMeta = const VerificationMeta(
-    'debtMinor',
-  );
+  static const VerificationMeta _debtMinorMeta = const VerificationMeta('debtMinor');
   @override
   late final GeneratedColumn<int> debtMinor = GeneratedColumn<int>(
     'debt_minor',
@@ -1624,9 +1278,7 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _customerKeyMeta = const VerificationMeta(
-    'customerKey',
-  );
+  static const VerificationMeta _customerKeyMeta = const VerificationMeta('customerKey');
   @override
   late final GeneratedColumn<String> customerKey = GeneratedColumn<String>(
     'customer_key',
@@ -1635,9 +1287,7 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _customerNameMeta = const VerificationMeta(
-    'customerName',
-  );
+  static const VerificationMeta _customerNameMeta = const VerificationMeta('customerName');
   @override
   late final GeneratedColumn<String> customerName = GeneratedColumn<String>(
     'customer_name',
@@ -1646,9 +1296,7 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _itemsJsonMeta = const VerificationMeta(
-    'itemsJson',
-  );
+  static const VerificationMeta _itemsJsonMeta = const VerificationMeta('itemsJson');
   @override
   late final GeneratedColumn<String> itemsJson = GeneratedColumn<String>(
     'items_json',
@@ -1687,109 +1335,52 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
   String get actualTableName => $name;
   static const String $name = 'receipts';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Receipt> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Receipt> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('client_uuid')) {
-      context.handle(
-        _clientUuidMeta,
-        clientUuid.isAcceptableOrUnknown(data['client_uuid']!, _clientUuidMeta),
-      );
+      context.handle(_clientUuidMeta, clientUuid.isAcceptableOrUnknown(data['client_uuid']!, _clientUuidMeta));
     } else if (isInserting) {
       context.missing(_clientUuidMeta);
     }
     if (data.containsKey('number')) {
-      context.handle(
-        _numberMeta,
-        number.isAcceptableOrUnknown(data['number']!, _numberMeta),
-      );
+      context.handle(_numberMeta, number.isAcceptableOrUnknown(data['number']!, _numberMeta));
     }
     if (data.containsKey('total_minor')) {
-      context.handle(
-        _totalMinorMeta,
-        totalMinor.isAcceptableOrUnknown(data['total_minor']!, _totalMinorMeta),
-      );
+      context.handle(_totalMinorMeta, totalMinor.isAcceptableOrUnknown(data['total_minor']!, _totalMinorMeta));
     } else if (isInserting) {
       context.missing(_totalMinorMeta);
     }
     if (data.containsKey('discount_minor')) {
-      context.handle(
-        _discountMinorMeta,
-        discountMinor.isAcceptableOrUnknown(
-          data['discount_minor']!,
-          _discountMinorMeta,
-        ),
-      );
+      context.handle(_discountMinorMeta, discountMinor.isAcceptableOrUnknown(data['discount_minor']!, _discountMinorMeta));
     }
     if (data.containsKey('payment_method')) {
-      context.handle(
-        _paymentMethodMeta,
-        paymentMethod.isAcceptableOrUnknown(
-          data['payment_method']!,
-          _paymentMethodMeta,
-        ),
-      );
+      context.handle(_paymentMethodMeta, paymentMethod.isAcceptableOrUnknown(data['payment_method']!, _paymentMethodMeta));
     } else if (isInserting) {
       context.missing(_paymentMethodMeta);
     }
     if (data.containsKey('paid_cash_minor')) {
-      context.handle(
-        _paidCashMinorMeta,
-        paidCashMinor.isAcceptableOrUnknown(
-          data['paid_cash_minor']!,
-          _paidCashMinorMeta,
-        ),
-      );
+      context.handle(_paidCashMinorMeta, paidCashMinor.isAcceptableOrUnknown(data['paid_cash_minor']!, _paidCashMinorMeta));
     }
     if (data.containsKey('paid_app_minor')) {
-      context.handle(
-        _paidAppMinorMeta,
-        paidAppMinor.isAcceptableOrUnknown(
-          data['paid_app_minor']!,
-          _paidAppMinorMeta,
-        ),
-      );
+      context.handle(_paidAppMinorMeta, paidAppMinor.isAcceptableOrUnknown(data['paid_app_minor']!, _paidAppMinorMeta));
     }
     if (data.containsKey('debt_minor')) {
-      context.handle(
-        _debtMinorMeta,
-        debtMinor.isAcceptableOrUnknown(data['debt_minor']!, _debtMinorMeta),
-      );
+      context.handle(_debtMinorMeta, debtMinor.isAcceptableOrUnknown(data['debt_minor']!, _debtMinorMeta));
     }
     if (data.containsKey('customer_key')) {
-      context.handle(
-        _customerKeyMeta,
-        customerKey.isAcceptableOrUnknown(
-          data['customer_key']!,
-          _customerKeyMeta,
-        ),
-      );
+      context.handle(_customerKeyMeta, customerKey.isAcceptableOrUnknown(data['customer_key']!, _customerKeyMeta));
     }
     if (data.containsKey('customer_name')) {
-      context.handle(
-        _customerNameMeta,
-        customerName.isAcceptableOrUnknown(
-          data['customer_name']!,
-          _customerNameMeta,
-        ),
-      );
+      context.handle(_customerNameMeta, customerName.isAcceptableOrUnknown(data['customer_name']!, _customerNameMeta));
     }
     if (data.containsKey('items_json')) {
-      context.handle(
-        _itemsJsonMeta,
-        itemsJson.isAcceptableOrUnknown(data['items_json']!, _itemsJsonMeta),
-      );
+      context.handle(_itemsJsonMeta, itemsJson.isAcceptableOrUnknown(data['items_json']!, _itemsJsonMeta));
     } else if (isInserting) {
       context.missing(_itemsJsonMeta);
     }
     if (data.containsKey('sold_at')) {
-      context.handle(
-        _soldAtMeta,
-        soldAt.isAcceptableOrUnknown(data['sold_at']!, _soldAtMeta),
-      );
+      context.handle(_soldAtMeta, soldAt.isAcceptableOrUnknown(data['sold_at']!, _soldAtMeta));
     } else if (isInserting) {
       context.missing(_soldAtMeta);
     }
@@ -1802,54 +1393,18 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
   Receipt map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Receipt(
-      clientUuid: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}client_uuid'],
-      )!,
-      number: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}number'],
-      ),
-      totalMinor: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}total_minor'],
-      )!,
-      discountMinor: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}discount_minor'],
-      )!,
-      paymentMethod: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}payment_method'],
-      )!,
-      paidCashMinor: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}paid_cash_minor'],
-      )!,
-      paidAppMinor: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}paid_app_minor'],
-      )!,
-      debtMinor: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}debt_minor'],
-      )!,
-      customerKey: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}customer_key'],
-      ),
-      customerName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}customer_name'],
-      ),
-      itemsJson: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}items_json'],
-      )!,
-      soldAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}sold_at'],
-      )!,
+      clientUuid: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}client_uuid'])!,
+      number: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}number']),
+      totalMinor: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}total_minor'])!,
+      discountMinor: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}discount_minor'])!,
+      paymentMethod: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}payment_method'])!,
+      paidCashMinor: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}paid_cash_minor'])!,
+      paidAppMinor: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}paid_app_minor'])!,
+      debtMinor: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}debt_minor'])!,
+      customerKey: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}customer_key']),
+      customerName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}customer_name']),
+      itemsJson: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}items_json'])!,
+      soldAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}sold_at'])!,
     );
   }
 
@@ -1913,30 +1468,21 @@ class Receipt extends DataClass implements Insertable<Receipt> {
   ReceiptsCompanion toCompanion(bool nullToAbsent) {
     return ReceiptsCompanion(
       clientUuid: Value(clientUuid),
-      number: number == null && nullToAbsent
-          ? const Value.absent()
-          : Value(number),
+      number: number == null && nullToAbsent ? const Value.absent() : Value(number),
       totalMinor: Value(totalMinor),
       discountMinor: Value(discountMinor),
       paymentMethod: Value(paymentMethod),
       paidCashMinor: Value(paidCashMinor),
       paidAppMinor: Value(paidAppMinor),
       debtMinor: Value(debtMinor),
-      customerKey: customerKey == null && nullToAbsent
-          ? const Value.absent()
-          : Value(customerKey),
-      customerName: customerName == null && nullToAbsent
-          ? const Value.absent()
-          : Value(customerName),
+      customerKey: customerKey == null && nullToAbsent ? const Value.absent() : Value(customerKey),
+      customerName: customerName == null && nullToAbsent ? const Value.absent() : Value(customerName),
       itemsJson: Value(itemsJson),
       soldAt: Value(soldAt),
     );
   }
 
-  factory Receipt.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Receipt.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Receipt(
       clientUuid: serializer.fromJson<String>(json['clientUuid']),
@@ -2001,32 +1547,16 @@ class Receipt extends DataClass implements Insertable<Receipt> {
   );
   Receipt copyWithCompanion(ReceiptsCompanion data) {
     return Receipt(
-      clientUuid: data.clientUuid.present
-          ? data.clientUuid.value
-          : this.clientUuid,
+      clientUuid: data.clientUuid.present ? data.clientUuid.value : this.clientUuid,
       number: data.number.present ? data.number.value : this.number,
-      totalMinor: data.totalMinor.present
-          ? data.totalMinor.value
-          : this.totalMinor,
-      discountMinor: data.discountMinor.present
-          ? data.discountMinor.value
-          : this.discountMinor,
-      paymentMethod: data.paymentMethod.present
-          ? data.paymentMethod.value
-          : this.paymentMethod,
-      paidCashMinor: data.paidCashMinor.present
-          ? data.paidCashMinor.value
-          : this.paidCashMinor,
-      paidAppMinor: data.paidAppMinor.present
-          ? data.paidAppMinor.value
-          : this.paidAppMinor,
+      totalMinor: data.totalMinor.present ? data.totalMinor.value : this.totalMinor,
+      discountMinor: data.discountMinor.present ? data.discountMinor.value : this.discountMinor,
+      paymentMethod: data.paymentMethod.present ? data.paymentMethod.value : this.paymentMethod,
+      paidCashMinor: data.paidCashMinor.present ? data.paidCashMinor.value : this.paidCashMinor,
+      paidAppMinor: data.paidAppMinor.present ? data.paidAppMinor.value : this.paidAppMinor,
       debtMinor: data.debtMinor.present ? data.debtMinor.value : this.debtMinor,
-      customerKey: data.customerKey.present
-          ? data.customerKey.value
-          : this.customerKey,
-      customerName: data.customerName.present
-          ? data.customerName.value
-          : this.customerName,
+      customerKey: data.customerKey.present ? data.customerKey.value : this.customerKey,
+      customerName: data.customerName.present ? data.customerName.value : this.customerName,
       itemsJson: data.itemsJson.present ? data.itemsJson.value : this.itemsJson,
       soldAt: data.soldAt.present ? data.soldAt.value : this.soldAt,
     );
@@ -2276,13 +1806,9 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
   );
-  static const VerificationMeta _clientUuidMeta = const VerificationMeta(
-    'clientUuid',
-  );
+  static const VerificationMeta _clientUuidMeta = const VerificationMeta('clientUuid');
   @override
   late final GeneratedColumn<String> clientUuid = GeneratedColumn<String>(
     'client_uuid',
@@ -2301,9 +1827,7 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _payloadJsonMeta = const VerificationMeta(
-    'payloadJson',
-  );
+  static const VerificationMeta _payloadJsonMeta = const VerificationMeta('payloadJson');
   @override
   late final GeneratedColumn<String> payloadJson = GeneratedColumn<String>(
     'payload_json',
@@ -2312,9 +1836,7 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _customerKeyMeta = const VerificationMeta(
-    'customerKey',
-  );
+  static const VerificationMeta _customerKeyMeta = const VerificationMeta('customerKey');
   @override
   late final GeneratedColumn<String> customerKey = GeneratedColumn<String>(
     'customer_key',
@@ -2323,9 +1845,7 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _amountMinorMeta = const VerificationMeta(
-    'amountMinor',
-  );
+  static const VerificationMeta _amountMinorMeta = const VerificationMeta('amountMinor');
   @override
   late final GeneratedColumn<int> amountMinor = GeneratedColumn<int>(
     'amount_minor',
@@ -2345,9 +1865,7 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     requiredDuringInsert: false,
     defaultValue: const Constant('pending'),
   );
-  static const VerificationMeta _attemptsMeta = const VerificationMeta(
-    'attempts',
-  );
+  static const VerificationMeta _attemptsMeta = const VerificationMeta('attempts');
   @override
   late final GeneratedColumn<int> attempts = GeneratedColumn<int>(
     'attempts',
@@ -2357,9 +1875,7 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _lastErrorMeta = const VerificationMeta(
-    'lastError',
-  );
+  static const VerificationMeta _lastErrorMeta = const VerificationMeta('lastError');
   @override
   late final GeneratedColumn<String> lastError = GeneratedColumn<String>(
     'last_error',
@@ -2368,9 +1884,7 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _needsReviewMeta = const VerificationMeta(
-    'needsReview',
-  );
+  static const VerificationMeta _needsReviewMeta = const VerificationMeta('needsReview');
   @override
   late final GeneratedColumn<bool> needsReview = GeneratedColumn<bool>(
     'needs_review',
@@ -2378,14 +1892,10 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("needs_review" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("needs_review" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -2414,92 +1924,47 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
   String get actualTableName => $name;
   static const String $name = 'outbox';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<OutboxData> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<OutboxData> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('client_uuid')) {
-      context.handle(
-        _clientUuidMeta,
-        clientUuid.isAcceptableOrUnknown(data['client_uuid']!, _clientUuidMeta),
-      );
+      context.handle(_clientUuidMeta, clientUuid.isAcceptableOrUnknown(data['client_uuid']!, _clientUuidMeta));
     } else if (isInserting) {
       context.missing(_clientUuidMeta);
     }
     if (data.containsKey('kind')) {
-      context.handle(
-        _kindMeta,
-        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
-      );
+      context.handle(_kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
     } else if (isInserting) {
       context.missing(_kindMeta);
     }
     if (data.containsKey('payload_json')) {
-      context.handle(
-        _payloadJsonMeta,
-        payloadJson.isAcceptableOrUnknown(
-          data['payload_json']!,
-          _payloadJsonMeta,
-        ),
-      );
+      context.handle(_payloadJsonMeta, payloadJson.isAcceptableOrUnknown(data['payload_json']!, _payloadJsonMeta));
     } else if (isInserting) {
       context.missing(_payloadJsonMeta);
     }
     if (data.containsKey('customer_key')) {
-      context.handle(
-        _customerKeyMeta,
-        customerKey.isAcceptableOrUnknown(
-          data['customer_key']!,
-          _customerKeyMeta,
-        ),
-      );
+      context.handle(_customerKeyMeta, customerKey.isAcceptableOrUnknown(data['customer_key']!, _customerKeyMeta));
     }
     if (data.containsKey('amount_minor')) {
-      context.handle(
-        _amountMinorMeta,
-        amountMinor.isAcceptableOrUnknown(
-          data['amount_minor']!,
-          _amountMinorMeta,
-        ),
-      );
+      context.handle(_amountMinorMeta, amountMinor.isAcceptableOrUnknown(data['amount_minor']!, _amountMinorMeta));
     }
     if (data.containsKey('status')) {
-      context.handle(
-        _statusMeta,
-        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
-      );
+      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
     }
     if (data.containsKey('attempts')) {
-      context.handle(
-        _attemptsMeta,
-        attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta),
-      );
+      context.handle(_attemptsMeta, attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta));
     }
     if (data.containsKey('last_error')) {
-      context.handle(
-        _lastErrorMeta,
-        lastError.isAcceptableOrUnknown(data['last_error']!, _lastErrorMeta),
-      );
+      context.handle(_lastErrorMeta, lastError.isAcceptableOrUnknown(data['last_error']!, _lastErrorMeta));
     }
     if (data.containsKey('needs_review')) {
-      context.handle(
-        _needsReviewMeta,
-        needsReview.isAcceptableOrUnknown(
-          data['needs_review']!,
-          _needsReviewMeta,
-        ),
-      );
+      context.handle(_needsReviewMeta, needsReview.isAcceptableOrUnknown(data['needs_review']!, _needsReviewMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
@@ -2512,50 +1977,17 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
   OutboxData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return OutboxData(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      clientUuid: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}client_uuid'],
-      )!,
-      kind: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}kind'],
-      )!,
-      payloadJson: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}payload_json'],
-      )!,
-      customerKey: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}customer_key'],
-      ),
-      amountMinor: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}amount_minor'],
-      )!,
-      status: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}status'],
-      )!,
-      attempts: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}attempts'],
-      )!,
-      lastError: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}last_error'],
-      ),
-      needsReview: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}needs_review'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      clientUuid: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}client_uuid'])!,
+      kind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      payloadJson: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}payload_json'])!,
+      customerKey: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}customer_key']),
+      amountMinor: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}amount_minor'])!,
+      status: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      attempts: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}attempts'])!,
+      lastError: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}last_error']),
+      needsReview: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}needs_review'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
     );
   }
 
@@ -2621,24 +2053,17 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
       clientUuid: Value(clientUuid),
       kind: Value(kind),
       payloadJson: Value(payloadJson),
-      customerKey: customerKey == null && nullToAbsent
-          ? const Value.absent()
-          : Value(customerKey),
+      customerKey: customerKey == null && nullToAbsent ? const Value.absent() : Value(customerKey),
       amountMinor: Value(amountMinor),
       status: Value(status),
       attempts: Value(attempts),
-      lastError: lastError == null && nullToAbsent
-          ? const Value.absent()
-          : Value(lastError),
+      lastError: lastError == null && nullToAbsent ? const Value.absent() : Value(lastError),
       needsReview: Value(needsReview),
       createdAt: Value(createdAt),
     );
   }
 
-  factory OutboxData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory OutboxData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return OutboxData(
       id: serializer.fromJson<int>(json['id']),
@@ -2700,25 +2125,15 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
   OutboxData copyWithCompanion(OutboxCompanion data) {
     return OutboxData(
       id: data.id.present ? data.id.value : this.id,
-      clientUuid: data.clientUuid.present
-          ? data.clientUuid.value
-          : this.clientUuid,
+      clientUuid: data.clientUuid.present ? data.clientUuid.value : this.clientUuid,
       kind: data.kind.present ? data.kind.value : this.kind,
-      payloadJson: data.payloadJson.present
-          ? data.payloadJson.value
-          : this.payloadJson,
-      customerKey: data.customerKey.present
-          ? data.customerKey.value
-          : this.customerKey,
-      amountMinor: data.amountMinor.present
-          ? data.amountMinor.value
-          : this.amountMinor,
+      payloadJson: data.payloadJson.present ? data.payloadJson.value : this.payloadJson,
+      customerKey: data.customerKey.present ? data.customerKey.value : this.customerKey,
+      amountMinor: data.amountMinor.present ? data.amountMinor.value : this.amountMinor,
       status: data.status.present ? data.status.value : this.status,
       attempts: data.attempts.present ? data.attempts.value : this.attempts,
       lastError: data.lastError.present ? data.lastError.value : this.lastError,
-      needsReview: data.needsReview.present
-          ? data.needsReview.value
-          : this.needsReview,
+      needsReview: data.needsReview.present ? data.needsReview.value : this.needsReview,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -2742,19 +2157,8 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    clientUuid,
-    kind,
-    payloadJson,
-    customerKey,
-    amountMinor,
-    status,
-    attempts,
-    lastError,
-    needsReview,
-    createdAt,
-  );
+  int get hashCode =>
+      Object.hash(id, clientUuid, kind, payloadJson, customerKey, amountMinor, status, attempts, lastError, needsReview, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2936,31 +2340,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ReceiptsTable receipts = $ReceiptsTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   @override
-  Iterable<TableInfo<Table, Object?>> get allTables =>
-      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [
-    categories,
-    products,
-    customers,
-    receipts,
-    outbox,
-  ];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [categories, products, customers, receipts, outbox];
 }
 
-typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
-  Value<int> id,
-  required String name,
-  Value<int> sort,
-});
-typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
-  Value<int> id,
-  Value<String> name,
-  Value<int> sort,
-});
+typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({Value<int> id, required String name, Value<int> sort});
+typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({Value<int> id, Value<String> name, Value<int> sort});
 
-class $$CategoriesTableFilterComposer
-    extends Composer<_$AppDatabase, $CategoriesTable> {
+class $$CategoriesTableFilterComposer extends Composer<_$AppDatabase, $CategoriesTable> {
   $$CategoriesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -2968,24 +2356,14 @@ class $$CategoriesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get sort => $composableBuilder(
-    column: $table.sort,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get sort => $composableBuilder(column: $table.sort, builder: (column) => ColumnFilters(column));
 }
 
-class $$CategoriesTableOrderingComposer
-    extends Composer<_$AppDatabase, $CategoriesTable> {
+class $$CategoriesTableOrderingComposer extends Composer<_$AppDatabase, $CategoriesTable> {
   $$CategoriesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -2993,24 +2371,14 @@ class $$CategoriesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get sort => $composableBuilder(
-    column: $table.sort,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get sort => $composableBuilder(column: $table.sort, builder: (column) => ColumnOrderings(column));
 }
 
-class $$CategoriesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $CategoriesTable> {
+class $$CategoriesTableAnnotationComposer extends Composer<_$AppDatabase, $CategoriesTable> {
   $$CategoriesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -3018,14 +2386,11 @@ class $$CategoriesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => column);
+  GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
 
-  GeneratedColumn<int> get sort =>
-      $composableBuilder(column: $table.sort, builder: (column) => column);
+  GeneratedColumn<int> get sort => $composableBuilder(column: $table.sort, builder: (column) => column);
 }
 
 class $$CategoriesTableTableManager
@@ -3048,31 +2413,21 @@ class $$CategoriesTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$CategoriesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$CategoriesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$CategoriesTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$CategoriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$CategoriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$CategoriesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<int> id = const Value.absent(),
             Value<String> name = const Value.absent(),
             Value<int> sort = const Value.absent(),
           }) => CategoriesCompanion(id: id, name: name, sort: sort),
-          createCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            required String name,
-            Value<int> sort = const Value.absent(),
-          }) => CategoriesCompanion.insert(id: id, name: name, sort: sort),
+          createCompanionCallback: ({Value<int> id = const Value.absent(), required String name, Value<int> sort = const Value.absent()}) =>
+              CategoriesCompanion.insert(id: id, name: name, sort: sort),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
                   e.readTable<$CategoriesTable, Category>(table),
-                  BaseReferences<_$AppDatabase, $CategoriesTable, Category>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<_$AppDatabase, $CategoriesTable, Category>(db, table, e),
                 ),
               )
               .toList(),
@@ -3124,8 +2479,7 @@ typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({
   Value<bool> isActive,
 });
 
-class $$ProductsTableFilterComposer
-    extends Composer<_$AppDatabase, $ProductsTable> {
+class $$ProductsTableFilterComposer extends Composer<_$AppDatabase, $ProductsTable> {
   $$ProductsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -3133,69 +2487,32 @@ class $$ProductsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get categoryId => $composableBuilder(
-    column: $table.categoryId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get categoryId => $composableBuilder(column: $table.categoryId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get barcode => $composableBuilder(
-    column: $table.barcode,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get barcode => $composableBuilder(column: $table.barcode, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get unit => $composableBuilder(
-    column: $table.unit,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get unit => $composableBuilder(column: $table.unit, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get soldByWeight => $composableBuilder(
-    column: $table.soldByWeight,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<bool> get soldByWeight => $composableBuilder(column: $table.soldByWeight, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get priceMinor => $composableBuilder(
-    column: $table.priceMinor,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get priceMinor => $composableBuilder(column: $table.priceMinor, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get costMinor => $composableBuilder(
-    column: $table.costMinor,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get costMinor => $composableBuilder(column: $table.costMinor, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get stockMilli => $composableBuilder(
-    column: $table.stockMilli,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get stockMilli => $composableBuilder(column: $table.stockMilli, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get lowStockMilli => $composableBuilder(
-    column: $table.lowStockMilli,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get lowStockMilli => $composableBuilder(column: $table.lowStockMilli, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get imageUrl => $composableBuilder(
-    column: $table.imageUrl,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get imageUrl => $composableBuilder(column: $table.imageUrl, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get isActive => $composableBuilder(
-    column: $table.isActive,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<bool> get isActive => $composableBuilder(column: $table.isActive, builder: (column) => ColumnFilters(column));
 }
 
-class $$ProductsTableOrderingComposer
-    extends Composer<_$AppDatabase, $ProductsTable> {
+class $$ProductsTableOrderingComposer extends Composer<_$AppDatabase, $ProductsTable> {
   $$ProductsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -3203,69 +2520,32 @@ class $$ProductsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get categoryId => $composableBuilder(
-    column: $table.categoryId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get categoryId => $composableBuilder(column: $table.categoryId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get barcode => $composableBuilder(
-    column: $table.barcode,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get barcode => $composableBuilder(column: $table.barcode, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get unit => $composableBuilder(
-    column: $table.unit,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get unit => $composableBuilder(column: $table.unit, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<bool> get soldByWeight => $composableBuilder(
-    column: $table.soldByWeight,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<bool> get soldByWeight => $composableBuilder(column: $table.soldByWeight, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get priceMinor => $composableBuilder(
-    column: $table.priceMinor,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get priceMinor => $composableBuilder(column: $table.priceMinor, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get costMinor => $composableBuilder(
-    column: $table.costMinor,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get costMinor => $composableBuilder(column: $table.costMinor, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get stockMilli => $composableBuilder(
-    column: $table.stockMilli,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get stockMilli => $composableBuilder(column: $table.stockMilli, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get lowStockMilli => $composableBuilder(
-    column: $table.lowStockMilli,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get lowStockMilli => $composableBuilder(column: $table.lowStockMilli, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get imageUrl => $composableBuilder(
-    column: $table.imageUrl,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get imageUrl => $composableBuilder(column: $table.imageUrl, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<bool> get isActive => $composableBuilder(
-    column: $table.isActive,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<bool> get isActive => $composableBuilder(column: $table.isActive, builder: (column) => ColumnOrderings(column));
 }
 
-class $$ProductsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $ProductsTable> {
+class $$ProductsTableAnnotationComposer extends Composer<_$AppDatabase, $ProductsTable> {
   $$ProductsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -3273,51 +2553,29 @@ class $$ProductsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<int> get categoryId => $composableBuilder(
-    column: $table.categoryId,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get categoryId => $composableBuilder(column: $table.categoryId, builder: (column) => column);
 
-  GeneratedColumn<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => column);
+  GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
 
-  GeneratedColumn<String> get barcode =>
-      $composableBuilder(column: $table.barcode, builder: (column) => column);
+  GeneratedColumn<String> get barcode => $composableBuilder(column: $table.barcode, builder: (column) => column);
 
-  GeneratedColumn<String> get unit =>
-      $composableBuilder(column: $table.unit, builder: (column) => column);
+  GeneratedColumn<String> get unit => $composableBuilder(column: $table.unit, builder: (column) => column);
 
-  GeneratedColumn<bool> get soldByWeight => $composableBuilder(
-    column: $table.soldByWeight,
-    builder: (column) => column,
-  );
+  GeneratedColumn<bool> get soldByWeight => $composableBuilder(column: $table.soldByWeight, builder: (column) => column);
 
-  GeneratedColumn<int> get priceMinor => $composableBuilder(
-    column: $table.priceMinor,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get priceMinor => $composableBuilder(column: $table.priceMinor, builder: (column) => column);
 
-  GeneratedColumn<int> get costMinor =>
-      $composableBuilder(column: $table.costMinor, builder: (column) => column);
+  GeneratedColumn<int> get costMinor => $composableBuilder(column: $table.costMinor, builder: (column) => column);
 
-  GeneratedColumn<int> get stockMilli => $composableBuilder(
-    column: $table.stockMilli,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get stockMilli => $composableBuilder(column: $table.stockMilli, builder: (column) => column);
 
-  GeneratedColumn<int> get lowStockMilli => $composableBuilder(
-    column: $table.lowStockMilli,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get lowStockMilli => $composableBuilder(column: $table.lowStockMilli, builder: (column) => column);
 
-  GeneratedColumn<String> get imageUrl =>
-      $composableBuilder(column: $table.imageUrl, builder: (column) => column);
+  GeneratedColumn<String> get imageUrl => $composableBuilder(column: $table.imageUrl, builder: (column) => column);
 
-  GeneratedColumn<bool> get isActive =>
-      $composableBuilder(column: $table.isActive, builder: (column) => column);
+  GeneratedColumn<bool> get isActive => $composableBuilder(column: $table.isActive, builder: (column) => column);
 }
 
 class $$ProductsTableTableManager
@@ -3340,12 +2598,9 @@ class $$ProductsTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$ProductsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$ProductsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$ProductsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$ProductsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$ProductsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$ProductsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -3404,14 +2659,7 @@ class $$ProductsTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) => (
-                  e.readTable<$ProductsTable, Product>(table),
-                  BaseReferences<_$AppDatabase, $ProductsTable, Product>(
-                    db,
-                    table,
-                    e,
-                  ),
-                ),
+                (e) => (e.readTable<$ProductsTable, Product>(table), BaseReferences<_$AppDatabase, $ProductsTable, Product>(db, table, e)),
               )
               .toList(),
           prefetchHooksCallback: null,
@@ -3458,8 +2706,7 @@ typedef $$CustomersTableUpdateCompanionBuilder = CustomersCompanion Function({
   Value<int> rowid,
 });
 
-class $$CustomersTableFilterComposer
-    extends Composer<_$AppDatabase, $CustomersTable> {
+class $$CustomersTableFilterComposer extends Composer<_$AppDatabase, $CustomersTable> {
   $$CustomersTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -3467,54 +2714,27 @@ class $$CustomersTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get key => $composableBuilder(
-    column: $table.key,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get key => $composableBuilder(column: $table.key, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get serverId => $composableBuilder(
-    column: $table.serverId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get serverId => $composableBuilder(column: $table.serverId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get clientUuid => $composableBuilder(
-    column: $table.clientUuid,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get clientUuid => $composableBuilder(column: $table.clientUuid, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get phone => $composableBuilder(
-    column: $table.phone,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get phone => $composableBuilder(column: $table.phone, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get balanceMinor => $composableBuilder(
-    column: $table.balanceMinor,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get balanceMinor => $composableBuilder(column: $table.balanceMinor, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get creditLimitMinor => $composableBuilder(
-    column: $table.creditLimitMinor,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get creditLimitMinor =>
+      $composableBuilder(column: $table.creditLimitMinor, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get statementUrl => $composableBuilder(
-    column: $table.statementUrl,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get statementUrl => $composableBuilder(column: $table.statementUrl, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get whatsappUrl => $composableBuilder(
-    column: $table.whatsappUrl,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get whatsappUrl => $composableBuilder(column: $table.whatsappUrl, builder: (column) => ColumnFilters(column));
 }
 
-class $$CustomersTableOrderingComposer
-    extends Composer<_$AppDatabase, $CustomersTable> {
+class $$CustomersTableOrderingComposer extends Composer<_$AppDatabase, $CustomersTable> {
   $$CustomersTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -3522,54 +2742,27 @@ class $$CustomersTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get key => $composableBuilder(
-    column: $table.key,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get key => $composableBuilder(column: $table.key, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get serverId => $composableBuilder(
-    column: $table.serverId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get serverId => $composableBuilder(column: $table.serverId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get clientUuid => $composableBuilder(
-    column: $table.clientUuid,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get clientUuid => $composableBuilder(column: $table.clientUuid, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get phone => $composableBuilder(
-    column: $table.phone,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get phone => $composableBuilder(column: $table.phone, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get balanceMinor => $composableBuilder(
-    column: $table.balanceMinor,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get balanceMinor => $composableBuilder(column: $table.balanceMinor, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get creditLimitMinor => $composableBuilder(
-    column: $table.creditLimitMinor,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get creditLimitMinor =>
+      $composableBuilder(column: $table.creditLimitMinor, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get statementUrl => $composableBuilder(
-    column: $table.statementUrl,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get statementUrl => $composableBuilder(column: $table.statementUrl, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get whatsappUrl => $composableBuilder(
-    column: $table.whatsappUrl,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get whatsappUrl => $composableBuilder(column: $table.whatsappUrl, builder: (column) => ColumnOrderings(column));
 }
 
-class $$CustomersTableAnnotationComposer
-    extends Composer<_$AppDatabase, $CustomersTable> {
+class $$CustomersTableAnnotationComposer extends Composer<_$AppDatabase, $CustomersTable> {
   $$CustomersTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -3577,42 +2770,23 @@ class $$CustomersTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get key =>
-      $composableBuilder(column: $table.key, builder: (column) => column);
+  GeneratedColumn<String> get key => $composableBuilder(column: $table.key, builder: (column) => column);
 
-  GeneratedColumn<int> get serverId =>
-      $composableBuilder(column: $table.serverId, builder: (column) => column);
+  GeneratedColumn<int> get serverId => $composableBuilder(column: $table.serverId, builder: (column) => column);
 
-  GeneratedColumn<String> get clientUuid => $composableBuilder(
-    column: $table.clientUuid,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get clientUuid => $composableBuilder(column: $table.clientUuid, builder: (column) => column);
 
-  GeneratedColumn<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => column);
+  GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
 
-  GeneratedColumn<String> get phone =>
-      $composableBuilder(column: $table.phone, builder: (column) => column);
+  GeneratedColumn<String> get phone => $composableBuilder(column: $table.phone, builder: (column) => column);
 
-  GeneratedColumn<int> get balanceMinor => $composableBuilder(
-    column: $table.balanceMinor,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get balanceMinor => $composableBuilder(column: $table.balanceMinor, builder: (column) => column);
 
-  GeneratedColumn<int> get creditLimitMinor => $composableBuilder(
-    column: $table.creditLimitMinor,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get creditLimitMinor => $composableBuilder(column: $table.creditLimitMinor, builder: (column) => column);
 
-  GeneratedColumn<String> get statementUrl => $composableBuilder(
-    column: $table.statementUrl,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get statementUrl => $composableBuilder(column: $table.statementUrl, builder: (column) => column);
 
-  GeneratedColumn<String> get whatsappUrl => $composableBuilder(
-    column: $table.whatsappUrl,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get whatsappUrl => $composableBuilder(column: $table.whatsappUrl, builder: (column) => column);
 }
 
 class $$CustomersTableTableManager
@@ -3635,12 +2809,9 @@ class $$CustomersTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$CustomersTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$CustomersTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$CustomersTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$CustomersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$CustomersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$CustomersTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> key = const Value.absent(),
@@ -3691,14 +2862,8 @@ class $$CustomersTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) => (
-                  e.readTable<$CustomersTable, Customer>(table),
-                  BaseReferences<_$AppDatabase, $CustomersTable, Customer>(
-                    db,
-                    table,
-                    e,
-                  ),
-                ),
+                (e) =>
+                    (e.readTable<$CustomersTable, Customer>(table), BaseReferences<_$AppDatabase, $CustomersTable, Customer>(db, table, e)),
               )
               .toList(),
           prefetchHooksCallback: null,
@@ -3751,8 +2916,7 @@ typedef $$ReceiptsTableUpdateCompanionBuilder = ReceiptsCompanion Function({
   Value<int> rowid,
 });
 
-class $$ReceiptsTableFilterComposer
-    extends Composer<_$AppDatabase, $ReceiptsTable> {
+class $$ReceiptsTableFilterComposer extends Composer<_$AppDatabase, $ReceiptsTable> {
   $$ReceiptsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -3760,69 +2924,32 @@ class $$ReceiptsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get clientUuid => $composableBuilder(
-    column: $table.clientUuid,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get clientUuid => $composableBuilder(column: $table.clientUuid, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get number => $composableBuilder(
-    column: $table.number,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get number => $composableBuilder(column: $table.number, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get totalMinor => $composableBuilder(
-    column: $table.totalMinor,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get totalMinor => $composableBuilder(column: $table.totalMinor, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get discountMinor => $composableBuilder(
-    column: $table.discountMinor,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get discountMinor => $composableBuilder(column: $table.discountMinor, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get paymentMethod => $composableBuilder(
-    column: $table.paymentMethod,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get paymentMethod => $composableBuilder(column: $table.paymentMethod, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get paidCashMinor => $composableBuilder(
-    column: $table.paidCashMinor,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get paidCashMinor => $composableBuilder(column: $table.paidCashMinor, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get paidAppMinor => $composableBuilder(
-    column: $table.paidAppMinor,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get paidAppMinor => $composableBuilder(column: $table.paidAppMinor, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get debtMinor => $composableBuilder(
-    column: $table.debtMinor,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get debtMinor => $composableBuilder(column: $table.debtMinor, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get customerKey => $composableBuilder(
-    column: $table.customerKey,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get customerKey => $composableBuilder(column: $table.customerKey, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get customerName => $composableBuilder(
-    column: $table.customerName,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get customerName => $composableBuilder(column: $table.customerName, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get itemsJson => $composableBuilder(
-    column: $table.itemsJson,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get itemsJson => $composableBuilder(column: $table.itemsJson, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get soldAt => $composableBuilder(
-    column: $table.soldAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get soldAt => $composableBuilder(column: $table.soldAt, builder: (column) => ColumnFilters(column));
 }
 
-class $$ReceiptsTableOrderingComposer
-    extends Composer<_$AppDatabase, $ReceiptsTable> {
+class $$ReceiptsTableOrderingComposer extends Composer<_$AppDatabase, $ReceiptsTable> {
   $$ReceiptsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -3830,69 +2957,33 @@ class $$ReceiptsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get clientUuid => $composableBuilder(
-    column: $table.clientUuid,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get clientUuid => $composableBuilder(column: $table.clientUuid, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get number => $composableBuilder(
-    column: $table.number,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get number => $composableBuilder(column: $table.number, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get totalMinor => $composableBuilder(
-    column: $table.totalMinor,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get totalMinor => $composableBuilder(column: $table.totalMinor, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get discountMinor => $composableBuilder(
-    column: $table.discountMinor,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get discountMinor => $composableBuilder(column: $table.discountMinor, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get paymentMethod => $composableBuilder(
-    column: $table.paymentMethod,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get paymentMethod =>
+      $composableBuilder(column: $table.paymentMethod, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get paidCashMinor => $composableBuilder(
-    column: $table.paidCashMinor,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get paidCashMinor => $composableBuilder(column: $table.paidCashMinor, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get paidAppMinor => $composableBuilder(
-    column: $table.paidAppMinor,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get paidAppMinor => $composableBuilder(column: $table.paidAppMinor, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get debtMinor => $composableBuilder(
-    column: $table.debtMinor,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get debtMinor => $composableBuilder(column: $table.debtMinor, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get customerKey => $composableBuilder(
-    column: $table.customerKey,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get customerKey => $composableBuilder(column: $table.customerKey, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get customerName => $composableBuilder(
-    column: $table.customerName,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get customerName => $composableBuilder(column: $table.customerName, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get itemsJson => $composableBuilder(
-    column: $table.itemsJson,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get itemsJson => $composableBuilder(column: $table.itemsJson, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get soldAt => $composableBuilder(
-    column: $table.soldAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get soldAt => $composableBuilder(column: $table.soldAt, builder: (column) => ColumnOrderings(column));
 }
 
-class $$ReceiptsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $ReceiptsTable> {
+class $$ReceiptsTableAnnotationComposer extends Composer<_$AppDatabase, $ReceiptsTable> {
   $$ReceiptsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -3900,57 +2991,29 @@ class $$ReceiptsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get clientUuid => $composableBuilder(
-    column: $table.clientUuid,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get clientUuid => $composableBuilder(column: $table.clientUuid, builder: (column) => column);
 
-  GeneratedColumn<String> get number =>
-      $composableBuilder(column: $table.number, builder: (column) => column);
+  GeneratedColumn<String> get number => $composableBuilder(column: $table.number, builder: (column) => column);
 
-  GeneratedColumn<int> get totalMinor => $composableBuilder(
-    column: $table.totalMinor,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get totalMinor => $composableBuilder(column: $table.totalMinor, builder: (column) => column);
 
-  GeneratedColumn<int> get discountMinor => $composableBuilder(
-    column: $table.discountMinor,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get discountMinor => $composableBuilder(column: $table.discountMinor, builder: (column) => column);
 
-  GeneratedColumn<String> get paymentMethod => $composableBuilder(
-    column: $table.paymentMethod,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get paymentMethod => $composableBuilder(column: $table.paymentMethod, builder: (column) => column);
 
-  GeneratedColumn<int> get paidCashMinor => $composableBuilder(
-    column: $table.paidCashMinor,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get paidCashMinor => $composableBuilder(column: $table.paidCashMinor, builder: (column) => column);
 
-  GeneratedColumn<int> get paidAppMinor => $composableBuilder(
-    column: $table.paidAppMinor,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get paidAppMinor => $composableBuilder(column: $table.paidAppMinor, builder: (column) => column);
 
-  GeneratedColumn<int> get debtMinor =>
-      $composableBuilder(column: $table.debtMinor, builder: (column) => column);
+  GeneratedColumn<int> get debtMinor => $composableBuilder(column: $table.debtMinor, builder: (column) => column);
 
-  GeneratedColumn<String> get customerKey => $composableBuilder(
-    column: $table.customerKey,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get customerKey => $composableBuilder(column: $table.customerKey, builder: (column) => column);
 
-  GeneratedColumn<String> get customerName => $composableBuilder(
-    column: $table.customerName,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get customerName => $composableBuilder(column: $table.customerName, builder: (column) => column);
 
-  GeneratedColumn<String> get itemsJson =>
-      $composableBuilder(column: $table.itemsJson, builder: (column) => column);
+  GeneratedColumn<String> get itemsJson => $composableBuilder(column: $table.itemsJson, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get soldAt =>
-      $composableBuilder(column: $table.soldAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get soldAt => $composableBuilder(column: $table.soldAt, builder: (column) => column);
 }
 
 class $$ReceiptsTableTableManager
@@ -3973,12 +3036,9 @@ class $$ReceiptsTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$ReceiptsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$ReceiptsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$ReceiptsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$ReceiptsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$ReceiptsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$ReceiptsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> clientUuid = const Value.absent(),
@@ -4041,14 +3101,7 @@ class $$ReceiptsTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) => (
-                  e.readTable<$ReceiptsTable, Receipt>(table),
-                  BaseReferences<_$AppDatabase, $ReceiptsTable, Receipt>(
-                    db,
-                    table,
-                    e,
-                  ),
-                ),
+                (e) => (e.readTable<$ReceiptsTable, Receipt>(table), BaseReferences<_$AppDatabase, $ReceiptsTable, Receipt>(db, table, e)),
               )
               .toList(),
           prefetchHooksCallback: null,
@@ -4097,8 +3150,7 @@ typedef $$OutboxTableUpdateCompanionBuilder = OutboxCompanion Function({
   Value<DateTime> createdAt,
 });
 
-class $$OutboxTableFilterComposer
-    extends Composer<_$AppDatabase, $OutboxTable> {
+class $$OutboxTableFilterComposer extends Composer<_$AppDatabase, $OutboxTable> {
   $$OutboxTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -4106,64 +3158,30 @@ class $$OutboxTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get clientUuid => $composableBuilder(
-    column: $table.clientUuid,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get clientUuid => $composableBuilder(column: $table.clientUuid, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get kind => $composableBuilder(
-    column: $table.kind,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get kind => $composableBuilder(column: $table.kind, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get payloadJson => $composableBuilder(
-    column: $table.payloadJson,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get payloadJson => $composableBuilder(column: $table.payloadJson, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get customerKey => $composableBuilder(
-    column: $table.customerKey,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get customerKey => $composableBuilder(column: $table.customerKey, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get amountMinor => $composableBuilder(
-    column: $table.amountMinor,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get amountMinor => $composableBuilder(column: $table.amountMinor, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get status => $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get attempts => $composableBuilder(
-    column: $table.attempts,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get attempts => $composableBuilder(column: $table.attempts, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get lastError => $composableBuilder(
-    column: $table.lastError,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get lastError => $composableBuilder(column: $table.lastError, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get needsReview => $composableBuilder(
-    column: $table.needsReview,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<bool> get needsReview => $composableBuilder(column: $table.needsReview, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
 }
 
-class $$OutboxTableOrderingComposer
-    extends Composer<_$AppDatabase, $OutboxTable> {
+class $$OutboxTableOrderingComposer extends Composer<_$AppDatabase, $OutboxTable> {
   $$OutboxTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -4171,64 +3189,30 @@ class $$OutboxTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get clientUuid => $composableBuilder(
-    column: $table.clientUuid,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get clientUuid => $composableBuilder(column: $table.clientUuid, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get kind => $composableBuilder(
-    column: $table.kind,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get kind => $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get payloadJson => $composableBuilder(
-    column: $table.payloadJson,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get payloadJson => $composableBuilder(column: $table.payloadJson, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get customerKey => $composableBuilder(
-    column: $table.customerKey,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get customerKey => $composableBuilder(column: $table.customerKey, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get amountMinor => $composableBuilder(
-    column: $table.amountMinor,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get amountMinor => $composableBuilder(column: $table.amountMinor, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get status => $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get attempts => $composableBuilder(
-    column: $table.attempts,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get attempts => $composableBuilder(column: $table.attempts, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get lastError => $composableBuilder(
-    column: $table.lastError,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get lastError => $composableBuilder(column: $table.lastError, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<bool> get needsReview => $composableBuilder(
-    column: $table.needsReview,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<bool> get needsReview => $composableBuilder(column: $table.needsReview, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 }
 
-class $$OutboxTableAnnotationComposer
-    extends Composer<_$AppDatabase, $OutboxTable> {
+class $$OutboxTableAnnotationComposer extends Composer<_$AppDatabase, $OutboxTable> {
   $$OutboxTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -4236,48 +3220,27 @@ class $$OutboxTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get clientUuid => $composableBuilder(
-    column: $table.clientUuid,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get clientUuid => $composableBuilder(column: $table.clientUuid, builder: (column) => column);
 
-  GeneratedColumn<String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => column);
+  GeneratedColumn<String> get kind => $composableBuilder(column: $table.kind, builder: (column) => column);
 
-  GeneratedColumn<String> get payloadJson => $composableBuilder(
-    column: $table.payloadJson,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get payloadJson => $composableBuilder(column: $table.payloadJson, builder: (column) => column);
 
-  GeneratedColumn<String> get customerKey => $composableBuilder(
-    column: $table.customerKey,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get customerKey => $composableBuilder(column: $table.customerKey, builder: (column) => column);
 
-  GeneratedColumn<int> get amountMinor => $composableBuilder(
-    column: $table.amountMinor,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get amountMinor => $composableBuilder(column: $table.amountMinor, builder: (column) => column);
 
-  GeneratedColumn<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => column);
+  GeneratedColumn<String> get status => $composableBuilder(column: $table.status, builder: (column) => column);
 
-  GeneratedColumn<int> get attempts =>
-      $composableBuilder(column: $table.attempts, builder: (column) => column);
+  GeneratedColumn<int> get attempts => $composableBuilder(column: $table.attempts, builder: (column) => column);
 
-  GeneratedColumn<String> get lastError =>
-      $composableBuilder(column: $table.lastError, builder: (column) => column);
+  GeneratedColumn<String> get lastError => $composableBuilder(column: $table.lastError, builder: (column) => column);
 
-  GeneratedColumn<bool> get needsReview => $composableBuilder(
-    column: $table.needsReview,
-    builder: (column) => column,
-  );
+  GeneratedColumn<bool> get needsReview => $composableBuilder(column: $table.needsReview, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
 
 class $$OutboxTableTableManager
@@ -4300,12 +3263,9 @@ class $$OutboxTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$OutboxTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$OutboxTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$OutboxTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$OutboxTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$OutboxTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$OutboxTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -4360,14 +3320,8 @@ class $$OutboxTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) => (
-                  e.readTable<$OutboxTable, OutboxData>(table),
-                  BaseReferences<_$AppDatabase, $OutboxTable, OutboxData>(
-                    db,
-                    table,
-                    e,
-                  ),
-                ),
+                (e) =>
+                    (e.readTable<$OutboxTable, OutboxData>(table), BaseReferences<_$AppDatabase, $OutboxTable, OutboxData>(db, table, e)),
               )
               .toList(),
           prefetchHooksCallback: null,
@@ -4393,14 +3347,9 @@ typedef $$OutboxTableProcessedTableManager =
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
-  $$CategoriesTableTableManager get categories =>
-      $$CategoriesTableTableManager(_db, _db.categories);
-  $$ProductsTableTableManager get products =>
-      $$ProductsTableTableManager(_db, _db.products);
-  $$CustomersTableTableManager get customers =>
-      $$CustomersTableTableManager(_db, _db.customers);
-  $$ReceiptsTableTableManager get receipts =>
-      $$ReceiptsTableTableManager(_db, _db.receipts);
-  $$OutboxTableTableManager get outbox =>
-      $$OutboxTableTableManager(_db, _db.outbox);
+  $$CategoriesTableTableManager get categories => $$CategoriesTableTableManager(_db, _db.categories);
+  $$ProductsTableTableManager get products => $$ProductsTableTableManager(_db, _db.products);
+  $$CustomersTableTableManager get customers => $$CustomersTableTableManager(_db, _db.customers);
+  $$ReceiptsTableTableManager get receipts => $$ReceiptsTableTableManager(_db, _db.receipts);
+  $$OutboxTableTableManager get outbox => $$OutboxTableTableManager(_db, _db.outbox);
 }

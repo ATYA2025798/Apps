@@ -43,7 +43,11 @@ Future<Customer?> showNewCustomerDialog(BuildContext context, WidgetRef ref, {St
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t.cancel)),
-        FilledButton(key: const Key('saveCustomer'), onPressed: () => form.currentState!.validate() ? Navigator.pop(ctx, true) : null, child: Text(t.save)),
+        FilledButton(
+          key: const Key('saveCustomer'),
+          onPressed: () => form.currentState!.validate() ? Navigator.pop(ctx, true) : null,
+          child: Text(t.save),
+        ),
       ],
     ),
   );

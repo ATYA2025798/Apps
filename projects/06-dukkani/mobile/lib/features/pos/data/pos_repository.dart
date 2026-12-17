@@ -42,34 +42,40 @@ class PosRepository {
       if (customer != null && customer.serverId == null) 'customer_client_uuid': customer.clientUuid,
       if (currency != 'ILS') ...{'currency': currency, 'exchange_rate': usdRate?.toString(), 'cash_foreign_minor': cashForeignMinor},
       'owner_pin': ?ownerPin,
-      'items': [for (final l in cart.lines) {'product_id': l.productId, 'qty': l.toJson()['qty'], 'unit_price_minor': l.unitPriceMinor}],
+      'items': [
+        for (final l in cart.lines) {'product_id': l.productId, 'qty': l.toJson()['qty'], 'unit_price_minor': l.unitPriceMinor},
+      ],
     };
     await db.transaction(() async {
-      await db.into(db.receipts).insert(
-        ReceiptsCompanion.insert(
-          clientUuid: id,
-          totalMinor: cart.totalMinor,
-          discountMinor: Value(cart.discountMinor),
-          paymentMethod: method.name,
-          paidCashMinor: Value(split.cashMinor),
-          paidAppMinor: Value(split.appMinor),
-          debtMinor: Value(split.debtMinor),
-          customerKey: Value(customer?.key),
-          customerName: Value(customer?.name),
-          itemsJson: jsonEncode([for (final l in cart.lines) l.toJson()]),
-          soldAt: now,
-        ),
-      );
-      await db.into(db.outbox).insert(
-        OutboxCompanion.insert(
-          clientUuid: id,
-          kind: 'sale',
-          payloadJson: jsonEncode(payload),
-          customerKey: Value(split.debtMinor > 0 ? customer?.key : null),
-          amountMinor: Value(split.debtMinor),
-          createdAt: now,
-        ),
-      );
+      await db
+          .into(db.receipts)
+          .insert(
+            ReceiptsCompanion.insert(
+              clientUuid: id,
+              totalMinor: cart.totalMinor,
+              discountMinor: Value(cart.discountMinor),
+              paymentMethod: method.name,
+              paidCashMinor: Value(split.cashMinor),
+              paidAppMinor: Value(split.appMinor),
+              debtMinor: Value(split.debtMinor),
+              customerKey: Value(customer?.key),
+              customerName: Value(customer?.name),
+              itemsJson: jsonEncode([for (final l in cart.lines) l.toJson()]),
+              soldAt: now,
+            ),
+          );
+      await db
+          .into(db.outbox)
+          .insert(
+            OutboxCompanion.insert(
+              clientUuid: id,
+              kind: 'sale',
+              payloadJson: jsonEncode(payload),
+              customerKey: Value(split.debtMinor > 0 ? customer?.key : null),
+              amountMinor: Value(split.debtMinor),
+              createdAt: now,
+            ),
+          );
       for (final l in cart.lines) {
         await db.decrementStock(l.productId, l.qtyMilli);
       }

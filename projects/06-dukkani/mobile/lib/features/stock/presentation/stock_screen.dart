@@ -49,7 +49,12 @@ class StockScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: FilterChip(key: const Key('lowOnlyChip'), label: Text(t.lowStockOnly), selected: f.lowOnly, onSelected: (v) => ref.read(_stockFilter.notifier).set(lowOnly: v)),
+              child: FilterChip(
+                key: const Key('lowOnlyChip'),
+                label: Text(t.lowStockOnly),
+                selected: f.lowOnly,
+                onSelected: (v) => ref.read(_stockFilter.notifier).set(lowOnly: v),
+              ),
             ),
           ),
           Expanded(
@@ -101,13 +106,24 @@ class StockScreen extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               SegmentedButton<String>(
-                segments: [ButtonSegment(value: 'damage', label: Text(t.damage)), ButtonSegment(value: 'adjust', label: Text(t.countFix))],
+                segments: [
+                  ButtonSegment(value: 'damage', label: Text(t.damage)),
+                  ButtonSegment(value: 'adjust', label: Text(t.countFix)),
+                ],
                 selected: {reason},
                 onSelectionChanged: (s) => setD(() => reason = s.first),
               ),
               const SizedBox(height: 12),
-              TextField(controller: qty, textDirection: TextDirection.ltr, keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true), decoration: InputDecoration(labelText: t.quantity, helperText: reason == 'adjust' ? t.countFixHelp : null)),
-              TextField(controller: note, decoration: InputDecoration(labelText: t.note)),
+              TextField(
+                controller: qty,
+                textDirection: TextDirection.ltr,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                decoration: InputDecoration(labelText: t.quantity, helperText: reason == 'adjust' ? t.countFixHelp : null),
+              ),
+              TextField(
+                controller: note,
+                decoration: InputDecoration(labelText: t.note),
+              ),
             ],
           ),
           actions: [
@@ -119,7 +135,9 @@ class StockScreen extends ConsumerWidget {
     );
     if (ok != true || !context.mounted) return;
     try {
-      await ref.read(stockRepositoryProvider).adjust(p.id, reason: reason, qty: normalizeDigits(qty.text), note: note.text.isEmpty ? null : note.text);
+      await ref
+          .read(stockRepositoryProvider)
+          .adjust(p.id, reason: reason, qty: normalizeDigits(qty.text), note: note.text.isEmpty ? null : note.text);
       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.saved)));
     } catch (e) {
       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage(t, e))));

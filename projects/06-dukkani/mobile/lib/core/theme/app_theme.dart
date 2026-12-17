@@ -43,17 +43,30 @@ abstract final class AppTheme {
       cardTheme: CardThemeData(
         elevation: 0,
         color: card,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTokens.radiusLG), side: BorderSide(color: line)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppTokens.radiusLG),
+          side: BorderSide(color: line),
+        ),
         margin: EdgeInsets.zero,
       ),
       dividerTheme: DividerThemeData(color: line, space: 1),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(minimumSize: const Size(64, 52), shape: RoundedRectangleBorder(borderRadius: radius)),
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(64, 52),
+          shape: RoundedRectangleBorder(borderRadius: radius),
+        ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(minimumSize: const Size(64, 52), shape: RoundedRectangleBorder(borderRadius: radius)),
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(64, 52),
+          shape: RoundedRectangleBorder(borderRadius: radius),
+        ),
       ),
-      inputDecorationTheme: InputDecorationTheme(border: OutlineInputBorder(borderRadius: radius), filled: true, fillColor: card),
+      inputDecorationTheme: InputDecorationTheme(
+        border: OutlineInputBorder(borderRadius: radius),
+        filled: true,
+        fillColor: card,
+      ),
       chipTheme: ChipThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999))),
       navigationBarTheme: NavigationBarThemeData(indicatorColor: isDark ? AppTokens.primary800 : AppTokens.primary100),
       textTheme: const TextTheme(

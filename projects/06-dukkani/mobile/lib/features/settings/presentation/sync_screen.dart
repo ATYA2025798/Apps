@@ -27,14 +27,27 @@ class SyncScreen extends ConsumerWidget {
           Card(
             child: Column(
               children: [
-                ListTile(leading: const Icon(Icons.cloud_upload_rounded), title: Text(t.pendingItems), trailing: Text('$pending', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18))),
-                ListTile(leading: const Icon(Icons.schedule_rounded), title: Text(t.lastSync), trailing: Text(last == null ? '—' : _fmt(last), textDirection: TextDirection.ltr)),
+                ListTile(
+                  leading: const Icon(Icons.cloud_upload_rounded),
+                  title: Text(t.pendingItems),
+                  trailing: Text('$pending', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.schedule_rounded),
+                  title: Text(t.lastSync),
+                  trailing: Text(last == null ? '—' : _fmt(last), textDirection: TextDirection.ltr),
+                ),
                 ListTile(leading: const Icon(Icons.info_outline_rounded), title: Text(t.syncResult(status.name))),
               ],
             ),
           ),
           const SizedBox(height: 12),
-          FilledButton.icon(key: const Key('syncNowButton'), onPressed: () => ref.read(syncNowProvider)(), icon: const Icon(Icons.sync_rounded), label: Text(t.syncNow)),
+          FilledButton.icon(
+            key: const Key('syncNowButton'),
+            onPressed: () => ref.read(syncNowProvider)(),
+            icon: const Icon(Icons.sync_rounded),
+            label: Text(t.syncNow),
+          ),
           const SizedBox(height: 16),
           Text(t.syncProblems, style: Theme.of(context).textTheme.titleMedium),
           if (problems.isEmpty) EmptyView(icon: Icons.check_circle_rounded, message: t.noSyncProblems),

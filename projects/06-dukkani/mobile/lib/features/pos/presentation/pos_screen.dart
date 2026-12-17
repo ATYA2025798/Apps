@@ -85,12 +85,20 @@ class PosScreen extends ConsumerWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsetsDirectional.only(end: 6),
-                    child: ChoiceChip(label: Text(t.all), selected: query.category == null, onSelected: (_) => ref.read(_catalogQuery.notifier).set(clearCategory: true)),
+                    child: ChoiceChip(
+                      label: Text(t.all),
+                      selected: query.category == null,
+                      onSelected: (_) => ref.read(_catalogQuery.notifier).set(clearCategory: true),
+                    ),
                   ),
                   for (final c in cats)
                     Padding(
                       padding: const EdgeInsetsDirectional.only(end: 6),
-                      child: ChoiceChip(label: Text(c.name), selected: query.category == c.id, onSelected: (_) => ref.read(_catalogQuery.notifier).set(category: c.id)),
+                      child: ChoiceChip(
+                        label: Text(c.name),
+                        selected: query.category == c.id,
+                        onSelected: (_) => ref.read(_catalogQuery.notifier).set(category: c.id),
+                      ),
                     ),
                 ],
               ),
@@ -104,14 +112,27 @@ class PosScreen extends ConsumerWidget {
                       icon: Icons.inventory_2_rounded,
                       message: query.text.isEmpty && query.category == null ? t.emptyCatalog : t.noResults,
                       action: query.text.isEmpty && query.category == null
-                          ? FilledButton.icon(onPressed: () => ref.read(syncNowProvider)(), icon: const Icon(Icons.sync_rounded), label: Text(t.syncNow))
+                          ? FilledButton.icon(
+                              onPressed: () => ref.read(syncNowProvider)(),
+                              icon: const Icon(Icons.sync_rounded),
+                              label: Text(t.syncNow),
+                            )
                           : null,
                     )
                   : GridView.builder(
                       padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 180, mainAxisExtent: 128, crossAxisSpacing: 8, mainAxisSpacing: 8),
+                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: 180,
+                        mainAxisExtent: 128,
+                        crossAxisSpacing: 8,
+                        mainAxisSpacing: 8,
+                      ),
                       itemCount: list.length,
-                      itemBuilder: (_, i) => _ProductTile(product: list[i], inCart: cart.lines.any((l) => l.productId == list[i].id), onTap: () => add(context, ref, list[i])),
+                      itemBuilder: (_, i) => _ProductTile(
+                        product: list[i],
+                        inCart: cart.lines.any((l) => l.productId == list[i].id),
+                        onTap: () => add(context, ref, list[i]),
+                      ),
                     ),
             ),
           ),
@@ -149,19 +170,31 @@ class _ProductTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(product.name, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, height: 1.25)),
+                child: Text(
+                  product.name,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w700, height: 1.25),
+                ),
               ),
               Row(
                 children: [
                   Expanded(
-                    child: MoneyText(product.priceMinor, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: scheme.primary)),
+                    child: MoneyText(
+                      product.priceMinor,
+                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: scheme.primary),
+                    ),
                   ),
                   if (product.soldByWeight) Icon(Icons.scale_rounded, size: 18, semanticLabel: t.byWeight, color: scheme.onSurfaceVariant),
                 ],
               ),
               Text(
                 '${t.stock}: ${Qty.display(product.stockMilli)}',
-                style: TextStyle(fontSize: 12, color: low ? scheme.error : scheme.onSurfaceVariant, fontWeight: low ? FontWeight.w700 : null),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: low ? scheme.error : scheme.onSurfaceVariant,
+                  fontWeight: low ? FontWeight.w700 : null,
+                ),
               ),
             ],
           ),
@@ -191,10 +224,22 @@ class _CartBar extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(
               children: [
-                Badge(label: Text('${cart.lines.length}'), backgroundColor: AppTokens.primary, child: const Icon(Icons.shopping_basket_rounded, color: Colors.white)),
+                Badge(
+                  label: Text('${cart.lines.length}'),
+                  backgroundColor: AppTokens.primary,
+                  child: const Icon(Icons.shopping_basket_rounded, color: Colors.white),
+                ),
                 const SizedBox(width: 16),
-                Expanded(child: Text(t.cart, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700))),
-                MoneyText(cart.totalMinor, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
+                Expanded(
+                  child: Text(
+                    t.cart,
+                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                MoneyText(
+                  cart.totalMinor,
+                  style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800),
+                ),
                 const SizedBox(width: 8),
                 const Icon(Icons.keyboard_arrow_up_rounded, color: Colors.white),
               ],

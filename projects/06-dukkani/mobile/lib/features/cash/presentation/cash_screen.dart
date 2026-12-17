@@ -41,10 +41,16 @@ class CashScreen extends ConsumerWidget {
               Card(
                 child: Column(
                   children: [
-                    ListTile(title: Text(t.openedAt), trailing: Text(_time(session.openedAt), textDirection: TextDirection.ltr)),
+                    ListTile(
+                      title: Text(t.openedAt),
+                      trailing: Text(_time(session.openedAt), textDirection: TextDirection.ltr),
+                    ),
                     ListTile(title: Text(t.openingFloat), trailing: MoneyText(session.openingMinor)),
                     ListTile(title: Text(t.salesInSession), trailing: Text('${session.salesCount}')),
-                    ListTile(title: Text(t.expectedCash), trailing: MoneyText(session.expectedMinor, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18))),
+                    ListTile(
+                      title: Text(t.expectedCash),
+                      trailing: MoneyText(session.expectedMinor, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+                    ),
                   ],
                 ),
               ),
@@ -62,7 +68,9 @@ class CashScreen extends ConsumerWidget {
                       context: context,
                       builder: (ctx) => AlertDialog(
                         title: Text(t.sessionClosed),
-                        content: Text('${t.expectedCash}: ${Money.format(closed.expectedMinor)}\n${t.countedCash}: ${Money.format(closed.countedMinor ?? 0)}\n${t.difference}: ${Money.format(d)}'),
+                        content: Text(
+                          '${t.expectedCash}: ${Money.format(closed.expectedMinor)}\n${t.countedCash}: ${Money.format(closed.countedMinor ?? 0)}\n${t.difference}: ${Money.format(d)}',
+                        ),
                         actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(t.ok))],
                       ),
                     );
@@ -98,7 +106,14 @@ class CashScreen extends ConsumerWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(label),
-        content: TextField(key: const Key('cashAmount'), controller: c, autofocus: true, textDirection: TextDirection.ltr, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(suffixText: '₪')),
+        content: TextField(
+          key: const Key('cashAmount'),
+          controller: c,
+          autofocus: true,
+          textDirection: TextDirection.ltr,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(suffixText: '₪'),
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(t.cancel)),
           FilledButton(key: const Key('cashAmountOk'), onPressed: () => Navigator.pop(ctx, Money.parse(c.text)), child: Text(t.save)),

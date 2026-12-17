@@ -39,8 +39,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     super.dispose();
   }
 
-  PaymentSplit? _split(int total) =>
-      PaymentSplit.of(_method, total, cash: Money.parse(_cash.text.isEmpty ? '0' : _cash.text) ?? -1, app: Money.parse(_app.text.isEmpty ? '0' : _app.text) ?? -1);
+  PaymentSplit? _split(int total) => PaymentSplit.of(
+    _method,
+    total,
+    cash: Money.parse(_cash.text.isEmpty ? '0' : _cash.text) ?? -1,
+    app: Money.parse(_app.text.isEmpty ? '0' : _app.text) ?? -1,
+  );
 
   Future<void> _chooseCustomer() async {
     final c = await pickCustomer(context);
@@ -79,17 +83,19 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     });
     try {
       final usd = _usd && _method == PayMethod.cash && rate != null;
-      final id = await ref.read(posRepositoryProvider).recordSale(
-        cart: cart,
-        method: _method,
-        split: split,
-        customer: _customer,
-        online: online,
-        ownerPin: pin,
-        currency: usd ? 'USD' : 'ILS',
-        usdRate: usd ? rate : null,
-        cashForeignMinor: usd ? (Money.parse(_tendered.text) ?? Money.ilsToUsdCeil(cart.totalMinor, rate)) : null,
-      );
+      final id = await ref
+          .read(posRepositoryProvider)
+          .recordSale(
+            cart: cart,
+            method: _method,
+            split: split,
+            customer: _customer,
+            online: online,
+            ownerPin: pin,
+            currency: usd ? 'USD' : 'ILS',
+            usdRate: usd ? rate : null,
+            cashForeignMinor: usd ? (Money.parse(_tendered.text) ?? Money.ilsToUsdCeil(cart.totalMinor, rate)) : null,
+          );
       ref.read(cartProvider.notifier).set(cart.clear());
       if (online) ref.read(syncNowProvider)();
       if (mounted) context.pushReplacement('/pos/receipt/$id');
@@ -125,7 +131,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(labelText: t.ownerPin, errorText: err),
               ),
-              if (!online) Padding(padding: const EdgeInsets.only(top: 8), child: Text(t.pinOfflineNote, style: Theme.of(ctx).textTheme.bodySmall)),
+              if (!online)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(t.pinOfflineNote, style: Theme.of(ctx).textTheme.bodySmall),
+                ),
             ],
           ),
           actions: [
@@ -187,7 +197,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       (PayMethod.mixed, Icons.call_split_rounded, t.payMixed),
                       (PayMethod.app, Icons.phone_iphone_rounded, t.payApp),
                     ])
-                      _MethodButton(key: Key('method-${m.name}'), icon: icon, label: label, selected: _method == m, onTap: () => setState(() => _method = m)),
+                      _MethodButton(
+                        key: Key('method-${m.name}'),
+                        icon: icon,
+                        label: label,
+                        selected: _method == m,
+                        onTap: () => setState(() => _method = m),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -201,7 +217,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         : Text(
                             '${t.balance}: ${Money.format(_customerBalance)}${_customer!.creditLimitMinor == null ? '' : ' · ${t.limit}: ${Money.format(_customer!.creditLimitMinor!)}'}',
                           ),
-                    trailing: _customer == null ? const Icon(Icons.chevron_left_rounded) : IconButton(onPressed: () => setState(() => _customer = null), icon: const Icon(Icons.close_rounded)),
+                    trailing: _customer == null
+                        ? const Icon(Icons.chevron_left_rounded)
+                        : IconButton(onPressed: () => setState(() => _customer = null), icon: const Icon(Icons.close_rounded)),
                     onTap: _chooseCustomer,
                   ),
                 ),
@@ -214,7 +232,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       Expanded(child: _amountField(const Key('mixedApp'), _app, t.appPart)),
                     ],
                   ),
-                  if (split != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text('${t.debtPart}: ${Money.format(split.debtMinor)}', style: const TextStyle(fontWeight: FontWeight.w700))),
+                  if (split != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text('${t.debtPart}: ${Money.format(split.debtMinor)}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                    ),
                 ],
                 if (_method == PayMethod.cash && rate != null) ...[
                   SwitchListTile(
@@ -222,17 +244,30 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     contentPadding: EdgeInsets.zero,
                     value: _usd,
                     title: Text(t.payInUsd),
-                    subtitle: Text('1 \$ = ${rate.toStringAsFixed(2)} ₪ · ${Money.format(Money.ilsToUsdCeil(cart.totalMinor, rate), symbol: '\$')}', textDirection: TextDirection.ltr, textAlign: TextAlign.end),
+                    subtitle: Text(
+                      '1 \$ = ${rate.toStringAsFixed(2)} ₪ · ${Money.format(Money.ilsToUsdCeil(cart.totalMinor, rate), symbol: '\$')}',
+                      textDirection: TextDirection.ltr,
+                      textAlign: TextAlign.end,
+                    ),
                     onChanged: (v) => setState(() => _usd = v),
                   ),
                   if (_usd) _UsdChange(totalMinor: cart.totalMinor, rate: rate, controller: _tendered, onChanged: () => setState(() {})),
                 ],
-                if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error, fontWeight: FontWeight.w700))),
+                if (_error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(
+                      _error!,
+                      style: TextStyle(color: Theme.of(context).colorScheme.error, fontWeight: FontWeight.w700),
+                    ),
+                  ),
                 const SizedBox(height: 20),
                 FilledButton.icon(
                   key: const Key('confirmSale'),
                   onPressed: _busy ? null : _confirm,
-                  icon: _busy ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.check_circle_rounded),
+                  icon: _busy
+                      ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.check_circle_rounded),
                   label: Text(t.confirmSale, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
                 ),
               ],
@@ -272,7 +307,10 @@ class _MethodButton extends StatelessWidget {
           children: [
             Icon(icon, color: selected ? s.onPrimary : s.onSurface),
             const SizedBox(width: 8),
-            Text(label, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: selected ? s.onPrimary : s.onSurface)),
+            Text(
+              label,
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: selected ? s.onPrimary : s.onSurface),
+            ),
           ],
         ),
       ),
@@ -308,7 +346,10 @@ class _UsdChange extends StatelessWidget {
         if (change != null)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text(change >= 0 ? '${t.changeDue}: ${Money.format(change)}' : t.notEnough, style: const TextStyle(fontWeight: FontWeight.w700)),
+            child: Text(
+              change >= 0 ? '${t.changeDue}: ${Money.format(change)}' : t.notEnough,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
           ),
       ],
     );

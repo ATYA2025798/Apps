@@ -7,7 +7,17 @@ import '../../../core/db/app_database.dart';
 import '../../../core/network/api_client.dart';
 
 class StatementEntry {
-  const StatementEntry({required this.type, required this.amountMinor, required this.balanceAfterMinor, required this.occurredAt, this.saleNumber, this.note, this.isReversal = false, this.foreignMinor, this.currency = 'ILS'});
+  const StatementEntry({
+    required this.type,
+    required this.amountMinor,
+    required this.balanceAfterMinor,
+    required this.occurredAt,
+    this.saleNumber,
+    this.note,
+    this.isReversal = false,
+    this.foreignMinor,
+    this.currency = 'ILS',
+  });
 
   factory StatementEntry.fromJson(Map<String, dynamic> j) => StatementEntry(
     type: j['type'] as String,
@@ -47,38 +57,49 @@ class DebtsRepository {
     final key = 'c:$id';
     await db.transaction(() async {
       await db.into(db.customers).insert(CustomersCompanion.insert(key: key, clientUuid: Value(id), name: name, phone: Value(phone)));
-      await db.into(db.outbox).insert(
-        OutboxCompanion.insert(
-          clientUuid: id,
-          kind: 'customer',
-          payloadJson: jsonEncode({'client_uuid': id, 'name': name, 'phone': ?phone}),
-          createdAt: _now(),
-        ),
-      );
+      await db
+          .into(db.outbox)
+          .insert(
+            OutboxCompanion.insert(
+              clientUuid: id,
+              kind: 'customer',
+              payloadJson: jsonEncode({'client_uuid': id, 'name': name, 'phone': ?phone}),
+              createdAt: _now(),
+            ),
+          );
     });
     return (await db.customerByKey(key))!;
   }
 
   /// [amountMinor] is in the payment currency (agorot or US cents); [ilsMinor] is its ILS value for the local balance.
-  Future<String> recordPayment(Customer c, {required int amountMinor, required int ilsMinor, String currency = 'ILS', double? rate, String? note}) async {
+  Future<String> recordPayment(
+    Customer c, {
+    required int amountMinor,
+    required int ilsMinor,
+    String currency = 'ILS',
+    double? rate,
+    String? note,
+  }) async {
     final id = _uuid.v4();
-    await db.into(db.outbox).insert(
-      OutboxCompanion.insert(
-        clientUuid: id,
-        kind: 'payment',
-        customerKey: Value(c.key),
-        amountMinor: Value(-ilsMinor),
-        payloadJson: jsonEncode({
-          'client_uuid': id,
-          'amount_minor': amountMinor,
-          'currency': currency,
-          if (currency != 'ILS') 'exchange_rate': rate?.toString(),
-          'note': ?note,
-          'occurred_at': _now().toUtc().toIso8601String(),
-        }),
-        createdAt: _now(),
-      ),
-    );
+    await db
+        .into(db.outbox)
+        .insert(
+          OutboxCompanion.insert(
+            clientUuid: id,
+            kind: 'payment',
+            customerKey: Value(c.key),
+            amountMinor: Value(-ilsMinor),
+            payloadJson: jsonEncode({
+              'client_uuid': id,
+              'amount_minor': amountMinor,
+              'currency': currency,
+              if (currency != 'ILS') 'exchange_rate': rate?.toString(),
+              'note': ?note,
+              'occurred_at': _now().toUtc().toIso8601String(),
+            }),
+            createdAt: _now(),
+          ),
+        );
     return id;
   }
 

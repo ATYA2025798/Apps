@@ -85,9 +85,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
       backgroundColor: Colors.black,
       appBar: AppBar(
         title: Text(t.scanBarcode),
-        actions: [
-          IconButton(tooltip: t.torch, onPressed: () => _controller.toggleTorch(), icon: const Icon(Icons.flashlight_on_rounded)),
-        ],
+        actions: [IconButton(tooltip: t.torch, onPressed: () => _controller.toggleTorch(), icon: const Icon(Icons.flashlight_on_rounded))],
       ),
       body: Stack(
         fit: StackFit.expand,
@@ -105,7 +103,10 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
               child: Container(
                 width: 280,
                 height: 150,
-                decoration: BoxDecoration(border: Border.all(color: Colors.white, width: 3), borderRadius: BorderRadius.circular(16)),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.white, width: 3),
+                  borderRadius: BorderRadius.circular(16),
+                ),
               ),
             ),
           ),
@@ -123,7 +124,12 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
                     children: [
                       Icon(_found ? Icons.add_shopping_cart_rounded : Icons.help_outline_rounded, color: Colors.white),
                       const SizedBox(width: 12),
-                      Expanded(child: Text(_message!, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700))),
+                      Expanded(
+                        child: Text(
+                          _message!,
+                          style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
+                        ),
+                      ),
                     ],
                   ),
                 ),

@@ -49,7 +49,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/unsupported',
         builder: (context, _) => Scaffold(
-          appBar: AppBar(actions: [IconButton(onPressed: () => ref.read(authProvider.notifier).logout(), icon: const Icon(Icons.logout_rounded))]),
+          appBar: AppBar(
+            actions: [IconButton(onPressed: () => ref.read(authProvider.notifier).logout(), icon: const Icon(Icons.logout_rounded))],
+          ),
           body: EmptyView(icon: Icons.storefront_rounded, message: AppLocalizations.of(context).errorForbidden),
         ),
       ),
@@ -64,7 +66,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(path: 'scan', builder: (_, _) => const ScannerScreen()),
                   GoRoute(path: 'checkout', builder: (_, _) => const CheckoutScreen()),
-                  GoRoute(path: 'receipt/:id', builder: (_, s) => ReceiptScreen(id: s.pathParameters['id']!)),
+                  GoRoute(
+                    path: 'receipt/:id',
+                    builder: (_, s) => ReceiptScreen(id: s.pathParameters['id']!),
+                  ),
                 ],
               ),
             ],
@@ -74,12 +79,21 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/debts',
                 builder: (_, _) => const CustomersScreen(),
-                routes: [GoRoute(path: ':key', builder: (_, s) => CustomerScreen(customerKey: Uri.decodeComponent(s.pathParameters['key']!)))],
+                routes: [
+                  GoRoute(
+                    path: ':key',
+                    builder: (_, s) => CustomerScreen(customerKey: Uri.decodeComponent(s.pathParameters['key']!)),
+                  ),
+                ],
               ),
             ],
           ),
-          StatefulShellBranch(routes: [GoRoute(path: '/stock', builder: (_, _) => const StockScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/report', builder: (_, _) => const ReportScreen())]),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/stock', builder: (_, _) => const StockScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/report', builder: (_, _) => const ReportScreen())],
+          ),
           StatefulShellBranch(
             routes: [
               GoRoute(

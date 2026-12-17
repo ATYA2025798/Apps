@@ -2,7 +2,14 @@ import '../../../core/db/app_database.dart';
 import '../../../core/util/money.dart';
 
 class CartLine {
-  const CartLine({required this.productId, required this.name, required this.unitPriceMinor, required this.qtyMilli, required this.byWeight, this.unit = 'piece'});
+  const CartLine({
+    required this.productId,
+    required this.name,
+    required this.unitPriceMinor,
+    required this.qtyMilli,
+    required this.byWeight,
+    this.unit = 'piece',
+  });
 
   final int productId;
   final String name;
@@ -16,7 +23,13 @@ class CartLine {
   CartLine withQty(int milli) =>
       CartLine(productId: productId, name: name, unitPriceMinor: unitPriceMinor, qtyMilli: milli, byWeight: byWeight, unit: unit);
 
-  Map<String, dynamic> toJson() => {'product_id': productId, 'name': name, 'qty': Qty.wire(qtyMilli), 'unit_price_minor': unitPriceMinor, 'line_total_minor': totalMinor};
+  Map<String, dynamic> toJson() => {
+    'product_id': productId,
+    'name': name,
+    'qty': Qty.wire(qtyMilli),
+    'unit_price_minor': unitPriceMinor,
+    'line_total_minor': totalMinor,
+  };
 }
 
 enum PayMethod { cash, app, debt, mixed }
@@ -43,7 +56,10 @@ class Cart {
       return Cart(lines: next, discountMinor: discountMinor);
     }
     return Cart(
-      lines: [...lines, CartLine(productId: p.id, name: p.name, unitPriceMinor: p.priceMinor, qtyMilli: add, byWeight: p.soldByWeight, unit: p.unit)],
+      lines: [
+        ...lines,
+        CartLine(productId: p.id, name: p.name, unitPriceMinor: p.priceMinor, qtyMilli: add, byWeight: p.soldByWeight, unit: p.unit),
+      ],
       discountMinor: discountMinor,
     );
   }
@@ -78,14 +94,21 @@ class PaymentSplit {
     PayMethod.cash => PaymentSplit(cashMinor: total, appMinor: 0, debtMinor: 0),
     PayMethod.app => PaymentSplit(cashMinor: 0, appMinor: total, debtMinor: 0),
     PayMethod.debt => PaymentSplit(cashMinor: 0, appMinor: 0, debtMinor: total),
-    PayMethod.mixed => cash < 0 || app < 0 || cash + app > total ? null : PaymentSplit(cashMinor: cash, appMinor: app, debtMinor: total - cash - app),
+    PayMethod.mixed =>
+      cash < 0 || app < 0 || cash + app > total ? null : PaymentSplit(cashMinor: cash, appMinor: app, debtMinor: total - cash - app),
   };
 }
 
 enum CreditCheck { ok, needsCustomer, needsOwnerPin }
 
 /// Client-side copy of the credit-limit rule: debt that takes the balance over the limit needs the owner.
-CreditCheck checkCredit({required int debtMinor, required bool hasCustomer, required int balanceMinor, required int? limitMinor, required bool isOwner}) {
+CreditCheck checkCredit({
+  required int debtMinor,
+  required bool hasCustomer,
+  required int balanceMinor,
+  required int? limitMinor,
+  required bool isOwner,
+}) {
   if (debtMinor <= 0) return CreditCheck.ok;
   if (!hasCustomer) return CreditCheck.needsCustomer;
   if (limitMinor == null || isOwner) return CreditCheck.ok;

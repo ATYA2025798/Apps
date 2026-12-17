@@ -32,7 +32,13 @@ class MoreScreen extends ConsumerWidget {
           Card(
             child: Column(
               children: [
-                ListTile(key: const Key('cashTile'), leading: const Icon(Icons.point_of_sale_rounded), title: Text(t.cashSession), trailing: const Icon(Icons.chevron_left_rounded), onTap: () => context.push('/more/cash')),
+                ListTile(
+                  key: const Key('cashTile'),
+                  leading: const Icon(Icons.point_of_sale_rounded),
+                  title: Text(t.cashSession),
+                  trailing: const Icon(Icons.chevron_left_rounded),
+                  onTap: () => context.push('/more/cash'),
+                ),
                 ListTile(
                   key: const Key('syncTile'),
                   leading: const Icon(Icons.cloud_sync_rounded),
@@ -52,7 +58,10 @@ class MoreScreen extends ConsumerWidget {
                   leading: const Icon(Icons.translate_rounded),
                   title: Text(t.language),
                   trailing: SegmentedButton<String>(
-                    segments: [ButtonSegment(value: 'ar', label: Text(t.arabic)), ButtonSegment(value: 'en', label: Text(t.english))],
+                    segments: [
+                      ButtonSegment(value: 'ar', label: Text(t.arabic)),
+                      ButtonSegment(value: 'en', label: Text(t.english)),
+                    ],
                     selected: {locale.languageCode},
                     onSelectionChanged: (s) => ref.read(localeProvider.notifier).set(Locale(s.first)),
                   ),

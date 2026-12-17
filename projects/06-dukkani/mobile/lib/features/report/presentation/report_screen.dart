@@ -22,7 +22,9 @@ class _D extends Notifier<String> {
   void set(String d) => state = d;
 }
 
-final dailyReportProvider = FutureProvider.autoDispose<DailyReport>((ref) => ref.read(reportRepositoryProvider).daily(ref.watch(reportDateProvider)));
+final dailyReportProvider = FutureProvider.autoDispose<DailyReport>(
+  (ref) => ref.read(reportRepositoryProvider).daily(ref.watch(reportDateProvider)),
+);
 
 /// Owner only: today's sales, profit, payment split, debts, best sellers and low stock.
 class ReportScreen extends ConsumerWidget {
@@ -40,8 +42,17 @@ class ReportScreen extends ConsumerWidget {
           TextButton.icon(
             style: TextButton.styleFrom(foregroundColor: Colors.white),
             onPressed: () async {
-              final d = await showDatePicker(context: context, firstDate: DateTime(2024), lastDate: DateTime.now(), initialDate: DateTime.parse(date));
-              if (d != null) ref.read(reportDateProvider.notifier).set('${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}');
+              final d = await showDatePicker(
+                context: context,
+                firstDate: DateTime(2024),
+                lastDate: DateTime.now(),
+                initialDate: DateTime.parse(date),
+              );
+              if (d != null) {
+                ref
+                    .read(reportDateProvider.notifier)
+                    .set('${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}');
+              }
             },
             icon: const Icon(Icons.calendar_month_rounded),
             label: Text(date, textDirection: TextDirection.ltr),
@@ -56,7 +67,10 @@ class ReportScreen extends ConsumerWidget {
           data: (rep) => ListView(
             padding: const EdgeInsets.all(12),
             children: [
-              if (rep.cached) Card(child: ListTile(leading: const Icon(Icons.wifi_off_rounded), title: Text(t.cachedReport))),
+              if (rep.cached)
+                Card(
+                  child: ListTile(leading: const Icon(Icons.wifi_off_rounded), title: Text(t.cachedReport)),
+                ),
               GridView.count(
                 crossAxisCount: 2,
                 shrinkWrap: true,
@@ -74,7 +88,13 @@ class ReportScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              Card(child: ListTile(leading: const Icon(Icons.menu_book_rounded), title: Text(t.outstandingDebts), trailing: MoneyText(rep.outstandingMinor, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)))),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.menu_book_rounded),
+                  title: Text(t.outstandingDebts),
+                  trailing: MoneyText(rep.outstandingMinor, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                ),
+              ),
               const SizedBox(height: 16),
               Text(t.topProducts, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 8),
@@ -90,7 +110,12 @@ class ReportScreen extends ConsumerWidget {
               const SizedBox(height: 16),
               Text(t.lowStock, style: Theme.of(context).textTheme.titleMedium),
               for (final p in rep.lowStock)
-                ListTile(dense: true, leading: Icon(Icons.warning_amber_rounded, color: Theme.of(context).colorScheme.error), title: Text(p['name'] as String), trailing: Text('${p['stock']}', textDirection: TextDirection.ltr)),
+                ListTile(
+                  dense: true,
+                  leading: Icon(Icons.warning_amber_rounded, color: Theme.of(context).colorScheme.error),
+                  title: Text(p['name'] as String),
+                  trailing: Text('${p['stock']}', textDirection: TextDirection.ltr),
+                ),
               if (rep.lowStock.isEmpty) Text(t.noLowStock),
             ],
           ),
@@ -116,7 +141,9 @@ class _Stat extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(label, style: Theme.of(context).textTheme.bodySmall),
-          FittedBox(child: MoneyText(minor, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800))),
+          FittedBox(
+            child: MoneyText(minor, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+          ),
           if (sub != null) Text(sub!, style: Theme.of(context).textTheme.bodySmall),
         ],
       ),

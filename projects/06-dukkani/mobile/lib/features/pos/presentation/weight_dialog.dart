@@ -69,7 +69,15 @@ class _WeightDialogState extends State<_WeightDialog> {
                 ),
             ],
           ),
-          if (ok) Padding(padding: const EdgeInsets.only(top: 12), child: Text(Money.format(Money.lineTotal(_milli!, widget.product.priceMinor)), textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800))),
+          if (ok)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(
+                Money.format(Money.lineTotal(_milli!, widget.product.priceMinor)),
+                textDirection: TextDirection.ltr,
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+              ),
+            ),
         ],
       ),
       actions: [

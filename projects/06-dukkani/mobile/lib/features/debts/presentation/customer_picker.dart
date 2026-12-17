@@ -24,7 +24,9 @@ class _Q extends Notifier<String> {
   void set(String v) => state = v;
 }
 
-final _pickerList = StreamProvider.autoDispose<List<(Customer, int)>>((ref) => ref.watch(dbProvider).watchCustomers(query: ref.watch(_pickerQuery)));
+final _pickerList = StreamProvider.autoDispose<List<(Customer, int)>>(
+  (ref) => ref.watch(dbProvider).watchCustomers(query: ref.watch(_pickerQuery)),
+);
 
 class _Picker extends ConsumerWidget {
   const _Picker();

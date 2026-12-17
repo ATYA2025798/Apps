@@ -62,7 +62,12 @@ final apiClientProvider = Provider<ApiClient>((ref) {
 });
 
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => AuthRepository(ref.read(apiClientProvider), ref.read(secureStoreProvider), ref.read(prefsProvider), onLogout: () => ref.read(dbProvider).wipe()),
+  (ref) => AuthRepository(
+    ref.read(apiClientProvider),
+    ref.read(secureStoreProvider),
+    ref.read(prefsProvider),
+    onLogout: () => ref.read(dbProvider).wipe(),
+  ),
 );
 
 sealed class AuthState {
@@ -143,7 +148,9 @@ final pendingCountProvider = StreamProvider<int>((ref) => ref.watch(dbProvider).
 
 final posRepositoryProvider = Provider<PosRepository>((ref) => PosRepository(ref.read(dbProvider), ref.read(apiClientProvider)));
 final debtsRepositoryProvider = Provider<DebtsRepository>((ref) => DebtsRepository(ref.read(dbProvider), ref.read(apiClientProvider)));
-final reportRepositoryProvider = Provider<ReportRepository>((ref) => ReportRepository(ref.read(apiClientProvider), ref.read(prefsProvider)));
+final reportRepositoryProvider = Provider<ReportRepository>(
+  (ref) => ReportRepository(ref.read(apiClientProvider), ref.read(prefsProvider)),
+);
 final cashRepositoryProvider = Provider<CashRepository>((ref) => CashRepository(ref.read(apiClientProvider)));
 final stockRepositoryProvider = Provider<StockRepository>((ref) => StockRepository(ref.read(dbProvider), ref.read(apiClientProvider)));
 

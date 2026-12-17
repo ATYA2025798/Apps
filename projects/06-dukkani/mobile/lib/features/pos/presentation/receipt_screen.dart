@@ -36,7 +36,12 @@ class ReceiptScreen extends ConsumerWidget {
     final dir = await getTemporaryDirectory();
     final f = File('${dir.path}/receipt-${r.number ?? r.clientUuid.substring(0, 8)}.png');
     await f.writeAsBytes(bytes!.buffer.asUint8List());
-    await SharePlus.instance.share(ShareParams(files: [XFile(f.path, mimeType: 'image/png')], text: t.receiptShareText));
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(f.path, mimeType: 'image/png')],
+        text: t.receiptShareText,
+      ),
+    );
   }
 
   @override
@@ -54,11 +59,24 @@ class ReceiptScreen extends ConsumerWidget {
             : ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  RepaintBoundary(key: _boundary, child: ReceiptCard(receipt: rec, shopName: shop?.name ?? t.appName, shopPhone: shop?.phone)),
+                  RepaintBoundary(
+                    key: _boundary,
+                    child: ReceiptCard(receipt: rec, shopName: shop?.name ?? t.appName, shopPhone: shop?.phone),
+                  ),
                   const SizedBox(height: 16),
-                  FilledButton.icon(key: const Key('shareReceipt'), onPressed: () => _share(context, rec), icon: const Icon(Icons.share_rounded), label: Text(t.shareReceipt)),
+                  FilledButton.icon(
+                    key: const Key('shareReceipt'),
+                    onPressed: () => _share(context, rec),
+                    icon: const Icon(Icons.share_rounded),
+                    label: Text(t.shareReceipt),
+                  ),
                   const SizedBox(height: 8),
-                  OutlinedButton.icon(key: const Key('newSale'), onPressed: () => context.go('/pos'), icon: const Icon(Icons.add_shopping_cart_rounded), label: Text(t.newSale)),
+                  OutlinedButton.icon(
+                    key: const Key('newSale'),
+                    onPressed: () => context.go('/pos'),
+                    icon: const Icon(Icons.add_shopping_cart_rounded),
+                    label: Text(t.newSale),
+                  ),
                 ],
               ),
       ),
@@ -83,24 +101,43 @@ class ReceiptCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         children: [
-          Expanded(child: Text(a, style: style.copyWith(fontWeight: bold ? FontWeight.w800 : null))),
-          Text(Money.format(minor), textDirection: TextDirection.ltr, style: style.copyWith(fontWeight: bold ? FontWeight.w800 : null, fontSize: bold ? 18 : 14)),
+          Expanded(
+            child: Text(a, style: style.copyWith(fontWeight: bold ? FontWeight.w800 : null)),
+          ),
+          Text(
+            Money.format(minor),
+            textDirection: TextDirection.ltr,
+            style: style.copyWith(fontWeight: bold ? FontWeight.w800 : null, fontSize: bold ? 18 : 14),
+          ),
         ],
       ),
     );
     final local = receipt.soldAt.toLocal();
-    final when = '${local.year}-${local.month.toString().padLeft(2, '0')}-${local.day.toString().padLeft(2, '0')} ${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
+    final when =
+        '${local.year}-${local.month.toString().padLeft(2, '0')}-${local.day.toString().padLeft(2, '0')} ${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFF3E3D6))),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFF3E3D6)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Image.asset('assets/brand/splash-mark.png', height: 48),
-          Text(shopName, textAlign: TextAlign.center, style: style.copyWith(fontSize: 18, fontWeight: FontWeight.w800)),
+          Text(
+            shopName,
+            textAlign: TextAlign.center,
+            style: style.copyWith(fontSize: 18, fontWeight: FontWeight.w800),
+          ),
           if (shopPhone != null) Text(shopPhone!, textAlign: TextAlign.center, textDirection: TextDirection.ltr, style: style),
           const SizedBox(height: 8),
-          Text('${t.receiptNo}: ${receipt.number ?? t.pendingNumber} · $when', textAlign: TextAlign.center, style: style.copyWith(fontSize: 12)),
+          Text(
+            '${t.receiptNo}: ${receipt.number ?? t.pendingNumber} · $when',
+            textAlign: TextAlign.center,
+            style: style.copyWith(fontSize: 12),
+          ),
           const Divider(height: 24),
           for (final i in items)
             Padding(
@@ -109,7 +146,10 @@ class ReceiptCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: Text('${i['name']}\n${Qty.display(Qty.parse(i['qty'] as String) ?? 0)} × ${Money.format(i['unit_price_minor'] as int)}', style: style),
+                    child: Text(
+                      '${i['name']}\n${Qty.display(Qty.parse(i['qty'] as String) ?? 0)} × ${Money.format(i['unit_price_minor'] as int)}',
+                      style: style,
+                    ),
                   ),
                   Text(Money.format(i['line_total_minor'] as int), textDirection: TextDirection.ltr, style: style),
                 ],
@@ -120,9 +160,14 @@ class ReceiptCard extends StatelessWidget {
           row(t.total, receipt.totalMinor, bold: true),
           if (receipt.paidCashMinor > 0) row(t.payCash, receipt.paidCashMinor),
           if (receipt.paidAppMinor > 0) row(t.payApp, receipt.paidAppMinor),
-          if (receipt.debtMinor > 0) row('${t.payDebt}${receipt.customerName == null ? '' : ' — ${receipt.customerName}'}', receipt.debtMinor),
+          if (receipt.debtMinor > 0)
+            row('${t.payDebt}${receipt.customerName == null ? '' : ' — ${receipt.customerName}'}', receipt.debtMinor),
           const SizedBox(height: 12),
-          Text(t.thanks, textAlign: TextAlign.center, style: style.copyWith(fontWeight: FontWeight.w700)),
+          Text(
+            t.thanks,
+            textAlign: TextAlign.center,
+            style: style.copyWith(fontWeight: FontWeight.w700),
+          ),
         ],
       ),
     );

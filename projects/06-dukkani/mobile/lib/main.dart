@@ -8,5 +8,6 @@ import 'core/storage/prefs.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await Prefs.load();
-  runApp(ProviderScope(overrides: [prefsProvider.overrideWithValue(prefs)], child: const DukkaniApp()));
+  // No automatic provider retries: screens show an error with a retry button, and the outbox has its own retry.
+  runApp(ProviderScope(retry: (_, _) => null, overrides: [prefsProvider.overrideWithValue(prefs)], child: const DukkaniApp()));
 }

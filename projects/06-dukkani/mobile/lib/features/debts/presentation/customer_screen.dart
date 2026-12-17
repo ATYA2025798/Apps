@@ -83,7 +83,9 @@ class CustomerScreen extends ConsumerWidget {
                     Expanded(
                       child: OutlinedButton.icon(
                         key: const Key('whatsapp'),
-                        onPressed: c.whatsappUrl == null ? null : () => launchUrl(Uri.parse(c.whatsappUrl!), mode: LaunchMode.externalApplication),
+                        onPressed: c.whatsappUrl == null
+                            ? null
+                            : () => launchUrl(Uri.parse(c.whatsappUrl!), mode: LaunchMode.externalApplication),
                         icon: const Icon(Icons.chat_rounded),
                         label: Text(t.whatsapp),
                       ),
@@ -91,7 +93,10 @@ class CustomerScreen extends ConsumerWidget {
                   ],
                 ),
                 if (c.whatsappUrl == null)
-                  Padding(padding: const EdgeInsets.only(top: 4), child: Text(c.phone == null ? t.noPhoneForWhatsapp : t.whatsappAfterSync, style: Theme.of(context).textTheme.bodySmall)),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(c.phone == null ? t.noPhoneForWhatsapp : t.whatsappAfterSync, style: Theme.of(context).textTheme.bodySmall),
+                  ),
                 const SizedBox(height: 16),
                 Text(t.statement, style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 8),
@@ -125,7 +130,10 @@ class CustomerScreen extends ConsumerWidget {
               children: [
                 if (rate != null)
                   SegmentedButton<bool>(
-                    segments: [ButtonSegment(value: false, label: Text('₪ ${t.shekel}')), ButtonSegment(value: true, label: Text('\$ ${t.dollar}'))],
+                    segments: [
+                      ButtonSegment(value: false, label: Text('₪ ${t.shekel}')),
+                      ButtonSegment(value: true, label: Text('\$ ${t.dollar}')),
+                    ],
                     selected: {usd},
                     onSelectionChanged: (s) => setD(() => usd = s.first),
                   ),
@@ -139,7 +147,11 @@ class CustomerScreen extends ConsumerWidget {
                   decoration: InputDecoration(labelText: t.amount, suffixText: usd ? '\$' : '₪'),
                   onChanged: (_) => setD(() {}),
                 ),
-                if (usd && ils != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text('= ${Money.format(ils)}', textDirection: TextDirection.ltr)),
+                if (usd && ils != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text('= ${Money.format(ils)}', textDirection: TextDirection.ltr),
+                  ),
               ],
             ),
             actions: [
@@ -155,9 +167,13 @@ class CustomerScreen extends ConsumerWidget {
       ),
     );
     if (res == null) return;
-    await ref.read(debtsRepositoryProvider).recordPayment(c, amountMinor: res.$1, ilsMinor: res.$2, currency: res.$3 ? 'USD' : 'ILS', rate: res.$3 ? rate : null);
+    await ref
+        .read(debtsRepositoryProvider)
+        .recordPayment(c, amountMinor: res.$1, ilsMinor: res.$2, currency: res.$3 ? 'USD' : 'ILS', rate: res.$3 ? rate : null);
     if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.paymentSaved)));
-    if (ref.read(connectivityProvider).value ?? false) unawaited(ref.read(syncNowProvider)().then((_) => c.serverId == null ? null : ref.invalidate(_statement(c.serverId!))));
+    if (ref.read(connectivityProvider).value ?? false) {
+      unawaited(ref.read(syncNowProvider)().then((_) => c.serverId == null ? null : ref.invalidate(_statement(c.serverId!))));
+    }
   }
 }
 
@@ -171,7 +187,10 @@ class _StatementList extends ConsumerWidget {
     final t = AppLocalizations.of(context);
     final s = ref.watch(_statement(serverId));
     return s.when(
-      loading: () => const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
+      loading: () => const Padding(
+        padding: EdgeInsets.all(24),
+        child: Center(child: CircularProgressIndicator()),
+      ),
       error: (e, _) => e is ApiException && e.kind == ApiErrorKind.network
           ? EmptyView(icon: Icons.wifi_off_rounded, message: t.statementOffline)
           : ErrorView(error: e, onRetry: () => ref.invalidate(_statement(serverId))),
@@ -183,15 +202,27 @@ class _StatementList extends ConsumerWidget {
                   for (final e in st.entries)
                     ListTile(
                       dense: true,
-                      title: Text('${e.isReversal ? '${t.reversal} — ' : ''}${_type(t, e.type)}${e.saleNumber == null ? '' : ' · ${e.saleNumber}'}'),
+                      title: Text(
+                        '${e.isReversal ? '${t.reversal} — ' : ''}${_type(t, e.type)}${e.saleNumber == null ? '' : ' · ${e.saleNumber}'}',
+                      ),
                       subtitle: Text(_date(e.occurredAt)),
                       trailing: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text('${e.amountMinor > 0 ? '+' : ''}${Money.format(e.amountMinor)}', textDirection: TextDirection.ltr,
-                              style: TextStyle(fontWeight: FontWeight.w800, color: e.amountMinor > 0 ? Theme.of(context).colorScheme.error : const Color(0xFF15803D))),
-                          Text(Money.format(e.balanceAfterMinor), textDirection: TextDirection.ltr, style: Theme.of(context).textTheme.bodySmall),
+                          Text(
+                            '${e.amountMinor > 0 ? '+' : ''}${Money.format(e.amountMinor)}',
+                            textDirection: TextDirection.ltr,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: e.amountMinor > 0 ? Theme.of(context).colorScheme.error : const Color(0xFF15803D),
+                            ),
+                          ),
+                          Text(
+                            Money.format(e.balanceAfterMinor),
+                            textDirection: TextDirection.ltr,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
                         ],
                       ),
                     ),

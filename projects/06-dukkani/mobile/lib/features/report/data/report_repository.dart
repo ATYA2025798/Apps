@@ -5,7 +5,14 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/storage/prefs.dart';
 
 class DailyReport {
-  const DailyReport({required this.summary, required this.topProducts, required this.lowStock, required this.outstandingMinor, required this.byHour, this.cached = false});
+  const DailyReport({
+    required this.summary,
+    required this.topProducts,
+    required this.lowStock,
+    required this.outstandingMinor,
+    required this.byHour,
+    this.cached = false,
+  });
 
   factory DailyReport.fromJson(Map<String, dynamic> j, {bool cached = false}) => DailyReport(
     summary: (j['summary'] as Map).cast<String, dynamic>(),

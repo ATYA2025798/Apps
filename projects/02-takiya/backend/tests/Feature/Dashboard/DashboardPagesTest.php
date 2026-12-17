@@ -62,23 +62,23 @@ it('creates a batch with allocations from the form and converts the cost to agor
 
     Livewire::test(Resources\Batches\Pages\CreateCookingBatch::class)
         ->fillForm([
-            'date' => now()->toDateString(), 'dish' => 'مجدرة', 'portions_cooked' => 200, 'total_cost' => '850.50',
+            'date' => now()->toDateString(), 'dish' => 'طبق اختبار الإنشاء', 'portions_cooked' => 200, 'total_cost' => '850.50',
             'allocations_input' => [['point_id' => $this->f['point']->id, 'portions' => 120], ['point_id' => $p2->id, 'portions' => 80]],
         ])
         ->call('create')->assertHasNoFormErrors();
 
-    $b = CookingBatch::query()->where('dish', 'مجدرة')->firstOrFail();
+    $b = CookingBatch::query()->where('dish', 'طبق اختبار الإنشاء')->firstOrFail();
     expect($b->total_cost_minor)->toBe(85050)->and($b->allocations()->sum('portions'))->toBe(200)->and($b->created_by)->not->toBeNull();
 });
 
 it('blocks a batch whose allocations exceed the cooked portions', function () {
     $this->actingAs(kitchen());
     Livewire::test(Resources\Batches\Pages\CreateCookingBatch::class)
-        ->fillForm(['date' => now()->toDateString(), 'dish' => 'مفتول', 'portions_cooked' => 50, 'total_cost' => 0,
+        ->fillForm(['date' => now()->toDateString(), 'dish' => 'طبق اختبار التجاوز', 'portions_cooked' => 50, 'total_cost' => 0,
             'allocations_input' => [['point_id' => $this->f['point']->id, 'portions' => 80]]])
         ->call('create');
 
-    expect(CookingBatch::query()->where('dish', 'مفتول')->exists())->toBeFalse();
+    expect(CookingBatch::query()->where('dish', 'طبق اختبار التجاوز')->exists())->toBeFalse();
 });
 
 it('advances and closes a batch from its page', function () {

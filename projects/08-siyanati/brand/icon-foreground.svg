@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="432" height="432"><g transform="translate(25.6 25.6) scale(0.6)"><g stroke-linejoin="round" stroke-linecap="round">
+  <!-- phone frame: rounded body in metallic slate, light screen, speaker slot and home dot -->
+  <rect x="30" y="8" width="68" height="112" rx="14" fill="#334155"/>
+  <rect x="37" y="22" width="54" height="80" rx="5" fill="#F8FAFC"/>
+  <rect x="54" y="13" width="20" height="4" rx="2" fill="#F8FAFC"/>
+  <circle cx="64" cy="111" r="4" fill="#F8FAFC"/>
+  <!-- screwdriver (electric cyan) across the screen: handle bottom-left, tip top-right -->
+  <g transform="rotate(-45 64 62)">
+    <rect x="55" y="66" width="18" height="28" rx="6" fill="#06B6D4"/>
+    <rect x="61" y="71" width="6" height="18" rx="2" fill="#334155" opacity="0.35"/>
+    <rect x="60.5" y="36" width="7" height="32" rx="2" fill="#06B6D4"/>
+    <path d="M60.5 37 L64 28 L67.5 37 Z" fill="#06B6D4"/>
+  </g>
+</g></g></svg>

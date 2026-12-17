@@ -36,6 +36,7 @@ final class ReceivePhotoChunk
                 'client_uuid' => $meta['photo_uuid'],
                 'assessment_id' => $assessment->id,
                 'size_bytes' => (int) $meta['size'],
+                'received_bytes' => 0,
                 'hash' => strtolower($meta['sha256']),
                 'mime' => $meta['mime'] ?? 'image/jpeg',
                 'lat' => $meta['lat'] ?? null,

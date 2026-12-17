@@ -18,6 +18,7 @@ use App\Support\Phone;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
@@ -110,7 +111,7 @@ class AssessmentController extends Controller
         $data = $request->validate(['updated_since' => ['nullable', 'date'], 'status' => ['nullable', Rule::enum(AssessmentStatus::class)]]);
         $q = Assessment::query()->visibleTo($request->user())->where('engineer_id', $request->user()->id)->with(['items', 'photos']);
         if (! empty($data['updated_since'])) {
-            $q->where('updated_at', '>', $data['updated_since']);
+            $q->where('updated_at', '>', Carbon::parse($data['updated_since'])->utc());
         }
         if (! empty($data['status'])) {
             $q->where('status', $data['status']);

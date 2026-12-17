@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\CaseStage;
 use App\Models\Concerns\Auditable;
+use Illuminate\Auth\Authenticatable as AuthenticatableTrait;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -17,15 +19,26 @@ use Spatie\Activitylog\LogOptions;
  * The reconstruction file of one housing unit ("case"). The home owner signs in to it with
  * file number + access code and receives a Sanctum token whose tokenable is the case itself.
  */
-class CaseFile extends Model
+class CaseFile extends Model implements Authenticatable
 {
-    use Auditable, HasApiTokens, HasFactory, SoftDeletes;
+    use Auditable, AuthenticatableTrait, HasApiTokens, HasFactory, SoftDeletes;
 
     protected $table = 'cases';
 
     protected $fillable = ['housing_unit_id', 'file_number', 'stage', 'estimated_cost', 'funded_amount', 'currency', 'partner_id', 'owner_access_code', 'stage_changed_at'];
 
     protected $hidden = ['owner_access_code'];
+
+    /** Owner sessions are token-only: the hashed access code plays the password role; no remember-me. */
+    public function getAuthPasswordName(): string
+    {
+        return 'owner_access_code';
+    }
+
+    public function getRememberTokenName(): string
+    {
+        return '';
+    }
 
     protected function casts(): array
     {

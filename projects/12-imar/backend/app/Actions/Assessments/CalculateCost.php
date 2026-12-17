@@ -9,7 +9,7 @@ use App\Support\Money;
 
 /**
  * Cost estimate (spec §3): Σ (quantity × unit price) over the BOQ lines.
- * "total" damage ignores itemised lines and uses the rebuild template: unit floor area × rebuild price per m².
+ * "none" has no cost; "total" damage ignores itemised lines and uses the rebuild template: unit floor area × rebuild price per m².
  */
 final class CalculateCost
 {
@@ -19,6 +19,9 @@ final class CalculateCost
      */
     public function handle(DamageLevel $level, float $areaM2, array $lines): array
     {
+        if ($level === DamageLevel::None) {
+            return ['lines' => [], 'total' => 0]; // nothing to repair
+        }
         if ($level->needsRebuild()) {
             $rebuild = BoqItem::rebuild();
             if (! $rebuild) {

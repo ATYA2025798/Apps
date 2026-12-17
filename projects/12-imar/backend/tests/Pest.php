@@ -25,6 +25,9 @@ pest()->extend(TestCase::class)
     ->afterEach(fn () => Date::setTestNow())
     ->in('Feature');
 
+// Unit tests boot the framework (config, translations) but never touch the database.
+pest()->extend(TestCase::class)->in('Unit');
+
 function userWithRole(Role $role, array $attrs = []): User
 {
     return User::factory()->create($attrs)->assignRole($role->value);

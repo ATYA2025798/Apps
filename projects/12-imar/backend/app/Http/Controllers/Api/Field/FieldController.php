@@ -15,6 +15,7 @@ use App\Models\Building;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
 /** Reference data for the field app: my areas, their buildings (with units) and the BOQ catalogue. */
@@ -46,7 +47,7 @@ class FieldController extends Controller
             $q->where('area_id', $data['area_id']);
         }
         if (! empty($data['updated_since'])) {
-            $since = $data['updated_since'];
+            $since = Carbon::parse($data['updated_since'])->utc();
             // A building changes for the app when it, one of its units, or a unit's assessment changes.
             $q->where(fn ($w) => $w->where('buildings.updated_at', '>', $since)
                 ->orWhereHas('units', fn ($u) => $u->where('updated_at', '>', $since)
@@ -80,7 +81,7 @@ class FieldController extends Controller
         $data = $request->validate(['updated_since' => ['nullable', 'date']]);
         $q = BoqItem::withTrashed()->orderBy('category')->orderBy('code');
         if (! empty($data['updated_since'])) {
-            $q->where('updated_at', '>', $data['updated_since']);
+            $q->where('updated_at', '>', Carbon::parse($data['updated_since'])->utc());
         }
 
         return BoqItemResource::collection($q->get());

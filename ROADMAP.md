@@ -19,3 +19,4 @@ P1 brand · P2 backend core (models, migrations, policies, seeders) · P3 dashbo
 
 ## Progress log
 <!-- The agent appends one line per run: date · app · phases done · next step · blockers -->
+- 2026-12-17 · 01-kafala · done: P1,P2,P3,P4 (121 Pest tests green) · next: P5 Flutter app · blockers: larastan not installable (phpstan dist via api.github.com refused; source too heavy)

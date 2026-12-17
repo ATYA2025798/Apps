@@ -1,0 +1,153 @@
+{
+  "@@locale": "ar",
+  "appName": "كفالة",
+  "tagline": "كفالتك وصلت… وهذا هو الدليل",
+  "login": "تسجيل الدخول",
+  "phone": "رقم الهاتف",
+  "phoneHint": "05XXXXXXXX أو ‎+9665…",
+  "password": "كلمة المرور",
+  "requiredField": "هذا الحقل مطلوب",
+  "invalidPhone": "رقم هاتف غير صالح",
+  "logout": "تسجيل الخروج",
+  "logoutConfirm": "يوجد عناصر لم تُرفع بعد. ستبقى محفوظة على الجهاز. هل تريد الخروج؟",
+  "profile": "الملف الشخصي",
+  "settings": "الإعدادات",
+  "language": "اللغة",
+  "arabic": "العربية",
+  "english": "English",
+  "theme": "المظهر",
+  "themeSystem": "حسب النظام",
+  "themeLight": "فاتح",
+  "themeDark": "داكن",
+  "retry": "إعادة المحاولة",
+  "cancel": "إلغاء",
+  "confirm": "تأكيد",
+  "save": "حفظ",
+  "errorGeneric": "حدث خطأ غير متوقع",
+  "errorNetwork": "تعذر الاتصال بالخادم. تحقق من الإنترنت.",
+  "errorUnauthorized": "انتهت الجلسة، سجّل الدخول من جديد",
+  "errorForbidden": "ليست لديك صلاحية لهذا الإجراء",
+  "offlineBanner": "أنت غير متصل — يتم الحفظ على الجهاز وسيُرفع تلقائياً",
+  "pendingSync": "{count} بانتظار الرفع",
+  "@pendingSync": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "syncNow": "مزامنة الآن",
+  "lastSync": "آخر مزامنة: {time}",
+  "@lastSync": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "neverSynced": "لم تتم المزامنة بعد",
+  "agentHomeTitle": "مستحقات الشهر",
+  "noDue": "لا توجد كفالات مستحقة التسليم لهذا الشهر",
+  "openSession": "بدء جلسة تسليم",
+  "sessionActive": "جلسة مفتوحة · {region}",
+  "@sessionActive": {
+    "placeholders": {
+      "region": {}
+    }
+  },
+  "region": "المنطقة",
+  "deliver": "تسليم",
+  "sharedSponsorship": "كفالة مشتركة",
+  "recordDelivery": "تسجيل تسليم",
+  "stepVideo": "الفيديو",
+  "stepSignature": "التوقيع",
+  "stepConfirm": "التأكيد",
+  "recordVideo": "ابدأ التصوير",
+  "stopRecording": "إيقاف",
+  "retake": "إعادة التصوير",
+  "videoLimit": "الحد الأقصى {seconds} ثانية",
+  "@videoLimit": {
+    "placeholders": {
+      "seconds": {}
+    }
+  },
+  "videoReady": "تم تسجيل الفيديو ({seconds} ث)",
+  "@videoReady": {
+    "placeholders": {
+      "seconds": {}
+    }
+  },
+  "cameraUnavailable": "الكاميرا غير متاحة. امنح الإذن من الإعدادات.",
+  "hiddenFaceHint": "خصوصية هذا اليتيم: إخفاء الوجه — صوّر اليدين والمبلغ فقط.",
+  "signatureHint": "يوقّع ولي الأمر هنا",
+  "clear": "مسح",
+  "next": "التالي",
+  "back": "السابق",
+  "confirmDelivery": "حفظ التسليم",
+  "deliverySaved": "تم حفظ التسليم وسيُرفع الفيديو تلقائياً",
+  "signatureRequired": "التوقيع مطلوب",
+  "videoRequired": "الفيديو مطلوب",
+  "uploadQueue": "طابور الرفع",
+  "uploadsEmpty": "لا توجد عناصر بانتظار الرفع",
+  "statusQueued": "بالانتظار",
+  "statusCompressing": "ضغط الفيديو…",
+  "statusUploading": "جارٍ الرفع {percent}٪",
+  "@statusUploading": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "statusDone": "تم الرفع",
+  "statusFailed": "فشل: {error}",
+  "@statusFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "orphanUpdate": "إضافة تحديث",
+  "updateType": "نوع التحديث",
+  "typeAcademic": "دراسي",
+  "typeHealth": "صحي",
+  "typeGeneral": "عام",
+  "updateBody": "نص التحديث",
+  "visibleToSponsor": "يظهر للكافل",
+  "saved": "تم الحفظ",
+  "amount": "المبلغ",
+  "month": "الشهر",
+  "guardian": "ولي الأمر",
+  "myOrphans": "الأيتام",
+  "sponsorHomeTitle": "كفالاتي",
+  "noSponsorships": "لا توجد كفالات مرتبطة بحسابك بعد",
+  "ageYears": "{age} سنة",
+  "@ageYears": {
+    "placeholders": {
+      "age": {}
+    }
+  },
+  "deliveries": "التسليمات",
+  "noDeliveries": "لم يُعتمد أي تسليم بعد",
+  "watched": "تمت المشاهدة",
+  "notWatched": "جديد",
+  "receipts": "الإيصالات",
+  "noReceipts": "لا توجد إيصالات بعد",
+  "reports": "التقارير",
+  "noReports": "لا توجد تقارير فصلية بعد",
+  "updates": "آخر الأخبار",
+  "noUpdates": "لا توجد أخبار بعد",
+  "openPdf": "فتح PDF",
+  "home": "الرئيسية",
+  "lastDelivery": "آخر تسليم: {date}",
+  "@lastDelivery": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "deliveredCount": "{count} تسليمات معتمدة",
+  "@deliveredCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "rejectedReason": "مرفوض: {reason}",
+  "@rejectedReason": {
+    "placeholders": {
+      "reason": {}
+    }
+  }
+}

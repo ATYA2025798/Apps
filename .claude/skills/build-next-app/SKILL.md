@@ -7,7 +7,7 @@ description: The workflow for building the next app from ROADMAP.md end to end (
 
 ## 0. Orient (5 min)
 1. Read `CLAUDE.md`, `ROADMAP.md`, `docs/STANDARDS.md`.
-2. Find the app: the one `in_progress`, else the first `queued`. If none left → go to §9.
+2. Find the app (parallel mode, see CLAUDE.md): a `stopped` or abandoned `in_progress` app, else the first `queued`; claim it on `main` before anything else. Skip apps another live run has claimed. If none left → go to §9.
 3. Read its `docs/specs/NN-slug.md` and `docs/research/NN-slug.md` fully.
 4. Check out / create branch `app/NN-slug` (fetch it from origin if it exists, continue from its last commit). Read the last progress-log lines for this app to know where to resume.
 5. On `main`, set status `in_progress` in ROADMAP (first run of this app only).
@@ -47,7 +47,7 @@ On `main`: ROADMAP status → `in_review`, PR link; root `README.md` projects ta
 Send a short Arabic message (SendUserMessage if available): app name, what was built, test results, PR link, what to check locally, and which app is next.
 
 ## 8. Then stop
-One app per conversation (owner's rule): after the PR is open and main is updated, stop. Never start the next app in the same conversation; the next scheduled run opens a new conversation for it.
+One app per conversation (owner's rule): after the PR is open and main is updated, stop. Never start another app in the same conversation; other apps run in their own conversations (possibly at the same time).
 
 ## 9. All apps done
 Send a final Arabic summary of all 10 PRs. If a tool to delete/disable this scheduled task is available, disable it; otherwise tell the owner it can be deleted.

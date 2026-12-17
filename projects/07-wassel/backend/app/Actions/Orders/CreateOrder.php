@@ -48,7 +48,7 @@ class CreateOrder
         return DB::transaction(function () use ($merchant, $data, $actor) {
             $customer = Customer::withTrashed()->firstOrNew(['phone' => $data['customer_phone']]);
             if (! $customer->exists || ! empty($data['customer_name'])) {
-                $customer->name = $data['customer_name'] ?: ($customer->name ?: __('wassel.unnamed_customer'));
+                $customer->name = ($data['customer_name'] ?? null) ?: ($customer->name ?: __('wassel.unnamed_customer'));
             }
             if ($customer->trashed()) {
                 $customer->restore();

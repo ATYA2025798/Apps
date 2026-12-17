@@ -12,6 +12,7 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
+use Filament\View\PanelsRenderHook;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -30,27 +31,29 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login(Login::class)
-            ->brandName('عيادتي')
+            ->brandName('وصّل')
             ->brandLogo(asset('brand/logo.svg'))
             ->darkModeBrandLogo(asset('brand/logo-on-dark.svg'))
             ->brandLogoHeight('2.5rem')
             ->favicon(asset('favicon.svg'))
             ->darkMode(true)
             ->defaultAvatarProvider(LocalAvatarProvider::class)
-            ->font('IBM Plex Sans Arabic', url: asset('fonts/fonts.css'), provider: LocalFontProvider::class)
+            ->font('Cairo', url: asset('fonts/fonts.css'), provider: LocalFontProvider::class)
             ->colors([
-                'primary' => Color::hex('#0369A1'),
-                'warning' => Color::hex('#B45309'),
+                // brand/tokens.json — yellow primary with black text; statuses never use yellow.
+                'primary' => Color::hex('#FACC15'),
+                'warning' => Color::hex('#A16207'),
                 'danger' => Color::hex('#B91C1C'),
                 'success' => Color::hex('#15803D'),
-                'info' => Color::hex('#6D28D9'),
-                'gray' => Color::Slate,
-                'accent' => Color::hex('#14B8A6'),
+                'info' => Color::hex('#1D4ED8'),
+                'violet' => Color::hex('#7C3AED'),
+                'orange' => Color::hex('#9A3412'),
+                'gray' => Color::Stone,
             ])
             ->navigationGroups([
-                NavigationGroup::make('daily')->label(fn () => __('admin.nav.daily')),
-                NavigationGroup::make('people')->label(fn () => __('admin.nav.people')),
-                NavigationGroup::make('clinic')->label(fn () => __('admin.nav.clinic')),
+                NavigationGroup::make('operations')->label(fn () => __('admin.nav.operations')),
+                NavigationGroup::make('finance')->label(fn () => __('admin.nav.finance')),
+                NavigationGroup::make('setup')->label(fn () => __('admin.nav.setup')),
             ])
             ->sidebarCollapsibleOnDesktop()
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
@@ -60,6 +63,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([])
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.realtime-config'))
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,

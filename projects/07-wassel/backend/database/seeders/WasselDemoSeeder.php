@@ -313,6 +313,8 @@ class WasselDemoSeeder extends Seeder
             }
             $driver->save();
         }
+        // Bulk updates above touched updated_at; restore it to the order's last real change (used by sync + dashboard).
+        DB::table('orders')->update(['updated_at' => DB::raw('COALESCE(returned_at, delivered_at, failed_at, on_the_way_at, picked_up_at, assigned_at, created_at)')]);
         activity()->enableLogging();
     }
 

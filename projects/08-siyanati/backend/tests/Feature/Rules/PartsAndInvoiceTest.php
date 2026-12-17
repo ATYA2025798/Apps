@@ -84,3 +84,27 @@ it('refuses parts and invoices on delivered tickets', function () {
     expect(fn () => app(AddPart::class)->handle($t, $this->p->id, 1, null))->toThrow(BusinessRuleException::class)
         ->and(fn () => app(IssueInvoice::class)->handle($t, 1))->toThrow(BusinessRuleException::class);
 });
+
+// E2E regression (2026-12-17): "المدفوع الآن" is the money received now — a partial payment then the rest must settle the invoice.
+it('adds a second payment to the first instead of replacing it', function () {
+    // labor 300 − deposit 50 = 250 due
+    $first = app(IssueInvoice::class)->handle($this->t, 30000, 0, 10000, PaymentMethod::Cash);
+    expect($first->amount_paid)->toBe(10000)->and($first->remaining)->toBe(15000)->and($first->isPaid())->toBeFalse();
+
+    $second = app(IssueInvoice::class)->handle($this->t->refresh(), 30000, 0, 15000, PaymentMethod::EWallet);
+    expect($second->amount_paid)->toBe(25000)->and($second->remaining)->toBe(0)->and($second->isPaid())->toBeTrue()
+        ->and($second->collected())->toBe(30000);
+});
+
+it('refuses a second payment above what is still due and names the true remainder', function () {
+    app(IssueInvoice::class)->handle($this->t, 30000, 0, 10000, PaymentMethod::Cash);
+    expect(fn () => app(IssueInvoice::class)->handle($this->t->refresh(), 30000, 0, 15001, PaymentMethod::Cash))
+        ->toThrow(BusinessRuleException::class, '150');
+    expect($this->t->refresh()->invoice->amount_paid)->toBe(10000);
+});
+
+it('keeps the paid amount when the invoice is only edited (no new payment)', function () {
+    app(IssueInvoice::class)->handle($this->t, 30000, 0, 10000, PaymentMethod::Cash);
+    $inv = app(IssueInvoice::class)->handle($this->t->refresh(), 30000, 2000);
+    expect($inv->amount_paid)->toBe(10000)->and($inv->remaining)->toBe(13000);
+});

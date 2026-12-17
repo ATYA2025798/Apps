@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\DB;
 /**
  * Create or update the ticket's invoice: labor + parts used − discount; the intake deposit is deducted;
  * recording a payment that covers the remainder marks it paid (required for hand-over, spec §3).
- * All amounts in agorot.
+ * `$payment` is the money received NOW ("المدفوع الآن"): it is added to what was already paid, so a partial
+ * payment followed by the rest settles the invoice. All amounts in agorot.
  */
 class IssueInvoice
 {
@@ -37,12 +38,13 @@ class IssueInvoice
             }
             $total = $labor + $parts - $discount;
             $deposit = $ticket->deposit;
-            $paid = $payment ?? (int) $invoice->amount_paid;
+            $already = (int) $invoice->amount_paid;
+            $paid = $already + ($payment ?? 0);
             $due = max(0, $total - $deposit);
             if ($paid > $due) {
-                throw new BusinessRuleException(__('siyanati.errors.overpayment', ['due' => Money::format($due)]), 'amount_paid');
+                throw new BusinessRuleException(__('siyanati.errors.overpayment', ['due' => Money::format(max(0, $due - $already))]), 'amount_paid');
             }
-            if ($paid > 0 && $method === null && $invoice->payment_method === null) {
+            if (($payment ?? 0) > 0 && $method === null && $invoice->payment_method === null) {
                 throw new BusinessRuleException(__('siyanati.errors.method_required'), 'payment_method');
             }
             $remaining = $due - $paid;

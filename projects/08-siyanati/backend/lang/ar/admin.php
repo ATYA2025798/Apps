@@ -26,7 +26,7 @@ return [
         'sku' => 'رمز الصنف', 'compatible_models' => 'متوافقة مع الموديلات', 'cost_price' => 'سعر الشراء (₪)', 'sell_price' => 'سعر البيع (₪)',
         'quantity' => 'الكمية', 'min_quantity' => 'حد التنبيه', 'stock' => 'المخزون', 'part' => 'القطعة', 'unit_price' => 'سعر الوحدة (₪)',
         'labor' => 'أجرة اليد (₪)', 'parts_total' => 'القطع', 'discount' => 'الخصم (₪)', 'total' => 'الإجمالي', 'amount_paid' => 'المدفوع الآن (₪)',
-        'remaining' => 'المتبقي', 'payment_method' => 'طريقة الدفع', 'paid_at' => 'تاريخ الدفع', 'paid' => 'مدفوعة',
+        'remaining' => 'المتبقي', 'paid_before' => 'مدفوع سابقاً', 'refund_deposit' => 'أعد للزبون من العربون: :amount', 'payment_method' => 'طريقة الدفع', 'paid_at' => 'تاريخ الدفع', 'paid' => 'مدفوعة',
         'days' => 'المدة (أيام)', 'covers' => 'يغطي', 'starts_at' => 'يبدأ', 'ends_at' => 'ينتهي', 'active' => 'ساري',
         'items' => 'بنود العرض', 'description' => 'البند', 'qty' => 'العدد', 'quote' => 'عرض السعر', 'quote_status' => 'حالة العرض',
         'warranty_days' => 'مدة الضمان (أيام، 0 = بلا ضمان)', 'warranty_covers' => 'الضمان يغطي', 'tracking_link' => 'رابط التتبع',
@@ -49,7 +49,7 @@ return [
         'assign' => 'إسناد لفني', 'open_tracking' => 'فتح صفحة التتبع', 'remove' => 'حذف', 'record_approval' => 'تسجيل رد الزبون هاتفياً',
         'approve' => 'وافق', 'reject' => 'رفض', 'add_photo' => 'إضافة صورة',
         'status_changed' => 'تم نقل التذكرة إلى «:status».', 'quote_sent' => 'تم إرسال العرض — أرسل الرابط للزبون عبر واتساب.',
-        'part_added' => 'تمت إضافة القطعة وخصمها من المخزون.', 'invoice_saved' => 'تم حفظ الفاتورة.', 'delivered' => 'تم التسليم وبدأ الضمان.',
+        'part_added' => 'تمت إضافة القطعة وخصمها من المخزون.', 'invoice_saved' => 'تم حفظ الفاتورة.', 'delivered' => 'تم التسليم وبدأ الضمان.', 'delivered_no_warranty' => 'تم تسليم الجهاز (بلا ضمان).',
         'lock_is' => 'رمز القفل: :code', 'lock_logged' => 'تم تسجيل عملية الإظهار في سجل النشاط.', 'open_whatsapp' => 'فتح واتساب',
     ],
     'widgets' => [

@@ -83,7 +83,8 @@ class IntakeWizard extends Page
             'intake_check' => CheckResult::blankInspection(),
             'lock_type' => LockType::None->value,
             'priority' => TicketPriority::Normal->value,
-            'due_at' => Clock::now()->addHours((int) config('siyanati.default_due_hours'))->format('Y-m-d H:i:s'),
+            // the picker shows Gaza time but its state is in the app timezone (UTC)
+            'due_at' => Clock::now()->addHours((int) config('siyanati.default_due_hours'))->utc()->format('Y-m-d H:i:s'),
             'deposit' => null,
         ]);
     }
@@ -137,8 +138,8 @@ class IntakeWizard extends Page
                         Select::make('lock_type')->label(__('admin.fields.lock_type'))->options(LockType::class)->required()->live(),
                         TextInput::make('lock_code')->label(__('admin.fields.lock_code'))->password()->revealable()->maxLength(64)
                             ->helperText(__('admin.wizard.lock_hint'))->extraInputAttributes(['dir' => 'ltr', 'autocomplete' => 'off'])
-                            ->visible(fn (Get $get) => $get('lock_type') && $get('lock_type') !== LockType::None->value)
-                            ->required(fn (Get $get) => $get('lock_type') && $get('lock_type') !== LockType::None->value),
+                            ->visible(fn (Get $get) => self::hasLock($get('lock_type')))
+                            ->required(fn (Get $get) => self::hasLock($get('lock_type'))),
                     ]),
                     Textarea::make('intake_notes')->label(__('admin.fields.intake_notes'))->maxLength(1000)->rows(2),
                 ]),
@@ -162,6 +163,14 @@ class IntakeWizard extends Page
                 '<x-filament::button type="submit" size="lg" icon="heroicon-o-printer">{{ __(\'admin.wizard.submit\') }}</x-filament::button>'
             )))->skippable(false),
         ]);
+    }
+
+    /** The enum select hands back a LockType instance (not its string), so compare enums — "بلا قفل" needs no code. */
+    public static function hasLock(mixed $type): bool
+    {
+        $type = $type instanceof LockType ? $type : LockType::tryFrom((string) $type);
+
+        return $type !== null && $type !== LockType::None;
     }
 
     private function warrantyHint(Get $get): ?string

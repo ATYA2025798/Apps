@@ -10,6 +10,8 @@ use App\Models\Customer;
 use App\Models\Part;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Support\Money;
+use Carbon\CarbonImmutable;
 use Filament\Pages\Dashboard;
 use Livewire\Livewire;
 
@@ -148,4 +150,66 @@ it('lets the owner create staff with a role', function () {
 it('lists customers for the front desk', function () {
     $this->actingAs($this->s['reception']);
     Livewire::test(Resources\Customers\Pages\ManageCustomers::class)->assertCanSeeTableRecords(Customer::all());
+});
+
+// E2E regressions (2026-12-17)
+it('pays an invoice in two parts from the ticket page and shows what is already paid', function () {
+    $this->actingAs($this->s['reception']);
+    $page = fn () => Livewire::test(Resources\Tickets\Pages\ViewTicket::class, ['record' => $this->t->id]);
+    $page()->callAction('changeStatus', ['status' => 'diagnosing']);
+    $page()->callAction('sendQuote', ['items' => [['description' => 'شاشة', 'qty' => 1, 'unit_price' => 300]]]);
+    $page()->callAction('recordDecision', ['decision' => 'approved']);
+    foreach (['repairing', 'testing', 'ready'] as $s) {
+        $page()->callAction('changeStatus', ['status' => $s]);
+    }
+
+    $page()->callAction('invoice', ['labor' => 300, 'discount' => 0, 'amount_paid' => 100, 'payment_method' => 'cash'])->assertHasNoActionErrors();
+    $page()->callAction('deliver')->assertNotified();
+    expect($this->t->fresh()->status)->toBe(S::Ready);
+
+    $page()->mountAction('invoice')->assertActionDataSet(['paid_info' => Money::format(10000), 'parts_info' => Money::format(0)]);
+    $page()->callAction('invoice', ['labor' => 300, 'discount' => 0, 'amount_paid' => 200, 'payment_method' => 'cash'])->assertHasNoActionErrors();
+    $inv = $this->t->fresh()->invoice;
+    expect($inv->amount_paid)->toBe(30000)->and($inv->remaining)->toBe(0)->and($inv->isPaid())->toBeTrue();
+});
+
+it('suggests a due date that is really default_due_hours ahead (picker shows Gaza time, state is UTC)', function () {
+    $this->travelTo(CarbonImmutable::parse('2026-12-17 20:55:00', 'UTC'));
+    $this->actingAs($this->s['reception']);
+    $hours = (int) config('siyanati.default_due_hours');
+    expect(Livewire::test(IntakeWizard::class)->get('data.due_at'))
+        ->toBe(now()->addHours($hours)->setTimezone('Asia/Gaza')->format('Y-m-d H:i'));   // was 2 hours later before the fix
+});
+
+it('hands back a rejected device without claiming a warranty and shows the deposit to refund', function () {
+    $t = intake(['technician_id' => $this->s['tech']->id, 'deposit' => 5000]);
+    $this->actingAs($this->s['reception']);
+    $page = fn () => Livewire::test(Resources\Tickets\Pages\ViewTicket::class, ['record' => $t->id]);
+    $page()->callAction('changeStatus', ['status' => 'diagnosing']);
+    $page()->callAction('sendQuote', ['items' => [['description' => 'لوحة أم', 'qty' => 1, 'unit_price' => 450]]]);
+    $page()->callAction('recordDecision', ['decision' => 'rejected_by_customer']);
+
+    $page()->callAction('invoice', ['labor' => 20, 'discount' => 0])->assertHasNoActionErrors();
+    $page()->callAction('deliver')->assertNotified(__('admin.actions.delivered_no_warranty'));
+    expect($t->fresh()->status)->toBe(S::Delivered)->and($t->fresh()->warranty)->toBeNull();
+});
+
+it('creates a ticket for an unlocked device without asking for a lock code (default "بلا قفل")', function () {
+    $this->actingAs($this->s['reception']);
+    Livewire::test(IntakeWizard::class)
+        ->fillForm([
+            'customer_phone' => '0598123124', 'customer_name' => 'زبون بلا قفل',
+            'type' => 'phone', 'brand' => 'Samsung', 'model' => 'Galaxy A14', 'problem' => 'لا يشحن',
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+    expect(Ticket::query()->latest('id')->first()->lock_type->value)->toBe('none');
+});
+
+it('shows validation errors in Arabic', function () {
+    app()->setLocale('ar');
+    expect(__('validation.required', ['attribute' => 'رمز القفل']))->toBe('حقل رمز القفل مطلوب.');
+    $this->actingAs($this->s['reception']);
+    Livewire::test(IntakeWizard::class)->fillForm(['lock_type' => 'pin'])->call('create')
+        ->assertHasFormErrors(['lock_code' => 'required']);
 });

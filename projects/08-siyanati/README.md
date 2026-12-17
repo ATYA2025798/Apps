@@ -104,7 +104,7 @@ cd ../mobile && flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/
 البيانات التجريبية: 3 فنيين، 120 زبوناً، 300 تذكرة بكل الحالات خلال 4 أشهر، 80 صنف قطع غيار لموديلات شائعة، 150 ضماناً (بعضها ساري) وعودات تحت الضمان. **كل الأسماء والأرقام والـIMEI وهمية.**
 
 ## الاختبارات
-- الخادم: `php artisan test` → **114 اختباراً / 733 تأكيداً** (آلة الحالات: كل الانتقالات المسموحة والـ103 المرفوضة، الاستلام والترقيم والضمان، العروض والموافقة، القطع والمخزون والفواتير، تشفير رمز القفل وإخفاؤه في كل استجابة، الـAPI، الصفحات العامة والإيصال، الصلاحيات، صفحات اللوحة ومعالج الاستلام والـKanban). `vendor/bin/pint --test` نظيف.
+- الخادم: `php artisan test` → **122 اختباراً / 816 تأكيداً** (آلة الحالات: كل الانتقالات المسموحة والـ103 المرفوضة، الاستلام والترقيم والضمان، العروض والموافقة، القطع والمخزون والفواتير، تشفير رمز القفل وإخفاؤه في كل استجابة، الـAPI، الصفحات العامة والإيصال، الصلاحيات، صفحات اللوحة ومعالج الاستلام والـKanban). `vendor/bin/pint --test` نظيف.
 - التطبيق: `flutter test` → **27 اختباراً**، `flutter analyze` → 0 ملاحظات.
 
 ## خارطة الطريق
@@ -161,7 +161,7 @@ Laravel 13 · Sanctum · spatie/permission · activitylog · php-qrcode · Scram
 See the commands above and [docs/SETUP.md](docs/SETUP.md). Demo accounts (password `password`): 0590000001 owner · 0590000002 reception · 0590000003 / 0590000004 / 0590000005 technicians. Demo data: 120 customers, 300 tickets in every status, 80 parts. All names, numbers and IMEIs are fictional.
 
 ## Tests
-Backend: **114 Pest tests / 733 assertions**, Pint clean. Mobile: **27 tests**, `flutter analyze` 0 issues.
+Backend: **122 Pest tests / 816 assertions**, Pint clean. Mobile: **27 tests**, `flutter analyze` 0 issues.
 
 ## Roadmap
 Voice notes to text · automatic WhatsApp Cloud API messages · device barcode labels and thermal invoices · accessories POS and supplier orders · multi-branch · IMEI blacklist checks where a service exists.

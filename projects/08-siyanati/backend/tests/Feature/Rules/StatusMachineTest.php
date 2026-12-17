@@ -61,7 +61,7 @@ it('does not hand over before the invoice is fully paid (spec rule)', function (
     app(IssueInvoice::class)->handle($t, 5000, 0, 1000, PaymentMethod::Cash);  // partial
     expect(fn () => ($this->move)($t->refresh(), S::Delivered))->toThrow(BusinessRuleException::class);
 
-    app(IssueInvoice::class)->handle($t, 5000, 0, 5000, PaymentMethod::Cash);  // rest
+    app(IssueInvoice::class)->handle($t, 5000, 0, 4000, PaymentMethod::Cash);  // rest (added to the 1000 already paid)
     expect(($this->move)($t->refresh(), S::Delivered)['ticket']->status)->toBe(S::Delivered);
 });
 

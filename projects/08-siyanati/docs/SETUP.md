@@ -42,7 +42,7 @@ Open a ticket → **طباعة الإيصال** (or `/admin/tickets/{id}/receipt
 ## Useful commands
 | Command | What |
 |---|---|
-| `php artisan test` | 114 Pest tests (SQLite in memory) |
+| `php artisan test` | 122 Pest tests (SQLite in memory) |
 | `vendor/bin/pint --test` | code style |
 | `php artisan scramble:export --path=../docs/openapi.json` | regenerate the OpenAPI file |
 | `php artisan migrate:fresh --seed` | reset the demo data |
@@ -60,3 +60,4 @@ flutter analyze && flutter test
 flutter test tool/screenshots/render_screens_test.dart --update-goldens   # re-render ../screenshots/app-*.png
 ```
 On a real phone use the computer's LAN IP (`http://192.168.1.20:8000/api/v1`) and `php artisan serve --host 0.0.0.0`. Photo URLs are signed with `APP_URL`, so set `APP_URL` to the same address the phone uses.
+Android emulator: the photos in the app load only when `APP_URL=http://10.0.2.2:8000` (the emulator cannot reach `localhost` of the computer); with that value open the dashboard at `http://127.0.0.1:8000` as usual, but its photo thumbnails point to 10.0.2.2 and will not load in the computer's browser — switch `APP_URL` back (`php artisan config:clear`) when you test the dashboard photos. See `docs/E2E_REPORT.ar.md`.

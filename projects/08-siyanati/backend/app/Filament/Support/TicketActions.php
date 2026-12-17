@@ -170,17 +170,25 @@ final class TicketActions
             ->fillForm(fn (Ticket $record) => [
                 'labor' => $record->invoice?->labor ?? self::suggestedLabor($record),
                 'discount' => $record->invoice?->discount ?? 0,
+                'parts_info' => Money::format($record->partsTotal()),
+                'deposit_info' => Money::format($record->deposit),
+                'paid_info' => Money::format((int) $record->invoice?->amount_paid),
                 'amount_paid' => null,
                 'payment_method' => $record->invoice?->payment_method?->value ?? PaymentMethod::Cash->value,
             ])
             ->schema(fn (Ticket $record) => [
                 MoneyInput::make('labor')->required(),
-                TextInput::make('parts_info')->label(__('admin.fields.parts_total'))->disabled()->dehydrated(false)
-                    ->default(Money::format($record->partsTotal())),
+                TextInput::make('parts_info')->label(__('admin.fields.parts_total'))->disabled()->dehydrated(false),
                 MoneyInput::make('discount'),
-                TextInput::make('deposit_info')->label(__('admin.fields.deposit'))->disabled()->dehydrated(false)->default(Money::format($record->deposit)),
+                TextInput::make('deposit_info')->label(__('admin.fields.deposit'))->disabled()->dehydrated(false),
+                TextInput::make('paid_info')->label(__('admin.fields.paid_before'))->disabled()->dehydrated(false)
+                    ->visible((int) $record->invoice?->amount_paid > 0),
+                // remaining after this payment = total − deposit − paid before − paid now
                 MoneyInput::make('amount_paid')->helperText(fn (Get $get) => __('admin.fields.remaining').': '.Money::format(max(0,
-                    Money::toMinor($get('labor')) + $record->partsTotal() - Money::toMinor($get('discount')) - $record->deposit)))->live(onBlur: true),
+                    Money::toMinor($get('labor')) + $record->partsTotal() - Money::toMinor($get('discount')) - $record->deposit
+                    - (int) $record->invoice?->amount_paid - Money::toMinor($get('amount_paid'))))
+                    .(($refund = $record->deposit - max(0, Money::toMinor($get('labor')) + $record->partsTotal() - Money::toMinor($get('discount')))) > 0
+                        ? ' · '.__('admin.fields.refund_deposit', ['amount' => Money::format($refund)]) : ''))->live(onBlur: true),
                 Select::make('payment_method')->label(__('admin.fields.payment_method'))->options(PaymentMethod::class),
             ])->modalWidth('lg')
             ->action(fn (Ticket $record, array $data) => self::run(function () use ($record, $data) {
@@ -215,11 +223,12 @@ final class TicketActions
                 Textarea::make('note')->label(__('admin.fields.note'))->maxLength(500)->rows(2),
             ] : [Textarea::make('note')->label(__('admin.fields.note'))->maxLength(500)->rows(2)])
             ->action(fn (Ticket $record, array $data) => self::run(function () use ($record, $data) {
-                app(ChangeStatus::class)->handle($record, TicketStatus::Delivered, auth()->user(), $data['note'] ?? null, true, [
+                $t = app(ChangeStatus::class)->handle($record, TicketStatus::Delivered, auth()->user(), $data['note'] ?? null, true, [
                     'warranty_days' => isset($data['warranty_days']) ? (int) $data['warranty_days'] : 0,
                     'warranty_covers' => $data['warranty_covers'] ?? null,
-                ]);
-                Notification::make()->success()->title(__('admin.actions.delivered'))->send();
+                ])['ticket'];
+                // rejected / cannot-repair devices (or 0 days) leave without a warranty: say so
+                Notification::make()->success()->title(__($t->warranty()->exists() ? 'admin.actions.delivered' : 'admin.actions.delivered_no_warranty'))->send();
             }));
     }
 

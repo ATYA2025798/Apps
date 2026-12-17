@@ -26,7 +26,7 @@ return [
         'sku' => 'SKU', 'compatible_models' => 'Compatible models', 'cost_price' => 'Cost (₪)', 'sell_price' => 'Price (₪)',
         'quantity' => 'Quantity', 'min_quantity' => 'Alert level', 'stock' => 'Stock', 'part' => 'Part', 'unit_price' => 'Unit price (₪)',
         'labor' => 'Labor (₪)', 'parts_total' => 'Parts', 'discount' => 'Discount (₪)', 'total' => 'Total', 'amount_paid' => 'Paid now (₪)',
-        'remaining' => 'Remaining', 'payment_method' => 'Payment method', 'paid_at' => 'Paid at', 'paid' => 'Paid',
+        'remaining' => 'Remaining', 'paid_before' => 'Paid before', 'refund_deposit' => 'Refund to the customer from the deposit: :amount', 'payment_method' => 'Payment method', 'paid_at' => 'Paid at', 'paid' => 'Paid',
         'days' => 'Days', 'covers' => 'Covers', 'starts_at' => 'Starts', 'ends_at' => 'Ends', 'active' => 'Active',
         'items' => 'Quote lines', 'description' => 'Line', 'qty' => 'Qty', 'quote' => 'Quote', 'quote_status' => 'Quote status',
         'warranty_days' => 'Warranty (days, 0 = none)', 'warranty_covers' => 'Warranty covers', 'tracking_link' => 'Tracking link',
@@ -49,7 +49,7 @@ return [
         'assign' => 'Assign technician', 'open_tracking' => 'Open tracking page', 'remove' => 'Remove', 'record_approval' => 'Record customer answer (phone)',
         'approve' => 'Approved', 'reject' => 'Rejected', 'add_photo' => 'Add photo',
         'status_changed' => 'Ticket moved to ":status".', 'quote_sent' => 'Quote sent — send the link to the customer on WhatsApp.',
-        'part_added' => 'Part added and taken from stock.', 'invoice_saved' => 'Invoice saved.', 'delivered' => 'Delivered; warranty started.',
+        'part_added' => 'Part added and taken from stock.', 'invoice_saved' => 'Invoice saved.', 'delivered' => 'Delivered; warranty started.', 'delivered_no_warranty' => 'Device handed over (no warranty).',
         'lock_is' => 'Lock code: :code', 'lock_logged' => 'This reveal was written to the activity log.', 'open_whatsapp' => 'Open WhatsApp',
     ],
     'widgets' => [

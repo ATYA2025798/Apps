@@ -4,18 +4,21 @@
         x-data="{
             state: $wire.$entangle(@js($getStatePath())),
             drawing: false, ctx: null,
-            init() {
+            init() { this.resize(); },
+            // The pad usually sits in a hidden wizard step (offsetWidth = 0 at init), so it is (re)sized when first touched.
+            resize() {
                 const c = this.$refs.canvas;
                 const ratio = window.devicePixelRatio || 1;
-                c.width = c.offsetWidth * ratio; c.height = 180 * ratio;
-                this.ctx = c.getContext('2d'); this.ctx.scale(ratio, ratio);
+                if (c.offsetWidth === 0 || c.width === Math.round(c.offsetWidth * ratio)) return;
+                c.width = Math.round(c.offsetWidth * ratio); c.height = 180 * ratio;
+                this.ctx = c.getContext('2d'); this.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
                 this.ctx.lineWidth = 2.4; this.ctx.lineCap = 'round'; this.ctx.strokeStyle = '#0F172A';
             },
             pos(e) { const r = this.$refs.canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; },
-            start(e) { this.drawing = true; const [x, y] = this.pos(e); this.ctx.beginPath(); this.ctx.moveTo(x, y); },
+            start(e) { this.resize(); this.drawing = true; const [x, y] = this.pos(e); this.ctx.beginPath(); this.ctx.moveTo(x, y); },
             move(e) { if (!this.drawing) return; const [x, y] = this.pos(e); this.ctx.lineTo(x, y); this.ctx.stroke(); },
             end() { if (!this.drawing) return; this.drawing = false; this.state = this.$refs.canvas.toDataURL('image/png'); },
-            clear() { const c = this.$refs.canvas; this.ctx.clearRect(0, 0, c.width, c.height); this.state = null; },
+            clear() { const c = this.$refs.canvas; if (this.ctx) this.ctx.clearRect(0, 0, c.width, c.height); this.state = null; },
         }"
         wire:ignore
     >

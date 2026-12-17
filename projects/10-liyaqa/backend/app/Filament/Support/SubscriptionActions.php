@@ -86,7 +86,8 @@ final class SubscriptionActions
     public static function cancel(): Action
     {
         return Action::make('cancel')->label(__('admin.actions.cancel'))->icon(Heroicon::OutlinedXCircle)->color('danger')
-            ->visible(fn (Subscription $record) => $record->status !== SubscriptionStatus::Cancelled && auth()->user()->can('update', $record))
+            ->visible(fn (Subscription $record) => in_array($record->status, [SubscriptionStatus::Active, SubscriptionStatus::Frozen], true)
+                && auth()->user()->can('update', $record))
             ->requiresConfirmation()->modalDescription(__('admin.messages.cancel_desc'))
             ->schema([TextInput::make('reason')->label(__('admin.fields.reason'))->maxLength(200)])
             ->action(function (array $data, Subscription $record) {
@@ -127,6 +128,7 @@ final class SubscriptionActions
     public static function whatsapp(): Action
     {
         return Action::make('whatsapp')->label(__('admin.actions.whatsapp'))->icon(Heroicon::OutlinedChatBubbleLeftEllipsis)->color('success')
+            ->visible(fn (Subscription $record) => $record->status === SubscriptionStatus::Active && $record->end_date >= Clock::today())
             ->url(fn (Subscription $record) => Reminder::url($record), shouldOpenInNewTab: true);
     }
 

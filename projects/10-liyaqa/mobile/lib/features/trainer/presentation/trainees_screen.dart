@@ -47,7 +47,7 @@ class TraineesScreen extends ConsumerWidget {
                           subtitle: Text(
                             last == null
                                 ? t.noMeasurementShort
-                                : '${t.kg('${last['weight_kg']}')} · ${t.lastMeasurement(last['measured_on'] as String)}',
+                                : '${t.kg('${last['weight_kg']}')} · ${t.lastMeasurement(ltr(last['measured_on'] as String))}',
                           ),
                           trailing: StatusChip(
                             label: subStatusLabel(t, sub?['status'] as String? ?? 'expired'),

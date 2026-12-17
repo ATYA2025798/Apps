@@ -63,3 +63,6 @@ class StatusChip extends StatelessWidget {
     ),
   );
 }
+
+/// Wraps dates / codes in an LTR isolate so "2026-12-30" is not reordered inside Arabic text.
+String ltr(String s) => '\u2066$s\u2069';

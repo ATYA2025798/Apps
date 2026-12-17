@@ -24,7 +24,7 @@ class ScanResultCard extends StatelessWidget {
     final sub = [
       if (m != null) t.membershipNo(m.membershipNo),
       if (outcome.repeat) t.alreadyIn,
-      if (!ok && d.endDate != null) t.endedOn(d.endDate!),
+      if (!ok && d.endDate != null) t.endedOn(ltr(d.endDate!)),
     ].join(' · ');
 
     return Semantics(

@@ -7,6 +7,7 @@ import '../../../core/providers.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/labels.dart';
 import '../../../core/widgets/state_views.dart';
+import '../data/access_rules.dart';
 import '../data/reception_repository.dart';
 import 'scan_result_card.dart';
 
@@ -78,12 +79,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       final m = _results[i];
                       final subs = ReceptionRepository.subscriptionsOf(m)..sort((a, b) => b.endDate.compareTo(a.endDate));
                       final last = subs.where((s) => s.status != 'cancelled').firstOrNull;
+                      // The mirror may still say "active" for a subscription that ended since the last sync.
+                      final status = last == null ? null : (last.endDate.compareTo(ymd(DateTime.now())) < 0 ? 'expired' : last.status);
                       return ListTile(
                         title: Text(m.name),
                         subtitle: Text('${t.membershipNo(m.membershipNo)} · ${m.phone}'),
-                        leading: last == null
+                        leading: status == null
                             ? null
-                            : StatusChip(label: subStatusLabel(t, last.status), color: subStatusColor(last.status)),
+                            : StatusChip(label: subStatusLabel(t, status), color: subStatusColor(status)),
                         trailing: FilledButton(
                           key: Key('checkin-${m.id}'),
                           style: FilledButton.styleFrom(minimumSize: const Size(48, 44), backgroundColor: AppTokens.primary),

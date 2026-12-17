@@ -111,7 +111,7 @@ class _CardBody extends StatelessWidget {
                           key: const Key('daysLeft'),
                           style: Theme.of(context).textTheme.displaySmall?.copyWith(color: AppTokens.primary, fontWeight: FontWeight.w800),
                         ),
-                      Text(t.validUntil(sub['end_date'] as String)),
+                      Text(t.validUntil(ltr(sub['end_date'] as String))),
                       if (status == 'frozen') Text(t.frozenUntil, style: const TextStyle(color: AppTokens.info)),
                       const Divider(height: 24),
                       _Line(
@@ -129,7 +129,7 @@ class _CardBody extends StatelessWidget {
                           text: t.balanceDue(money(balance, sub['currency'] as String)),
                           color: AppTokens.danger,
                         ),
-                      if (upcoming != null) _Line(icon: Icons.event_repeat_rounded, text: t.startsOn(upcoming['start_date'] as String)),
+                      if (upcoming != null) _Line(icon: Icons.event_repeat_rounded, text: t.startsOn(ltr(upcoming['start_date'] as String))),
                     ],
                   ),
           ),

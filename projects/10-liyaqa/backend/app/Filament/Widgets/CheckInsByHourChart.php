@@ -11,6 +11,8 @@ class CheckInsByHourChart extends ChartWidget
 
     protected ?string $maxHeight = '260px';
 
+    protected int|string|array $columnSpan = 'full';
+
     protected ?string $pollingInterval = '60s';
 
     public function getHeading(): string

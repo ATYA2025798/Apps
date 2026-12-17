@@ -11,7 +11,7 @@ class SplashScreen extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Image.asset('assets/brand/splash-mark.png', width: 120, height: 120, semanticLabel: 'Halaqat'),
+          Image.asset('assets/brand/splash-mark.png', width: 120, height: 120, semanticLabel: 'Eyadati'),
           const SizedBox(height: 24),
           const SizedBox.square(dimension: 28, child: CircularProgressIndicator(color: AppTokens.primary)),
         ],

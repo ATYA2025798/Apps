@@ -18,14 +18,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _form = GlobalKey<FormState>();
   final _phone = TextEditingController();
   final _password = TextEditingController();
+  final _code = TextEditingController();
+  final _name = TextEditingController();
   bool _busy = false;
   bool _obscure = true;
+  bool _doctor = false;
+
+  /// Patient flow: false = enter phone, true = enter the code.
+  bool _codeSent = false;
+  String? _demoCode;
   String? _error;
 
   @override
   void dispose() {
     _phone.dispose();
     _password.dispose();
+    _code.dispose();
+    _name.dispose();
     super.dispose();
   }
 
@@ -36,14 +45,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _busy = true;
       _error = null;
     });
+    final auth = ref.read(authProvider.notifier);
     try {
-      await ref.read(authProvider.notifier).login(_phone.text, _password.text);
+      if (_doctor) {
+        await auth.login(normalizeDigits(_phone.text), _password.text);
+      } else if (!_codeSent) {
+        final demo = await ref.read(authRepositoryProvider).requestOtp(normalizeDigits(_phone.text));
+        setState(() {
+          _codeSent = true;
+          _demoCode = demo;
+        });
+      } else {
+        await auth.verifyOtp(normalizeDigits(_phone.text), normalizeDigits(_code.text), name: _name.text);
+      }
     } catch (e) {
       setState(() => _error = errorMessage(t, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
+
+  String _buttonLabel(AppLocalizations t) => _doctor ? t.login : (_codeSent ? t.verify : t.sendCode);
 
   @override
   Widget build(BuildContext context) {
@@ -75,11 +97,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       style: const TextStyle(color: AppTokens.muted),
                     ),
                     const SizedBox(height: 32),
+                    SegmentedButton<bool>(
+                      key: const Key('roleSwitch'),
+                      segments: [
+                        ButtonSegment(value: false, label: Text(t.patientLogin), icon: const Icon(Icons.person_rounded)),
+                        ButtonSegment(value: true, label: Text(t.doctorLogin), icon: const Icon(Icons.medical_services_rounded)),
+                      ],
+                      selected: {_doctor},
+                      onSelectionChanged: (s) => setState(() {
+                        _doctor = s.first;
+                        _error = null;
+                      }),
+                    ),
+                    const SizedBox(height: 20),
                     if (expired && _error == null) _ErrorBox(t.errorUnauthorized),
                     if (_error != null) _ErrorBox(_error!),
                     TextFormField(
                       key: const Key('phone'),
                       controller: _phone,
+                      enabled: _doctor || !_codeSent,
                       keyboardType: TextInputType.phone,
                       textDirection: TextDirection.ltr,
                       textInputAction: TextInputAction.next,
@@ -91,28 +127,70 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       },
                     ),
                     const SizedBox(height: 16),
-                    TextFormField(
-                      key: const Key('password'),
-                      controller: _password,
-                      obscureText: _obscure,
-                      autofillHints: const [AutofillHints.password],
-                      onFieldSubmitted: (_) => _submit(),
-                      decoration: InputDecoration(
-                        labelText: t.password,
-                        prefixIcon: const Icon(Icons.lock_rounded),
-                        suffixIcon: IconButton(
-                          tooltip: t.password,
-                          icon: Icon(_obscure ? Icons.visibility_rounded : Icons.visibility_off_rounded),
-                          onPressed: () => setState(() => _obscure = !_obscure),
+                    if (_doctor)
+                      TextFormField(
+                        key: const Key('password'),
+                        controller: _password,
+                        obscureText: _obscure,
+                        autofillHints: const [AutofillHints.password],
+                        onFieldSubmitted: (_) => _submit(),
+                        decoration: InputDecoration(
+                          labelText: t.password,
+                          prefixIcon: const Icon(Icons.lock_rounded),
+                          suffixIcon: IconButton(
+                            tooltip: t.password,
+                            icon: Icon(_obscure ? Icons.visibility_rounded : Icons.visibility_off_rounded),
+                            onPressed: () => setState(() => _obscure = !_obscure),
+                          ),
                         ),
+                        validator: (v) => (v == null || v.isEmpty) ? t.requiredField : null,
+                      )
+                    else if (_codeSent) ...[
+                      Text(t.otpSentTo(normalizeDigits(_phone.text)), textAlign: TextAlign.center),
+                      if (_demoCode != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(
+                            t.demoCode(_demoCode!),
+                            key: const Key('demoCode'),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: AppTokens.muted),
+                          ),
+                        ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        key: const Key('code'),
+                        controller: _code,
+                        keyboardType: TextInputType.number,
+                        textDirection: TextDirection.ltr,
+                        autofillHints: const [AutofillHints.oneTimeCode],
+                        maxLength: 6,
+                        decoration: InputDecoration(labelText: t.otpCode, prefixIcon: const Icon(Icons.password_rounded)),
+                        validator: (v) => RegExp(r'^\d{6}$').hasMatch(normalizeDigits(v ?? '')) ? null : t.invalidCode,
                       ),
-                      validator: (v) => (v == null || v.isEmpty) ? t.requiredField : null,
-                    ),
+                      TextFormField(
+                        key: const Key('name'),
+                        controller: _name,
+                        textInputAction: TextInputAction.done,
+                        decoration: InputDecoration(labelText: t.yourName, prefixIcon: const Icon(Icons.badge_rounded)),
+                      ),
+                      TextButton(
+                        onPressed: _busy
+                            ? null
+                            : () => setState(() {
+                                _codeSent = false;
+                                _code.clear();
+                              }),
+                        child: Text(t.changePhone),
+                      ),
+                    ],
                     const SizedBox(height: 24),
                     FilledButton(
                       key: const Key('loginButton'),
                       onPressed: _busy ? null : _submit,
-                      child: _busy ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2)) : Text(t.login),
+                      child: _busy
+                          ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                          : Text(_buttonLabel(t)),
                     ),
                   ],
                 ),

@@ -1,29 +1,40 @@
-enum UserRole { teacher, parent, staff, unknown }
+enum UserRole { patient, doctor, staff, unknown }
 
 class AppUser {
-  const AppUser({required this.id, required this.name, required this.phone, required this.roles, this.email, this.centerName});
+  const AppUser({
+    required this.id,
+    required this.name,
+    required this.phone,
+    required this.roles,
+    this.clinicName,
+    this.doctorId,
+    this.doctorName,
+  });
 
   factory AppUser.fromJson(Map<String, dynamic> j) => AppUser(
     id: j['id'] as int,
     name: j['name'] as String,
     phone: j['phone'] as String,
-    email: j['email'] as String?,
     roles: (j['roles'] as List? ?? const []).map((e) => e.toString()).toList(),
-    centerName: (j['center'] as Map?)?['name'] as String?,
+    clinicName: (j['clinic'] as Map?)?['name'] as String?,
+    doctorId: (j['doctor'] as Map?)?['id'] as int?,
+    doctorName: (j['doctor'] as Map?)?['name'] as String?,
   );
 
   final int id;
   final String name;
   final String phone;
-  final String? email;
   final List<String> roles;
-  final String? centerName;
+  final String? clinicName;
+  final int? doctorId;
+  final String? doctorName;
 
-  /// The mobile app serves teachers and parents; admins, center managers and supervisors use the web dashboard.
+  /// The app serves patients (booking + my turn) and doctors (the "Next" screen);
+  /// clinic admins and reception use the web dashboard.
   UserRole get role {
-    if (roles.contains('teacher')) return UserRole.teacher;
-    if (roles.contains('parent')) return UserRole.parent;
-    if (roles.contains('admin') || roles.contains('center_manager') || roles.contains('supervisor')) return UserRole.staff;
+    if (roles.contains('doctor')) return UserRole.doctor;
+    if (roles.contains('patient')) return UserRole.patient;
+    if (roles.contains('clinic_admin') || roles.contains('receptionist')) return UserRole.staff;
     return UserRole.unknown;
   }
 
@@ -31,8 +42,8 @@ class AppUser {
     'id': id,
     'name': name,
     'phone': phone,
-    'email': email,
     'roles': roles,
-    'center': centerName == null ? null : {'name': centerName},
+    'clinic': clinicName == null ? null : {'name': clinicName},
+    'doctor': doctorId == null ? null : {'id': doctorId, 'name': doctorName},
   };
 }

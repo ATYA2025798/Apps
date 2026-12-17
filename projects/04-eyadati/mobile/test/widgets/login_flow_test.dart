@@ -1,83 +1,101 @@
+import 'package:eyadati/core/network/api_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:halaqat/core/network/api_exception.dart';
 
 import '../support/test_app.dart';
 
 void main() {
   testWidgets('shows the Arabic RTL login screen when signed out', (tester) async {
-    await pumpHalaqat(tester, auth: MockAuthRepository());
-    expect(find.text('تسجيل الدخول'), findsWidgets);
+    await pumpEyadati(tester, auth: MockAuthRepository());
+    expect(find.text('أرسل رمز التحقق'), findsOneWidget);
     expect(Directionality.of(tester.element(find.byKey(const Key('phone')))), TextDirection.rtl);
   });
 
   testWidgets('switches to English LTR', (tester) async {
-    await pumpHalaqat(tester, auth: MockAuthRepository(), locale: 'en');
-    expect(find.text('Sign in'), findsWidgets);
+    await pumpEyadati(tester, auth: MockAuthRepository(), locale: 'en');
+    expect(find.text('Send verification code'), findsOneWidget);
     expect(Directionality.of(tester.element(find.byKey(const Key('phone')))), TextDirection.ltr);
   });
 
-  testWidgets('validates the form before calling the API', (tester) async {
+  testWidgets('validates the phone before calling the API', (tester) async {
     final auth = MockAuthRepository();
-    await pumpHalaqat(tester, auth: auth);
-
-    await tester.tap(find.byKey(const Key('loginButton')));
-    await settle(tester);
-    expect(find.text('هذا الحقل مطلوب'), findsNWidgets(2));
-
+    await pumpEyadati(tester, auth: auth);
+    await tapKey(tester, 'loginButton');
+    expect(find.text('هذا الحقل مطلوب'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('phone')), '12345');
-    await tester.enterText(find.byKey(const Key('password')), 'x');
-    await tester.tap(find.byKey(const Key('loginButton')));
-    await settle(tester);
+    await tapKey(tester, 'loginButton');
     expect(find.text('رقم جوال غير صالح'), findsOneWidget);
-    verifyNever(() => auth.login(any(), any()));
+    verifyNever(() => auth.requestOtp(any()));
   });
 
-  testWidgets('shows the server message on wrong credentials', (tester) async {
+  testWidgets('patient OTP flow: code shown in demo, then lands on "my turn"', (tester) async {
     final auth = MockAuthRepository();
-    when(() => auth.login(any(), any())).thenThrow(
+    final api = MockApi();
+    when(() => auth.requestOtp('0590000004')).thenAnswer((_) async => '123456');
+    when(() => auth.verifyOtp('0590000004', '123456', name: any(named: 'name'))).thenAnswer((_) async => patientUser);
+    when(() => api.get('/me/queue', query: any(named: 'query'))).thenAnswer((_) async => myQueueJson());
+    await pumpEyadati(tester, auth: auth, api: api);
+
+    await tester.enterText(find.byKey(const Key('phone')), '٠٥٩٠٠٠٠٠٠٤'); // Arabic-Indic digits are normalised
+    await tapKey(tester, 'loginButton');
+    expect(find.byKey(const Key('demoCode')), findsOneWidget);
+    expect(find.textContaining('123456'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('code')), '12');
+    await tapKey(tester, 'loginButton');
+    expect(find.text('الرمز 6 أرقام'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('code')), '123456');
+    await tapKey(tester, 'loginButton');
+    expect(find.byKey(const Key('myNumber')), findsOneWidget);
+  });
+
+  testWidgets('shows the server message on a wrong code', (tester) async {
+    final auth = MockAuthRepository();
+    when(() => auth.requestOtp(any())).thenAnswer((_) async => null);
+    when(() => auth.verifyOtp(any(), any(), name: any(named: 'name'))).thenThrow(
       ApiException(
         ApiErrorKind.validation,
         statusCode: 422,
         fieldErrors: {
-          'phone': ['رقم الجوال أو كلمة المرور غير صحيحة.'],
+          'code': ['رمز التحقق غير صحيح أو منتهي الصلاحية.'],
         },
       ),
     );
-    await pumpHalaqat(tester, auth: auth);
-
+    await pumpEyadati(tester, auth: auth);
     await tester.enterText(find.byKey(const Key('phone')), '0590000004');
-    await tester.enterText(find.byKey(const Key('password')), 'wrong');
-    await tester.tap(find.byKey(const Key('loginButton')));
-    await settle(tester);
-    expect(find.text('رقم الجوال أو كلمة المرور غير صحيحة.'), findsOneWidget);
+    await tapKey(tester, 'loginButton');
+    expect(find.byKey(const Key('demoCode')), findsNothing);
+    await tester.enterText(find.byKey(const Key('code')), '000000');
+    await tapKey(tester, 'loginButton');
+    expect(find.text('رمز التحقق غير صحيح أو منتهي الصلاحية.'), findsOneWidget);
   });
 
-  testWidgets('a teacher lands on the circle screen', (tester) async {
+  testWidgets('doctor signs in with a password and lands on the queue', (tester) async {
     final auth = MockAuthRepository();
     final api = MockApi();
-    when(() => api.get('/teacher/circle', query: any(named: 'query'))).thenAnswer((_) async => circleJson());
-    when(() => auth.login('0590000004', 'password')).thenAnswer((_) async => teacherUser);
-    await pumpHalaqat(tester, auth: auth, api: api);
+    when(() => auth.login('0590000003', 'password')).thenAnswer((_) async => doctorUser);
+    when(() => api.get('/doctor/queue', query: any(named: 'query'))).thenAnswer((_) async => doctorQueueJson());
+    await pumpEyadati(tester, auth: auth, api: api);
 
-    await tester.enterText(find.byKey(const Key('phone')), '0590000004');
-    await tester.enterText(find.byKey(const Key('password')), 'password');
-    await tester.tap(find.byKey(const Key('loginButton')));
+    await tester.tap(find.text('طبيب'));
     await settle(tester);
-
-    expect(find.text('حلقة أبي بكر الصديق'), findsOneWidget);
-    expect(find.text('محمد ياسين الشامي'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('phone')), '0590000003');
+    await tester.enterText(find.byKey(const Key('password')), 'password');
+    await tapKey(tester, 'loginButton');
+    expect(find.byKey(const Key('nextButton')), findsOneWidget);
   });
 
   testWidgets('dashboard-only staff get a "use the web dashboard" page', (tester) async {
     final auth = MockAuthRepository();
     when(() => auth.login(any(), any())).thenAnswer((_) async => staffUser);
-    await pumpHalaqat(tester, auth: auth);
+    await pumpEyadati(tester, auth: auth);
+    await tester.tap(find.text('طبيب'));
+    await settle(tester);
     await tester.enterText(find.byKey(const Key('phone')), '0590000001');
     await tester.enterText(find.byKey(const Key('password')), 'password');
-    await tester.tap(find.byKey(const Key('loginButton')));
-    await settle(tester);
+    await tapKey(tester, 'loginButton');
     expect(find.textContaining('لوحة التحكم'), findsOneWidget);
   });
 }

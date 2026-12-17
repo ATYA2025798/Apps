@@ -1,20 +1,13 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:drift/drift.dart' show DatabaseConnection;
-import 'package:drift/native.dart';
+import 'package:eyadati/app.dart';
+import 'package:eyadati/core/network/api_client.dart';
+import 'package:eyadati/core/network/api_exception.dart';
+import 'package:eyadati/core/providers.dart';
+import 'package:eyadati/core/storage/prefs.dart';
+import 'package:eyadati/features/auth/data/app_user.dart';
+import 'package:eyadati/features/auth/data/auth_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:halaqat/app.dart';
-import 'package:halaqat/core/db/app_database.dart';
-import 'package:halaqat/core/network/api_client.dart';
-import 'package:halaqat/core/network/api_exception.dart';
-import 'package:halaqat/core/providers.dart';
-import 'package:halaqat/core/quran/quran_meta.dart';
-import 'package:halaqat/core/storage/prefs.dart';
-import 'package:halaqat/core/sync/sync_service.dart';
-import 'package:halaqat/features/auth/data/app_user.dart';
-import 'package:halaqat/features/auth/data/auth_repository.dart';
+import 'package:material_ui/material_ui.dart' show Key;
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -22,14 +15,25 @@ class MockAuthRepository extends Mock implements AuthRepository {}
 
 class MockApi extends Mock implements ApiClient {}
 
-const teacherUser = AppUser(id: 4, name: 'معلم تجريبي', phone: '0590000004', roles: ['teacher'], centerName: 'مركز النور');
-const parentUser = AppUser(id: 5, name: 'ولي أمر تجريبي', phone: '0590000005', roles: ['parent']);
-const staffUser = AppUser(id: 1, name: 'مدير', phone: '0590000001', roles: ['center_manager']);
+const patientUser = AppUser(id: 4, name: 'مريض تجريبي', phone: '0590000004', roles: ['patient']);
+const doctorUser = AppUser(
+  id: 3,
+  name: 'د. سامي',
+  phone: '0590000003',
+  roles: ['doctor'],
+  clinicName: 'عيادة تجريبية',
+  doctorId: 1,
+  doctorName: 'د. سامي الحلبي',
+);
+const staffUser = AppUser(id: 1, name: 'مديرة', phone: '0590000001', roles: ['clinic_admin']);
 
-/// The bundled Tanzil metadata, read from disk (rootBundle is not needed in unit tests).
-QuranMeta loadMeta() => QuranMeta.fromJson(jsonDecode(File('assets/data/quran-metadata.json').readAsStringSync()) as Map<String, dynamic>);
-
-AppDatabase memoryDb() => AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
+/// Scrolls a widget into view, then taps it.
+Future<void> tapKey(WidgetTester tester, String key) async {
+  await tester.ensureVisible(find.byKey(Key(key)));
+  await tester.pump();
+  await tester.tap(find.byKey(Key(key)));
+  await settle(tester);
+}
 
 /// Bounded pump (spinners animate forever).
 Future<void> settle(WidgetTester tester, [int frames = 20]) async {
@@ -38,63 +42,47 @@ Future<void> settle(WidgetTester tester, [int frames = 20]) async {
   }
 }
 
-String compactMap({Set<int> memorized = const {}, Set<int> due = const {}, Set<int> weak = const {}}) => List.generate(604, (i) {
-  final p = i + 1;
-  if (weak.contains(p)) return 'w';
-  if (due.contains(p)) return 'd';
-  if (memorized.contains(p)) return 'm';
-  return '-';
-}).join();
-
-Map<String, dynamic> circleJson({String? today}) => {
-  'date': '2026-12-17',
-  'circles': [
-    {
-      'id': 1,
-      'name': 'حلقة أبي بكر الصديق',
-      'center': 'مركز النور',
-      'starts_at': '15:00',
-      'ends_at': '17:00',
-      'days': ['sat'],
-      'students': [
-        {
-          'id': 11,
-          'name': 'محمد ياسين الشامي',
-          'level': 'beginner',
-          'level_label': 'مبتدئ',
-          'today_attendance': today,
-          'last_recitation': {'recited_on': '2026-12-16', 'range_label': 'النبأ 1 – النبأ 30', 'grade': 4, 'type': 'new'},
-          'pages': {'memorized': 23, 'due': 5, 'weak': 1},
-        },
-        {
-          'id': 12,
-          'name': 'يوسف أحمد الحلبي',
-          'level': 'intermediate',
-          'level_label': 'متوسط',
-          'today_attendance': null,
-          'last_recitation': null,
-          'pages': {'memorized': 0, 'due': 0, 'weak': 0},
-        },
-      ],
-    },
-  ],
+Map<String, dynamic> doctorQueueJson({Map<String, dynamic>? current, List<Map<String, dynamic>> waiting = const [], int done = 3}) => {
+  'doctor': {'id': 1, 'name': 'د. سامي الحلبي', 'room': '1'},
+  'date': '2026-12-19',
+  'current_ticket': current,
+  'waiting': waiting,
+  'waiting_count': waiting.length,
+  'done_count': done,
+  'avg_visit_minutes': 12,
+  'channel': 'queue.1.2026-12-19',
+  'poll_seconds': 15,
 };
 
-/// Pumps the real app with fakes for auth, network, sync and storage. Returns the in-memory database.
-Future<AppDatabase> pumpHalaqat(
+Map<String, dynamic> myQueueJson({int? ahead = 2, String status = 'waiting', int? current = 7}) => {
+  'date': '2026-12-19',
+  'tickets': [
+    {
+      'id': 9,
+      'number': 10,
+      'status': status,
+      'doctor': {'id': 1, 'name': 'د. سامي الحلبي', 'room': '1'},
+      'current_number': current,
+      'ahead': ahead,
+      'eta_minutes': ahead == null ? null : ahead * 12,
+      'progress': 0.6,
+      'channel': 'queue.1.2026-12-19',
+    },
+  ],
+  'awaiting_check_in': <Map<String, dynamic>>[],
+  'poll_seconds': 15,
+};
+
+/// Pumps the real app with fakes for auth, network, realtime and storage.
+Future<Prefs> pumpEyadati(
   WidgetTester tester, {
   required MockAuthRepository auth,
   AppUser? restoredUser,
   MockApi? api,
   String locale = 'ar',
-  bool online = true,
-  Future<void> Function(AppDatabase db)? seed,
 }) async {
   SharedPreferences.setMockInitialValues({'locale': locale});
   final prefs = await Prefs.load();
-  final db = memoryDb();
-  await seed?.call(db);
-  final meta = loadMeta();
   when(() => auth.restore()).thenAnswer((_) async => restoredUser);
   when(() => auth.refresh()).thenThrow(ApiException(ApiErrorKind.network));
 
@@ -102,18 +90,14 @@ Future<AppDatabase> pumpHalaqat(
     ProviderScope(
       overrides: [
         prefsProvider.overrideWithValue(prefs),
-        dbProvider.overrideWithValue(db),
         authRepositoryProvider.overrideWithValue(auth),
         apiClientProvider.overrideWithValue(api ?? MockApi()),
-        quranMetaProvider.overrideWith((ref) async => meta),
-        connectivityProvider.overrideWith((ref) => Stream.value(online)),
-        autoSyncProvider.overrideWithValue(null),
-        syncNowProvider.overrideWithValue(() async => SyncState.idle),
+        connectivityProvider.overrideWith((ref) => Stream.value(true)),
+        queueLiveFactoryProvider.overrideWithValue((channel, onChange) => null),
       ],
-      child: const HalaqatApp(),
+      child: const EyadatiApp(),
     ),
   );
   await settle(tester);
-  addTearDown(db.close);
-  return db;
+  return prefs;
 }

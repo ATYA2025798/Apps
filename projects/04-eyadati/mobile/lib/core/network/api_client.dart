@@ -41,22 +41,7 @@ class ApiClient {
 
   Future<Map<String, dynamic>> patch(String path, {Object? data}) => _wrap(() => dio.patch<Map<String, dynamic>>(path, data: data));
 
-  /// Generic send used by the outbox (method + path + JSON body). Returns status + body.
-  Future<(int, Map<String, dynamic>)> send(String method, String path, Object? body) async {
-    final res = await _raw(
-      () => dio.request<Map<String, dynamic>>(
-        path,
-        data: body,
-        options: Options(method: method),
-      ),
-    );
-    return (res.statusCode ?? 0, res.data ?? const <String, dynamic>{});
-  }
-
-  Future<List<int>> download(String url) async {
-    final res = await _raw(() => dio.get<List<int>>(url, options: Options(responseType: ResponseType.bytes)));
-    return res.data ?? const [];
-  }
+  Future<Map<String, dynamic>> delete(String path) => _wrap(() => dio.delete<Map<String, dynamic>>(path));
 
   Future<Map<String, dynamic>> _wrap(Future<Response<Map<String, dynamic>>> Function() call) async {
     final res = await _raw(call);

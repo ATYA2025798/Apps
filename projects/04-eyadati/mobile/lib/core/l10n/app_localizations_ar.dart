@@ -10,13 +10,19 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appName => 'حلقات';
+  String get appName => 'عيادتي';
 
   @override
-  String get tagline => 'حفظٌ يُرى… ومراجعةٌ لا تُنسى';
+  String get tagline => 'موعدك ودورك… أمام عينيك';
 
   @override
   String get login => 'تسجيل الدخول';
+
+  @override
+  String get patientLogin => 'مريض';
+
+  @override
+  String get doctorLogin => 'طبيب';
 
   @override
   String get phone => 'رقم الجوال';
@@ -28,16 +34,41 @@ class AppLocalizationsAr extends AppLocalizations {
   String get password => 'كلمة المرور';
 
   @override
+  String get yourName => 'اسمك (اختياري)';
+
+  @override
+  String get sendCode => 'أرسل رمز التحقق';
+
+  @override
+  String get otpCode => 'رمز التحقق (6 أرقام)';
+
+  @override
+  String otpSentTo(String phone) {
+    return 'أرسلنا رمزاً إلى $phone';
+  }
+
+  @override
+  String demoCode(String code) {
+    return 'بيئة تجريبية: الرمز $code';
+  }
+
+  @override
+  String get verify => 'تحقق وادخل';
+
+  @override
+  String get changePhone => 'تغيير الرقم';
+
+  @override
   String get requiredField => 'هذا الحقل مطلوب';
 
   @override
   String get invalidPhone => 'رقم جوال غير صالح';
 
   @override
-  String get logout => 'تسجيل الخروج';
+  String get invalidCode => 'الرمز 6 أرقام';
 
   @override
-  String get logoutConfirm => 'يوجد حضور أو تسميع لم يُرفع بعد وسيبقى على الجهاز. هل تريد الخروج؟';
+  String get logout => 'تسجيل الخروج';
 
   @override
   String get profile => 'حسابي';
@@ -76,7 +107,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get confirm => 'تأكيد';
 
   @override
-  String get save => 'حفظ';
+  String get close => 'إغلاق';
 
   @override
   String get errorGeneric => 'حدث خطأ غير متوقع';
@@ -91,294 +122,186 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorForbidden => 'هذا الحساب يستخدم لوحة التحكم على الويب، أو ليست لديك صلاحية';
 
   @override
-  String get offlineBanner => 'غير متصل — الحضور والتسميع يُحفظان على الجهاز ويُرفعان تلقائياً';
+  String get offlineBanner => 'غير متصل — تُعرض آخر نسخة محفوظة';
 
   @override
   String get staleData => 'نسخة محفوظة على الجهاز — قد لا تكون الأحدث';
 
   @override
-  String pendingSync(int count) {
-    return '$count بانتظار الرفع';
+  String get book => 'احجز';
+
+  @override
+  String get myTicket => 'دوري';
+
+  @override
+  String get myAppointments => 'مواعيدي';
+
+  @override
+  String get chooseClinic => 'اختر العيادة';
+
+  @override
+  String get chooseDoctor => 'اختر الطبيب';
+
+  @override
+  String get noClinics => 'لا توجد عيادات متاحة';
+
+  @override
+  String get noDoctors => 'لا يوجد أطباء متاحون';
+
+  @override
+  String fee(String fee) {
+    return 'رسوم الكشف: $fee';
   }
 
   @override
-  String get syncNow => 'مزامنة الآن';
-
-  @override
-  String lastSync(String time) {
-    return 'آخر مزامنة: $time';
+  String room(String room) {
+    return 'غرفة $room';
   }
 
   @override
-  String get neverSynced => 'لم تتم المزامنة بعد';
+  String get chooseTime => 'اختر الوقت';
 
   @override
-  String get about => 'حول التطبيق';
+  String get noSlots => 'لا مواعيد متاحة في هذا اليوم. جرّب يوماً آخر.';
 
   @override
-  String get attribution =>
-      'بيانات السور والصفحات: Tanzil Quran Metadata (tanzil.net) برخصة CC BY 3.0. الخطوط: Amiri و IBM Plex Sans Arabic (OFL).';
+  String get today => 'اليوم';
 
   @override
-  String get myCircle => 'حلقتي';
+  String get tomorrow => 'غداً';
 
   @override
-  String get queue => 'المزامنة';
+  String get confirmBooking => 'تأكيد الحجز';
 
   @override
-  String get noCircle => 'لا توجد حلقة مسندة إليك. راجع مدير المركز.';
-
-  @override
-  String get present => 'حاضر';
-
-  @override
-  String get absent => 'غائب';
-
-  @override
-  String get late => 'متأخر';
-
-  @override
-  String get excused => 'معذور';
-
-  @override
-  String unmarkedN(int count) {
-    return 'لم يُسجَّل $count';
+  String bookingSummary(String doctor, String date, String time) {
+    return '$doctor · $date · $time';
   }
 
   @override
-  String get markRestPresent => 'تسجيل الباقين حاضرين';
+  String get booked => 'تم الحجز. سجّل حضورك عند الاستقبال يوم الموعد لتحصل على رقمك.';
 
   @override
-  String memorizedN(int count) {
-    return '$count صفحة محفوظة';
+  String get noMedicalNote => 'لا نطلب ولا نخزّن أي معلومات طبية.';
+
+  @override
+  String get upcoming => 'القادمة';
+
+  @override
+  String get past => 'السابقة';
+
+  @override
+  String get noAppointments => 'لا مواعيد بعد';
+
+  @override
+  String get bookNow => 'احجز موعداً';
+
+  @override
+  String get cancelAppointment => 'إلغاء الموعد';
+
+  @override
+  String get cancelConfirm => 'هل تريد إلغاء هذا الموعد؟';
+
+  @override
+  String get cancelled => 'أُلغي الموعد';
+
+  @override
+  String get yourNumber => 'رقمك';
+
+  @override
+  String get nowServing => 'الرقم الحالي';
+
+  @override
+  String get ahead => 'قبلك';
+
+  @override
+  String get eta => 'الوقت التقديري';
+
+  @override
+  String minutes(int n) {
+    return '$n دقيقة';
   }
 
   @override
-  String get lastRecitation => 'آخر تسميع';
+  String get noTicket => 'لا يوجد لديك دور اليوم.';
 
   @override
-  String dueN(int count) {
-    return '$count مستحقة';
+  String awaitingCheckIn(String time, String doctor) {
+    return 'موعدك اليوم الساعة $time مع $doctor. سجّل حضورك عند الاستقبال لتحصل على رقمك.';
   }
 
   @override
-  String weakN(int count) {
-    return '$count ضعيفة';
+  String turnApproaching(int n) {
+    return 'اقترب دورك! بقي $n قبلك — توجّه إلى الصالة.';
   }
 
   @override
-  String get notifyParentWhatsapp => 'إبلاغ ولي الأمر عبر واتساب';
-
-  @override
-  String get statusPending => 'بانتظار الرفع';
-
-  @override
-  String get statusRejected => 'رفضه الخادم';
-
-  @override
-  String get student => 'الطالب';
-
-  @override
-  String get tabMap => 'الخريطة';
-
-  @override
-  String get tabWird => 'ورد اليوم';
-
-  @override
-  String get tabHistory => 'السجل';
-
-  @override
-  String get tabAttendance => 'الحضور';
-
-  @override
-  String get recordRecitation => 'تسميع';
-
-  @override
-  String recitationFor(String name) {
-    return 'تسميع: $name';
+  String yourTurn(String room) {
+    return 'جاء دورك! تفضّل إلى $room';
   }
 
   @override
-  String get statusMemorized => 'محفوظ';
+  String get live => 'مباشر';
 
   @override
-  String get statusReviewDue => 'مستحق المراجعة';
+  String get polling => 'تحديث كل 15 ثانية';
 
   @override
-  String get statusWeak => 'ضعيف';
+  String get doctorQueue => 'الطابور';
 
   @override
-  String get statusNone => 'لم يُحفظ';
+  String get next => 'التالي';
 
   @override
-  String mapOverviewLabel(int count) {
-    return 'خريطة المصحف: $count صفحة من 604 محفوظة';
+  String get startVisit => 'دخل المريض — بدء الكشف';
+
+  @override
+  String get noShow => 'لم يحضر';
+
+  @override
+  String get recall => 'إعادة النداء';
+
+  @override
+  String get finishVisit => 'إنهاء الكشف';
+
+  @override
+  String get current => 'الحالي';
+
+  @override
+  String waiting(int n) {
+    return 'بالانتظار ($n)';
   }
 
   @override
-  String juzN(int juz) {
-    return 'الجزء $juz';
+  String doneToday(int n) {
+    return 'انتهى اليوم: $n';
   }
 
   @override
-  String pageN(int page) {
-    return 'صفحة $page';
+  String get nobodyWaiting => 'لا أحد بالانتظار';
+
+  @override
+  String get walkIn => 'مباشر';
+
+  @override
+  String appointmentAt(String time) {
+    return 'موعد $time';
   }
 
   @override
-  String pagesRange(int from, int to) {
-    return 'الصفحات $from–$to';
+  String avgVisit(int n) {
+    return 'متوسط الزيارة $n د';
   }
 
   @override
-  String pageStatusLabel(int page, String status) {
-    return 'صفحة $page: $status';
-  }
+  String get called => 'منادى';
 
   @override
-  String get wirdEmpty => 'لا توجد صفحات مستحقة للمراجعة اليوم ✓';
+  String get serving => 'في الكشف';
 
   @override
-  String wirdSummary(int count, int total) {
-    return '$count صفحات لليوم (المستحق كله $total)';
-  }
+  String get about => 'عن التطبيق';
 
   @override
-  String get wirdHint => 'الأقدم استحقاقاً أولاً، والصفحات الضعيفة تتقدم عند التساوي.';
-
-  @override
-  String get historyEmpty => 'لا يوجد تسميع مسجّل بعد';
-
-  @override
-  String get attendanceEmpty => 'لا يوجد حضور مسجّل بعد';
-
-  @override
-  String get localRecitation => 'تسميع محفوظ على الجهاز';
-
-  @override
-  String mistakesN(int count) {
-    return '$count أخطاء';
-  }
-
-  @override
-  String gradeOf(int grade) {
-    return 'التقدير $grade من 5';
-  }
-
-  @override
-  String get typeNew => 'حفظ جديد';
-
-  @override
-  String get typeNear => 'مراجعة قريبة';
-
-  @override
-  String get typeFar => 'مراجعة بعيدة';
-
-  @override
-  String get from => 'من';
-
-  @override
-  String get to => 'إلى';
-
-  @override
-  String get wholeSurah => 'السورة كاملة';
-
-  @override
-  String get invalidRange => 'المدى غير صحيح: البداية يجب أن تسبق النهاية';
-
-  @override
-  String coversPage(int page) {
-    return 'يشمل الصفحة $page';
-  }
-
-  @override
-  String coversPages(int from, int to, int count) {
-    return 'يشمل الصفحات $from–$to ($count صفحة)';
-  }
-
-  @override
-  String get grade => 'التقدير';
-
-  @override
-  String get gradeRequired => 'اختر التقدير';
-
-  @override
-  String gradeHint(String grade) {
-    String _temp0 = intl.Intl.selectLogic(grade, {
-      '5': 'ممتاز — مراجعة بعد 14 يوماً',
-      '4': 'جيد جداً — مراجعة بعد 7 أيام',
-      '3': 'جيد — مراجعة بعد 3 أيام',
-      'other': 'ضعيف — مراجعة غداً وتُعلَّم الصفحات ضعيفة',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String get mistakes => 'عدد الأخطاء';
-
-  @override
-  String get decrease => 'إنقاص';
-
-  @override
-  String get increase => 'زيادة';
-
-  @override
-  String get note => 'ملاحظة (اختياري)';
-
-  @override
-  String get recitationSaved => 'تم حفظ التسميع وسيُرفع تلقائياً';
-
-  @override
-  String ayahOf(int count) {
-    return 'من $count';
-  }
-
-  @override
-  String get searchSurah => 'ابحث باسم السورة أو رقمها';
-
-  @override
-  String surahMeta(int ayahs, int page) {
-    return '$ayahs آية · تبدأ ص $page';
-  }
-
-  @override
-  String get queueEmpty => 'كل شيء مرفوع ✓';
-
-  @override
-  String queueAttendance(String status, String date) {
-    return 'حضور ($status) — $date';
-  }
-
-  @override
-  String queueRecitation(String date) {
-    return 'تسميع — $date';
-  }
-
-  @override
-  String attempts(int count) {
-    return 'محاولات: $count';
-  }
-
-  @override
-  String get discard => 'حذف من الجهاز';
-
-  @override
-  String get myChildren => 'أبنائي';
-
-  @override
-  String get noChildren => 'لا يوجد أبناء مرتبطون بحسابك. راجع إدارة المركز.';
-
-  @override
-  String memorizedOfTotal(int count) {
-    return '$count من 604 صفحة';
-  }
-
-  @override
-  String get notifications => 'الإشعارات';
-
-  @override
-  String get noNotifications => 'لا توجد إشعارات';
-
-  @override
-  String get markAllRead => 'تعليم الكل كمقروء';
+  String get attribution => 'الخط: IBM Plex Sans Arabic (رخصة SIL OFL 1.1). لا نخزّن سجلات طبية.';
 }

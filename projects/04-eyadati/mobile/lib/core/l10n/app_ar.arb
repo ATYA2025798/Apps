@@ -1,15 +1,26 @@
 {
   "@@locale": "ar",
-  "appName": "حلقات",
-  "tagline": "حفظٌ يُرى… ومراجعةٌ لا تُنسى",
+  "appName": "عيادتي",
+  "tagline": "موعدك ودورك… أمام عينيك",
   "login": "تسجيل الدخول",
+  "patientLogin": "مريض",
+  "doctorLogin": "طبيب",
   "phone": "رقم الجوال",
   "phoneHint": "05XXXXXXXX",
   "password": "كلمة المرور",
+  "yourName": "اسمك (اختياري)",
+  "sendCode": "أرسل رمز التحقق",
+  "otpCode": "رمز التحقق (6 أرقام)",
+  "otpSentTo": "أرسلنا رمزاً إلى {phone}",
+  "@otpSentTo": {"placeholders": {"phone": {"type": "String"}}},
+  "demoCode": "بيئة تجريبية: الرمز {code}",
+  "@demoCode": {"placeholders": {"code": {"type": "String"}}},
+  "verify": "تحقق وادخل",
+  "changePhone": "تغيير الرقم",
   "requiredField": "هذا الحقل مطلوب",
   "invalidPhone": "رقم جوال غير صالح",
+  "invalidCode": "الرمز 6 أرقام",
   "logout": "تسجيل الخروج",
-  "logoutConfirm": "يوجد حضور أو تسميع لم يُرفع بعد وسيبقى على الجهاز. هل تريد الخروج؟",
   "profile": "حسابي",
   "settings": "الإعدادات",
   "language": "اللغة",
@@ -22,277 +33,74 @@
   "retry": "إعادة المحاولة",
   "cancel": "إلغاء",
   "confirm": "تأكيد",
-  "save": "حفظ",
+  "close": "إغلاق",
   "errorGeneric": "حدث خطأ غير متوقع",
   "errorNetwork": "تعذر الاتصال بالخادم. تحقق من الإنترنت.",
   "errorUnauthorized": "انتهت الجلسة، سجّل الدخول من جديد",
   "errorForbidden": "هذا الحساب يستخدم لوحة التحكم على الويب، أو ليست لديك صلاحية",
-  "offlineBanner": "غير متصل — الحضور والتسميع يُحفظان على الجهاز ويُرفعان تلقائياً",
+  "offlineBanner": "غير متصل — تُعرض آخر نسخة محفوظة",
   "staleData": "نسخة محفوظة على الجهاز — قد لا تكون الأحدث",
-  "pendingSync": "{count} بانتظار الرفع",
-  "@pendingSync": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "syncNow": "مزامنة الآن",
-  "lastSync": "آخر مزامنة: {time}",
-  "@lastSync": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "neverSynced": "لم تتم المزامنة بعد",
-  "about": "حول التطبيق",
-  "attribution": "بيانات السور والصفحات: Tanzil Quran Metadata (tanzil.net) برخصة CC BY 3.0. الخطوط: Amiri و IBM Plex Sans Arabic (OFL).",
-  "myCircle": "حلقتي",
-  "queue": "المزامنة",
-  "noCircle": "لا توجد حلقة مسندة إليك. راجع مدير المركز.",
-  "present": "حاضر",
-  "absent": "غائب",
-  "late": "متأخر",
-  "excused": "معذور",
-  "unmarkedN": "لم يُسجَّل {count}",
-  "@unmarkedN": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "markRestPresent": "تسجيل الباقين حاضرين",
-  "memorizedN": "{count} صفحة محفوظة",
-  "@memorizedN": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "lastRecitation": "آخر تسميع",
-  "dueN": "{count} مستحقة",
-  "@dueN": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "weakN": "{count} ضعيفة",
-  "@weakN": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "notifyParentWhatsapp": "إبلاغ ولي الأمر عبر واتساب",
-  "statusPending": "بانتظار الرفع",
-  "statusRejected": "رفضه الخادم",
-  "student": "الطالب",
-  "tabMap": "الخريطة",
-  "tabWird": "ورد اليوم",
-  "tabHistory": "السجل",
-  "tabAttendance": "الحضور",
-  "recordRecitation": "تسميع",
-  "recitationFor": "تسميع: {name}",
-  "@recitationFor": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "statusMemorized": "محفوظ",
-  "statusReviewDue": "مستحق المراجعة",
-  "statusWeak": "ضعيف",
-  "statusNone": "لم يُحفظ",
-  "mapOverviewLabel": "خريطة المصحف: {count} صفحة من 604 محفوظة",
-  "@mapOverviewLabel": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "juzN": "الجزء {juz}",
-  "@juzN": {
-    "placeholders": {
-      "juz": {
-        "type": "int"
-      }
-    }
-  },
-  "pageN": "صفحة {page}",
-  "@pageN": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
-  "pagesRange": "الصفحات {from}–{to}",
-  "@pagesRange": {
-    "placeholders": {
-      "from": {
-        "type": "int"
-      },
-      "to": {
-        "type": "int"
-      }
-    }
-  },
-  "pageStatusLabel": "صفحة {page}: {status}",
-  "@pageStatusLabel": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      },
-      "status": {
-        "type": "String"
-      }
-    }
-  },
-  "wirdEmpty": "لا توجد صفحات مستحقة للمراجعة اليوم ✓",
-  "wirdSummary": "{count} صفحات لليوم (المستحق كله {total})",
-  "@wirdSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "wirdHint": "الأقدم استحقاقاً أولاً، والصفحات الضعيفة تتقدم عند التساوي.",
-  "historyEmpty": "لا يوجد تسميع مسجّل بعد",
-  "attendanceEmpty": "لا يوجد حضور مسجّل بعد",
-  "localRecitation": "تسميع محفوظ على الجهاز",
-  "mistakesN": "{count} أخطاء",
-  "@mistakesN": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "gradeOf": "التقدير {grade} من 5",
-  "@gradeOf": {
-    "placeholders": {
-      "grade": {
-        "type": "int"
-      }
-    }
-  },
-  "typeNew": "حفظ جديد",
-  "typeNear": "مراجعة قريبة",
-  "typeFar": "مراجعة بعيدة",
-  "from": "من",
-  "to": "إلى",
-  "wholeSurah": "السورة كاملة",
-  "invalidRange": "المدى غير صحيح: البداية يجب أن تسبق النهاية",
-  "coversPage": "يشمل الصفحة {page}",
-  "@coversPage": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
-  "coversPages": "يشمل الصفحات {from}–{to} ({count} صفحة)",
-  "@coversPages": {
-    "placeholders": {
-      "from": {
-        "type": "int"
-      },
-      "to": {
-        "type": "int"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "grade": "التقدير",
-  "gradeRequired": "اختر التقدير",
-  "gradeHint": "{grade, select, 5{ممتاز — مراجعة بعد 14 يوماً} 4{جيد جداً — مراجعة بعد 7 أيام} 3{جيد — مراجعة بعد 3 أيام} other{ضعيف — مراجعة غداً وتُعلَّم الصفحات ضعيفة}}",
-  "@gradeHint": {
-    "placeholders": {
-      "grade": {
-        "type": "String"
-      }
-    }
-  },
-  "mistakes": "عدد الأخطاء",
-  "decrease": "إنقاص",
-  "increase": "زيادة",
-  "note": "ملاحظة (اختياري)",
-  "recitationSaved": "تم حفظ التسميع وسيُرفع تلقائياً",
-  "ayahOf": "من {count}",
-  "@ayahOf": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "searchSurah": "ابحث باسم السورة أو رقمها",
-  "surahMeta": "{ayahs} آية · تبدأ ص {page}",
-  "@surahMeta": {
-    "placeholders": {
-      "ayahs": {
-        "type": "int"
-      },
-      "page": {
-        "type": "int"
-      }
-    }
-  },
-  "queueEmpty": "كل شيء مرفوع ✓",
-  "queueAttendance": "حضور ({status}) — {date}",
-  "@queueAttendance": {
-    "placeholders": {
-      "status": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "queueRecitation": "تسميع — {date}",
-  "@queueRecitation": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "attempts": "محاولات: {count}",
-  "@attempts": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "discard": "حذف من الجهاز",
-  "myChildren": "أبنائي",
-  "noChildren": "لا يوجد أبناء مرتبطون بحسابك. راجع إدارة المركز.",
-  "memorizedOfTotal": "{count} من 604 صفحة",
-  "@memorizedOfTotal": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "notifications": "الإشعارات",
-  "noNotifications": "لا توجد إشعارات",
-  "markAllRead": "تعليم الكل كمقروء"
+  "book": "احجز",
+  "myTicket": "دوري",
+  "myAppointments": "مواعيدي",
+  "chooseClinic": "اختر العيادة",
+  "chooseDoctor": "اختر الطبيب",
+  "noClinics": "لا توجد عيادات متاحة",
+  "noDoctors": "لا يوجد أطباء متاحون",
+  "fee": "رسوم الكشف: {fee}",
+  "@fee": {"placeholders": {"fee": {"type": "String"}}},
+  "room": "غرفة {room}",
+  "@room": {"placeholders": {"room": {"type": "String"}}},
+  "chooseTime": "اختر الوقت",
+  "noSlots": "لا مواعيد متاحة في هذا اليوم. جرّب يوماً آخر.",
+  "today": "اليوم",
+  "tomorrow": "غداً",
+  "confirmBooking": "تأكيد الحجز",
+  "bookingSummary": "{doctor} · {date} · {time}",
+  "@bookingSummary": {"placeholders": {"doctor": {"type": "String"}, "date": {"type": "String"}, "time": {"type": "String"}}},
+  "booked": "تم الحجز. سجّل حضورك عند الاستقبال يوم الموعد لتحصل على رقمك.",
+  "noMedicalNote": "لا نطلب ولا نخزّن أي معلومات طبية.",
+  "upcoming": "القادمة",
+  "past": "السابقة",
+  "noAppointments": "لا مواعيد بعد",
+  "bookNow": "احجز موعداً",
+  "cancelAppointment": "إلغاء الموعد",
+  "cancelConfirm": "هل تريد إلغاء هذا الموعد؟",
+  "cancelled": "أُلغي الموعد",
+  "yourNumber": "رقمك",
+  "nowServing": "الرقم الحالي",
+  "ahead": "قبلك",
+  "eta": "الوقت التقديري",
+  "minutes": "{n} دقيقة",
+  "@minutes": {"placeholders": {"n": {"type": "int"}}},
+  "noTicket": "لا يوجد لديك دور اليوم.",
+  "awaitingCheckIn": "موعدك اليوم الساعة {time} مع {doctor}. سجّل حضورك عند الاستقبال لتحصل على رقمك.",
+  "@awaitingCheckIn": {"placeholders": {"time": {"type": "String"}, "doctor": {"type": "String"}}},
+  "turnApproaching": "اقترب دورك! بقي {n} قبلك — توجّه إلى الصالة.",
+  "@turnApproaching": {"placeholders": {"n": {"type": "int"}}},
+  "yourTurn": "جاء دورك! تفضّل إلى {room}",
+  "@yourTurn": {"placeholders": {"room": {"type": "String"}}},
+  "live": "مباشر",
+  "polling": "تحديث كل 15 ثانية",
+  "doctorQueue": "الطابور",
+  "next": "التالي",
+  "startVisit": "دخل المريض — بدء الكشف",
+  "noShow": "لم يحضر",
+  "recall": "إعادة النداء",
+  "finishVisit": "إنهاء الكشف",
+  "current": "الحالي",
+  "waiting": "بالانتظار ({n})",
+  "@waiting": {"placeholders": {"n": {"type": "int"}}},
+  "doneToday": "انتهى اليوم: {n}",
+  "@doneToday": {"placeholders": {"n": {"type": "int"}}},
+  "nobodyWaiting": "لا أحد بالانتظار",
+  "walkIn": "مباشر",
+  "appointmentAt": "موعد {time}",
+  "@appointmentAt": {"placeholders": {"time": {"type": "String"}}},
+  "avgVisit": "متوسط الزيارة {n} د",
+  "@avgVisit": {"placeholders": {"n": {"type": "int"}}},
+  "called": "منادى",
+  "serving": "في الكشف",
+  "about": "عن التطبيق",
+  "attribution": "الخط: IBM Plex Sans Arabic (رخصة SIL OFL 1.1). لا نخزّن سجلات طبية."
 }

@@ -10,13 +10,19 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'Halaqat';
+  String get appName => 'Eyadati';
 
   @override
-  String get tagline => 'Memorization you can see, review you never miss';
+  String get tagline => 'Your appointment and your turn, in plain sight';
 
   @override
   String get login => 'Sign in';
+
+  @override
+  String get patientLogin => 'Patient';
+
+  @override
+  String get doctorLogin => 'Doctor';
 
   @override
   String get phone => 'Mobile number';
@@ -28,16 +34,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get password => 'Password';
 
   @override
+  String get yourName => 'Your name (optional)';
+
+  @override
+  String get sendCode => 'Send verification code';
+
+  @override
+  String get otpCode => 'Verification code (6 digits)';
+
+  @override
+  String otpSentTo(String phone) {
+    return 'We sent a code to $phone';
+  }
+
+  @override
+  String demoCode(String code) {
+    return 'Demo environment: the code is $code';
+  }
+
+  @override
+  String get verify => 'Verify and sign in';
+
+  @override
+  String get changePhone => 'Change number';
+
+  @override
   String get requiredField => 'This field is required';
 
   @override
   String get invalidPhone => 'Invalid mobile number';
 
   @override
-  String get logout => 'Sign out';
+  String get invalidCode => 'The code has 6 digits';
 
   @override
-  String get logoutConfirm => 'Some attendance or recitations are not uploaded yet and will stay on this device. Sign out?';
+  String get logout => 'Sign out';
 
   @override
   String get profile => 'Profile';
@@ -76,309 +107,201 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirm => 'Confirm';
 
   @override
-  String get save => 'Save';
+  String get close => 'Close';
 
   @override
   String get errorGeneric => 'Something went wrong';
 
   @override
-  String get errorNetwork => 'Cannot reach the server. Check your connection.';
+  String get errorNetwork => 'Can\'t reach the server. Check your connection.';
 
   @override
   String get errorUnauthorized => 'Session expired, please sign in again';
 
   @override
-  String get errorForbidden => 'This account uses the web dashboard, or you lack permission';
+  String get errorForbidden => 'This account uses the web dashboard, or you don\'t have permission';
 
   @override
-  String get offlineBanner => 'Offline — attendance and recitations are saved on the device and uploaded automatically';
+  String get offlineBanner => 'Offline — showing the last saved copy';
 
   @override
-  String get staleData => 'Saved copy on this device — may not be the latest';
+  String get staleData => 'Saved copy on this device — may be out of date';
 
   @override
-  String pendingSync(int count) {
-    return '$count waiting to upload';
+  String get book => 'Book';
+
+  @override
+  String get myTicket => 'My turn';
+
+  @override
+  String get myAppointments => 'Appointments';
+
+  @override
+  String get chooseClinic => 'Choose a clinic';
+
+  @override
+  String get chooseDoctor => 'Choose a doctor';
+
+  @override
+  String get noClinics => 'No clinics available';
+
+  @override
+  String get noDoctors => 'No doctors available';
+
+  @override
+  String fee(String fee) {
+    return 'Fee: $fee';
   }
 
   @override
-  String get syncNow => 'Sync now';
-
-  @override
-  String lastSync(String time) {
-    return 'Last sync: $time';
+  String room(String room) {
+    return 'Room $room';
   }
 
   @override
-  String get neverSynced => 'Not synced yet';
+  String get chooseTime => 'Choose a time';
+
+  @override
+  String get noSlots => 'No free slots on this day. Try another day.';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get tomorrow => 'Tomorrow';
+
+  @override
+  String get confirmBooking => 'Confirm booking';
+
+  @override
+  String bookingSummary(String doctor, String date, String time) {
+    return '$doctor · $date · $time';
+  }
+
+  @override
+  String get booked => 'Booked. Check in at reception on the day to get your number.';
+
+  @override
+  String get noMedicalNote => 'We never ask for or store medical information.';
+
+  @override
+  String get upcoming => 'Upcoming';
+
+  @override
+  String get past => 'Past';
+
+  @override
+  String get noAppointments => 'No appointments yet';
+
+  @override
+  String get bookNow => 'Book an appointment';
+
+  @override
+  String get cancelAppointment => 'Cancel appointment';
+
+  @override
+  String get cancelConfirm => 'Cancel this appointment?';
+
+  @override
+  String get cancelled => 'Appointment cancelled';
+
+  @override
+  String get yourNumber => 'Your number';
+
+  @override
+  String get nowServing => 'Now serving';
+
+  @override
+  String get ahead => 'Before you';
+
+  @override
+  String get eta => 'Estimated wait';
+
+  @override
+  String minutes(int n) {
+    return '$n min';
+  }
+
+  @override
+  String get noTicket => 'You have no turn today.';
+
+  @override
+  String awaitingCheckIn(String time, String doctor) {
+    return 'Your appointment today at $time with $doctor. Check in at reception to get your number.';
+  }
+
+  @override
+  String turnApproaching(int n) {
+    return 'Your turn is near! $n before you — head to the waiting room.';
+  }
+
+  @override
+  String yourTurn(String room) {
+    return 'It\'s your turn! Please go to $room';
+  }
+
+  @override
+  String get live => 'Live';
+
+  @override
+  String get polling => 'Refreshing every 15 s';
+
+  @override
+  String get doctorQueue => 'Queue';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get startVisit => 'Patient is in — start visit';
+
+  @override
+  String get noShow => 'No-show';
+
+  @override
+  String get recall => 'Call again';
+
+  @override
+  String get finishVisit => 'Finish visit';
+
+  @override
+  String get current => 'Current';
+
+  @override
+  String waiting(int n) {
+    return 'Waiting ($n)';
+  }
+
+  @override
+  String doneToday(int n) {
+    return 'Done today: $n';
+  }
+
+  @override
+  String get nobodyWaiting => 'Nobody is waiting';
+
+  @override
+  String get walkIn => 'Walk-in';
+
+  @override
+  String appointmentAt(String time) {
+    return 'Appt $time';
+  }
+
+  @override
+  String avgVisit(int n) {
+    return 'Avg visit $n min';
+  }
+
+  @override
+  String get called => 'Called';
+
+  @override
+  String get serving => 'In visit';
 
   @override
   String get about => 'About';
 
   @override
-  String get attribution =>
-      'Surah and page data: Tanzil Quran Metadata (tanzil.net), CC BY 3.0. Fonts: Amiri and IBM Plex Sans Arabic (OFL).';
-
-  @override
-  String get myCircle => 'My circle';
-
-  @override
-  String get queue => 'Sync queue';
-
-  @override
-  String get noCircle => 'No circle is assigned to you. Contact your center manager.';
-
-  @override
-  String get present => 'Present';
-
-  @override
-  String get absent => 'Absent';
-
-  @override
-  String get late => 'Late';
-
-  @override
-  String get excused => 'Excused';
-
-  @override
-  String unmarkedN(int count) {
-    return 'Unmarked $count';
-  }
-
-  @override
-  String get markRestPresent => 'Mark the rest present';
-
-  @override
-  String memorizedN(int count) {
-    return '$count pages memorized';
-  }
-
-  @override
-  String get lastRecitation => 'Last';
-
-  @override
-  String dueN(int count) {
-    return '$count due';
-  }
-
-  @override
-  String weakN(int count) {
-    return '$count weak';
-  }
-
-  @override
-  String get notifyParentWhatsapp => 'Tell the parent on WhatsApp';
-
-  @override
-  String get statusPending => 'Waiting to upload';
-
-  @override
-  String get statusRejected => 'Refused by the server';
-
-  @override
-  String get student => 'Student';
-
-  @override
-  String get tabMap => 'Map';
-
-  @override
-  String get tabWird => 'Today\'s review';
-
-  @override
-  String get tabHistory => 'History';
-
-  @override
-  String get tabAttendance => 'Attendance';
-
-  @override
-  String get recordRecitation => 'Record recitation';
-
-  @override
-  String recitationFor(String name) {
-    return 'Recitation: $name';
-  }
-
-  @override
-  String get statusMemorized => 'Memorized';
-
-  @override
-  String get statusReviewDue => 'Review due';
-
-  @override
-  String get statusWeak => 'Weak';
-
-  @override
-  String get statusNone => 'Not memorized';
-
-  @override
-  String mapOverviewLabel(int count) {
-    return 'Mushaf map: $count of 604 pages memorized';
-  }
-
-  @override
-  String juzN(int juz) {
-    return 'Juz $juz';
-  }
-
-  @override
-  String pageN(int page) {
-    return 'Page $page';
-  }
-
-  @override
-  String pagesRange(int from, int to) {
-    return 'Pages $from–$to';
-  }
-
-  @override
-  String pageStatusLabel(int page, String status) {
-    return 'Page $page: $status';
-  }
-
-  @override
-  String get wirdEmpty => 'Nothing is due for review today ✓';
-
-  @override
-  String wirdSummary(int count, int total) {
-    return '$count pages today ($total due in total)';
-  }
-
-  @override
-  String get wirdHint => 'Oldest due first; weak pages first on ties.';
-
-  @override
-  String get historyEmpty => 'No recitations yet';
-
-  @override
-  String get attendanceEmpty => 'No attendance yet';
-
-  @override
-  String get localRecitation => 'Recitation saved on this device';
-
-  @override
-  String mistakesN(int count) {
-    return '$count mistakes';
-  }
-
-  @override
-  String gradeOf(int grade) {
-    return 'Grade $grade of 5';
-  }
-
-  @override
-  String get typeNew => 'New';
-
-  @override
-  String get typeNear => 'Recent review';
-
-  @override
-  String get typeFar => 'Older review';
-
-  @override
-  String get from => 'From';
-
-  @override
-  String get to => 'To';
-
-  @override
-  String get wholeSurah => 'Whole surah';
-
-  @override
-  String get invalidRange => 'Invalid range: the start must come before the end';
-
-  @override
-  String coversPage(int page) {
-    return 'Covers page $page';
-  }
-
-  @override
-  String coversPages(int from, int to, int count) {
-    return 'Covers pages $from–$to ($count pages)';
-  }
-
-  @override
-  String get grade => 'Grade';
-
-  @override
-  String get gradeRequired => 'Choose a grade';
-
-  @override
-  String gradeHint(String grade) {
-    String _temp0 = intl.Intl.selectLogic(grade, {
-      '5': 'Excellent — review in 14 days',
-      '4': 'Very good — review in 7 days',
-      '3': 'Good — review in 3 days',
-      'other': 'Weak — review tomorrow, pages marked weak',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String get mistakes => 'Mistakes';
-
-  @override
-  String get decrease => 'Decrease';
-
-  @override
-  String get increase => 'Increase';
-
-  @override
-  String get note => 'Note (optional)';
-
-  @override
-  String get recitationSaved => 'Recitation saved; it will upload automatically';
-
-  @override
-  String ayahOf(int count) {
-    return 'of $count';
-  }
-
-  @override
-  String get searchSurah => 'Search surah by name or number';
-
-  @override
-  String surahMeta(int ayahs, int page) {
-    return '$ayahs ayahs · starts p. $page';
-  }
-
-  @override
-  String get queueEmpty => 'Everything is uploaded ✓';
-
-  @override
-  String queueAttendance(String status, String date) {
-    return 'Attendance ($status) — $date';
-  }
-
-  @override
-  String queueRecitation(String date) {
-    return 'Recitation — $date';
-  }
-
-  @override
-  String attempts(int count) {
-    return 'Attempts: $count';
-  }
-
-  @override
-  String get discard => 'Remove from device';
-
-  @override
-  String get myChildren => 'My children';
-
-  @override
-  String get noChildren => 'No children are linked to your account. Contact the center.';
-
-  @override
-  String memorizedOfTotal(int count) {
-    return '$count of 604 pages';
-  }
-
-  @override
-  String get notifications => 'Notifications';
-
-  @override
-  String get noNotifications => 'No notifications';
-
-  @override
-  String get markAllRead => 'Mark all read';
+  String get attribution => 'Font: IBM Plex Sans Arabic (SIL OFL 1.1). No medical records are stored.';
 }

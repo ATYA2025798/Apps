@@ -92,13 +92,13 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In ar, this message translates to:
-  /// **'حلقات'**
+  /// **'عيادتي'**
   String get appName;
 
   /// No description provided for @tagline.
   ///
   /// In ar, this message translates to:
-  /// **'حفظٌ يُرى… ومراجعةٌ لا تُنسى'**
+  /// **'موعدك ودورك… أمام عينيك'**
   String get tagline;
 
   /// No description provided for @login.
@@ -106,6 +106,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تسجيل الدخول'**
   String get login;
+
+  /// No description provided for @patientLogin.
+  ///
+  /// In ar, this message translates to:
+  /// **'مريض'**
+  String get patientLogin;
+
+  /// No description provided for @doctorLogin.
+  ///
+  /// In ar, this message translates to:
+  /// **'طبيب'**
+  String get doctorLogin;
 
   /// No description provided for @phone.
   ///
@@ -125,6 +137,48 @@ abstract class AppLocalizations {
   /// **'كلمة المرور'**
   String get password;
 
+  /// No description provided for @yourName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمك (اختياري)'**
+  String get yourName;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل رمز التحقق'**
+  String get sendCode;
+
+  /// No description provided for @otpCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز التحقق (6 أرقام)'**
+  String get otpCode;
+
+  /// No description provided for @otpSentTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسلنا رمزاً إلى {phone}'**
+  String otpSentTo(String phone);
+
+  /// No description provided for @demoCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيئة تجريبية: الرمز {code}'**
+  String demoCode(String code);
+
+  /// No description provided for @verify.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق وادخل'**
+  String get verify;
+
+  /// No description provided for @changePhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الرقم'**
+  String get changePhone;
+
   /// No description provided for @requiredField.
   ///
   /// In ar, this message translates to:
@@ -137,17 +191,17 @@ abstract class AppLocalizations {
   /// **'رقم جوال غير صالح'**
   String get invalidPhone;
 
+  /// No description provided for @invalidCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز 6 أرقام'**
+  String get invalidCode;
+
   /// No description provided for @logout.
   ///
   /// In ar, this message translates to:
   /// **'تسجيل الخروج'**
   String get logout;
-
-  /// No description provided for @logoutConfirm.
-  ///
-  /// In ar, this message translates to:
-  /// **'يوجد حضور أو تسميع لم يُرفع بعد وسيبقى على الجهاز. هل تريد الخروج؟'**
-  String get logoutConfirm;
 
   /// No description provided for @profile.
   ///
@@ -221,11 +275,11 @@ abstract class AppLocalizations {
   /// **'تأكيد'**
   String get confirm;
 
-  /// No description provided for @save.
+  /// No description provided for @close.
   ///
   /// In ar, this message translates to:
-  /// **'حفظ'**
-  String get save;
+  /// **'إغلاق'**
+  String get close;
 
   /// No description provided for @errorGeneric.
   ///
@@ -254,7 +308,7 @@ abstract class AppLocalizations {
   /// No description provided for @offlineBanner.
   ///
   /// In ar, this message translates to:
-  /// **'غير متصل — الحضور والتسميع يُحفظان على الجهاز ويُرفعان تلقائياً'**
+  /// **'غير متصل — تُعرض آخر نسخة محفوظة'**
   String get offlineBanner;
 
   /// No description provided for @staleData.
@@ -263,467 +317,317 @@ abstract class AppLocalizations {
   /// **'نسخة محفوظة على الجهاز — قد لا تكون الأحدث'**
   String get staleData;
 
-  /// No description provided for @pendingSync.
+  /// No description provided for @book.
   ///
   /// In ar, this message translates to:
-  /// **'{count} بانتظار الرفع'**
-  String pendingSync(int count);
+  /// **'احجز'**
+  String get book;
 
-  /// No description provided for @syncNow.
+  /// No description provided for @myTicket.
   ///
   /// In ar, this message translates to:
-  /// **'مزامنة الآن'**
-  String get syncNow;
+  /// **'دوري'**
+  String get myTicket;
 
-  /// No description provided for @lastSync.
+  /// No description provided for @myAppointments.
   ///
   /// In ar, this message translates to:
-  /// **'آخر مزامنة: {time}'**
-  String lastSync(String time);
+  /// **'مواعيدي'**
+  String get myAppointments;
 
-  /// No description provided for @neverSynced.
+  /// No description provided for @chooseClinic.
   ///
   /// In ar, this message translates to:
-  /// **'لم تتم المزامنة بعد'**
-  String get neverSynced;
+  /// **'اختر العيادة'**
+  String get chooseClinic;
+
+  /// No description provided for @chooseDoctor.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الطبيب'**
+  String get chooseDoctor;
+
+  /// No description provided for @noClinics.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد عيادات متاحة'**
+  String get noClinics;
+
+  /// No description provided for @noDoctors.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد أطباء متاحون'**
+  String get noDoctors;
+
+  /// No description provided for @fee.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم الكشف: {fee}'**
+  String fee(String fee);
+
+  /// No description provided for @room.
+  ///
+  /// In ar, this message translates to:
+  /// **'غرفة {room}'**
+  String room(String room);
+
+  /// No description provided for @chooseTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الوقت'**
+  String get chooseTime;
+
+  /// No description provided for @noSlots.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مواعيد متاحة في هذا اليوم. جرّب يوماً آخر.'**
+  String get noSlots;
+
+  /// No description provided for @today.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get today;
+
+  /// No description provided for @tomorrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'غداً'**
+  String get tomorrow;
+
+  /// No description provided for @confirmBooking.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الحجز'**
+  String get confirmBooking;
+
+  /// No description provided for @bookingSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'{doctor} · {date} · {time}'**
+  String bookingSummary(String doctor, String date, String time);
+
+  /// No description provided for @booked.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحجز. سجّل حضورك عند الاستقبال يوم الموعد لتحصل على رقمك.'**
+  String get booked;
+
+  /// No description provided for @noMedicalNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نطلب ولا نخزّن أي معلومات طبية.'**
+  String get noMedicalNote;
+
+  /// No description provided for @upcoming.
+  ///
+  /// In ar, this message translates to:
+  /// **'القادمة'**
+  String get upcoming;
+
+  /// No description provided for @past.
+  ///
+  /// In ar, this message translates to:
+  /// **'السابقة'**
+  String get past;
+
+  /// No description provided for @noAppointments.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مواعيد بعد'**
+  String get noAppointments;
+
+  /// No description provided for @bookNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'احجز موعداً'**
+  String get bookNow;
+
+  /// No description provided for @cancelAppointment.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الموعد'**
+  String get cancelAppointment;
+
+  /// No description provided for @cancelConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد إلغاء هذا الموعد؟'**
+  String get cancelConfirm;
+
+  /// No description provided for @cancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُلغي الموعد'**
+  String get cancelled;
+
+  /// No description provided for @yourNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقمك'**
+  String get yourNumber;
+
+  /// No description provided for @nowServing.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم الحالي'**
+  String get nowServing;
+
+  /// No description provided for @ahead.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبلك'**
+  String get ahead;
+
+  /// No description provided for @eta.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت التقديري'**
+  String get eta;
+
+  /// No description provided for @minutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} دقيقة'**
+  String minutes(int n);
+
+  /// No description provided for @noTicket.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد لديك دور اليوم.'**
+  String get noTicket;
+
+  /// No description provided for @awaitingCheckIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعدك اليوم الساعة {time} مع {doctor}. سجّل حضورك عند الاستقبال لتحصل على رقمك.'**
+  String awaitingCheckIn(String time, String doctor);
+
+  /// No description provided for @turnApproaching.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقترب دورك! بقي {n} قبلك — توجّه إلى الصالة.'**
+  String turnApproaching(int n);
+
+  /// No description provided for @yourTurn.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاء دورك! تفضّل إلى {room}'**
+  String yourTurn(String room);
+
+  /// No description provided for @live.
+  ///
+  /// In ar, this message translates to:
+  /// **'مباشر'**
+  String get live;
+
+  /// No description provided for @polling.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث كل 15 ثانية'**
+  String get polling;
+
+  /// No description provided for @doctorQueue.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطابور'**
+  String get doctorQueue;
+
+  /// No description provided for @next.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي'**
+  String get next;
+
+  /// No description provided for @startVisit.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخل المريض — بدء الكشف'**
+  String get startVisit;
+
+  /// No description provided for @noShow.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يحضر'**
+  String get noShow;
+
+  /// No description provided for @recall.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة النداء'**
+  String get recall;
+
+  /// No description provided for @finishVisit.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء الكشف'**
+  String get finishVisit;
+
+  /// No description provided for @current.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالي'**
+  String get current;
+
+  /// No description provided for @waiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالانتظار ({n})'**
+  String waiting(int n);
+
+  /// No description provided for @doneToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى اليوم: {n}'**
+  String doneToday(int n);
+
+  /// No description provided for @nobodyWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أحد بالانتظار'**
+  String get nobodyWaiting;
+
+  /// No description provided for @walkIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'مباشر'**
+  String get walkIn;
+
+  /// No description provided for @appointmentAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد {time}'**
+  String appointmentAt(String time);
+
+  /// No description provided for @avgVisit.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط الزيارة {n} د'**
+  String avgVisit(int n);
+
+  /// No description provided for @called.
+  ///
+  /// In ar, this message translates to:
+  /// **'منادى'**
+  String get called;
+
+  /// No description provided for @serving.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الكشف'**
+  String get serving;
 
   /// No description provided for @about.
   ///
   /// In ar, this message translates to:
-  /// **'حول التطبيق'**
+  /// **'عن التطبيق'**
   String get about;
 
   /// No description provided for @attribution.
   ///
   /// In ar, this message translates to:
-  /// **'بيانات السور والصفحات: Tanzil Quran Metadata (tanzil.net) برخصة CC BY 3.0. الخطوط: Amiri و IBM Plex Sans Arabic (OFL).'**
+  /// **'الخط: IBM Plex Sans Arabic (رخصة SIL OFL 1.1). لا نخزّن سجلات طبية.'**
   String get attribution;
-
-  /// No description provided for @myCircle.
-  ///
-  /// In ar, this message translates to:
-  /// **'حلقتي'**
-  String get myCircle;
-
-  /// No description provided for @queue.
-  ///
-  /// In ar, this message translates to:
-  /// **'المزامنة'**
-  String get queue;
-
-  /// No description provided for @noCircle.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا توجد حلقة مسندة إليك. راجع مدير المركز.'**
-  String get noCircle;
-
-  /// No description provided for @present.
-  ///
-  /// In ar, this message translates to:
-  /// **'حاضر'**
-  String get present;
-
-  /// No description provided for @absent.
-  ///
-  /// In ar, this message translates to:
-  /// **'غائب'**
-  String get absent;
-
-  /// No description provided for @late.
-  ///
-  /// In ar, this message translates to:
-  /// **'متأخر'**
-  String get late;
-
-  /// No description provided for @excused.
-  ///
-  /// In ar, this message translates to:
-  /// **'معذور'**
-  String get excused;
-
-  /// No description provided for @unmarkedN.
-  ///
-  /// In ar, this message translates to:
-  /// **'لم يُسجَّل {count}'**
-  String unmarkedN(int count);
-
-  /// No description provided for @markRestPresent.
-  ///
-  /// In ar, this message translates to:
-  /// **'تسجيل الباقين حاضرين'**
-  String get markRestPresent;
-
-  /// No description provided for @memorizedN.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count} صفحة محفوظة'**
-  String memorizedN(int count);
-
-  /// No description provided for @lastRecitation.
-  ///
-  /// In ar, this message translates to:
-  /// **'آخر تسميع'**
-  String get lastRecitation;
-
-  /// No description provided for @dueN.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count} مستحقة'**
-  String dueN(int count);
-
-  /// No description provided for @weakN.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count} ضعيفة'**
-  String weakN(int count);
-
-  /// No description provided for @notifyParentWhatsapp.
-  ///
-  /// In ar, this message translates to:
-  /// **'إبلاغ ولي الأمر عبر واتساب'**
-  String get notifyParentWhatsapp;
-
-  /// No description provided for @statusPending.
-  ///
-  /// In ar, this message translates to:
-  /// **'بانتظار الرفع'**
-  String get statusPending;
-
-  /// No description provided for @statusRejected.
-  ///
-  /// In ar, this message translates to:
-  /// **'رفضه الخادم'**
-  String get statusRejected;
-
-  /// No description provided for @student.
-  ///
-  /// In ar, this message translates to:
-  /// **'الطالب'**
-  String get student;
-
-  /// No description provided for @tabMap.
-  ///
-  /// In ar, this message translates to:
-  /// **'الخريطة'**
-  String get tabMap;
-
-  /// No description provided for @tabWird.
-  ///
-  /// In ar, this message translates to:
-  /// **'ورد اليوم'**
-  String get tabWird;
-
-  /// No description provided for @tabHistory.
-  ///
-  /// In ar, this message translates to:
-  /// **'السجل'**
-  String get tabHistory;
-
-  /// No description provided for @tabAttendance.
-  ///
-  /// In ar, this message translates to:
-  /// **'الحضور'**
-  String get tabAttendance;
-
-  /// No description provided for @recordRecitation.
-  ///
-  /// In ar, this message translates to:
-  /// **'تسميع'**
-  String get recordRecitation;
-
-  /// No description provided for @recitationFor.
-  ///
-  /// In ar, this message translates to:
-  /// **'تسميع: {name}'**
-  String recitationFor(String name);
-
-  /// No description provided for @statusMemorized.
-  ///
-  /// In ar, this message translates to:
-  /// **'محفوظ'**
-  String get statusMemorized;
-
-  /// No description provided for @statusReviewDue.
-  ///
-  /// In ar, this message translates to:
-  /// **'مستحق المراجعة'**
-  String get statusReviewDue;
-
-  /// No description provided for @statusWeak.
-  ///
-  /// In ar, this message translates to:
-  /// **'ضعيف'**
-  String get statusWeak;
-
-  /// No description provided for @statusNone.
-  ///
-  /// In ar, this message translates to:
-  /// **'لم يُحفظ'**
-  String get statusNone;
-
-  /// No description provided for @mapOverviewLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'خريطة المصحف: {count} صفحة من 604 محفوظة'**
-  String mapOverviewLabel(int count);
-
-  /// No description provided for @juzN.
-  ///
-  /// In ar, this message translates to:
-  /// **'الجزء {juz}'**
-  String juzN(int juz);
-
-  /// No description provided for @pageN.
-  ///
-  /// In ar, this message translates to:
-  /// **'صفحة {page}'**
-  String pageN(int page);
-
-  /// No description provided for @pagesRange.
-  ///
-  /// In ar, this message translates to:
-  /// **'الصفحات {from}–{to}'**
-  String pagesRange(int from, int to);
-
-  /// No description provided for @pageStatusLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'صفحة {page}: {status}'**
-  String pageStatusLabel(int page, String status);
-
-  /// No description provided for @wirdEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا توجد صفحات مستحقة للمراجعة اليوم ✓'**
-  String get wirdEmpty;
-
-  /// No description provided for @wirdSummary.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count} صفحات لليوم (المستحق كله {total})'**
-  String wirdSummary(int count, int total);
-
-  /// No description provided for @wirdHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأقدم استحقاقاً أولاً، والصفحات الضعيفة تتقدم عند التساوي.'**
-  String get wirdHint;
-
-  /// No description provided for @historyEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا يوجد تسميع مسجّل بعد'**
-  String get historyEmpty;
-
-  /// No description provided for @attendanceEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا يوجد حضور مسجّل بعد'**
-  String get attendanceEmpty;
-
-  /// No description provided for @localRecitation.
-  ///
-  /// In ar, this message translates to:
-  /// **'تسميع محفوظ على الجهاز'**
-  String get localRecitation;
-
-  /// No description provided for @mistakesN.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count} أخطاء'**
-  String mistakesN(int count);
-
-  /// No description provided for @gradeOf.
-  ///
-  /// In ar, this message translates to:
-  /// **'التقدير {grade} من 5'**
-  String gradeOf(int grade);
-
-  /// No description provided for @typeNew.
-  ///
-  /// In ar, this message translates to:
-  /// **'حفظ جديد'**
-  String get typeNew;
-
-  /// No description provided for @typeNear.
-  ///
-  /// In ar, this message translates to:
-  /// **'مراجعة قريبة'**
-  String get typeNear;
-
-  /// No description provided for @typeFar.
-  ///
-  /// In ar, this message translates to:
-  /// **'مراجعة بعيدة'**
-  String get typeFar;
-
-  /// No description provided for @from.
-  ///
-  /// In ar, this message translates to:
-  /// **'من'**
-  String get from;
-
-  /// No description provided for @to.
-  ///
-  /// In ar, this message translates to:
-  /// **'إلى'**
-  String get to;
-
-  /// No description provided for @wholeSurah.
-  ///
-  /// In ar, this message translates to:
-  /// **'السورة كاملة'**
-  String get wholeSurah;
-
-  /// No description provided for @invalidRange.
-  ///
-  /// In ar, this message translates to:
-  /// **'المدى غير صحيح: البداية يجب أن تسبق النهاية'**
-  String get invalidRange;
-
-  /// No description provided for @coversPage.
-  ///
-  /// In ar, this message translates to:
-  /// **'يشمل الصفحة {page}'**
-  String coversPage(int page);
-
-  /// No description provided for @coversPages.
-  ///
-  /// In ar, this message translates to:
-  /// **'يشمل الصفحات {from}–{to} ({count} صفحة)'**
-  String coversPages(int from, int to, int count);
-
-  /// No description provided for @grade.
-  ///
-  /// In ar, this message translates to:
-  /// **'التقدير'**
-  String get grade;
-
-  /// No description provided for @gradeRequired.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختر التقدير'**
-  String get gradeRequired;
-
-  /// No description provided for @gradeHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'{grade, select, 5{ممتاز — مراجعة بعد 14 يوماً} 4{جيد جداً — مراجعة بعد 7 أيام} 3{جيد — مراجعة بعد 3 أيام} other{ضعيف — مراجعة غداً وتُعلَّم الصفحات ضعيفة}}'**
-  String gradeHint(String grade);
-
-  /// No description provided for @mistakes.
-  ///
-  /// In ar, this message translates to:
-  /// **'عدد الأخطاء'**
-  String get mistakes;
-
-  /// No description provided for @decrease.
-  ///
-  /// In ar, this message translates to:
-  /// **'إنقاص'**
-  String get decrease;
-
-  /// No description provided for @increase.
-  ///
-  /// In ar, this message translates to:
-  /// **'زيادة'**
-  String get increase;
-
-  /// No description provided for @note.
-  ///
-  /// In ar, this message translates to:
-  /// **'ملاحظة (اختياري)'**
-  String get note;
-
-  /// No description provided for @recitationSaved.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم حفظ التسميع وسيُرفع تلقائياً'**
-  String get recitationSaved;
-
-  /// No description provided for @ayahOf.
-  ///
-  /// In ar, this message translates to:
-  /// **'من {count}'**
-  String ayahOf(int count);
-
-  /// No description provided for @searchSurah.
-  ///
-  /// In ar, this message translates to:
-  /// **'ابحث باسم السورة أو رقمها'**
-  String get searchSurah;
-
-  /// No description provided for @surahMeta.
-  ///
-  /// In ar, this message translates to:
-  /// **'{ayahs} آية · تبدأ ص {page}'**
-  String surahMeta(int ayahs, int page);
-
-  /// No description provided for @queueEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'كل شيء مرفوع ✓'**
-  String get queueEmpty;
-
-  /// No description provided for @queueAttendance.
-  ///
-  /// In ar, this message translates to:
-  /// **'حضور ({status}) — {date}'**
-  String queueAttendance(String status, String date);
-
-  /// No description provided for @queueRecitation.
-  ///
-  /// In ar, this message translates to:
-  /// **'تسميع — {date}'**
-  String queueRecitation(String date);
-
-  /// No description provided for @attempts.
-  ///
-  /// In ar, this message translates to:
-  /// **'محاولات: {count}'**
-  String attempts(int count);
-
-  /// No description provided for @discard.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف من الجهاز'**
-  String get discard;
-
-  /// No description provided for @myChildren.
-  ///
-  /// In ar, this message translates to:
-  /// **'أبنائي'**
-  String get myChildren;
-
-  /// No description provided for @noChildren.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا يوجد أبناء مرتبطون بحسابك. راجع إدارة المركز.'**
-  String get noChildren;
-
-  /// No description provided for @memorizedOfTotal.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count} من 604 صفحة'**
-  String memorizedOfTotal(int count);
-
-  /// No description provided for @notifications.
-  ///
-  /// In ar, this message translates to:
-  /// **'الإشعارات'**
-  String get notifications;
-
-  /// No description provided for @noNotifications.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا توجد إشعارات'**
-  String get noNotifications;
-
-  /// No description provided for @markAllRead.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعليم الكل كمقروء'**
-  String get markAllRead;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

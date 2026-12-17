@@ -2,9 +2,9 @@
 abstract final class AppConfig {
   static const apiBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'http://10.0.2.2:8000/api/v1');
 
-  /// Claims are pushed in chunks (the server accepts up to 500 per request).
-  static const syncChunk = 200;
+  /// Fallback refresh when the WebSocket (Reverb) is unreachable — spec §4.
+  static const pollInterval = Duration(seconds: 15);
 
-  /// How long the green/red scan result stays on screen before the camera resumes.
-  static const scanResultDuration = Duration(milliseconds: 2200);
+  /// "Your turn is near" when this many people (or fewer) are before you — spec §6.
+  static const approachingAt = 3;
 }

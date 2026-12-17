@@ -6,25 +6,25 @@ import '../../features/auth/data/app_user.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/profile_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
-import '../../features/parent/presentation/children_screen.dart';
-import '../../features/parent/presentation/notifications_screen.dart';
-import '../../features/student/presentation/student_screen.dart';
-import '../../features/teacher/presentation/circle_screen.dart';
-import '../../features/teacher/presentation/queue_screen.dart';
-import '../../features/teacher/presentation/recitation_screen.dart';
+import '../../features/booking/data/models.dart';
+import '../../features/booking/presentation/appointments_screen.dart';
+import '../../features/booking/presentation/book_screen.dart';
+import '../../features/booking/presentation/slots_screen.dart';
+import '../../features/doctor/presentation/doctor_queue_screen.dart';
+import '../../features/ticket/presentation/ticket_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../providers.dart';
 import '../widgets/state_views.dart';
 
-/// Role-based routing: teacher → /teacher, parent → /parent; dashboard roles get a polite
-/// "use the web dashboard" page.
+/// Role-based routing: patient → /patient (my turn, book, appointments), doctor → /doctor (the "Next" screen);
+/// dashboard roles get a polite "use the web dashboard" page.
 String? redirectFor(AuthState auth, String location) {
   return switch (auth) {
     AuthUnknown() => location == '/splash' ? null : '/splash',
     SignedOut() => location == '/login' ? null : '/login',
     SignedIn(:final user) => switch (user.role) {
-      UserRole.teacher => location.startsWith('/teacher') ? null : '/teacher',
-      UserRole.parent => location.startsWith('/parent') ? null : '/parent',
+      UserRole.patient => location.startsWith('/patient') ? null : '/patient',
+      UserRole.doctor => location.startsWith('/doctor') ? null : '/doctor',
       _ => location == '/unsupported' ? null : '/unsupported',
     },
   };
@@ -52,59 +52,41 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => _RoleShell(shell: shell, destinations: _teacherTabs(context)),
+        builder: (context, state, shell) => _RoleShell(shell: shell, destinations: _patientTabs(context)),
         branches: [
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/patient', builder: (_, _) => const TicketScreen())],
+          ),
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/teacher',
-                builder: (_, _) => const CircleScreen(),
+                path: '/patient/book',
+                builder: (_, _) => const BookScreen(),
                 routes: [
                   GoRoute(
-                    path: 'student/:id',
-                    builder: (_, s) =>
-                        StudentScreen(studentId: int.parse(s.pathParameters['id']!), name: s.extra as String?, canRecord: true),
-                    routes: [
-                      GoRoute(
-                        path: 'recite',
-                        builder: (_, s) => RecitationScreen(studentId: int.parse(s.pathParameters['id']!), studentName: s.extra as String?),
-                      ),
-                    ],
+                    path: 'doctor/:id',
+                    builder: (_, s) => SlotsScreen(doctor: s.extra! as Doctor),
                   ),
                 ],
               ),
             ],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: '/teacher/queue', builder: (_, _) => const QueueScreen())],
+            routes: [GoRoute(path: '/patient/appointments', builder: (_, _) => const AppointmentsScreen())],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: '/teacher/profile', builder: (_, _) => const ProfileScreen())],
+            routes: [GoRoute(path: '/patient/profile', builder: (_, _) => const ProfileScreen())],
           ),
         ],
       ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => _RoleShell(shell: shell, destinations: _parentTabs(context)),
+        builder: (context, state, shell) => _RoleShell(shell: shell, destinations: _doctorTabs(context)),
         branches: [
           StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/parent',
-                builder: (_, _) => const ChildrenScreen(),
-                routes: [
-                  GoRoute(
-                    path: 'child/:id',
-                    builder: (_, s) => StudentScreen(studentId: int.parse(s.pathParameters['id']!), name: s.extra as String?),
-                  ),
-                ],
-              ),
-            ],
+            routes: [GoRoute(path: '/doctor', builder: (_, _) => const DoctorQueueScreen())],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: '/parent/notifications', builder: (_, _) => const NotificationsScreen())],
-          ),
-          StatefulShellBranch(
-            routes: [GoRoute(path: '/parent/profile', builder: (_, _) => const ProfileScreen())],
+            routes: [GoRoute(path: '/doctor/profile', builder: (_, _) => const ProfileScreen())],
           ),
         ],
       ),
@@ -112,20 +94,20 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
 });
 
-List<NavigationDestination> _teacherTabs(BuildContext context) {
+List<NavigationDestination> _patientTabs(BuildContext context) {
   final t = AppLocalizations.of(context);
   return [
-    NavigationDestination(icon: const Icon(Icons.groups_rounded), label: t.myCircle),
-    NavigationDestination(icon: const Icon(Icons.cloud_sync_rounded), label: t.queue),
+    NavigationDestination(icon: const Icon(Icons.confirmation_number_rounded), label: t.myTicket),
+    NavigationDestination(icon: const Icon(Icons.add_circle_rounded), label: t.book),
+    NavigationDestination(icon: const Icon(Icons.event_note_rounded), label: t.myAppointments),
     NavigationDestination(icon: const Icon(Icons.person_rounded), label: t.profile),
   ];
 }
 
-List<NavigationDestination> _parentTabs(BuildContext context) {
+List<NavigationDestination> _doctorTabs(BuildContext context) {
   final t = AppLocalizations.of(context);
   return [
-    NavigationDestination(icon: const Icon(Icons.family_restroom_rounded), label: t.myChildren),
-    NavigationDestination(icon: const Icon(Icons.notifications_rounded), label: t.notifications),
+    NavigationDestination(icon: const Icon(Icons.queue_rounded), label: t.doctorQueue),
     NavigationDestination(icon: const Icon(Icons.person_rounded), label: t.profile),
   ];
 }

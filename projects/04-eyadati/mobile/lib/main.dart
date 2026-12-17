@@ -8,5 +8,5 @@ import 'core/storage/prefs.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await Prefs.load();
-  runApp(ProviderScope(overrides: [prefsProvider.overrideWithValue(prefs)], child: const HalaqatApp()));
+  runApp(ProviderScope(overrides: [prefsProvider.overrideWithValue(prefs)], child: const EyadatiApp()));
 }

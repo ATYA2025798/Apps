@@ -6,25 +6,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/auth/data/app_user.dart';
 import '../features/auth/data/auth_repository.dart';
-import '../features/parent/data/parent_repository.dart';
-import '../features/student/data/student_repository.dart';
-import '../features/teacher/data/teacher_repository.dart';
-import 'db/app_database.dart';
+import '../features/booking/data/booking_repository.dart';
+import '../features/doctor/data/doctor_repository.dart';
+import '../features/ticket/data/ticket_repository.dart';
 import 'network/api_client.dart';
 import 'network/cached_api.dart';
-import 'quran/quran_meta.dart';
+import 'realtime/queue_live.dart';
 import 'storage/prefs.dart';
 import 'storage/secure_store.dart';
-import 'sync/sync_service.dart';
 
 /// Overridden in main() with the loaded instance.
 final prefsProvider = Provider<Prefs>((ref) => throw UnimplementedError('prefsProvider must be overridden'));
 final secureStoreProvider = Provider<SecureStore>((ref) => SecureStore());
-final dbProvider = Provider<AppDatabase>((ref) {
-  final db = AppDatabase();
-  ref.onDispose(db.close);
-  return db;
-});
 
 class LocaleNotifier extends Notifier<Locale> {
   @override
@@ -107,6 +100,10 @@ class AuthNotifier extends Notifier<AuthState> {
     state = SignedIn(await ref.read(authRepositoryProvider).login(phone, password));
   }
 
+  Future<void> verifyOtp(String phone, String code, {String? name}) async {
+    state = SignedIn(await ref.read(authRepositoryProvider).verifyOtp(phone, code, name: name));
+  }
+
   Future<void> logout() async {
     await ref.read(authRepositoryProvider).logout();
     state = const SignedOut();
@@ -129,54 +126,31 @@ final connectivityProvider = StreamProvider<bool>((ref) async* {
   yield* c.onConnectivityChanged.map(online);
 });
 
-final pendingCountProvider = StreamProvider<int>((ref) => ref.watch(dbProvider).watchPendingCount());
+final cachedApiProvider = Provider<CachedApi>((ref) => CachedApi(ref.read(apiClientProvider), ref.read(prefsProvider)));
 
-final cachedApiProvider = Provider<CachedApi>((ref) => CachedApi(ref.read(apiClientProvider), ref.read(dbProvider)));
-
-final teacherRepositoryProvider = Provider<TeacherRepository>(
-  (ref) => TeacherRepository(ref.read(dbProvider), ref.read(cachedApiProvider)),
+final bookingRepositoryProvider = Provider<BookingRepository>(
+  (ref) => BookingRepository(ref.read(apiClientProvider), ref.read(cachedApiProvider)),
 );
 
-final studentRepositoryProvider = Provider<StudentRepository>((ref) => StudentRepository(ref.read(cachedApiProvider)));
+final ticketRepositoryProvider = Provider<TicketRepository>((ref) => TicketRepository(ref.read(cachedApiProvider)));
 
-final parentRepositoryProvider = Provider<ParentRepository>(
-  (ref) => ParentRepository(ref.read(cachedApiProvider), ref.read(apiClientProvider)),
-);
+final doctorRepositoryProvider = Provider<DoctorRepository>((ref) => DoctorRepository(ref.read(apiClientProvider)));
 
-/// Bundled Tanzil metadata (surahs + 604 pages), loaded once.
-final quranMetaProvider = FutureProvider<QuranMeta>((ref) => QuranMeta.load());
-
-/// Bumped after every sync so screens re-fetch.
-class DataVersion extends Notifier<int> {
-  @override
-  int build() => 0;
-
-  void bump() => state++;
-}
-
-final dataVersionProvider = NotifierProvider<DataVersion, int>(DataVersion.new);
-
-final syncServiceProvider = Provider<SyncService>(
-  (ref) => SyncService(db: ref.read(dbProvider), api: ref.read(apiClientProvider), prefs: ref.read(prefsProvider)),
-);
-
-/// Runs a sync and tells listeners that server data may have changed. Overridden with a no-op in widget tests.
-final syncNowProvider = Provider<Future<SyncState> Function()>((ref) {
-  return () async {
-    final s = await ref.read(syncServiceProvider).run();
-    ref.read(dataVersionProvider.notifier).bump();
-    return s;
-  };
+/// Reverb settings from the server (GET /realtime); polling-only when unreachable.
+final realtimeConfigProvider = FutureProvider<RealtimeConfig>((ref) async {
+  try {
+    return RealtimeConfig.fromJson(await ref.read(apiClientProvider).get('/realtime'));
+  } catch (_) {
+    return RealtimeConfig.disabled;
+  }
 });
 
-/// Syncs when connectivity returns and every two minutes while the teacher app is open.
-final autoSyncProvider = Provider<void>((ref) {
-  ref.listen<AsyncValue<bool>>(connectivityProvider, (prev, next) {
-    if (next.value == true && prev?.value != true) unawaited(ref.read(syncNowProvider)());
-  });
-  final timer = Timer.periodic(const Duration(minutes: 2), (_) => unawaited(ref.read(syncNowProvider)()));
-  ref.onDispose(timer.cancel);
-  unawaited(ref.read(syncNowProvider)());
+/// Opens a [QueueLive] for a channel. Overridden in widget tests (no sockets, no timers).
+final queueLiveFactoryProvider = Provider<QueueLive? Function(String channel, void Function() onChange)>((ref) {
+  return (channel, onChange) {
+    final cfg = channel.isEmpty ? RealtimeConfig.disabled : (ref.read(realtimeConfigProvider).value ?? RealtimeConfig.disabled);
+    return QueueLive(config: cfg, channel: channel, onChange: onChange)..start();
+  };
 });
 
 /// Screens show an explicit "retry" button (and fall back to cached data), so failed loads are not

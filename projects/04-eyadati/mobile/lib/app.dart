@@ -6,8 +6,8 @@ import 'core/providers.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 
-class HalaqatApp extends ConsumerWidget {
-  const HalaqatApp({super.key});
+class EyadatiApp extends ConsumerWidget {
+  const EyadatiApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

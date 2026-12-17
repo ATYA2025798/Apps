@@ -37,7 +37,7 @@ abstract final class AppTheme {
       ),
       cardTheme: CardThemeData(
         elevation: 0,
-        color: isDark ? const Color(0xFF16261B) : Colors.white,
+        color: isDark ? const Color(0xFF0F2433) : Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppTokens.radiusLG),
           side: BorderSide(color: isDark ? const Color(0xFF2C4433) : const Color(0xFFE7DFC8)),
@@ -59,11 +59,11 @@ abstract final class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         border: OutlineInputBorder(borderRadius: radius),
         filled: true,
-        fillColor: isDark ? const Color(0xFF16261B) : Colors.white,
+        fillColor: isDark ? const Color(0xFF0F2433) : Colors.white,
       ),
       chipTheme: ChipThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999))),
       textTheme: const TextTheme(
-        displaySmall: TextStyle(fontFamily: AppTokens.displayFont, fontSize: 32, fontWeight: FontWeight.w700),
+        displaySmall: TextStyle(fontFamily: AppTokens.fontFamily, fontSize: 32, fontWeight: FontWeight.w700),
         headlineSmall: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
         titleMedium: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
         bodyMedium: TextStyle(fontSize: 15, height: 1.6),

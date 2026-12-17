@@ -31,8 +31,32 @@ class AuthRepository {
   final SecureStore secure;
   final Prefs prefs;
 
+  /// Doctors: phone + password.
   Future<AppUser> login(String phone, String password) async {
     final res = await api.post('/auth/login', data: {'phone': normalizeDigits(phone), 'password': password, 'device_name': 'android'});
+    return _signedIn(res);
+  }
+
+  /// Patients: ask for a one-time code. Returns the demo code outside production (shown on screen), else null.
+  Future<String?> requestOtp(String phone) async {
+    final res = await api.post('/auth/otp/request', data: {'phone': normalizeDigits(phone)});
+    return res['demo_code'] as String?;
+  }
+
+  Future<AppUser> verifyOtp(String phone, String code, {String? name}) async {
+    final res = await api.post(
+      '/auth/otp/verify',
+      data: {
+        'phone': normalizeDigits(phone),
+        'code': normalizeDigits(code),
+        if (name != null && name.trim().isNotEmpty) 'name': name.trim(),
+        'device_name': 'android',
+      },
+    );
+    return _signedIn(res);
+  }
+
+  Future<AppUser> _signedIn(Map<String, dynamic> res) async {
     await secure.saveToken(res['token'] as String);
     final user = AppUser.fromJson(res['user'] as Map<String, dynamic>);
     await prefs.setUserJson(jsonEncode(user.toJson()));

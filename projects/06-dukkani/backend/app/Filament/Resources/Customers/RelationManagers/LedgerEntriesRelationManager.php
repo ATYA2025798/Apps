@@ -27,6 +27,17 @@ class LedgerEntriesRelationManager extends RelationManager
         return __('admin.sections.statement');
     }
 
+    /** Without these Filament derives the label from the relationship's model class ("ledger entries"). */
+    protected static function getModelLabel(): ?string
+    {
+        return __('admin.resources.ledger_entry.one');
+    }
+
+    protected static function getPluralModelLabel(): ?string
+    {
+        return __('admin.resources.ledger_entry.many');
+    }
+
     public function isReadOnly(): bool
     {
         return true;
@@ -35,6 +46,8 @@ class LedgerEntriesRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->emptyStateHeading(__('admin.empty.ledger_entries.heading'))
+            ->emptyStateDescription(__('admin.empty.ledger_entries.description'))
             ->defaultSort('occurred_at', 'desc')
             ->modifyQueryUsing(fn ($query) => $query->with(['sale', 'user', 'reversal']))
             ->columns([

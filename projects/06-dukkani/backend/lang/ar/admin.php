@@ -3,6 +3,9 @@
 return [
     'settings_page' => 'إعدادات الدكان',
     'nav' => ['daily' => 'اليومي', 'catalog' => 'الأصناف', 'stock' => 'المخزون والمشتريات', 'settings' => 'الإدارة'],
+    'empty' => [
+        'ledger_entries' => ['heading' => 'لا توجد قيود في كشف الحساب بعد', 'description' => 'تظهر هنا مبيعات الدين والدفعات والتسويات فور تسجيلها.'],
+    ],
     'resources' => [
         'category' => ['one' => 'تصنيف', 'many' => 'التصنيفات'],
         'product' => ['one' => 'صنف', 'many' => 'الأصناف'],
@@ -14,6 +17,7 @@ return [
         'movement' => ['one' => 'حركة مخزون', 'many' => 'حركات المخزون'],
         'exchange_rate' => ['one' => 'سعر صرف', 'many' => 'أسعار الصرف'],
         'user' => ['one' => 'مستخدم', 'many' => 'المستخدمون'],
+        'ledger_entry' => ['one' => 'قيد', 'many' => 'القيود'],
     ],
     'sections' => [
         'invoice' => 'بيانات الفاتورة', 'items' => 'الأصناف', 'statement' => 'كشف الحساب (القيود)',

@@ -126,7 +126,7 @@ class SaleResource extends Resource
                 SelectFilter::make('payment_method')->label(__('admin.fields.payment_method'))->options(PaymentMethod::class),
                 SelectFilter::make('cashier_id')->label(__('admin.fields.cashier'))
                     ->relationship('cashier', 'name', fn (Builder $query) => $query->where('shop_id', auth()->user()->shop_id)),
-                Filter::make('period')->schema([
+                Filter::make('period')->label(__('admin.report.period'))->schema([
                     DatePicker::make('from')->label(__('admin.fields.from')),
                     DatePicker::make('to')->label(__('admin.fields.to')),
                 ])->query(fn (Builder $query, array $data) => $query

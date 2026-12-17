@@ -36,3 +36,14 @@ it('prints barcode labels only for the owner\'s own products', function () {
         ->assertOk()->assertSee('<svg', false)->assertSee('حليب')->assertSee('6.50')
         ->assertDontSee($other['milk']->barcode);
 });
+
+it('gives label names room for Arabic marks above the letters (no clipped hamza)', function () {
+    $html = $this->actingAs($this->s['owner'])->get(route('exports.labels', ['ids' => $this->s['milk']->id]))->assertOk()->getContent();
+    preg_match('/\.name\s*\{([^}]*)\}/', $html, $m);
+    $css = $m[1] ?? '';
+    preg_match('/line-height:\s*([\d.]+)/', $css, $lh);
+    // Tajawal's ascent is 0.64em while «أ» reaches ~1.07em: a clipped box needs leading + top padding.
+    expect((float) ($lh[1] ?? 0))->toBeGreaterThanOrEqual(1.5)
+        ->and($css)->toContain('padding-top')
+        ->and($css)->toContain('line-clamp: 2');
+});

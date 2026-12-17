@@ -116,3 +116,20 @@ it('labels the purchase items "add" button in Arabic (no raw field name)', funct
     $html = $this->get('/admin/purchases/create')->assertOk()->getContent();
     expect($html)->toContain('إضافة صنف')->not->toContain('إضافة إلى items');
 });
+
+it('labels the purchase items repeater itself in Arabic (validation messages, no "items")', function () {
+    $page = Livewire::test(Resources\Purchases\Pages\CreatePurchase::class)
+        ->fillForm(['items' => []])->call('create')
+        ->assertHasFormErrors(['items']);
+    $message = $page->errors()->first('data.items');
+    expect($message)->toContain('الأصناف')->not->toContain('items');
+});
+
+it('shows an Arabic empty state on the customer statement (no class-name fallback)', function () {
+    $fresh = customer($this->s['shop'], ['name' => 'زبون بلا قيود']);
+    Livewire::test(Resources\Customers\RelationManagers\LedgerEntriesRelationManager::class, [
+        'ownerRecord' => $fresh, 'pageClass' => Resources\Customers\Pages\ViewCustomer::class,
+    ])->assertOk()
+        ->assertSee('لا توجد قيود في كشف الحساب بعد')
+        ->assertDontSee('ledger entries');
+});

@@ -3,6 +3,9 @@
 return [
     'settings_page' => 'Shop settings',
     'nav' => ['daily' => 'Daily', 'catalog' => 'Catalogue', 'stock' => 'Stock & purchases', 'settings' => 'Administration'],
+    'empty' => [
+        'ledger_entries' => ['heading' => 'No statement entries yet', 'description' => 'Debt sales, payments and adjustments appear here as soon as they are recorded.'],
+    ],
     'resources' => [
         'category' => ['one' => 'Category', 'many' => 'Categories'],
         'product' => ['one' => 'Product', 'many' => 'Products'],
@@ -14,6 +17,7 @@ return [
         'movement' => ['one' => 'Stock movement', 'many' => 'Stock movements'],
         'exchange_rate' => ['one' => 'Exchange rate', 'many' => 'Exchange rates'],
         'user' => ['one' => 'User', 'many' => 'Users'],
+        'ledger_entry' => ['one' => 'Entry', 'many' => 'Entries'],
     ],
     'sections' => [
         'invoice' => 'Invoice', 'items' => 'Items', 'statement' => 'Statement (ledger entries)',

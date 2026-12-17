@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 — 2026-12-17 (UI fixes)
+- Shelf labels: the product name box (line-height 1.2 + overflow:hidden) clipped the hamza on «أ»; it now has top padding, 1.55 line-height and a 2-line clamp, with the barcode trimmed 1 mm so the 62×38 mm label still fits.
+- Purchase form: the items repeater now has an Arabic label (validation messages read «الأصناف», not «items»); the sales period filter and the customer statement relation manager (was «ledger entries») have Arabic labels and an Arabic empty state.
+- Arabic validation messages (lang/ar/validation.php): dashboard form errors were in English.
+
 ## 1.0.0 — 2026-12-17
 First release (MVP per `docs/specs/06-dukkani.md`).
 - Laravel 13 backend: ledger-based credit book (debt / payment / adjustment, reversing entries, balance = Σ entries), sales with server-side totals, cost at sale time and profit, credit limit with owner PIN (online 422 / offline "needs review"), purchases with weighted average cost, stock movements, cash sessions, daily exchange rates, CSV product import, idempotent sync endpoints.

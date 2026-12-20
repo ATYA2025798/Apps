@@ -90,9 +90,15 @@ class Outbox extends Table {
   DateTimeColumn get createdAt => dateTime()();
 }
 
+/// In the browser the data lives in IndexedDB/OPFS through web/sqlite3.wasm and web/drift_worker.js.
+QueryExecutor _open() => driftDatabase(
+  name: 'dukkani',
+  web: DriftWebOptions(sqlite3Wasm: Uri.parse('sqlite3.wasm'), driftWorker: Uri.parse('drift_worker.js')),
+);
+
 @DriftDatabase(tables: [Categories, Products, Customers, Receipts, Outbox])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'dukkani'));
+  AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
   @override
   int get schemaVersion => 1;

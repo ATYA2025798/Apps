@@ -119,7 +119,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorUnauthorized => 'Session expired, please sign in again';
 
   @override
-  String get errorForbidden => 'This account uses the web dashboard, or you don\'t have permission';
+  String get errorForbidden =>
+      'This account uses the web dashboard, or you don\'t have permission';
 
   @override
   String get offlineBanner => 'Offline — showing the last saved copy';
@@ -179,7 +180,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get booked => 'Booked. Check in at reception on the day to get your number.';
+  String get booked =>
+      'Booked. Check in at reception on the day to get your number.';
 
   @override
   String get noMedicalNote => 'We never ask for or store medical information.';
@@ -303,5 +305,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get about => 'About';
 
   @override
-  String get attribution => 'Font: IBM Plex Sans Arabic (SIL OFL 1.1). No medical records are stored.';
+  String get attribution =>
+      'Font: IBM Plex Sans Arabic (SIL OFL 1.1). No medical records are stored.';
 }

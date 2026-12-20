@@ -119,7 +119,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorUnauthorized => 'انتهت الجلسة، سجّل الدخول من جديد';
 
   @override
-  String get errorForbidden => 'هذا الحساب يستخدم لوحة التحكم على الويب، أو ليست لديك صلاحية';
+  String get errorForbidden =>
+      'هذا الحساب يستخدم لوحة التحكم على الويب، أو ليست لديك صلاحية';
 
   @override
   String get offlineBanner => 'غير متصل — تُعرض آخر نسخة محفوظة';
@@ -179,7 +180,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get booked => 'تم الحجز. سجّل حضورك عند الاستقبال يوم الموعد لتحصل على رقمك.';
+  String get booked =>
+      'تم الحجز. سجّل حضورك عند الاستقبال يوم الموعد لتحصل على رقمك.';
 
   @override
   String get noMedicalNote => 'لا نطلب ولا نخزّن أي معلومات طبية.';
@@ -303,5 +305,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get about => 'عن التطبيق';
 
   @override
-  String get attribution => 'الخط: IBM Plex Sans Arabic (رخصة SIL OFL 1.1). لا نخزّن سجلات طبية.';
+  String get attribution =>
+      'الخط: IBM Plex Sans Arabic (رخصة SIL OFL 1.1). لا نخزّن سجلات طبية.';
 }

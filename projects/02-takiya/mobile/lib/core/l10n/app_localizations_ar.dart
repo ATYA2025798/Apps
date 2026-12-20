@@ -37,7 +37,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get logout => 'تسجيل الخروج';
 
   @override
-  String get logoutConfirm => 'يوجد استلامات لم تُرفع بعد وستبقى على الجهاز. هل تريد الخروج؟';
+  String get logoutConfirm =>
+      'يوجد استلامات لم تُرفع بعد وستبقى على الجهاز. هل تريد الخروج؟';
 
   @override
   String get profile => 'حسابي';
@@ -88,10 +89,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorUnauthorized => 'انتهت الجلسة، سجّل الدخول من جديد';
 
   @override
-  String get errorForbidden => 'ليست لديك صلاحية لهذا الإجراء — استخدم لوحة التحكم على الويب';
+  String get errorForbidden =>
+      'ليست لديك صلاحية لهذا الإجراء — استخدم لوحة التحكم على الويب';
 
   @override
-  String get offlineBanner => 'غير متصل — المسح يعمل والاستلامات تُحفظ على الجهاز وتُرفع تلقائياً';
+  String get offlineBanner =>
+      'غير متصل — المسح يعمل والاستلامات تُحفظ على الجهاز وتُرفع تلقائياً';
 
   @override
   String pendingSync(Object count) {
@@ -113,7 +116,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get choosePoint => 'اختر نقطة التوزيع';
 
   @override
-  String get choosePointHint => 'ستُحمّل أسر النقطة على الجهاز ليعمل المسح بدون إنترنت.';
+  String get choosePointHint =>
+      'ستُحمّل أسر النقطة على الجهاز ليعمل المسح بدون إنترنت.';
 
   @override
   String get noPoints => 'لا توجد نقاط مخصصة لك. راجع مدير المطبخ.';
@@ -142,7 +146,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noBatch => 'لا توجد دفعة مفتوحة للتوزيع';
 
   @override
-  String get noBatchHint => 'عندما يبدأ مدير المطبخ التوزيع ستظهر الدفعة هنا. اسحب للتحديث.';
+  String get noBatchHint =>
+      'عندما يبدأ مدير المطبخ التوزيع ستظهر الدفعة هنا. اسحب للتحديث.';
 
   @override
   String get allocation => 'المخصص';
@@ -219,7 +224,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get cameraError => 'تعذر تشغيل الكاميرا. اسمح بالوصول إلى الكاميرا من الإعدادات، أو استخدم البحث اليدوي.';
+  String get cameraError =>
+      'تعذر تشغيل الكاميرا. اسمح بالوصول إلى الكاميرا من الإعدادات، أو استخدم البحث اليدوي.';
 
   @override
   String get torch => 'الفلاش';
@@ -228,7 +234,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get specialNeeds => 'احتياج خاص';
 
   @override
-  String get noHouseholds => 'لم تُحمّل أسر هذه النقطة بعد. اتصل بالإنترنت ثم اضغط مزامنة.';
+  String get noHouseholds =>
+      'لم تُحمّل أسر هذه النقطة بعد. اتصل بالإنترنت ثم اضغط مزامنة.';
 
   @override
   String get donorHome => 'ما موّلته';
@@ -281,5 +288,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get linkCopied => 'تم نسخ الرابط';
 
   @override
-  String get privacyNote => 'التقارير لا تعرض أسماء المستفيدين ولا أرقامهم حفاظاً على كرامتهم.';
+  String get privacyNote =>
+      'التقارير لا تعرض أسماء المستفيدين ولا أرقامهم حفاظاً على كرامتهم.';
 }

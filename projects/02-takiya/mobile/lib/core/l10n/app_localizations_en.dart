@@ -37,7 +37,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Sign out';
 
   @override
-  String get logoutConfirm => 'Some claims are not uploaded yet and will stay on this device. Sign out?';
+  String get logoutConfirm =>
+      'Some claims are not uploaded yet and will stay on this device. Sign out?';
 
   @override
   String get profile => 'Account';
@@ -88,10 +89,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorUnauthorized => 'Session expired, please sign in again';
 
   @override
-  String get errorForbidden => 'You don\'t have access — please use the web dashboard';
+  String get errorForbidden =>
+      'You don\'t have access — please use the web dashboard';
 
   @override
-  String get offlineBanner => 'Offline — scanning works, claims are saved on the device and uploaded automatically';
+  String get offlineBanner =>
+      'Offline — scanning works, claims are saved on the device and uploaded automatically';
 
   @override
   String pendingSync(Object count) {
@@ -113,10 +116,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get choosePoint => 'Choose your distribution point';
 
   @override
-  String get choosePointHint => 'The point\'s households are stored on the device so scanning works offline.';
+  String get choosePointHint =>
+      'The point\'s households are stored on the device so scanning works offline.';
 
   @override
-  String get noPoints => 'No points are assigned to you. Ask the kitchen manager.';
+  String get noPoints =>
+      'No points are assigned to you. Ask the kitchen manager.';
 
   @override
   String get changePoint => 'Change point';
@@ -142,7 +147,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noBatch => 'No batch is open for distribution';
 
   @override
-  String get noBatchHint => 'When the kitchen manager starts distributing, the batch appears here. Pull to refresh.';
+  String get noBatchHint =>
+      'When the kitchen manager starts distributing, the batch appears here. Pull to refresh.';
 
   @override
   String get allocation => 'Allocated';
@@ -219,7 +225,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get cameraError => 'Camera unavailable. Allow camera access in settings, or use manual search.';
+  String get cameraError =>
+      'Camera unavailable. Allow camera access in settings, or use manual search.';
 
   @override
   String get torch => 'Torch';
@@ -228,7 +235,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get specialNeeds => 'Special needs';
 
   @override
-  String get noHouseholds => 'This point\'s households are not downloaded yet. Go online and tap sync.';
+  String get noHouseholds =>
+      'This point\'s households are not downloaded yet. Go online and tap sync.';
 
   @override
   String get donorHome => 'What you funded';
@@ -281,5 +289,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get linkCopied => 'Link copied';
 
   @override
-  String get privacyNote => 'Reports never show beneficiaries\' names or numbers, to protect their dignity.';
+  String get privacyNote =>
+      'Reports never show beneficiaries\' names or numbers, to protect their dignity.';
 }

@@ -50,6 +50,10 @@ final class Scanner
             }
         }
         unset($p);
+        foreach ($projects as &$p) {
+            $p['branch'] = self::gitBranch($p['path']);
+        }
+        unset($p);
         $list = array_values($projects);
         usort($list, fn ($a, $b) => strnatcasecmp($a['path'], $b['path']));
 
@@ -186,6 +190,44 @@ final class Scanner
         $b = preg_replace('/^\d+[-_]/', '', $b) ?? $b;
 
         return ucwords(str_replace(['-', '_'], ' ', $b));
+    }
+
+    /**
+     * Current git branch of a project, read straight from .git/HEAD (no git process: cheap on every refresh).
+     * Looks in the folder and up to 3 parents; supports worktrees (.git is a "gitdir:" file). Detached → short hash.
+     */
+    public static function gitBranch(string $dir): ?string
+    {
+        $sep = DIRECTORY_SEPARATOR;
+        for ($i = 0, $d = $dir; $i < 4 && $d !== '' && $d !== dirname($d); $i++, $d = dirname($d)) {
+            $git = $d.$sep.'.git';
+            if (is_file($git) && preg_match('/^gitdir:\s*(.+)$/m', (string) @file_get_contents($git), $m)) {
+                $gd = trim($m[1]);
+                $git = preg_match('#^([A-Za-z]:)?[\\/]#', $gd) ? $gd : $d.$sep.$gd;
+            } elseif (! is_dir($git)) {
+                continue;
+            }
+            $head = trim((string) @file_get_contents($git.$sep.'HEAD'));
+            if (preg_match('#^ref:\s*refs/heads/(.+)$#', $head, $m)) {
+                return $m[1];
+            }
+
+            return $head !== '' ? substr($head, 0, 7) : null;
+        }
+
+        return null;
+    }
+
+    /** The folder that holds .git (repo root or worktree), searching the folder and up to 3 parents. */
+    public static function gitRoot(string $dir): ?string
+    {
+        for ($i = 0, $d = $dir; $i < 4 && $d !== '' && $d !== dirname($d); $i++, $d = dirname($d)) {
+            if (file_exists($d.DIRECTORY_SEPARATOR.'.git')) {
+                return $d;
+            }
+        }
+
+        return null;
     }
 
     public static function id(string $path): string

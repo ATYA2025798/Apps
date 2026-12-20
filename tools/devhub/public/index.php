@@ -62,6 +62,9 @@ try {
             $hub = new Hub;
             out(['configured' => true, 'config' => $hub->config()] + $hub->status());
 
+        case 'port':
+            out(['listening' => DevHub\Platform::isListening((int) ($_GET['port'] ?? 0))]);
+
         case 'doctor':
             out((new Hub)->doctor());
 
@@ -79,11 +82,27 @@ try {
         case 'log':
             out(['log' => (new Hub)->serveLog((string) ($_GET['id'] ?? ''), (string) ($_GET['kind'] ?? 'serve'))]);
 
+        case 'sites':
+            // POST + token only: usernames/notes never answer a plain GET
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                out(['error' => 'POST only'], 405);
+            }
+            $op = (string) ($body['op'] ?? 'list');
+            match ($op) {
+                'list' => out(['sites' => DevHub\Sites::all()]),
+                'save' => out(DevHub\Sites::save((array) ($body['site'] ?? [])) + ['message' => 'حُفظ']),
+                'delete' => (function () use ($body) { DevHub\Sites::delete((string) ($body['id'] ?? '')); out(['message' => 'حُذف']); })(),
+                'secret' => (function () use ($body) { header('Cache-Control: no-store'); out(['password' => DevHub\Sites::secret((string) ($body['id'] ?? ''))]); })(),
+                default => out(['error' => 'unknown op'], 404),
+            };
+
         case 'action':
             $hub = new Hub;
             $id = (string) ($body['id'] ?? '');
             $res = match ($body['action'] ?? '') {
-                'start' => ['message' => $hub->start($id)],
+                'start' => $hub->start($id),
+                'web' => $hub->web($id),
+                'android' => $hub->android($id, (string) ($body['avd'] ?? '')),
                 'stop' => ['message' => $hub->stop($id)],
                 'setup' => ['job' => $hub->setup($id)],
                 'fresh' => ['job' => $hub->fresh($id)],
@@ -93,12 +112,15 @@ try {
                 'build' => ['job' => $hub->buildInstall($id)],
                 'build_all' => ['job' => $hub->buildInstallAll()],
                 'launch' => ['message' => $hub->launchApp($id)],
+                'web_app' => $hub->webApp($id),
                 'run_live' => $hub->runLive($id),
                 'link' => ['message' => $hub->link($id, $body['backend'] ?? null)],
-                'start_all' => ['message' => $hub->startAll()],
                 'stop_all' => ['message' => $hub->stopAll()],
                 'emulator' => ['message' => $hub->startEmulator((string) ($body['avd'] ?? ''))],
                 'reverse' => ['message' => $hub->reverseAll()],
+                'folder' => ['message' => $hub->openFolder($id)],
+                'update' => ['job' => $hub->update($id), 'message' => 'جارٍ التحديث (git pull)…'],
+                'code' => ['message' => $hub->openFolder($id, true)],
                 default => throw new RuntimeException('إجراء غير معروف'),
             };
             out($res);

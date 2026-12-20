@@ -3,6 +3,12 @@ chcp 65001 > nul
 cd /d "%~dp0"
 title DevHub
 
+rem ---- already running? just open the page (one DevHub at a time)
+netstat -ano -p tcp | findstr /R /C:"127.0.0.1:7777 .*LISTENING" >nul && (
+  start "" "http://127.0.0.1:7777"
+  exit /b 0
+)
+
 rem ---- find PHP: PATH, then Laragon, then XAMPP (edit DEVHUB_PHP below to force one) ----
 set "DEVHUB_PHP="
 where php >nul 2>nul && set "DEVHUB_PHP=php"

@@ -26,6 +26,8 @@ final class Jobs
 
         if (Platform::isWindows()) {
             $b = "@echo off\r\nchcp 65001 > nul\r\ntitle DevHub job {$id}\r\n";
+            // an Arabic Windows makes Java print port numbers in Arabic digits: the Kotlin daemon is then unreachable and builds crawl
+            $b .= "set \"JAVA_TOOL_OPTIONS=-Duser.language=en -Duser.country=US\"\r\n";
             $b .= "set DH_FAILED=\r\n";
             foreach ($steps as $i => $step) {
                 [$t, $cwd, $cmd] = $step;

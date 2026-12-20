@@ -84,10 +84,13 @@ final class Android
         return $m[1];
     }
 
-    /** "adb reverse": the phone/emulator reaches http://localhost:PORT on the laptop (survives until the emulator restarts). */
-    public static function reverseCommand(array $config, int $port): string
+    /**
+     * "adb reverse": http://localhost:$devicePort on the phone/emulator reaches the laptop's $hostPort
+     * (lasts until the emulator restarts; DevHub re-applies it before every open).
+     */
+    public static function reverseCommand(array $config, int $devicePort, ?int $hostPort = null): string
     {
-        return self::adb($config).' reverse tcp:'.$port.' tcp:'.$port;
+        return self::adb($config).' reverse tcp:'.$devicePort.' tcp:'.($hostPort ?? $devicePort);
     }
 
     public static function launchCommand(array $config, string $applicationId): string

@@ -40,6 +40,17 @@ final class Platform
         exec('nohup sh -c '.escapeshellarg($sh).' > /dev/null 2>&1 &');
     }
 
+    /** Fire-and-forget a GUI command (Explorer, VS Code) without waiting for it. */
+    public static function detach(string $command): void
+    {
+        if (self::isWindows()) {
+            pclose(popen('start "" /B cmd /c '.$command, 'r'));
+
+            return;
+        }
+        exec('nohup '.$command.' > /dev/null 2>&1 &');
+    }
+
     /** Start a visible, interactive window (flutter run with hot reload). */
     public static function openTerminal(string $title, string $cwd, string $command): bool
     {
@@ -97,13 +108,15 @@ final class Platform
     }
 
     /** Stop what listens on $port and the window/process group started with $title. */
-    public static function stop(int $port, string $title): void
+    public static function stop(int $port, ?string $title): void
     {
         if (self::isWindows()) {
             foreach (self::pidsOnPort($port) as $pid) {
                 shell_exec('taskkill /PID '.$pid.' /T /F 2>nul');
             }
-            shell_exec('taskkill /FI '.self::q('WINDOWTITLE eq '.$title.'*').' /T /F 2>nul');
+            if ($title) {
+                self::stopTitled($title);
+            }
 
             return;
         }
@@ -115,12 +128,21 @@ final class Platform
                 posix_kill_safe($ppid);
             }
         }
-        self::stopTitled($title);
+        if ($title) {
+            self::stopTitled($title);
+        }
+        // the port is free again only when the process is gone: wait a little so the next start can reuse it
+        for ($i = 0; $i < 20 && self::isListening($port); $i++) {
+            usleep(100000);
+        }
     }
 
     /** Workers without a port (schedule:work, queue:work) are found by the marker in their command line. */
     public static function stopTitled(string $title): void
     {
+        if (trim($title) === '' || trim($title) === 'DevHub') {
+            return; // never "taskkill WINDOWTITLE eq *"
+        }
         if (self::isWindows()) {
             shell_exec('taskkill /FI '.self::q('WINDOWTITLE eq '.$title.'*').' /T /F 2>nul');
 
@@ -143,7 +165,7 @@ final class Platform
     {
         if (self::$titles === null) {
             self::$titles = [];
-            $out = (string) shell_exec('tasklist /V /FO CSV /NH 2>nul');
+            $out = (string) shell_exec('tasklist /V /FO CSV /NH /FI "IMAGENAME eq cmd.exe" 2>nul');
             foreach (preg_split('/\R/', $out) as $line) {
                 $cols = str_getcsv($line);
                 if (count($cols) >= 9) {

@@ -53,5 +53,53 @@ $t = array_values(array_filter($r['projects'], fn ($p) => str_ends_with($p['path
 check('custom panel path', $t && $t['laravel'][0]['admin_path'] === '/dashboard');
 exec('rm -rf '.escapeshellarg($root));
 
+echo "Ports\n";
+$cfgDir = DevHub\Config::dir();
+$hadCfg = is_file($cfgDir.'/config.json') ? file_get_contents($cfgDir.'/config.json') : null;
+$c = DevHub\Config::save(['roots' => ['x'], 'web_ports' => '8001, 8002،8003 80', 'max_running' => 9]);
+check('web ports parsed (Arabic comma, junk dropped)', $c['web_ports'] === [8001, 8002, 8003]);
+check('max_running capped by pool size', $c['max_running'] === 3);
+$c = DevHub\Config::save(['roots' => ['x'], 'web_ports' => [8101, 8102], 'max_running' => 0]);
+check('max_running at least 1', $c['max_running'] === 1 && DevHub\Config::load()['web_ports'] === [8101, 8102]);
+$hadCfg === null ? @unlink($cfgDir.'/config.json') : file_put_contents($cfgDir.'/config.json', $hadCfg);
+$tmp = sys_get_temp_dir().'/devhub-src-'.getmypid();
+@mkdir("$tmp/lib/src", 0777, true);
+touch("$tmp/pubspec.yaml", 1000);
+touch("$tmp/lib/src/a.dart", 5000);
+check('newest source mtime (nested lib)', Hub::sourcesMtime($tmp) === 5000);
+exec('rm -rf '.escapeshellarg($tmp));
+
+echo "Git branch\n";
+$g = sys_get_temp_dir().'/devhub-git-'.getmypid();
+@mkdir("$g/repo/.git/worktrees/b2", 0777, true);
+@mkdir("$g/repo/backend", 0777, true);
+@mkdir("$g/copy2", 0777, true);
+file_put_contents("$g/repo/.git/HEAD", "ref: refs/heads/main\n");
+file_put_contents("$g/repo/.git/worktrees/b2/HEAD", "ref: refs/heads/feature/x\n");
+file_put_contents("$g/copy2/.git", "gitdir: $g/repo/.git/worktrees/b2\n");
+check('branch from .git/HEAD', Scanner::gitBranch("$g/repo") === 'main');
+check('branch of a sub-folder (backend)', Scanner::gitBranch("$g/repo/backend") === 'main');
+check('worktree branch', Scanner::gitBranch("$g/copy2") === 'feature/x');
+check('no repo → null', Scanner::gitBranch(sys_get_temp_dir().'/nope-'.getmypid()) === null);
+exec('rm -rf '.escapeshellarg($g));
+
+echo "Sites (encrypted passwords)\n";
+$sf = DevHub\Config::storage('sites.json'); $kf = DevHub\Config::storage('secret.key');
+$hadS = is_file($sf) ? file_get_contents($sf) : null; $hadK = is_file($kf) ? file_get_contents($kf) : null;
+@unlink($sf);
+$r = DevHub\Sites::save(['name' => 'تجربة', 'url' => 'example.com', 'username' => 'u', 'password' => 'p@ss كلمة']);
+check('url gets https://', DevHub\Sites::all()[0]['url'] === 'https://example.com');
+check('list never contains the password', ! array_key_exists('password', DevHub\Sites::all()[0]) && DevHub\Sites::all()[0]['has_password']);
+check('not stored in clear text', ! str_contains((string) file_get_contents($sf), 'p@ss'));
+check('decrypts back', DevHub\Sites::secret($r['id']) === 'p@ss كلمة');
+DevHub\Sites::save(['id' => $r['id'], 'name' => 'تجربة', 'url' => 'https://example.com', 'password' => '']);
+check('empty password on edit keeps the saved one', DevHub\Sites::secret($r['id']) === 'p@ss كلمة');
+$bad = false; try { DevHub\Sites::save(['name' => 'x', 'url' => 'javascript:alert(1)']); } catch (RuntimeException) { $bad = true; }
+check('rejects non-http urls', $bad);
+DevHub\Sites::delete($r['id']);
+check('delete', DevHub\Sites::all() === []);
+$hadS === null ? @unlink($sf) : file_put_contents($sf, $hadS);
+$hadK === null ? @unlink($kf) : file_put_contents($kf, $hadK);
+
 echo $fails ? "\n$fails failed\n" : "\nall passed\n";
 exit($fails ? 1 : 0);

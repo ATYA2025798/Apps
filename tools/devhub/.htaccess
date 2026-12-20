@@ -1,0 +1,3 @@
+# DevHub runs on its own server (devhub.bat → http://127.0.0.1:7777).
+# If this folder sits inside XAMPP's htdocs, never let Apache serve it (saved logins live in storage/).
+Require all denied

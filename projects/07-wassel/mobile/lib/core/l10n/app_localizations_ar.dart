@@ -37,7 +37,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get logout => 'تسجيل الخروج';
 
   @override
-  String get logoutConfirm => 'توجد تغييرات لم تُرسل بعد وستُحذف من الجهاز عند الخروج. هل تريد الخروج؟';
+  String get logoutConfirm =>
+      'توجد تغييرات لم تُرسل بعد وستُحذف من الجهاز عند الخروج. هل تريد الخروج؟';
 
   @override
   String get profile => 'حسابي';
@@ -91,10 +92,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorForbidden => 'ليست لديك صلاحية لهذا الإجراء';
 
   @override
-  String get onlyDrivers => 'هذا التطبيق للسائقين. التجار والموزعون يستخدمون لوحة التحكم على الويب.';
+  String get onlyDrivers =>
+      'هذا التطبيق للسائقين. التجار والموزعون يستخدمون لوحة التحكم على الويب.';
 
   @override
-  String get offlineBanner => 'غير متصل — تغييراتك تُحفظ على الجهاز وتُرسل تلقائياً';
+  String get offlineBanner =>
+      'غير متصل — تغييراتك تُحفظ على الجهاز وتُرسل تلقائياً';
 
   @override
   String pendingSync(int count) {
@@ -287,7 +290,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get failNoteRequired => 'اكتب السبب';
 
   @override
-  String get secondAttemptWarning => 'هذه المحاولة الثانية — سيُعاد الطلب إلى المتجر تلقائياً.';
+  String get secondAttemptWarning =>
+      'هذه المحاولة الثانية — سيُعاد الطلب إلى المتجر تلقائياً.';
 
   @override
   String get confirmFail => 'تسجيل التعذّر';

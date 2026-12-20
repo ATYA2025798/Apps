@@ -37,7 +37,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Sign out';
 
   @override
-  String get logoutConfirm => 'Some changes have not been sent yet and will be removed from this device. Sign out anyway?';
+  String get logoutConfirm =>
+      'Some changes have not been sent yet and will be removed from this device. Sign out anyway?';
 
   @override
   String get profile => 'Account';
@@ -91,10 +92,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorForbidden => 'You are not allowed to do this';
 
   @override
-  String get onlyDrivers => 'This app is for drivers. Merchants and dispatchers use the web dashboard.';
+  String get onlyDrivers =>
+      'This app is for drivers. Merchants and dispatchers use the web dashboard.';
 
   @override
-  String get offlineBanner => 'Offline — your changes are saved on the device and sent automatically';
+  String get offlineBanner =>
+      'Offline — your changes are saved on the device and sent automatically';
 
   @override
   String pendingSync(int count) {
@@ -134,16 +137,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackingOn => 'Sharing location — an order is on the way';
 
   @override
-  String get trackingOffHint => 'Your location is shared only while delivering an order';
+  String get trackingOffHint =>
+      'Your location is shared only while delivering an order';
 
   @override
-  String get locationDenied => 'Turn on location so the customer can see where you are';
+  String get locationDenied =>
+      'Turn on location so the customer can see where you are';
 
   @override
   String get noOrders => 'No orders with you right now';
 
   @override
-  String get noOrdersHint => 'Orders the dispatcher assigns to you appear here.';
+  String get noOrdersHint =>
+      'Orders the dispatcher assigns to you appear here.';
 
   @override
   String get toCollect => 'Collect from customer';
@@ -237,7 +243,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retakePhoto => 'Retake';
 
   @override
-  String get photoHint => 'The photo is optional if the camera is not available';
+  String get photoHint =>
+      'The photo is optional if the camera is not available';
 
   @override
   String get recipientName => 'Received by';
@@ -251,7 +258,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get differentAmountNote => 'The amount differs from the expected one — explain why';
+  String get differentAmountNote =>
+      'The amount differs from the expected one — explain why';
 
   @override
   String get note => 'Note';
@@ -287,13 +295,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get failNoteRequired => 'Write the reason';
 
   @override
-  String get secondAttemptWarning => 'This is the second attempt — the order will go back to the store automatically.';
+  String get secondAttemptWarning =>
+      'This is the second attempt — the order will go back to the store automatically.';
 
   @override
   String get confirmFail => 'Record failure';
 
   @override
-  String get savedOffline => 'Saved on the device — will be sent when you are back online';
+  String get savedOffline =>
+      'Saved on the device — will be sent when you are back online';
 
   @override
   String get done => 'Done';
@@ -354,7 +364,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get problemsTitle => 'Changes the server refused';
 
   @override
-  String get problemsHint => 'Check them with the dispatcher, then you can hide them.';
+  String get problemsHint =>
+      'Check them with the dispatcher, then you can hide them.';
 
   @override
   String get dismiss => 'Hide';
@@ -363,5 +374,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackingNotificationTitle => 'Wassel';
 
   @override
-  String get trackingNotificationText => 'Sharing your location only while delivering an order';
+  String get trackingNotificationText =>
+      'Sharing your location only while delivering an order';
 }

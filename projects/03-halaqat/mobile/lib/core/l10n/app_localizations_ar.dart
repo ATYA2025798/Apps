@@ -37,7 +37,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get logout => 'تسجيل الخروج';
 
   @override
-  String get logoutConfirm => 'يوجد حضور أو تسميع لم يُرفع بعد وسيبقى على الجهاز. هل تريد الخروج؟';
+  String get logoutConfirm =>
+      'يوجد حضور أو تسميع لم يُرفع بعد وسيبقى على الجهاز. هل تريد الخروج؟';
 
   @override
   String get profile => 'حسابي';
@@ -88,10 +89,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorUnauthorized => 'انتهت الجلسة، سجّل الدخول من جديد';
 
   @override
-  String get errorForbidden => 'هذا الحساب يستخدم لوحة التحكم على الويب، أو ليست لديك صلاحية';
+  String get errorForbidden =>
+      'هذا الحساب يستخدم لوحة التحكم على الويب، أو ليست لديك صلاحية';
 
   @override
-  String get offlineBanner => 'غير متصل — الحضور والتسميع يُحفظان على الجهاز ويُرفعان تلقائياً';
+  String get offlineBanner =>
+      'غير متصل — الحضور والتسميع يُحفظان على الجهاز ويُرفعان تلقائياً';
 
   @override
   String get staleData => 'نسخة محفوظة على الجهاز — قد لا تكون الأحدث';
@@ -244,7 +247,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get wirdHint => 'الأقدم استحقاقاً أولاً، والصفحات الضعيفة تتقدم عند التساوي.';
+  String get wirdHint =>
+      'الأقدم استحقاقاً أولاً، والصفحات الضعيفة تتقدم عند التساوي.';
 
   @override
   String get historyEmpty => 'لا يوجد تسميع مسجّل بعد';

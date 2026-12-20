@@ -37,7 +37,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Sign out';
 
   @override
-  String get logoutConfirm => 'Some attendance or recitations are not uploaded yet and will stay on this device. Sign out?';
+  String get logoutConfirm =>
+      'Some attendance or recitations are not uploaded yet and will stay on this device. Sign out?';
 
   @override
   String get profile => 'Profile';
@@ -88,10 +89,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorUnauthorized => 'Session expired, please sign in again';
 
   @override
-  String get errorForbidden => 'This account uses the web dashboard, or you lack permission';
+  String get errorForbidden =>
+      'This account uses the web dashboard, or you lack permission';
 
   @override
-  String get offlineBanner => 'Offline — attendance and recitations are saved on the device and uploaded automatically';
+  String get offlineBanner =>
+      'Offline — attendance and recitations are saved on the device and uploaded automatically';
 
   @override
   String get staleData => 'Saved copy on this device — may not be the latest';
@@ -126,7 +129,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get queue => 'Sync queue';
 
   @override
-  String get noCircle => 'No circle is assigned to you. Contact your center manager.';
+  String get noCircle =>
+      'No circle is assigned to you. Contact your center manager.';
 
   @override
   String get present => 'Present';
@@ -284,7 +288,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wholeSurah => 'Whole surah';
 
   @override
-  String get invalidRange => 'Invalid range: the start must come before the end';
+  String get invalidRange =>
+      'Invalid range: the start must come before the end';
 
   @override
   String coversPage(int page) {
@@ -326,7 +331,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get note => 'Note (optional)';
 
   @override
-  String get recitationSaved => 'Recitation saved; it will upload automatically';
+  String get recitationSaved =>
+      'Recitation saved; it will upload automatically';
 
   @override
   String ayahOf(int count) {
@@ -366,7 +372,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myChildren => 'My children';
 
   @override
-  String get noChildren => 'No children are linked to your account. Contact the center.';
+  String get noChildren =>
+      'No children are linked to your account. Contact the center.';
 
   @override
   String memorizedOfTotal(int count) {

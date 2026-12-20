@@ -39,9 +39,15 @@ class CachedJson extends Table {
   Set<Column> get primaryKey => {key};
 }
 
+/// In the browser the data lives in IndexedDB/OPFS through web/sqlite3.wasm and web/drift_worker.js.
+QueryExecutor _open() => driftDatabase(
+  name: 'halaqat',
+  web: DriftWebOptions(sqlite3Wasm: Uri.parse('sqlite3.wasm'), driftWorker: Uri.parse('drift_worker.js')),
+);
+
 @DriftDatabase(tables: [Outbox, CachedJson])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'halaqat'));
+  AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
   @override
   int get schemaVersion => 1;

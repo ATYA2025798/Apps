@@ -37,7 +37,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get logout => 'تسجيل الخروج';
 
   @override
-  String get logoutConfirm => 'يوجد عناصر لم تُرفع بعد. ستبقى محفوظة على الجهاز. هل تريد الخروج؟';
+  String get logoutConfirm =>
+      'يوجد عناصر لم تُرفع بعد. ستبقى محفوظة على الجهاز. هل تريد الخروج؟';
 
   @override
   String get profile => 'الملف الشخصي';
@@ -91,7 +92,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorForbidden => 'ليست لديك صلاحية لهذا الإجراء';
 
   @override
-  String get offlineBanner => 'أنت غير متصل — يتم الحفظ على الجهاز وسيُرفع تلقائياً';
+  String get offlineBanner =>
+      'أنت غير متصل — يتم الحفظ على الجهاز وسيُرفع تلقائياً';
 
   @override
   String pendingSync(Object count) {
@@ -164,10 +166,12 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get cameraUnavailable => 'الكاميرا غير متاحة. امنح الإذن من الإعدادات.';
+  String get cameraUnavailable =>
+      'الكاميرا غير متاحة. امنح الإذن من الإعدادات.';
 
   @override
-  String get hiddenFaceHint => 'خصوصية هذا اليتيم: إخفاء الوجه — صوّر اليدين والمبلغ فقط.';
+  String get hiddenFaceHint =>
+      'خصوصية هذا اليتيم: إخفاء الوجه — صوّر اليدين والمبلغ فقط.';
 
   @override
   String get signatureHint => 'يوقّع ولي الأمر هنا';

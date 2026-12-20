@@ -37,7 +37,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Sign out';
 
   @override
-  String get logoutConfirm => 'Some items are not uploaded yet. They stay on this device. Sign out?';
+  String get logoutConfirm =>
+      'Some items are not uploaded yet. They stay on this device. Sign out?';
 
   @override
   String get profile => 'Profile';
@@ -82,7 +83,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorGeneric => 'Something went wrong';
 
   @override
-  String get errorNetwork => 'Could not reach the server. Check your connection.';
+  String get errorNetwork =>
+      'Could not reach the server. Check your connection.';
 
   @override
   String get errorUnauthorized => 'Session expired, please sign in again';
@@ -91,7 +93,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorForbidden => 'You are not allowed to do this';
 
   @override
-  String get offlineBanner => 'You are offline — saved on the device and uploaded automatically';
+  String get offlineBanner =>
+      'You are offline — saved on the device and uploaded automatically';
 
   @override
   String pendingSync(Object count) {
@@ -164,10 +167,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get cameraUnavailable => 'Camera unavailable. Allow access in settings.';
+  String get cameraUnavailable =>
+      'Camera unavailable. Allow access in settings.';
 
   @override
-  String get hiddenFaceHint => 'Privacy for this child: hide face — film hands and the money only.';
+  String get hiddenFaceHint =>
+      'Privacy for this child: hide face — film hands and the money only.';
 
   @override
   String get signatureHint => 'Guardian signs here';
@@ -185,7 +190,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmDelivery => 'Save delivery';
 
   @override
-  String get deliverySaved => 'Delivery saved; the video will upload automatically';
+  String get deliverySaved =>
+      'Delivery saved; the video will upload automatically';
 
   @override
   String get signatureRequired => 'Signature is required';

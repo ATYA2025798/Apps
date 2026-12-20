@@ -102,9 +102,15 @@ class Uploads extends Table {
   Set<Column> get primaryKey => {deliveryUuid};
 }
 
+/// In the browser the data lives in IndexedDB/OPFS through web/sqlite3.wasm and web/drift_worker.js.
+QueryExecutor _open() => driftDatabase(
+  name: 'kafala',
+  web: DriftWebOptions(sqlite3Wasm: Uri.parse('sqlite3.wasm'), driftWorker: Uri.parse('drift_worker.js')),
+);
+
 @DriftDatabase(tables: [DuePayments, Orphans, Sessions, LocalDeliveries, Outbox, Uploads])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'kafala'));
+  AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
   @override
   int get schemaVersion => 1;

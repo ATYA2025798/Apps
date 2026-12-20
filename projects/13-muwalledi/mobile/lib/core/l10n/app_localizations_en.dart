@@ -13,7 +13,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Muwalledi';
 
   @override
-  String get tagline => 'Photo-proof readings, fair bills, paperless collection';
+  String get tagline =>
+      'Photo-proof readings, fair bills, paperless collection';
 
   @override
   String get login => 'Sign in';
@@ -46,13 +47,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorUnauthorized => 'Session expired';
 
   @override
-  String get errorForbidden => 'This account does not use the app. The owner and accountant use the dashboard.';
+  String get errorForbidden =>
+      'This account does not use the app. The owner and accountant use the dashboard.';
 
   @override
   String get errorGeneric => 'Something went wrong';
 
   @override
-  String get offlineBanner => 'You are offline — what you record is saved and sent when back online';
+  String get offlineBanner =>
+      'You are offline — what you record is saved and sent when back online';
 
   @override
   String get syncNow => 'Sync now';
@@ -107,7 +110,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notReadOnly => 'Not read this week';
 
   @override
-  String get routeEmpty => 'No subscribers on your lines yet. Pull down to sync.';
+  String get routeEmpty =>
+      'No subscribers on your lines yet. Pull down to sync.';
 
   @override
   String get noResults => 'No results';
@@ -143,7 +147,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String billingType(String type) {
-    String _temp0 = intl.Intl.selectLogic(type, {'metered': 'Metered', 'ampere': 'Ampere', 'flat': 'Flat', 'other': '-'});
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'metered': 'Metered',
+      'ampere': 'Ampere',
+      'flat': 'Flat',
+      'other': '-',
+    });
     return '$_temp0';
   }
 
@@ -166,7 +175,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String pendingOrderBadge(String type) {
-    String _temp0 = intl.Intl.selectLogic(type, {'disconnect': 'Disconnect order', 'reconnect': 'Reconnect order', 'other': 'Order'});
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'disconnect': 'Disconnect order',
+      'reconnect': 'Reconnect order',
+      'other': 'Order',
+    });
     return '$_temp0';
   }
 
@@ -210,7 +223,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get readingHighHint => 'Consumption is much higher than usual — double-check the number and photo';
+  String get readingHighHint =>
+      'Consumption is much higher than usual — double-check the number and photo';
 
   @override
   String get readingZeroHint => 'No consumption since the previous reading';
@@ -238,7 +252,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String methodName(String m) {
-    String _temp0 = intl.Intl.selectLogic(m, {'cash': 'Cash', 'transfer': 'Transfer', 'wallet': 'Wallet', 'other': '-'});
+    String _temp0 = intl.Intl.selectLogic(m, {
+      'cash': 'Cash',
+      'transfer': 'Transfer',
+      'wallet': 'Wallet',
+      'other': '-',
+    });
     return '$_temp0';
   }
 
@@ -277,7 +296,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pdfAfterSync => 'PDF available after sync';
 
   @override
-  String whatsappReceipt(String account, String amount, String name, String receipt) {
+  String whatsappReceipt(
+    String account,
+    String amount,
+    String name,
+    String receipt,
+  ) {
     return 'Hello $name\nWe received your payment $amount — account $account.\n$receipt\n— Muwalledi';
   }
 
@@ -289,7 +313,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String orderType(String type) {
-    String _temp0 = intl.Intl.selectLogic(type, {'disconnect': 'Disconnect', 'reconnect': 'Reconnect', 'other': 'Order'});
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'disconnect': 'Disconnect',
+      'reconnect': 'Reconnect',
+      'other': 'Order',
+    });
     return '$_temp0';
   }
 
@@ -433,7 +461,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String billStatus(String s) {
-    String _temp0 = intl.Intl.selectLogic(s, {'unpaid': 'Unpaid', 'partial': 'Partially paid', 'paid': 'Paid', 'other': '-'});
+    String _temp0 = intl.Intl.selectLogic(s, {
+      'unpaid': 'Unpaid',
+      'partial': 'Partially paid',
+      'paid': 'Paid',
+      'other': '-',
+    });
     return '$_temp0';
   }
 

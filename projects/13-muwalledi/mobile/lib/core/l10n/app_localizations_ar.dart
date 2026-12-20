@@ -46,13 +46,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorUnauthorized => 'انتهت الجلسة';
 
   @override
-  String get errorForbidden => 'هذا الحساب لا يستخدم التطبيق. المالك والمحاسب يعملان من لوحة التحكم.';
+  String get errorForbidden =>
+      'هذا الحساب لا يستخدم التطبيق. المالك والمحاسب يعملان من لوحة التحكم.';
 
   @override
   String get errorGeneric => 'حدث خطأ غير متوقع';
 
   @override
-  String get offlineBanner => 'أنت غير متصل — ما تسجله يُحفظ ويُرسل عند عودة الاتصال';
+  String get offlineBanner =>
+      'أنت غير متصل — ما تسجله يُحفظ ويُرسل عند عودة الاتصال';
 
   @override
   String get syncNow => 'مزامنة الآن';
@@ -107,7 +109,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notReadOnly => 'لم تُقرأ هذا الأسبوع';
 
   @override
-  String get routeEmpty => 'لا يوجد مشتركون على خطوطك بعد. اسحب للأسفل للمزامنة.';
+  String get routeEmpty =>
+      'لا يوجد مشتركون على خطوطك بعد. اسحب للأسفل للمزامنة.';
 
   @override
   String get noResults => 'لا نتائج';
@@ -143,7 +146,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String billingType(String type) {
-    String _temp0 = intl.Intl.selectLogic(type, {'metered': 'عداد', 'ampere': 'أمبير', 'flat': 'مقطوع', 'other': '-'});
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'metered': 'عداد',
+      'ampere': 'أمبير',
+      'flat': 'مقطوع',
+      'other': '-',
+    });
     return '$_temp0';
   }
 
@@ -166,7 +174,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String pendingOrderBadge(String type) {
-    String _temp0 = intl.Intl.selectLogic(type, {'disconnect': 'أمر قطع', 'reconnect': 'أمر وصل', 'other': 'أمر'});
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'disconnect': 'أمر قطع',
+      'reconnect': 'أمر وصل',
+      'other': 'أمر',
+    });
     return '$_temp0';
   }
 
@@ -210,7 +222,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get readingHighHint => 'الاستهلاك أعلى بكثير من المعتاد — تأكد من الرقم والصورة';
+  String get readingHighHint =>
+      'الاستهلاك أعلى بكثير من المعتاد — تأكد من الرقم والصورة';
 
   @override
   String get readingZeroHint => 'لا استهلاك منذ القراءة السابقة';
@@ -238,7 +251,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String methodName(String m) {
-    String _temp0 = intl.Intl.selectLogic(m, {'cash': 'نقدي', 'transfer': 'تحويل', 'wallet': 'محفظة', 'other': '-'});
+    String _temp0 = intl.Intl.selectLogic(m, {
+      'cash': 'نقدي',
+      'transfer': 'تحويل',
+      'wallet': 'محفظة',
+      'other': '-',
+    });
     return '$_temp0';
   }
 
@@ -277,7 +295,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pdfAfterSync => 'ملف PDF متاح بعد المزامنة';
 
   @override
-  String whatsappReceipt(String account, String amount, String name, String receipt) {
+  String whatsappReceipt(
+    String account,
+    String amount,
+    String name,
+    String receipt,
+  ) {
     return 'مرحباً $name\nاستلمنا دفعتكم $amount — اشتراك $account.\n$receipt\n— مولّدي';
   }
 
@@ -289,7 +312,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String orderType(String type) {
-    String _temp0 = intl.Intl.selectLogic(type, {'disconnect': 'قطع', 'reconnect': 'وصل', 'other': 'أمر'});
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'disconnect': 'قطع',
+      'reconnect': 'وصل',
+      'other': 'أمر',
+    });
     return '$_temp0';
   }
 
@@ -433,7 +460,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String billStatus(String s) {
-    String _temp0 = intl.Intl.selectLogic(s, {'unpaid': 'غير مدفوعة', 'partial': 'مدفوعة جزئياً', 'paid': 'مدفوعة', 'other': '-'});
+    String _temp0 = intl.Intl.selectLogic(s, {
+      'unpaid': 'غير مدفوعة',
+      'partial': 'مدفوعة جزئياً',
+      'paid': 'مدفوعة',
+      'other': '-',
+    });
     return '$_temp0';
   }
 

@@ -19,7 +19,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get login => 'Sign in';
 
   @override
-  String get loginHint => 'Technician accounts are created by the shop owner in the dashboard.';
+  String get loginHint =>
+      'Technician accounts are created by the shop owner in the dashboard.';
 
   @override
   String get phone => 'Phone number';
@@ -76,7 +77,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get about => 'About';
 
   @override
-  String get attribution => 'Siyanati — technician app. Font: IBM Plex Sans Arabic (OFL).';
+  String get attribution =>
+      'Siyanati — technician app. Font: IBM Plex Sans Arabic (OFL).';
 
   @override
   String get retry => 'Retry';
@@ -118,7 +120,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorForbidden => 'You have no access to this ticket';
 
   @override
-  String get useDashboard => 'This is a reception/owner account; please use the web dashboard. The app is for technicians.';
+  String get useDashboard =>
+      'This is a reception/owner account; please use the web dashboard. The app is for technicians.';
 
   @override
   String get offlineBanner => 'Offline — showing the last saved copy';
@@ -145,13 +148,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanQr => 'Scan receipt code';
 
   @override
-  String get scanHint => 'Point the camera at the QR code on the intake receipt';
+  String get scanHint =>
+      'Point the camera at the QR code on the intake receipt';
 
   @override
   String get notATicketQr => 'This is not a Siyanati ticket code';
 
   @override
-  String get cameraUnavailable => 'Cannot start the camera. Allow camera access in settings.';
+  String get cameraUnavailable =>
+      'Cannot start the camera. Allow camera access in settings.';
 
   @override
   String get underWarranty => 'Under warranty';
@@ -181,7 +186,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get note => 'Note';
 
   @override
-  String get noteVisibleToCustomer => 'Visible to the customer on the tracking page';
+  String get noteVisibleToCustomer =>
+      'Visible to the customer on the tracking page';
 
   @override
   String get internalNote => 'Internal note';
@@ -287,7 +293,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get revealLock => 'Show lock code';
 
   @override
-  String get revealLockWarning => 'This reveal is logged under your name. Do not write the code down anywhere.';
+  String get revealLockWarning =>
+      'This reveal is logged under your name. Do not write the code down anywhere.';
 
   @override
   String lockHidesIn(int n) {

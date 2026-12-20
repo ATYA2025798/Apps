@@ -76,7 +76,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get about => 'عن التطبيق';
 
   @override
-  String get attribution => 'صيانتي — تطبيق الفني. الخط: IBM Plex Sans Arabic (رخصة OFL).';
+  String get attribution =>
+      'صيانتي — تطبيق الفني. الخط: IBM Plex Sans Arabic (رخصة OFL).';
 
   @override
   String get retry => 'إعادة المحاولة';
@@ -118,7 +119,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorForbidden => 'ليست لديك صلاحية على هذه التذكرة';
 
   @override
-  String get useDashboard => 'هذا الحساب للاستقبال أو المالك؛ استخدم لوحة التحكم على الويب. التطبيق مخصص للفنيين.';
+  String get useDashboard =>
+      'هذا الحساب للاستقبال أو المالك؛ استخدم لوحة التحكم على الويب. التطبيق مخصص للفنيين.';
 
   @override
   String get offlineBanner => 'غير متصل — تُعرض آخر نسخة محفوظة';
@@ -151,7 +153,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notATicketQr => 'هذا الرمز ليس رمز تذكرة من صيانتي';
 
   @override
-  String get cameraUnavailable => 'تعذر تشغيل الكاميرا. اسمح للتطبيق باستخدامها من الإعدادات.';
+  String get cameraUnavailable =>
+      'تعذر تشغيل الكاميرا. اسمح للتطبيق باستخدامها من الإعدادات.';
 
   @override
   String get underWarranty => 'تحت الضمان';
@@ -287,7 +290,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get revealLock => 'إظهار رمز القفل';
 
   @override
-  String get revealLockWarning => 'سيُسجَّل هذا الإظهار باسمك في سجل النشاط. لا تكتب الرمز في أي مكان.';
+  String get revealLockWarning =>
+      'سيُسجَّل هذا الإظهار باسمك في سجل النشاط. لا تكتب الرمز في أي مكان.';
 
   @override
   String lockHidesIn(int n) {

@@ -16,7 +16,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tagline => 'Your pulse saves a life';
 
   @override
-  String get disclaimer => 'Nabd is a coordination tool only. Eligibility is guidance; the blood bank decides after screening.';
+  String get disclaimer =>
+      'Nabd is a coordination tool only. Eligibility is guidance; the blood bank decides after screening.';
 
   @override
   String get phone => 'Phone number';
@@ -137,7 +138,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get completeProfile => 'Complete your profile';
 
   @override
-  String get completeProfileHint => 'We need your blood type and city to send you only compatible requests nearby.';
+  String get completeProfileHint =>
+      'We need your blood type and city to send you only compatible requests nearby.';
 
   @override
   String get name => 'Name';
@@ -170,7 +172,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get useMyLocation => 'Use my approximate location';
 
   @override
-  String get locationHint => 'Rounded to about 1 km and never shown. Without it we match by city only.';
+  String get locationHint =>
+      'Rounded to about 1 km and never shown. Without it we match by city only.';
 
   @override
   String get locationSet => 'Approximate location set';
@@ -187,7 +190,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lastDonation => 'Last donation date (if any)';
 
   @override
-  String get lastDonationLocked => 'Calculated from hospital-confirmed donations';
+  String get lastDonationLocked =>
+      'Calculated from hospital-confirmed donations';
 
   @override
   String get none => 'None';
@@ -206,7 +210,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String daysLeft(int days) {
-    String _temp0 = intl.Intl.pluralLogic(days, locale: localeName, other: '$days days', one: '1 day');
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
     return '$_temp0';
   }
 
@@ -227,11 +236,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seeAll => 'See all';
 
   @override
-  String get noRequests => 'No compatible requests nearby right now. We\'ll notify you 🤍';
+  String get noRequests =>
+      'No compatible requests nearby right now. We\'ll notify you 🤍';
 
   @override
   String unitsLeft(int n) {
-    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n units left', one: '1 unit left');
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n units left',
+      one: '1 unit left',
+    );
     return '$_temp0';
   }
 
@@ -266,10 +281,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openMap => 'Map';
 
   @override
-  String get youAccepted => 'Thank you! Head to the blood bank and mention Nabd.';
+  String get youAccepted =>
+      'Thank you! Head to the blood bank and mention Nabd.';
 
   @override
-  String get youDeclined => 'Noted. You can change this while the request is open.';
+  String get youDeclined =>
+      'Noted. You can change this while the request is open.';
 
   @override
   String get youArrived => 'The hospital recorded your arrival';
@@ -278,7 +295,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get youDonated => 'Your donation is confirmed. Thank you 🤍';
 
   @override
-  String get noLongerNeeded => 'The request is complete; no need to come. Thanks for being ready.';
+  String get noLongerNeeded =>
+      'The request is complete; no need to come. Thanks for being ready.';
 
   @override
   String get notEligibleYet => 'Your waiting period isn\'t over yet';
@@ -310,7 +328,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get component_plasma => 'Plasma';
 
   @override
-  String get noDonations => 'No confirmed donations yet. One donation can save up to 3 lives.';
+  String get noDonations =>
+      'No confirmed donations yet. One donation can save up to 3 lives.';
 
   @override
   String livesBadge(int n) {
@@ -318,11 +337,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get livesBadgeHint => 'A common estimate: each donation can help up to 3 patients';
+  String get livesBadgeHint =>
+      'A common estimate: each donation can help up to 3 patients';
 
   @override
   String donationsCount(int n) {
-    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n donations', one: '1 donation', zero: 'No donations');
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n donations',
+      one: '1 donation',
+      zero: 'No donations',
+    );
     return '$_temp0';
   }
 
@@ -330,7 +356,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get about => 'About';
 
   @override
-  String get aboutText => 'Requests come only from verified hospitals. We store no health data except your blood type and donation dates.';
+  String get aboutText =>
+      'Requests come only from verified hospitals. We store no health data except your blood type and donation dates.';
 
   @override
   String get editProfile => 'Edit profile';

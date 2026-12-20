@@ -16,7 +16,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tagline => 'نبضك ينقذ حياة';
 
   @override
-  String get disclaimer => 'نبض أداة تنسيق فقط. شروط الأهلية استرشادية والقرار النهائي لبنك الدم بعد الفحص.';
+  String get disclaimer =>
+      'نبض أداة تنسيق فقط. شروط الأهلية استرشادية والقرار النهائي لبنك الدم بعد الفحص.';
 
   @override
   String get phone => 'رقم الجوال';
@@ -137,7 +138,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get completeProfile => 'أكمل ملفك';
 
   @override
-  String get completeProfileHint => 'نحتاج فصيلتك ومدينتك لنرسل لك الطلبات المتوافقة القريبة فقط.';
+  String get completeProfileHint =>
+      'نحتاج فصيلتك ومدينتك لنرسل لك الطلبات المتوافقة القريبة فقط.';
 
   @override
   String get name => 'الاسم';
@@ -170,7 +172,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get useMyLocation => 'استخدم موقعي التقريبي';
 
   @override
-  String get locationHint => 'يُقرَّب لنحو 1 كم ولا يُعرض لأحد. بدونه نطابقك بمدينتك فقط.';
+  String get locationHint =>
+      'يُقرَّب لنحو 1 كم ولا يُعرض لأحد. بدونه نطابقك بمدينتك فقط.';
 
   @override
   String get locationSet => 'تم تحديد الموقع التقريبي';
@@ -284,7 +287,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get youAccepted => 'شكراً! توجّه إلى بنك الدم واذكر أنك من نبض.';
 
   @override
-  String get youDeclined => 'سجّلنا اعتذارك. يمكنك التراجع ما دام الطلب مفتوحاً.';
+  String get youDeclined =>
+      'سجّلنا اعتذارك. يمكنك التراجع ما دام الطلب مفتوحاً.';
 
   @override
   String get youArrived => 'سجّلت المستشفى وصولك';
@@ -293,7 +297,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get youDonated => 'تم تأكيد تبرعك. شكراً لك 🤍';
 
   @override
-  String get noLongerNeeded => 'اكتمل الطلب ولم تعد هناك حاجة للحضور. شكراً لاستعدادك.';
+  String get noLongerNeeded =>
+      'اكتمل الطلب ولم تعد هناك حاجة للحضور. شكراً لاستعدادك.';
 
   @override
   String get notEligibleYet => 'لم تنته فترة انتظارك بعد';
@@ -325,7 +330,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get component_plasma => 'بلازما';
 
   @override
-  String get noDonations => 'لا تبرعات مؤكدة بعد. أول تبرع قد ينقذ حتى 3 أرواح.';
+  String get noDonations =>
+      'لا تبرعات مؤكدة بعد. أول تبرع قد ينقذ حتى 3 أرواح.';
 
   @override
   String livesBadge(int n) {
@@ -353,7 +359,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get about => 'عن التطبيق';
 
   @override
-  String get aboutText => 'طلبات موثّقة من مستشفيات معتمدة فقط. لا نخزن أي بيانات صحية سوى فصيلتك وتواريخ تبرعك.';
+  String get aboutText =>
+      'طلبات موثّقة من مستشفيات معتمدة فقط. لا نخزن أي بيانات صحية سوى فصيلتك وتواريخ تبرعك.';
 
   @override
   String get editProfile => 'تعديل ملفي';

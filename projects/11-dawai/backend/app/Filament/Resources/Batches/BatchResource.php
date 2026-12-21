@@ -16,6 +16,7 @@ use App\Filament\Support\Fmt;
 use App\Models\Batch;
 use App\Models\Medicine;
 use App\Models\Pharmacy;
+use App\Support\Clock;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -82,10 +83,10 @@ class BatchResource extends Resource
             ->filters([
                 SelectFilter::make('band')->label(__('admin.fields.expiry_band'))->options(ExpiryBand::class)
                     ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
-                        'expired' => $query->whereDate('expiry_date', '<', today()),
-                        'd30' => $query->whereDate('expiry_date', '>=', today())->whereDate('expiry_date', '<=', today()->addDays(30)),
-                        'd90' => $query->whereDate('expiry_date', '>', today()->addDays(30))->whereDate('expiry_date', '<=', today()->addDays(90)),
-                        'ok' => $query->whereDate('expiry_date', '>', today()->addDays(90)),
+                        'expired' => $query->whereDate('expiry_date', '<', Clock::today()),
+                        'd30' => $query->whereDate('expiry_date', '>=', Clock::today())->whereDate('expiry_date', '<=', Clock::today()->addDays(30)),
+                        'd90' => $query->whereDate('expiry_date', '>', Clock::today()->addDays(30))->whereDate('expiry_date', '<=', Clock::today()->addDays(90)),
+                        'ok' => $query->whereDate('expiry_date', '>', Clock::today()->addDays(90)),
                         default => $query,
                     }),
                 TernaryFilter::make('in_stock')->label(__('admin.filters.in_stock'))->default(true)
@@ -105,7 +106,7 @@ class BatchResource extends Resource
                         ->mapWithKeys(fn (Medicine $m) => [$m->id => $m->displayName().' — '.$m->form->label()])->all())
                     ->getOptionLabelUsing(fn ($value) => Medicine::find($value)?->displayName()),
                 TextInput::make('batch_no')->label(__('admin.fields.batch_no'))->required()->maxLength(40)->extraInputAttributes(['dir' => 'ltr']),
-                DatePicker::make('expiry_date')->label(__('admin.fields.expiry_date'))->required()->minDate(today()),
+                DatePicker::make('expiry_date')->label(__('admin.fields.expiry_date'))->required()->minDate(Clock::today()),
                 TextInput::make('quantity')->label(__('admin.fields.quantity'))->required()->integer()->minValue(1),
                 Fmt::moneyInput('purchase_price_minor', __('admin.fields.purchase_price'))->required(),
                 Fmt::moneyInput('sale_price_minor', __('admin.fields.sale_price'))->required(),
@@ -146,13 +147,13 @@ class BatchResource extends Resource
     {
         return Action::make('offer')->label(__('admin.actions.offer_exchange'))->icon(Heroicon::OutlinedArrowsRightLeft)->color('warning')
             ->visible(fn (Batch $record) => (bool) auth()->user()?->isOwner() && $record->samePharmacyAs(auth()->user()) && $record->available() > 0
-                && $record->expiry_date->gte(today()->addDays((int) config('dawai.exchange_min_days_to_expiry'))))
+                && $record->expiry_date->gte(Clock::today()->addDays((int) config('dawai.exchange_min_days_to_expiry'))))
             ->schema(fn (Batch $record) => [
                 TextInput::make('quantity')->label(__('admin.fields.quantity'))->required()->integer()->minValue(1)->maxValue($record->available()),
                 Fmt::moneyInput('price_minor', __('admin.fields.offer_price'))->required()->default($record->purchase_price_minor),
                 Select::make('reason')->label(__('admin.fields.reason'))->options(OfferReason::class)->required()
                     ->default($record->band() === ExpiryBand::Ok ? OfferReason::Surplus->value : OfferReason::NearExpiry->value),
-                DatePicker::make('expires_on')->label(__('admin.fields.offer_ends'))->minDate(today())
+                DatePicker::make('expires_on')->label(__('admin.fields.offer_ends'))->minDate(Clock::today())
                     ->maxDate($record->expiry_date->copy()->subDays((int) config('dawai.exchange_min_days_to_expiry'))),
                 TextInput::make('note')->label(__('admin.fields.notes'))->maxLength(500),
             ])

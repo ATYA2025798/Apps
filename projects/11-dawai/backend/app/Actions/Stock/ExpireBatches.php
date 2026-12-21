@@ -8,6 +8,7 @@ use App\Enums\TransferStatus;
 use App\Models\Batch;
 use App\Models\ExchangeOffer;
 use App\Models\TransferRequest;
+use App\Support\Clock;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -23,7 +24,7 @@ class ExpireBatches
     public function handle(): int
     {
         $count = 0;
-        $ids = Batch::query()->whereDate('expiry_date', '<', today()->toDateString())->where('quantity', '>', 0)->pluck('id');
+        $ids = Batch::query()->whereDate('expiry_date', '<', Clock::today()->toDateString())->where('quantity', '>', 0)->pluck('id');
         foreach ($ids as $id) {
             DB::transaction(function () use ($id, &$count) {
                 $batch = Batch::query()->lockForUpdate()->find($id);

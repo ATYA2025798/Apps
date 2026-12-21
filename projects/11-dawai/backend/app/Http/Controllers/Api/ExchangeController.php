@@ -10,7 +10,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\OfferResource;
 use App\Http\Resources\TransferResource;
 use App\Models\ExchangeOffer;
+use App\Models\Pharmacy;
 use App\Models\TransferRequest;
+use App\Support\Clock;
 use App\Support\Geo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -30,7 +32,7 @@ class ExchangeController extends Controller
         $this->authorize('viewAny', ExchangeOffer::class);
         $data = $request->validate(['near' => ['nullable', 'regex:/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/'], 'mine' => ['nullable', 'boolean'], 'q' => ['nullable', 'string', 'max:80']]);
         $user = $request->user();
-        $minDate = today()->addDays((int) config('dawai.exchange_min_days_to_expiry'))->toDateString();
+        $minDate = Clock::today()->addDays((int) config('dawai.exchange_min_days_to_expiry'))->toDateString();
 
         $q = ExchangeOffer::query()->with(['pharmacy', 'batch.medicine.activeIngredient'])
             ->when($request->boolean('mine'),
@@ -39,6 +41,13 @@ class ExchangeController extends Controller
             ->when($data['q'] ?? null, fn (Builder $q, $term) => $q->whereHas('batch.medicine', fn (Builder $m) => $m->search($term)));
 
         [$lat, $lng] = isset($data['near']) ? array_map('floatval', explode(',', $data['near'])) : [$user->pharmacy?->lat, $user->pharmacy?->lng];
+        $q->withCount(['requests as pending_requests_count' => fn (Builder $r) => $r->where('status', 'requested')]);
+        if ($lat !== null && $lng !== null) {
+            // Rough nearest-first in SQL so the 200-row cap keeps the closest offers; exact km is computed below.
+            $q->orderBy(Pharmacy::query()
+                ->selectRaw('COALESCE((lat - ?) * (lat - ?) + (lng - ?) * (lng - ?), 1e12)', [$lat, $lat, $lng, $lng])
+                ->whereColumn('pharmacies.id', 'exchange_offers.pharmacy_id'));
+        }
         $offers = $q->limit(200)->get()->each(function (ExchangeOffer $o) use ($lat, $lng) {
             if ($lat !== null && $o->pharmacy) {
                 $o->setAttribute('distance_km', round(Geo::distanceKm($lat, $lng, $o->pharmacy->lat, $o->pharmacy->lng), 2));

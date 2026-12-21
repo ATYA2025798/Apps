@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Batch;
+use App\Support\Clock;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -19,7 +20,7 @@ class BatchResource extends JsonResource
             'batch_no' => $this->batch_no,
             'expiry_date' => $this->expiry_date->toDateString(),
             'expiry_band' => $this->band()->value,
-            'days_to_expiry' => (int) today()->diffInDays($this->expiry_date, false),
+            'days_to_expiry' => (int) Clock::today()->diffInDays($this->expiry_date, false),
             'quantity' => $this->quantity,
             'reserved_qty' => $this->reserved_qty,
             'available' => $this->available(),

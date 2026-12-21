@@ -56,7 +56,7 @@ class PublicAvailability
 
         return $rows->sortBy([
             fn ($a, $b) => ($a['distance_km'] ?? PHP_FLOAT_MAX) <=> ($b['distance_km'] ?? PHP_FLOAT_MAX),
-            fn ($a, $b) => $a['availability'] === Availability::Available ? -1 : ($b['availability'] === Availability::Available ? 1 : 0),
+            fn ($a, $b) => ($b['availability'] === Availability::Available) <=> ($a['availability'] === Availability::Available),
             fn ($a, $b) => $a['pharmacy']->name <=> $b['pharmacy']->name,
         ])->values()->all();
     }

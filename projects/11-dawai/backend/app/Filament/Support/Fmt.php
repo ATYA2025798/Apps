@@ -4,6 +4,7 @@ namespace App\Filament\Support;
 
 use App\Enums\Currency;
 use App\Enums\ExpiryBand;
+use App\Support\Clock;
 use App\Support\Money;
 use Carbon\CarbonInterface;
 use Filament\Forms\Components\TextInput;
@@ -31,7 +32,7 @@ final class Fmt
         if (! $date) {
             return '-';
         }
-        $days = (int) today()->diffInDays($date, false);
+        $days = (int) Clock::today()->diffInDays($date, false);
 
         return $date->toDateString().' · '.($days < 0 ? __('admin.expiry.ago', ['n' => abs($days)]) : __('admin.expiry.in', ['n' => $days]));
     }

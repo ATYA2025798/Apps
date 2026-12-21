@@ -6,6 +6,7 @@ use App\Enums\OfferReason;
 use App\Enums\OfferStatus;
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\BelongsToPharmacy;
+use App\Support\Clock;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -34,7 +35,7 @@ class ExchangeOffer extends Model
     {
         return $q->where('status', OfferStatus::Open->value)
             ->where('quantity', '>', 0)
-            ->whereDate('expires_on', '>=', today()->toDateString());
+            ->whereDate('expires_on', '>=', Clock::today()->toDateString());
     }
 
     /** @return BelongsTo<Batch, $this> */

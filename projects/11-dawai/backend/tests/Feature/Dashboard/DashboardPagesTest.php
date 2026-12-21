@@ -15,6 +15,7 @@ use App\Models\Medicine;
 use App\Models\Setting;
 use App\Models\StockConflict;
 use App\Models\User;
+use App\Support\Clock;
 use Filament\Actions\Testing\TestAction;
 use Filament\Pages\Dashboard;
 use Illuminate\Http\UploadedFile;
@@ -81,7 +82,7 @@ it('keeps pharmacists and patients out of the dashboard', function () {
 it('receives goods from the dashboard in shekels (stored in agorot)', function () {
     $this->actingAs($this->n['ownerA']);
     Livewire::test(Resources\Batches\Pages\ListBatches::class)
-        ->callAction('receive', data: ['medicine_id' => $this->n['amox']->id, 'batch_no' => 'DASH-1', 'expiry_date' => today()->addYear()->toDateString(),
+        ->callAction('receive', data: ['medicine_id' => $this->n['amox']->id, 'batch_no' => 'DASH-1', 'expiry_date' => Clock::today()->addYear()->toDateString(),
             'quantity' => 15, 'purchase_price_minor' => '9.5', 'sale_price_minor' => '12'])
         ->assertHasNoActionErrors();
     $b = Batch::where('batch_no', 'DASH-1')->sole();

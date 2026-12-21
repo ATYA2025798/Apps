@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ExpiryBand;
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\BelongsToPharmacy;
+use App\Support\Clock;
 use Database\Factories\BatchFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -55,7 +56,7 @@ class Batch extends Model
 
     public function isExpired(): bool
     {
-        return $this->expiry_date->lt(today());
+        return $this->expiry_date->lt(Clock::today());
     }
 
     public function band(): ExpiryBand
@@ -66,7 +67,7 @@ class Batch extends Model
     /** Not expired (expiry date today or later). */
     public function scopeUnexpired(Builder $q): Builder
     {
-        return $q->whereDate('expiry_date', '>=', today()->toDateString());
+        return $q->whereDate('expiry_date', '>=', Clock::today()->toDateString());
     }
 
     /** Sellable stock in FEFO order (first-expiry-first-out). */
@@ -77,6 +78,6 @@ class Batch extends Model
 
     public function scopeExpiringWithin(Builder $q, int $days): Builder
     {
-        return $q->unexpired()->whereDate('expiry_date', '<=', today()->addDays($days)->toDateString())->where('quantity', '>', 0);
+        return $q->unexpired()->whereDate('expiry_date', '<=', Clock::today()->addDays($days)->toDateString())->where('quantity', '>', 0);
     }
 }

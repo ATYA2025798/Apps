@@ -52,6 +52,19 @@ class ExchangeOfferResource extends Resource
         return false;
     }
 
+    /** Admin sees everything; an owner sees what is open on the board plus all of their own offers (any status). */
+    public static function getEloquentQuery(): Builder
+    {
+        $query = parent::getEloquentQuery();
+        $user = auth()->user();
+        if ($user?->isAdmin()) {
+            return $query;
+        }
+
+        return $query->where(fn (Builder $q) => $q->where('pharmacy_id', $user?->pharmacy_id ?? 0)
+            ->orWhere(fn (Builder $open) => $open->openOnBoard()));
+    }
+
     public static function table(Table $table): Table
     {
         $me = auth()->user();

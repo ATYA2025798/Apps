@@ -3,6 +3,7 @@
 use App\Enums\Availability;
 use App\Enums\ExpiryBand;
 use App\Enums\MovementType;
+use App\Support\Clock;
 use App\Support\Geo;
 use App\Support\Money;
 use App\Support\Phone;
@@ -12,7 +13,7 @@ it('maps sellable packs to the public indicator: ≥5 available, 1–4 limited, 
 })->with([[0, Availability::None], [1, Availability::Limited], [4, Availability::Limited], [5, Availability::Available], [500, Availability::Available], [-3, Availability::None]]);
 
 it('classifies expiry into bands (expired / ≤30 / ≤90 / ok)', function (int $days, ExpiryBand $band) {
-    expect(ExpiryBand::forDate(today()->addDays($days)))->toBe($band);
+    expect(ExpiryBand::forDate(Clock::today()->addDays($days)))->toBe($band);
 })->with([[-1, ExpiryBand::Expired], [0, ExpiryBand::Within30], [30, ExpiryBand::Within30], [31, ExpiryBand::Within90], [90, ExpiryBand::Within90], [91, ExpiryBand::Ok]]);
 
 it('gives movement types their stock direction', function () {

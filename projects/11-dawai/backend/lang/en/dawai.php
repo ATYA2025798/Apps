@@ -5,6 +5,7 @@ return [
         'invalid_credentials' => 'Wrong phone number or password.',
         'inactive_account' => 'This account is disabled or not fully set up.',
         'uuid_conflict' => 'This client_uuid is already used by another record.',
+        'bad_cursor' => 'Invalid sync cursor; start the sync again.',
         'no_pharmacy' => 'Your account is not linked to a pharmacy.',
         'zero_quantity' => 'Quantity must be greater than zero.',
         'bad_direction' => 'The movement direction does not match its type.',

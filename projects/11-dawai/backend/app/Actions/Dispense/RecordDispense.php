@@ -12,6 +12,7 @@ use App\Models\Dispense;
 use App\Models\StockConflict;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -45,7 +46,28 @@ class RecordDispense
         $offline = (bool) ($data['created_offline'] ?? false);
         $items = $this->mergeLines($data['items']);
 
-        $dispense = DB::transaction(function () use ($pharmacist, $pharmacyId, $data, $offline, $items) {
+        try {
+            $dispense = $this->record($pharmacist, $pharmacyId, $data, $offline, $items);
+        } catch (UniqueConstraintViolationException $e) {
+            // Two requests carrying the same client_uuid raced past the check above; the unique index stopped the second.
+            $existing = Dispense::withTrashed()->where('client_uuid', $data['client_uuid'])->first();
+            if (! $existing) {
+                throw $e;
+            }
+            if ((int) $existing->pharmacy_id !== (int) $pharmacyId) {
+                throw new BusinessRuleException(__('dawai.errors.uuid_conflict'), 'client_uuid');
+            }
+
+            return ['dispense' => $existing->load('items', 'conflicts'), 'duplicate' => true];
+        }
+
+        return ['dispense' => $dispense->load('items', 'conflicts'), 'duplicate' => false];
+    }
+
+    /** @param list<array{medicine_id:int, quantity:int, batch_id:?int, unit_price_minor:?int}> $items */
+    private function record(User $pharmacist, int $pharmacyId, array $data, bool $offline, array $items): Dispense
+    {
+        return DB::transaction(function () use ($pharmacist, $pharmacyId, $data, $offline, $items) {
             $dispense = Dispense::query()->create([
                 'pharmacy_id' => $pharmacyId,
                 'pharmacist_id' => $pharmacist->id,
@@ -62,7 +84,9 @@ class RecordDispense
             foreach ($items as $line) {
                 $medicineId = (int) $line['medicine_id'];
                 $want = (int) $line['quantity'];
-                $unitPrice = $line['unit_price_minor'];
+                // The app's price is only a fallback for a line the server cannot price; batch prices are authoritative,
+                // so a client can never record a sale below the pharmacy's own sale price.
+                $clientPrice = $line['unit_price_minor'];
 
                 // A line pinned (by the offline app) to a batch of ours that has expired: never dispensed.
                 if (! empty($line['batch_id'])) {
@@ -71,7 +95,7 @@ class RecordDispense
                         if (! $offline) {
                             throw new BusinessRuleException(__('dawai.errors.batch_expired', ['batch' => $pinned->batch_no]), 'items');
                         }
-                        $price = $unitPrice ?? $pinned->sale_price_minor;
+                        $price = $pinned->sale_price_minor;
                         $dispense->items()->create(['medicine_id' => $medicineId, 'batch_id' => null, 'quantity' => $want,
                             'unit_price_minor' => $price, 'line_total_minor' => $price * $want]);
                         $total += $price * $want;
@@ -96,7 +120,7 @@ class RecordDispense
                     if ($take <= 0) {
                         continue;
                     }
-                    $price = $unitPrice ?? $batch->sale_price_minor;
+                    $price = $batch->sale_price_minor;
                     $lastPrice = $price;
                     $item = $dispense->items()->create(['medicine_id' => $medicineId, 'batch_id' => $batch->id, 'quantity' => $take,
                         'unit_price_minor' => $price, 'line_total_minor' => $price * $take]);
@@ -109,7 +133,7 @@ class RecordDispense
                     if (! $offline) {
                         throw new BusinessRuleException(__('dawai.errors.insufficient', ['available' => $want - $left]), 'items');
                     }
-                    $price = $unitPrice ?? $lastPrice ?? $this->lastKnownPrice($pharmacyId, $medicineId);
+                    $price = $lastPrice ?? $this->lastKnownPrice($pharmacyId, $medicineId) ?? $clientPrice ?? 0;
                     $dispense->items()->create(['medicine_id' => $medicineId, 'batch_id' => null, 'quantity' => $left,
                         'unit_price_minor' => $price, 'line_total_minor' => $price * $left]);
                     $total += $price * $left;
@@ -124,8 +148,6 @@ class RecordDispense
 
             return $dispense;
         });
-
-        return ['dispense' => $dispense->load('items', 'conflicts'), 'duplicate' => false];
     }
 
     /**
@@ -139,7 +161,7 @@ class RecordDispense
     {
         $out = [];
         foreach ($lines as $l) {
-            $key = $l['medicine_id'].':'.($l['batch_id'] ?? '').':'.($l['unit_price_minor'] ?? '');
+            $key = $l['medicine_id'].':'.($l['batch_id'] ?? '');
             if (isset($out[$key])) {
                 $out[$key]['quantity'] += (int) $l['quantity'];
             } else {
@@ -152,10 +174,12 @@ class RecordDispense
         return array_values($out);
     }
 
-    private function lastKnownPrice(int $pharmacyId, int $medicineId): int
+    private function lastKnownPrice(int $pharmacyId, int $medicineId): ?int
     {
-        return (int) (Batch::withTrashed()->where('pharmacy_id', $pharmacyId)->where('medicine_id', $medicineId)
-            ->latest('id')->value('sale_price_minor') ?? 0);
+        $price = Batch::withTrashed()->where('pharmacy_id', $pharmacyId)->where('medicine_id', $medicineId)
+            ->latest('id')->value('sale_price_minor');
+
+        return $price === null ? null : (int) $price;
     }
 
     private function nextNumber(int $pharmacyId): string

@@ -15,12 +15,16 @@ class Allocation {
 }
 
 class FefoResult {
-  const FefoResult(this.allocations, this.shortfall);
+  const FefoResult(this.allocations, this.shortfall, {this.shortfallPriceMinor = 0});
 
   final List<Allocation> allocations;
 
   /// Packs that could not be covered by valid local stock.
   final int shortfall;
+
+  /// Price charged for the shortfall packs — the same rule as the server: the last batch used, else the latest
+  /// known batch of that medicine. Keeps the local receipt total equal to the server's.
+  final int shortfallPriceMinor;
 
   bool get complete => shortfall == 0;
 }
@@ -42,7 +46,15 @@ FefoResult allocateFefo(List<BatchRow> batches, int qty, {DateTime? on}) {
     out.add(Allocation(batchId: b.id, batchNo: b.batchNo, expiryDate: b.expiryDate, qty: take, unitPriceMinor: b.salePriceMinor));
     left -= take;
   }
-  return FefoResult(out, left);
+  var shortfallPrice = 0;
+  if (left > 0) {
+    if (out.isNotEmpty) {
+      shortfallPrice = out.last.unitPriceMinor;
+    } else if (batches.isNotEmpty) {
+      shortfallPrice = batches.reduce((a, b) => a.id >= b.id ? a : b).salePriceMinor;
+    }
+  }
+  return FefoResult(out, left, shortfallPriceMinor: shortfallPrice);
 }
 
 /// The pharmacist's cart: medicine id → packs.
@@ -53,7 +65,7 @@ class CartLine {
   final int qty;
   final FefoResult fefo;
 
-  int get totalMinor => fefo.allocations.fold(0, (s, a) => s + a.totalMinor);
+  int get totalMinor => fefo.allocations.fold(0, (s, a) => s + a.totalMinor) + fefo.shortfall * fefo.shortfallPriceMinor;
 }
 
 class Cart {

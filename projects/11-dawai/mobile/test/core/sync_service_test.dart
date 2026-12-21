@@ -32,10 +32,10 @@ void main() {
 
   tearDown(() => db.close());
 
-  Future<String> dispense(int qty, {bool offline = true}) async {
+  Future<String> dispense(int qty) async {
     final m = (await db.medicine(1))!;
     final cart = const Cart().put(await repo.line(m, qty));
-    return repo.checkout(cart, paymentMethod: 'cash', withPrescription: false, offline: offline);
+    return repo.checkout(cart, paymentMethod: 'cash', withPrescription: false);
   }
 
   void stubPull({List<Map<String, dynamic>> batches = const [], bool more = false}) {
@@ -152,14 +152,48 @@ void main() {
               ]
             : [],
         'has_more': page == 1,
+        'next_cursor': 'cursor-$page',
         'next_since': '2026-12-17T10:0$page:00Z',
       };
     });
     await sync.pullCatalog();
     expect(page, 2);
-    expect(prefs.catalogCursor, '2026-12-17T10:02:00Z');
+    expect(prefs.catalogCursor, 'cursor-2');
+    // the second page was asked for with the opaque cursor from the first
+    verify(() => api.get('/pharmacy/catalog', query: {'cursor': 'cursor-1'})).called(1);
     expect((await db.medicine(3))!.nameAr, 'جديد');
     expect((await db.batchesFor(1)).map((b) => b.id), isNot(contains(12)));
     expect((await db.batchesFor(3)).single.quantity, 7);
+  });
+
+  test('an expired token (401) stops the run and keeps every sale pending — nothing is marked rejected', () async {
+    await dispense(1);
+    await dispense(1);
+    when(() => api.post('/pharmacy/dispenses/batch', data: any(named: 'data'))).thenThrow(
+      ApiException(ApiErrorKind.unauthorized, statusCode: 401),
+    );
+    stubPull();
+    expect(await sync.run(), SyncState.error);
+    final rows = await db.select(db.outbox).get();
+    expect(rows.map((o) => o.status), everyElement('pending'));
+    expect(await db.watchPendingCount().first, 2);
+    verifyNever(() => api.get('/pharmacy/catalog', query: any(named: 'query')));
+  });
+
+  test('a sale made while online is still queued as created_offline, so the server records it instead of rejecting it', () async {
+    await dispense(1);
+    final p = jsonDecode((await db.select(db.outbox).get()).single.payloadJson) as Map<String, dynamic>;
+    expect(p['created_offline'], isTrue);
+  });
+
+  test('pull stops if the server repeats the same cursor (no endless loop)', () async {
+    var calls = 0;
+    when(() => api.get('/pharmacy/catalog', query: any(named: 'query'))).thenAnswer((_) async {
+      calls++;
+      return {'medicines': [], 'batches': [], 'has_more': true, 'next_cursor': 'same'};
+    });
+    await prefs.setCatalogCursor('same');
+    await sync.pullCatalog();
+    expect(calls, 1);
   });
 }

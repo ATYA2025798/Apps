@@ -8,6 +8,7 @@ use App\Models\Medicine;
 use App\Models\Pharmacy;
 use App\Models\StockMovement;
 use App\Models\User;
+use App\Support\Clock;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -66,7 +67,7 @@ function medicine(array $attrs = []): Medicine
 /** A batch received through the real action (so the movement ledger is consistent). */
 function receive(User $staff, Medicine $m, int $qty, string|int $expiry = 365, array $over = []): Batch
 {
-    $date = is_int($expiry) ? today()->addDays($expiry)->toDateString() : $expiry;
+    $date = is_int($expiry) ? Clock::today()->addDays($expiry)->toDateString() : $expiry;
 
     return app(ReceiveBatch::class)->handle($staff, $over + [
         'medicine_id' => $m->id, 'batch_no' => 'B'.Str::upper(Str::random(5)), 'expiry_date' => $date,
@@ -77,7 +78,7 @@ function receive(User $staff, Medicine $m, int $qty, string|int $expiry = 365, a
 /** A raw batch row that is already expired (cannot be received through the action). */
 function expiredBatch(Pharmacy $p, Medicine $m, int $qty, int $daysAgo = 3): Batch
 {
-    $b = Batch::factory()->create(['pharmacy_id' => $p->id, 'medicine_id' => $m->id, 'expiry_date' => today()->subDays($daysAgo)->toDateString(), 'quantity' => $qty]);
+    $b = Batch::factory()->create(['pharmacy_id' => $p->id, 'medicine_id' => $m->id, 'expiry_date' => Clock::today()->subDays($daysAgo)->toDateString(), 'quantity' => $qty]);
     StockMovement::query()->create(['pharmacy_id' => $p->id, 'batch_id' => $b->id, 'type' => 'receive', 'quantity' => $qty]);
 
     return $b;

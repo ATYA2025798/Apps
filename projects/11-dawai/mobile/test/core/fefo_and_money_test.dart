@@ -24,6 +24,19 @@ void main() {
     expect(r.allocations.map((a) => a.batchNo), isNot(contains('EXPIRED')));
     expect(r.allocations.fold(0, (s, a) => s + a.qty), 6); // 4 early + (10 - 8) late
     expect(r.shortfall, 4);
+    // shortfall packs are charged like the server does: at the last batch used
+    expect(r.shortfallPriceMinor, 1500);
+    expect(CartLine(medicine: (await db.medicine(1))!, qty: 10, fefo: r).totalMinor, 10 * 1500);
+    await db.close();
+  });
+
+  test('with no usable batch at all, the shortfall is priced from the latest known batch', () async {
+    final db = memoryDb();
+    await db.upsertCatalog([med(1, 'x')], const [], [batch(1, 1, 5, -10, price: 900), batch(2, 1, 5, -2, price: 1100)], const []);
+    final r = allocateFefo(await db.batchesFor(1), 3);
+    expect(r.allocations, isEmpty);
+    expect(r.shortfall, 3);
+    expect(r.shortfallPriceMinor, 1100);
     await db.close();
   });
 

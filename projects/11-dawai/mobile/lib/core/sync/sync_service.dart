@@ -50,6 +50,9 @@ class SyncService {
           await db.bumpAttempts([o.clientUuid], e.message ?? e.kind.name);
           rethrow;
         }
+        // Only a validation answer (422) is about this receipt. 401/403/404 etc. are about the session or the
+        // account: stop the run and keep the item pending, never throw away stock the pharmacist entered.
+        if (e.kind != ApiErrorKind.validation) rethrow;
         await db.markOutbox(o.clientUuid, status: 'rejected', error: reason(e));
       }
     }
@@ -69,10 +72,9 @@ class SyncService {
           await db.bumpAttempts([for (final o in chunk) o.clientUuid], e.message ?? e.kind.name);
           rethrow;
         }
-        for (final o in chunk) {
-          await db.markOutbox(o.clientUuid, status: 'rejected', error: reason(e));
-        }
-        continue;
+        // A whole-request failure (expired token, account switched off, server refusing the batch) says nothing
+        // about the sales themselves: stop and keep them pending. Only per-item `results` can reject a sale.
+        rethrow;
       }
       await applyDispenseResults((res['results'] as List).cast<Map<String, dynamic>>());
     }
@@ -97,7 +99,9 @@ class SyncService {
   Future<void> pullCatalog() async {
     var since = prefs.catalogCursor;
     while (true) {
-      final res = await api.get('/pharmacy/catalog', query: {'updated_since': ?since});
+      // The server pages with an opaque keyset cursor; a value saved by an older build is an ISO date.
+      final query = since == null ? null : (DateTime.tryParse(since) != null ? {'updated_since': since} : {'cursor': since});
+      final res = await api.get('/pharmacy/catalog', query: query);
       final meds = (res['medicines'] as List).cast<Map<String, dynamic>>();
       final batches = (res['batches'] as List).cast<Map<String, dynamic>>();
       await db.upsertCatalog(
@@ -106,9 +110,11 @@ class SyncService {
         [for (final b in batches.where((b) => b['deleted'] != true)) batchFromJson(b)],
         [for (final b in batches.where((b) => b['deleted'] == true)) b['id'] as int],
       );
-      since = res['next_since'] as String?;
-      await prefs.setCatalogCursor(since);
-      if (res['has_more'] != true) return;
+      final next = (res['next_cursor'] ?? res['next_since']) as String?;
+      await prefs.setCatalogCursor(next);
+      // Safety net: never spin on a cursor that did not move.
+      if (res['has_more'] != true || next == null || next == since) return;
+      since = next;
     }
   }
 

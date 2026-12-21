@@ -32,6 +32,8 @@ abstract final class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       brightness: b,
+      // IBM Plex Sans Arabic has no ₪ glyph: fall back to the system Latin font for it.
+      fontFamilyFallback: const ['Roboto'],
       fontFamily: AppTokens.fontFamily,
       scaffoldBackgroundColor: scheme.surface,
       appBarTheme: AppBarTheme(

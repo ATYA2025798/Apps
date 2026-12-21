@@ -203,7 +203,8 @@ final class Scanner
             $git = $d.$sep.'.git';
             if (is_file($git) && preg_match('/^gitdir:\s*(.+)$/m', (string) @file_get_contents($git), $m)) {
                 $gd = trim($m[1]);
-                $git = preg_match('#^([A-Za-z]:)?[\\/]#', $gd) ? $gd : $d.$sep.$gd;
+                // Absolute: "/…", "\…" or "C:\…" / "C:/…". In a single-quoted string '\\\\' is the regex \\ (one backslash).
+                $git = preg_match('#^([A-Za-z]:)?[\\\\/]#', $gd) ? $gd : $d.$sep.$gd;
             } elseif (! is_dir($git)) {
                 continue;
             }

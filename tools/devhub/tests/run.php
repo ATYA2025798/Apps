@@ -15,6 +15,22 @@ function check(string $name, bool $ok): void
     $fails += $ok ? 0 : 1;
 }
 
+/** Deletes a test folder (rm -rf is not on Windows). */
+function rmTree(string $dir): void
+{
+    if (! is_dir($dir) || is_link($dir)) {
+        @unlink($dir);
+
+        return;
+    }
+    foreach (scandir($dir) as $f) {
+        if ($f !== '.' && $f !== '..') {
+            rmTree($dir.DIRECTORY_SEPARATOR.$f);
+        }
+    }
+    @rmdir($dir);
+}
+
 echo "Scanner\n";
 check('applicationId (kts)', Scanner::applicationId('defaultConfig { applicationId = "com.atya.wassel" }') === 'com.atya.wassel');
 check('applicationId (groovy)', Scanner::applicationId("defaultConfig {\n applicationId 'ps.sanad.app'\n}") === 'ps.sanad.app');
@@ -51,7 +67,7 @@ check('mobile auto-linked to its backend', $k && $k['flutter'][0]['auto_backend'
 check('filament detected', $k && $k['laravel'][0]['filament'] === true);
 $t = array_values(array_filter($r['projects'], fn ($p) => str_ends_with($p['path'], 'Takaful')))[0] ?? null;
 check('custom panel path', $t && $t['laravel'][0]['admin_path'] === '/dashboard');
-exec('rm -rf '.escapeshellarg($root));
+rmTree($root);
 
 echo "Ports\n";
 $cfgDir = DevHub\Config::dir();
@@ -67,7 +83,7 @@ $tmp = sys_get_temp_dir().'/devhub-src-'.getmypid();
 touch("$tmp/pubspec.yaml", 1000);
 touch("$tmp/lib/src/a.dart", 5000);
 check('newest source mtime (nested lib)', Hub::sourcesMtime($tmp) === 5000);
-exec('rm -rf '.escapeshellarg($tmp));
+rmTree($tmp);
 
 echo "Git branch\n";
 $g = sys_get_temp_dir().'/devhub-git-'.getmypid();
@@ -80,8 +96,11 @@ file_put_contents("$g/copy2/.git", "gitdir: $g/repo/.git/worktrees/b2\n");
 check('branch from .git/HEAD', Scanner::gitBranch("$g/repo") === 'main');
 check('branch of a sub-folder (backend)', Scanner::gitBranch("$g/repo/backend") === 'main');
 check('worktree branch', Scanner::gitBranch("$g/copy2") === 'feature/x');
+@mkdir("$g/copy3", 0777, true);
+file_put_contents("$g/copy3/.git", 'gitdir: '.str_replace('/', '\\', "$g/repo/.git/worktrees/b2")."\n");
+check('worktree branch (backslash path)', Scanner::gitBranch("$g/copy3") === 'feature/x');
 check('no repo → null', Scanner::gitBranch(sys_get_temp_dir().'/nope-'.getmypid()) === null);
-exec('rm -rf '.escapeshellarg($g));
+rmTree($g);
 
 echo "Sites (encrypted passwords)\n";
 $sf = DevHub\Config::storage('sites.json'); $kf = DevHub\Config::storage('secret.key');

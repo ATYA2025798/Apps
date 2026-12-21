@@ -14,7 +14,7 @@ Status values: `queued` · `in_progress` · `in_review` (PR open) · `done` (mer
 | 08 | صيانتي — Siyanati | `projects/08-siyanati` | `app/08-siyanati` | in_review | [#6](https://github.com/ATYA2025798/Apps/pull/6) |
 | 09 | أكاديمية — Academia | `projects/09-academia` | `app/09-academia` | in_review | [#7](https://github.com/ATYA2025798/Apps/pull/7) |
 | 10 | لياقة — Liyaqa | `projects/10-liyaqa` | `app/10-liyaqa` | done | [#8](https://github.com/ATYA2025798/Apps/pull/8) |
-| 11 | دوائي — Dawai | `projects/11-dawai` | `app/11-dawai` | in_progress | |
+| 11 | دوائي — Dawai | `projects/11-dawai` | `app/11-dawai` | in_review | [#11](https://github.com/ATYA2025798/Apps/pull/11) |
 | 12 | إعمار — I'mar | `projects/12-imar` | `app/12-imar` | in_progress | |
 | 13 | مولّدي — Muwalledi | `projects/13-muwalledi` | `app/13-muwalledi` | in_progress | |
 
@@ -53,3 +53,4 @@ P1 brand · P2 backend core (models, migrations, policies, seeders) · P3 dashbo
 - 2026-12-17 22:47 UTC · 11-dawai · done: P1,P2,P3,P4 (Pest 142/565 ✔) · next: P5 Flutter app · blockers: none
 - 2026-12-17 22:49 UTC · 13-muwalledi · done: P1,P2,P3,P4 (Pest 121/508 ✔) · next: P5 Flutter app · blockers: none
 - 2026-12-17 22:53 UTC · 12-imar · done: P1,P2,P3,P4 (Pest 108/654 ✔) · next: P5 Flutter app · blockers: none
+- 2026-12-21 19:55 UTC · 11-dawai · done: P6,P7 · PR #11 opened (Pest 152/593 ✔, Pint ✔, Flutter analyze 0, flutter test 36 ✔, API E2E 9/9; independent review: 13 findings fixed) · blockers: no Android SDK → no APK; no browser → no dashboard screenshots; no Docker daemon; larastan not installable

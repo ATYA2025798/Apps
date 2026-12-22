@@ -4,9 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/hall_scene.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../data/models.dart';
 import 'booking_providers.dart';
 
@@ -23,9 +26,6 @@ class AppointmentsScreen extends StatelessWidget {
         appBar: AppBar(
           title: Text(t.myAppointments),
           bottom: TabBar(
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white70,
-            indicatorColor: AppTokens.accent,
             tabs: [
               Tab(text: t.upcoming),
               Tab(text: t.past),
@@ -63,11 +63,11 @@ class _List extends ConsumerWidget {
           Expanded(
             child: RefreshIndicator(
               onRefresh: () => ref.refresh(appointmentsProvider(scope).future),
-              child: ListView.separated(
+              child: ListView(
                 padding: const EdgeInsets.all(16),
-                itemCount: list.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 10),
-                itemBuilder: (_, i) => _AppointmentCard(a: list[i]),
+                children: [
+                  Sheet(children: [for (final a in list) _AppointmentRow(a: a)]),
+                ],
               ),
             ),
           ),
@@ -79,17 +79,16 @@ class _List extends ConsumerWidget {
   }
 }
 
-class _AppointmentCard extends ConsumerWidget {
-  const _AppointmentCard({required this.a});
+class _AppointmentRow extends ConsumerWidget {
+  const _AppointmentRow({required this.a});
 
   final Appointment a;
 
-  Color _color() => switch (a.status) {
-    'booked' => AppTokens.info,
-    'checked_in' || 'in_progress' => AppTokens.primary,
-    'done' => AppTokens.success,
-    'no_show' => AppTokens.danger,
-    _ => AppTokens.muted,
+  Color _color(UiColors c) => switch (a.status) {
+    'booked' || 'checked_in' || 'in_progress' => c.action,
+    'done' => c.good,
+    'no_show' => c.bad,
+    _ => c.mute,
   };
 
   Future<void> _cancel(BuildContext context, WidgetRef ref) async {
@@ -102,7 +101,7 @@ class _AppointmentCard extends ConsumerWidget {
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t.close)),
           FilledButton(
             onPressed: () => Navigator.pop(c, true),
-            style: FilledButton.styleFrom(backgroundColor: AppTokens.danger),
+            style: FilledButton.styleFrom(backgroundColor: context.ui.bad),
             child: Text(t.cancelAppointment),
           ),
         ],
@@ -121,49 +120,20 @@ class _AppointmentCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(child: Text(a.doctorName, style: Theme.of(context).textTheme.titleMedium)),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                  decoration: BoxDecoration(color: _color().withValues(alpha: .12), borderRadius: BorderRadius.circular(99)),
-                  child: Text(
-                    a.statusLabel,
-                    style: TextStyle(color: _color(), fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ],
+    return SheetRow(
+      title: a.doctorName,
+      facts: joinFacts('، ', [ltr('${a.date} ${a.time}'), a.clinicName]),
+      trailing: a.ticketNumber == null ? null : SeatNumber(a.ticketNumber!),
+      below: Row(
+        children: [
+          Expanded(child: StateWord(a.statusLabel, _color(context.ui))),
+          if (a.canCancel)
+            TextButton(
+              style: TextButton.styleFrom(foregroundColor: context.ui.bad),
+              onPressed: () => _cancel(context, ref),
+              child: Text(t.cancelAppointment),
             ),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                const Icon(Icons.event_rounded, size: 18),
-                const SizedBox(width: 6),
-                Text('${a.date}  ${a.time}', textDirection: TextDirection.ltr),
-                if (a.ticketNumber != null) ...[
-                  const Spacer(),
-                  Text('#${a.ticketNumber}', style: const TextStyle(fontWeight: FontWeight.w700)),
-                ],
-              ],
-            ),
-            if (a.clinicName != null) Text(a.clinicName!, style: Theme.of(context).textTheme.bodySmall),
-            if (a.canCancel)
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: TextButton.icon(
-                  onPressed: () => _cancel(context, ref),
-                  icon: const Icon(Icons.event_busy_rounded, color: AppTokens.danger),
-                  label: Text(t.cancelAppointment, style: const TextStyle(color: AppTokens.danger)),
-                ),
-              ),
-          ],
-        ),
+        ],
       ),
     );
   }

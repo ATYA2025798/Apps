@@ -1,4 +1,5 @@
 import 'package:eyadati/core/network/api_exception.dart';
+import 'package:eyadati/core/widgets/hall_scene.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -16,7 +17,8 @@ void main() {
     expect(find.text('7'), findsOneWidget); // now serving
     expect(find.text('24 دقيقة'), findsOneWidget);
     expect(find.textContaining('اقترب دورك'), findsOneWidget);
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    // The people before me, then my own numbered chair.
+    expect(tester.widget<HallScene>(find.byType(HallScene)).seats, [(number: null), (number: null), (number: 10)]);
   });
 
   testWidgets('my turn: no alert with many people ahead; "your turn" when called', (tester) async {

@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Eyadati';
 
   @override
-  String get tagline => 'Your appointment and your turn, in plain sight';
+  String get tagline => 'Know your turn from where you are';
 
   @override
   String get login => 'Sign in';
@@ -123,10 +123,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This account uses the web dashboard, or you don\'t have permission';
 
   @override
-  String get offlineBanner => 'Offline — showing the last saved copy';
+  String get offlineBanner => 'No connection. This is the last saved copy.';
 
   @override
-  String get staleData => 'Saved copy on this device — may be out of date';
+  String get staleData => 'Saved copy on this device. It may be out of date.';
 
   @override
   String get book => 'Book';
@@ -150,9 +150,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noDoctors => 'No doctors available';
 
   @override
-  String fee(String fee) {
-    return 'Fee: $fee';
-  }
+  String get fee => 'Visit fee';
 
   @override
   String room(String room) {
@@ -173,11 +171,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirmBooking => 'Confirm booking';
-
-  @override
-  String bookingSummary(String doctor, String date, String time) {
-    return '$doctor · $date · $time';
-  }
 
   @override
   String get booked =>
@@ -217,7 +210,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ahead => 'Before you';
 
   @override
-  String get eta => 'Estimated wait';
+  String get eta => 'You go in after';
 
   @override
   String minutes(int n) {
@@ -234,7 +227,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String turnApproaching(int n) {
-    return 'Your turn is near! $n before you — head to the waiting room.';
+    return 'Your turn is near! Only $n before you, head to the waiting room.';
   }
 
   @override
@@ -252,10 +245,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get doctorQueue => 'Queue';
 
   @override
-  String get next => 'Next';
+  String get next => 'Call next';
 
   @override
-  String get startVisit => 'Patient is in — start visit';
+  String get startVisit => 'Patient is in';
 
   @override
   String get noShow => 'No-show';
@@ -275,9 +268,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String doneToday(int n) {
-    return 'Done today: $n';
-  }
+  String get doneToday => 'Done today';
 
   @override
   String get nobodyWaiting => 'Nobody is waiting';
@@ -291,9 +282,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String avgVisit(int n) {
-    return 'Avg visit $n min';
-  }
+  String get avgVisit => 'Average visit';
 
   @override
   String get called => 'Called';
@@ -307,4 +296,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get attribution =>
       'Font: IBM Plex Sans Arabic (SIL OFL 1.1). No medical records are stored.';
+
+  @override
+  String get none => 'None';
+
+  @override
+  String get noTicketHint =>
+      'Your number appears here after you check in at reception on the day.';
+
+  @override
+  String get unnamedPatient => 'Unnamed patient';
+
+  @override
+  String get doctor => 'Doctor';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get time => 'Time';
+
+  @override
+  String get morning => 'Morning';
+
+  @override
+  String get afternoon => 'Afternoon';
+
+  @override
+  String get clinic => 'Clinic';
 }

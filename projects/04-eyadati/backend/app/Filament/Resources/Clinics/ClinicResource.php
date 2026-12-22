@@ -7,6 +7,7 @@ use App\Filament\Resources\Clinics\Pages\ManageClinics;
 use App\Models\Clinic;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -69,24 +70,26 @@ class ClinicResource extends Resource
         return $table
             ->paginated(false)
             ->columns([
-                TextColumn::make('name')->label(__('admin.fields.name'))->description(fn (Clinic $c) => $c->address),
-                TextColumn::make('walk_in_every')->label(__('admin.fields.walk_in_every')),
-                TextColumn::make('late_grace_minutes')->label(__('admin.fields.late_grace_minutes')),
-                TextColumn::make('no_show_minutes')->label(__('admin.fields.no_show_minutes')),
+                TextColumn::make('name')->label(__('admin.fields.name'))->description(fn (Clinic $c) => $c->address)->extraAttributes(['class' => 'ui-name']),
+                TextColumn::make('walk_in_every')->label(__('admin.fields.walk_in_every'))->wrapHeader(),
+                TextColumn::make('late_grace_minutes')->label(__('admin.fields.late_grace_minutes'))->wrapHeader(),
+                TextColumn::make('no_show_minutes')->label(__('admin.fields.no_show_minutes'))->wrapHeader(),
                 TextColumn::make('booking_url')->label(__('admin.fields.booking_url'))->state(fn (Clinic $c) => $c->bookingUrl())
-                    ->url(fn (Clinic $c) => $c->bookingUrl(), true)->copyable(),
+                    ->formatStateUsing(fn (string $state) => Str::after($state, '://'))->url(fn (Clinic $c) => $c->bookingUrl(), true)->copyable(),
             ])
             ->recordActions([
                 EditAction::make(),
-                Action::make('display')->label(__('admin.actions.open_display'))->icon(Heroicon::OutlinedTv)
-                    ->url(fn (Clinic $c) => $c->displayUrl(), true),
-                Action::make('regenerate')->label(__('admin.actions.regenerate_key'))->icon(Heroicon::OutlinedKey)->color('gray')
-                    ->requiresConfirmation()
-                    ->authorize(fn (Clinic $record) => auth()->user()->can('update', $record))
-                    ->action(function (Clinic $record) {
-                        $record->update(['display_key' => Str::random(32)]);
-                        Notification::make()->success()->title(__('admin.actions.saved'))->send();
-                    }),
+                ActionGroup::make([
+                    Action::make('display')->label(__('admin.actions.open_display'))->icon(Heroicon::OutlinedTv)
+                        ->url(fn (Clinic $c) => $c->displayUrl(), true),
+                    Action::make('regenerate')->label(__('admin.actions.regenerate_key'))->icon(Heroicon::OutlinedKey)->color('gray')
+                        ->requiresConfirmation()
+                        ->authorize(fn (Clinic $record) => auth()->user()->can('update', $record))
+                        ->action(function (Clinic $record) {
+                            $record->update(['display_key' => Str::random(32)]);
+                            Notification::make()->success()->title(__('admin.actions.saved'))->send();
+                        }),
+                ]),
             ]);
     }
 

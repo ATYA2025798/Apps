@@ -57,12 +57,12 @@ class PatientResource extends Resource
         return $table
             ->defaultSort('name')
             ->columns([
-                TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->sortable(),
+                TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->sortable()->extraAttributes(['class' => 'ui-name']),
                 TextColumn::make('phone')->label(__('admin.fields.phone'))->searchable(),
                 TextColumn::make('birth_year')->label(__('admin.fields.birth_year'))->sortable()->toggleable(),
                 TextColumn::make('appointments_count')->counts('appointments')->label(__('admin.fields.appointments_count'))->sortable(),
                 TextColumn::make('appointments_max_date')->max('appointments', 'date')->label(__('admin.fields.last_visit'))->date('Y-m-d')->sortable(),
-                IconColumn::make('user_id')->label('App')->boolean()->state(fn (Patient $p) => $p->user_id !== null)->toggleable(),
+                IconColumn::make('user_id')->label(__('admin.fields.uses_app'))->boolean()->falseIcon(Heroicon::OutlinedMinus)->falseColor('gray')->state(fn (Patient $p) => $p->user_id !== null)->toggleable(),
             ])
             ->recordActions([EditAction::make(), DeleteAction::make()]);
     }

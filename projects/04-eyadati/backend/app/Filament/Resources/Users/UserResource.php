@@ -88,7 +88,7 @@ class UserResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->sortable(),
+                TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->sortable()->extraAttributes(['class' => 'ui-name']),
                 TextColumn::make('phone')->label(__('admin.fields.phone'))->searchable(),
                 TextColumn::make('roles.name')->label(__('admin.fields.roles'))->badge()
                     ->formatStateUsing(fn (string $state) => Role::tryFrom($state)?->label() ?? $state)

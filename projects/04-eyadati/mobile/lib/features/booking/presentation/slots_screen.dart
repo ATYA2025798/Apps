@@ -5,11 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../data/models.dart';
 import 'booking_providers.dart';
 
-/// Step 2 + 3: available slots for a day, then confirm (spec §6 "المواعيد المتاحة · تأكيد").
+/// Step 2 + 3: available slots for a day, then confirm (spec §6).
 class SlotsScreen extends ConsumerStatefulWidget {
   const SlotsScreen({super.key, required this.doctor, this.today});
 
@@ -38,19 +40,24 @@ class _SlotsScreenState extends ConsumerState<SlotsScreen> {
       isScrollControlled: true,
       builder: (c) => SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(t.confirmBooking, style: Theme.of(c).textTheme.titleLarge),
               const SizedBox(height: 12),
-              Text(t.bookingSummary(widget.doctor.name, _date, slot.time), style: Theme.of(c).textTheme.titleMedium),
-              const SizedBox(height: 4),
-              Text(t.fee(widget.doctor.feeLabel)),
-              const SizedBox(height: 8),
-              Text(t.noMedicalNote, style: Theme.of(c).textTheme.bodySmall),
-              const SizedBox(height: 20),
+              Sheet(
+                children: [
+                  Fact(t.doctor, widget.doctor.name),
+                  Fact(t.date, _date, ltr: true),
+                  Fact(t.time, slot.time, ltr: true),
+                  Fact(t.fee, widget.doctor.feeLabel),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(t.noMedicalNote, style: UiType.label.copyWith(color: c.ui.mute)),
+              const SizedBox(height: 16),
               FilledButton(key: const Key('confirmBooking'), onPressed: () => Navigator.pop(c, true), child: Text(t.confirm)),
               TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t.cancel)),
             ],
@@ -86,24 +93,24 @@ class _SlotsScreenState extends ConsumerState<SlotsScreen> {
     final locale = Localizations.localeOf(context).languageCode;
     final slots = ref.watch(slotsProvider((widget.doctor.id, _date)));
     return Scaffold(
-      appBar: AppBar(title: Text(widget.doctor.name)),
+      appBar: AppBar(title: TitleWithName(t.chooseTime, widget.doctor.name)),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            height: 76,
+            height: MediaQuery.textScalerOf(context).scale(56) + 28,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               itemCount: 14,
               separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (_, i) {
                 final d = _today.add(Duration(days: i));
-                final label = i == 0 ? t.today : (i == 1 ? t.tomorrow : DateFormat('EEE d/M', locale).format(d));
-                return ChoiceChip(
-                  label: Text(label),
+                return _DayButton(
+                  name: i == 0 ? t.today : (i == 1 ? t.tomorrow : DateFormat('EEEE', locale).format(d)),
+                  day: '${d.day}/${d.month}',
                   selected: DateUtils.isSameDay(d, _day),
-                  onSelected: (_) => setState(() {
+                  onTap: () => setState(() {
                     _day = d;
                     _requestId = null;
                   }),
@@ -111,42 +118,97 @@ class _SlotsScreenState extends ConsumerState<SlotsScreen> {
               },
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(t.chooseTime, style: Theme.of(context).textTheme.titleMedium),
-          ),
           Expanded(
             child: switch (slots) {
               AsyncData(value: final list) when list.where((s) => s.available).isEmpty => EmptyView(
                 icon: Icons.event_busy_rounded,
                 message: t.noSlots,
               ),
-              AsyncData(value: final list) => GridView.count(
+              AsyncData(value: final list) => ListView(
                 padding: const EdgeInsets.all(16),
-                crossAxisCount: 4,
-                mainAxisSpacing: 10,
-                crossAxisSpacing: 10,
-                childAspectRatio: 1.7,
                 children: [
-                  for (final s in list.where((s) => s.available))
-                    // Four tiles on a 360dp phone are ~74dp wide: the default 24dp side padding left
-                    // ~26dp for "10:20", which wrapped onto two lines. Tight padding + scale-down keeps one line.
-                    OutlinedButton(
-                      key: Key('slot-${s.time}'),
-                      style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)),
-                      onPressed: _busy ? null : () => _confirm(s),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(s.time, textDirection: TextDirection.ltr, maxLines: 1, softWrap: false),
+                  for (final (name, part) in [
+                    (t.morning, list.where((s) => s.available && s.time.compareTo('12:00') < 0).toList()),
+                    (t.afternoon, list.where((s) => s.available && s.time.compareTo('12:00') >= 0).toList()),
+                  ])
+                    if (part.isNotEmpty) ...[
+                      Text(name, style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 10),
+                      GridView.count(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        crossAxisCount: 4,
+                        mainAxisSpacing: 8,
+                        crossAxisSpacing: 8,
+                        childAspectRatio: 1.6,
+                        children: [for (final s in part) _slot(s)],
                       ),
-                    ),
+                      const SizedBox(height: 24),
+                    ],
                 ],
               ),
               AsyncError(:final error) => ErrorView(error: error, onRetry: () => ref.invalidate(slotsProvider((widget.doctor.id, _date)))),
-              _ => const Center(child: CircularProgressIndicator()),
+              _ => const LoadingList(count: 3),
             },
           ),
         ],
+      ),
+    );
+  }
+
+  // Four tiles on a 360dp phone are ~74dp wide: the default side padding would wrap "10:20" onto two lines.
+  // Tight padding + scale-down keeps one line.
+  Widget _slot(Slot s) => OutlinedButton(
+    key: Key('slot-${s.time}'),
+    style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4), backgroundColor: context.ui.card),
+    onPressed: _busy ? null : () => _confirm(s),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(s.time, textDirection: TextDirection.ltr, maxLines: 1, softWrap: false),
+    ),
+  );
+}
+
+class _DayButton extends StatelessWidget {
+  const _DayButton({required this.name, required this.day, required this.selected, required this.onTap});
+
+  final String name, day;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.ui;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? c.action : c.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppTheme.control),
+          side: BorderSide(color: selected ? c.action : c.line),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 72),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(name, style: UiType.label.copyWith(height: 1.35, color: selected ? c.onAction : c.mute)),
+                  Text(
+                    day,
+                    textDirection: TextDirection.ltr,
+                    style: UiType.amount.copyWith(fontSize: 17, height: 1.35, color: selected ? c.onAction : c.ink),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

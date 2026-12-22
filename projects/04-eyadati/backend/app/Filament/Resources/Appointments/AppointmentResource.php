@@ -122,11 +122,11 @@ class AppointmentResource extends Resource
                 TextColumn::make('date')->label(__('admin.fields.date'))->date('Y-m-d')->sortable(),
                 TextColumn::make('time')->label(__('admin.fields.time'))->sortable(),
                 TextColumn::make('doctor.name')->label(__('admin.fields.doctor')),
-                TextColumn::make('patient.name')->label(__('admin.fields.patient'))->description(fn (Appointment $a) => $a->patient?->phone)
+                TextColumn::make('patient.name')->label(__('admin.fields.patient'))->extraAttributes(['class' => 'ui-name'])->description(fn (Appointment $a) => $a->patient?->phone)
                     ->searchable(query: fn (Builder $query, string $search) => $query->whereHas('patient', fn ($p) => $p->where('name', 'like', "%{$search}%")->orWhere('phone', 'like', "%{$search}%"))),
                 TextColumn::make('source')->label(__('admin.fields.source'))->badge(),
                 TextColumn::make('status')->label(__('admin.fields.status'))->badge(),
-                TextColumn::make('ticket.number')->label(__('admin.fields.ticket'))->placeholder('—'),
+                TextColumn::make('ticket.number')->label(__('admin.fields.ticket'))->placeholder(__('admin.widgets.none')),
                 TextColumn::make('code')->label(__('admin.fields.code'))->toggleable(isToggledHiddenByDefault: true)->copyable(),
                 TextColumn::make('reminded_at')->label(__('admin.fields.reminded_at'))->since()->toggleable(isToggledHiddenByDefault: true),
             ])
@@ -144,7 +144,7 @@ class AppointmentResource extends Resource
                     ->when($data['to'] ?? null, fn ($q, $v) => $q->where('date', '<=', substr((string) $v, 0, 10)))),
             ])
             ->recordActions([
-                Action::make('checkIn')->label(__('admin.actions.check_in'))->icon(Heroicon::OutlinedCheckCircle)->color('success')
+                Action::make('checkIn')->label(__('admin.actions.check_in'))->icon(Heroicon::OutlinedCheckCircle)
                     ->visible(fn (Appointment $a) => $a->status === AppointmentStatus::Booked && $a->date->toDateString() === Clock::today())
                     ->authorize(fn (Appointment $record) => auth()->user()->can('update', $record))
                     ->action(function (Appointment $record) {
@@ -155,7 +155,7 @@ class AppointmentResource extends Resource
                             Notification::make()->danger()->title($e->getMessage())->send();
                         }
                     }),
-                Action::make('remind')->label(__('admin.actions.remind'))->icon(Heroicon::OutlinedChatBubbleLeftEllipsis)->color('success')
+                Action::make('remind')->label(__('admin.actions.remind'))->icon(Heroicon::OutlinedChatBubbleLeftEllipsis)->color('gray')
                     ->visible(fn (Appointment $a) => $a->status === AppointmentStatus::Booked && $a->date->toDateString() >= Clock::today())
                     ->authorize(fn (Appointment $record) => auth()->user()->can('update', $record))
                     ->action(function (Appointment $record, $livewire) {

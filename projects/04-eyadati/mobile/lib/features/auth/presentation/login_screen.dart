@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/hall_scene.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../data/auth_repository.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -73,131 +75,121 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final auth = ref.watch(authProvider);
     final expired = auth is SignedOut && auth.expired;
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          Stage(title: t.appName, note: t.tagline, scene: HallScene.sample, sceneHeight: 230),
+          Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Form(
-                key: _form,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Image.asset('assets/brand/splash-mark.png', height: 96, semanticLabel: t.appName),
-                    const SizedBox(height: 8),
-                    Text(
-                      t.appName,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.displaySmall?.copyWith(color: AppTokens.primary),
-                    ),
-                    Text(
-                      t.tagline,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: AppTokens.muted),
-                    ),
-                    const SizedBox(height: 32),
-                    SegmentedButton<bool>(
-                      key: const Key('roleSwitch'),
-                      segments: [
-                        ButtonSegment(value: false, label: Text(t.patientLogin), icon: const Icon(Icons.person_rounded)),
-                        ButtonSegment(value: true, label: Text(t.doctorLogin), icon: const Icon(Icons.medical_services_rounded)),
-                      ],
-                      selected: {_doctor},
-                      onSelectionChanged: (s) => setState(() {
-                        _doctor = s.first;
-                        _error = null;
-                      }),
-                    ),
-                    const SizedBox(height: 20),
-                    if (expired && _error == null) _ErrorBox(t.errorUnauthorized),
-                    if (_error != null) _ErrorBox(_error!),
-                    TextFormField(
-                      key: const Key('phone'),
-                      controller: _phone,
-                      enabled: _doctor || !_codeSent,
-                      keyboardType: TextInputType.phone,
-                      textDirection: TextDirection.ltr,
-                      textInputAction: TextInputAction.next,
-                      autofillHints: const [AutofillHints.telephoneNumber],
-                      decoration: InputDecoration(labelText: t.phone, hintText: t.phoneHint, prefixIcon: const Icon(Icons.phone_rounded)),
-                      validator: (v) {
-                        if (v == null || v.trim().isEmpty) return t.requiredField;
-                        return isValidPhone(normalizeDigits(v)) ? null : t.invalidPhone;
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    if (_doctor)
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+                child: Form(
+                  key: _form,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SegmentedButton<bool>(
+                        key: const Key('roleSwitch'),
+                        showSelectedIcon: false,
+                        segments: [
+                          ButtonSegment(value: false, label: Text(t.patientLogin)),
+                          ButtonSegment(value: true, label: Text(t.doctorLogin)),
+                        ],
+                        selected: {_doctor},
+                        onSelectionChanged: (s) => setState(() {
+                          _doctor = s.first;
+                          _error = null;
+                        }),
+                      ),
+                      const SizedBox(height: 20),
+                      if (expired && _error == null) _ErrorBox(t.errorUnauthorized),
+                      if (_error != null) _ErrorBox(_error!),
                       TextFormField(
-                        key: const Key('password'),
-                        controller: _password,
-                        obscureText: _obscure,
-                        autofillHints: const [AutofillHints.password],
-                        onFieldSubmitted: (_) => _submit(),
-                        decoration: InputDecoration(
-                          labelText: t.password,
-                          prefixIcon: const Icon(Icons.lock_rounded),
-                          suffixIcon: IconButton(
-                            tooltip: t.password,
-                            icon: Icon(_obscure ? Icons.visibility_rounded : Icons.visibility_off_rounded),
-                            onPressed: () => setState(() => _obscure = !_obscure),
-                          ),
-                        ),
-                        validator: (v) => (v == null || v.isEmpty) ? t.requiredField : null,
-                      )
-                    else if (_codeSent) ...[
-                      Text(t.otpSentTo(normalizeDigits(_phone.text)), textAlign: TextAlign.center),
-                      if (_demoCode != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Text(
-                            t.demoCode(_demoCode!),
-                            key: const Key('demoCode'),
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(color: AppTokens.muted),
-                          ),
-                        ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        key: const Key('code'),
-                        controller: _code,
-                        keyboardType: TextInputType.number,
+                        key: const Key('phone'),
+                        controller: _phone,
+                        enabled: _doctor || !_codeSent,
+                        keyboardType: TextInputType.phone,
                         textDirection: TextDirection.ltr,
-                        autofillHints: const [AutofillHints.oneTimeCode],
-                        maxLength: 6,
-                        decoration: InputDecoration(labelText: t.otpCode, prefixIcon: const Icon(Icons.password_rounded)),
-                        validator: (v) => RegExp(r'^\d{6}$').hasMatch(normalizeDigits(v ?? '')) ? null : t.invalidCode,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.telephoneNumber],
+                        decoration: InputDecoration(labelText: t.phone, hintText: t.phoneHint),
+                        validator: (v) {
+                          if (v == null || v.trim().isEmpty) return t.requiredField;
+                          return isValidPhone(normalizeDigits(v)) ? null : t.invalidPhone;
+                        },
                       ),
-                      TextFormField(
-                        key: const Key('name'),
-                        controller: _name,
-                        textInputAction: TextInputAction.done,
-                        decoration: InputDecoration(labelText: t.yourName, prefixIcon: const Icon(Icons.badge_rounded)),
-                      ),
-                      TextButton(
-                        onPressed: _busy
-                            ? null
-                            : () => setState(() {
-                                _codeSent = false;
-                                _code.clear();
-                              }),
-                        child: Text(t.changePhone),
+                      const SizedBox(height: 16),
+                      if (_doctor)
+                        TextFormField(
+                          key: const Key('password'),
+                          controller: _password,
+                          obscureText: _obscure,
+                          autofillHints: const [AutofillHints.password],
+                          onFieldSubmitted: (_) => _submit(),
+                          decoration: InputDecoration(
+                            labelText: t.password,
+                            suffixIcon: IconButton(
+                              tooltip: t.password,
+                              icon: Icon(_obscure ? Icons.visibility_rounded : Icons.visibility_off_rounded),
+                              onPressed: () => setState(() => _obscure = !_obscure),
+                            ),
+                          ),
+                          validator: (v) => (v == null || v.isEmpty) ? t.requiredField : null,
+                        )
+                      else if (_codeSent) ...[
+                        Text(t.otpSentTo('\u2066${normalizeDigits(_phone.text)}\u2069')),
+                        if (_demoCode != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              t.demoCode(_demoCode!),
+                              key: const Key('demoCode'),
+                              style: TextStyle(color: context.ui.mute),
+                            ),
+                          ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          key: const Key('code'),
+                          controller: _code,
+                          keyboardType: TextInputType.number,
+                          textDirection: TextDirection.ltr,
+                          autofillHints: const [AutofillHints.oneTimeCode],
+                          maxLength: 6,
+                          decoration: InputDecoration(labelText: t.otpCode),
+                          validator: (v) => RegExp(r'^\d{6}$').hasMatch(normalizeDigits(v ?? '')) ? null : t.invalidCode,
+                        ),
+                        TextFormField(
+                          key: const Key('name'),
+                          controller: _name,
+                          textInputAction: TextInputAction.done,
+                          decoration: InputDecoration(labelText: t.yourName),
+                        ),
+                        TextButton(
+                          onPressed: _busy
+                              ? null
+                              : () => setState(() {
+                                  _codeSent = false;
+                                  _code.clear();
+                                }),
+                          child: Text(t.changePhone),
+                        ),
+                      ],
+                      const SizedBox(height: 24),
+                      FilledButton(
+                        key: const Key('loginButton'),
+                        onPressed: _busy ? null : _submit,
+                        child: _busy
+                            ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                            : Text(_buttonLabel(t)),
                       ),
                     ],
-                    const SizedBox(height: 24),
-                    FilledButton(
-                      key: const Key('loginButton'),
-                      onPressed: _busy ? null : _submit,
-                      child: _busy
-                          ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                          : Text(_buttonLabel(t)),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -209,18 +201,8 @@ class _ErrorBox extends StatelessWidget {
   final String message;
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 16),
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(color: AppTokens.danger.withValues(alpha: .1), borderRadius: BorderRadius.circular(AppTokens.radiusMD)),
-    child: Row(
-      children: [
-        const Icon(Icons.error_outline_rounded, color: AppTokens.danger),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(message, style: const TextStyle(color: AppTokens.danger)),
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 16),
+    child: Notice(message, icon: Icons.error_outline_rounded, color: context.ui.bad),
   );
 }

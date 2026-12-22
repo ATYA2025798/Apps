@@ -3,6 +3,7 @@
 use App\Actions\Queue\AddWalkIn;
 use App\Enums\AppointmentStatus;
 use App\Enums\TicketStatus;
+use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\QueueBoard;
 use App\Filament\Resources;
 use App\Filament\Widgets;
@@ -13,7 +14,6 @@ use App\Models\QueueTicket;
 use App\Models\User;
 use App\Support\Reminder;
 use Filament\Actions\Testing\TestAction;
-use Filament\Pages\Dashboard;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -33,6 +33,7 @@ it('renders every dashboard page for the clinic admin', function (string $page) 
     Resources\Doctors\Pages\CreateDoctor::class,
     Resources\Users\Pages\ManageUsers::class,
     Resources\Clinics\Pages\ManageClinics::class,
+    Widgets\WaitingHall::class,
     Widgets\TodayStats::class,
     Widgets\PeakHoursChart::class,
     Widgets\DailyVisitsChart::class,

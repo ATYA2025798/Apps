@@ -104,7 +104,7 @@ abstract class AppLocalizations {
   /// No description provided for @tagline.
   ///
   /// In ar, this message translates to:
-  /// **'موعدك ودورك… أمام عينيك'**
+  /// **'تعرف دورك وأنت في مكانك'**
   String get tagline;
 
   /// No description provided for @login.
@@ -314,13 +314,13 @@ abstract class AppLocalizations {
   /// No description provided for @offlineBanner.
   ///
   /// In ar, this message translates to:
-  /// **'غير متصل — تُعرض آخر نسخة محفوظة'**
+  /// **'لا يوجد اتصال. هذه آخر نسخة محفوظة.'**
   String get offlineBanner;
 
   /// No description provided for @staleData.
   ///
   /// In ar, this message translates to:
-  /// **'نسخة محفوظة على الجهاز — قد لا تكون الأحدث'**
+  /// **'نسخة محفوظة على الجهاز، وقد لا تكون الأحدث.'**
   String get staleData;
 
   /// No description provided for @book.
@@ -368,8 +368,8 @@ abstract class AppLocalizations {
   /// No description provided for @fee.
   ///
   /// In ar, this message translates to:
-  /// **'رسوم الكشف: {fee}'**
-  String fee(String fee);
+  /// **'رسوم الكشف'**
+  String get fee;
 
   /// No description provided for @room.
   ///
@@ -406,12 +406,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تأكيد الحجز'**
   String get confirmBooking;
-
-  /// No description provided for @bookingSummary.
-  ///
-  /// In ar, this message translates to:
-  /// **'{doctor} · {date} · {time}'**
-  String bookingSummary(String doctor, String date, String time);
 
   /// No description provided for @booked.
   ///
@@ -488,7 +482,7 @@ abstract class AppLocalizations {
   /// No description provided for @eta.
   ///
   /// In ar, this message translates to:
-  /// **'الوقت التقديري'**
+  /// **'تدخل بعد'**
   String get eta;
 
   /// No description provided for @minutes.
@@ -512,7 +506,7 @@ abstract class AppLocalizations {
   /// No description provided for @turnApproaching.
   ///
   /// In ar, this message translates to:
-  /// **'اقترب دورك! بقي {n} قبلك — توجّه إلى الصالة.'**
+  /// **'اقترب دورك! قبلك {n} فقط، توجّه إلى الصالة.'**
   String turnApproaching(int n);
 
   /// No description provided for @yourTurn.
@@ -542,13 +536,13 @@ abstract class AppLocalizations {
   /// No description provided for @next.
   ///
   /// In ar, this message translates to:
-  /// **'التالي'**
+  /// **'نادِ التالي'**
   String get next;
 
   /// No description provided for @startVisit.
   ///
   /// In ar, this message translates to:
-  /// **'دخل المريض — بدء الكشف'**
+  /// **'دخل المريض'**
   String get startVisit;
 
   /// No description provided for @noShow.
@@ -584,8 +578,8 @@ abstract class AppLocalizations {
   /// No description provided for @doneToday.
   ///
   /// In ar, this message translates to:
-  /// **'انتهى اليوم: {n}'**
-  String doneToday(int n);
+  /// **'انتهى اليوم'**
+  String get doneToday;
 
   /// No description provided for @nobodyWaiting.
   ///
@@ -608,8 +602,8 @@ abstract class AppLocalizations {
   /// No description provided for @avgVisit.
   ///
   /// In ar, this message translates to:
-  /// **'متوسط الزيارة {n} د'**
-  String avgVisit(int n);
+  /// **'متوسط الزيارة'**
+  String get avgVisit;
 
   /// No description provided for @called.
   ///
@@ -634,6 +628,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الخط: IBM Plex Sans Arabic (رخصة SIL OFL 1.1). لا نخزّن سجلات طبية.'**
   String get attribution;
+
+  /// No description provided for @none.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد'**
+  String get none;
+
+  /// No description provided for @noTicketHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقمك يصلك هنا بعد أن تسجّل حضورك عند الاستقبال يوم موعدك.'**
+  String get noTicketHint;
+
+  /// No description provided for @unnamedPatient.
+  ///
+  /// In ar, this message translates to:
+  /// **'مريض بلا اسم'**
+  String get unnamedPatient;
+
+  /// No description provided for @doctor.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطبيب'**
+  String get doctor;
+
+  /// No description provided for @date.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get date;
+
+  /// No description provided for @time.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت'**
+  String get time;
+
+  /// No description provided for @morning.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباحاً'**
+  String get morning;
+
+  /// No description provided for @afternoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد الظهر'**
+  String get afternoon;
+
+  /// No description provided for @clinic.
+  ///
+  /// In ar, this message translates to:
+  /// **'العيادة'**
+  String get clinic;
 }
 
 class _AppLocalizationsDelegate

@@ -1,4 +1,5 @@
 import 'package:eyadati/core/l10n/app_localizations.dart';
+import 'package:eyadati/core/theme/app_theme.dart';
 import 'package:eyadati/features/booking/data/models.dart';
 import 'package:eyadati/features/booking/presentation/booking_providers.dart';
 import 'package:eyadati/features/booking/presentation/slots_screen.dart';
@@ -23,6 +24,7 @@ void main() {
           slotsProvider.overrideWith((ref, k) async => [for (final t in times) Slot(t, true)]),
         ],
         child: MaterialApp(
+          theme: AppTheme.light(),
           locale: const Locale('ar'),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,

@@ -13,7 +13,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appName => 'عيادتي';
 
   @override
-  String get tagline => 'موعدك ودورك… أمام عينيك';
+  String get tagline => 'تعرف دورك وأنت في مكانك';
 
   @override
   String get login => 'تسجيل الدخول';
@@ -123,10 +123,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذا الحساب يستخدم لوحة التحكم على الويب، أو ليست لديك صلاحية';
 
   @override
-  String get offlineBanner => 'غير متصل — تُعرض آخر نسخة محفوظة';
+  String get offlineBanner => 'لا يوجد اتصال. هذه آخر نسخة محفوظة.';
 
   @override
-  String get staleData => 'نسخة محفوظة على الجهاز — قد لا تكون الأحدث';
+  String get staleData => 'نسخة محفوظة على الجهاز، وقد لا تكون الأحدث.';
 
   @override
   String get book => 'احجز';
@@ -150,9 +150,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noDoctors => 'لا يوجد أطباء متاحون';
 
   @override
-  String fee(String fee) {
-    return 'رسوم الكشف: $fee';
-  }
+  String get fee => 'رسوم الكشف';
 
   @override
   String room(String room) {
@@ -173,11 +171,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get confirmBooking => 'تأكيد الحجز';
-
-  @override
-  String bookingSummary(String doctor, String date, String time) {
-    return '$doctor · $date · $time';
-  }
 
   @override
   String get booked =>
@@ -217,7 +210,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ahead => 'قبلك';
 
   @override
-  String get eta => 'الوقت التقديري';
+  String get eta => 'تدخل بعد';
 
   @override
   String minutes(int n) {
@@ -234,7 +227,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String turnApproaching(int n) {
-    return 'اقترب دورك! بقي $n قبلك — توجّه إلى الصالة.';
+    return 'اقترب دورك! قبلك $n فقط، توجّه إلى الصالة.';
   }
 
   @override
@@ -252,10 +245,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get doctorQueue => 'الطابور';
 
   @override
-  String get next => 'التالي';
+  String get next => 'نادِ التالي';
 
   @override
-  String get startVisit => 'دخل المريض — بدء الكشف';
+  String get startVisit => 'دخل المريض';
 
   @override
   String get noShow => 'لم يحضر';
@@ -275,9 +268,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String doneToday(int n) {
-    return 'انتهى اليوم: $n';
-  }
+  String get doneToday => 'انتهى اليوم';
 
   @override
   String get nobodyWaiting => 'لا أحد بالانتظار';
@@ -291,9 +282,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String avgVisit(int n) {
-    return 'متوسط الزيارة $n د';
-  }
+  String get avgVisit => 'متوسط الزيارة';
 
   @override
   String get called => 'منادى';
@@ -307,4 +296,32 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get attribution =>
       'الخط: IBM Plex Sans Arabic (رخصة SIL OFL 1.1). لا نخزّن سجلات طبية.';
+
+  @override
+  String get none => 'لا يوجد';
+
+  @override
+  String get noTicketHint =>
+      'رقمك يصلك هنا بعد أن تسجّل حضورك عند الاستقبال يوم موعدك.';
+
+  @override
+  String get unnamedPatient => 'مريض بلا اسم';
+
+  @override
+  String get doctor => 'الطبيب';
+
+  @override
+  String get date => 'التاريخ';
+
+  @override
+  String get time => 'الوقت';
+
+  @override
+  String get morning => 'صباحاً';
+
+  @override
+  String get afternoon => 'بعد الظهر';
+
+  @override
+  String get clinic => 'العيادة';
 }

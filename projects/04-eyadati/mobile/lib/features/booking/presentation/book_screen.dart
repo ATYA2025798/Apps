@@ -3,9 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
 import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/state_views.dart';
-import '../data/models.dart';
+import '../../../core/widgets/surfaces.dart';
 import 'booking_providers.dart';
 
 /// Step 1: clinic → doctor (spec §6 "اختيار العيادة/الطبيب").
@@ -42,7 +44,7 @@ class _BookScreenState extends ConsumerState<BookScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                 child: DropdownButtonFormField<int>(
                   initialValue: _clinicId ?? list.first.id,
-                  decoration: InputDecoration(labelText: t.chooseClinic, prefixIcon: const Icon(Icons.local_hospital_rounded)),
+                  decoration: InputDecoration(labelText: t.chooseClinic),
                   items: [
                     for (final c in list)
                       DropdownMenuItem(
@@ -54,10 +56,16 @@ class _BookScreenState extends ConsumerState<BookScreen> {
                 ),
               )
             else
-              ListTile(
-                leading: const Icon(Icons.local_hospital_rounded),
-                title: Text(list.first.name),
-                subtitle: list.first.address == null ? null : Text(list.first.address!),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(list.first.name, style: UiType.row.copyWith(color: context.ui.ink)),
+                    if (list.first.address != null)
+                      Text(list.first.address!, style: UiType.label.copyWith(fontSize: 14, color: context.ui.mute)),
+                  ],
+                ),
               ),
             Expanded(child: _DoctorList(clinicId: _clinicId ?? list.first.id)),
           ],
@@ -82,38 +90,34 @@ class _DoctorList extends ConsumerWidget {
       AsyncData(value: final list) when list.isEmpty => EmptyView(icon: Icons.person_search_rounded, message: t.noDoctors),
       AsyncData(value: final list) => RefreshIndicator(
         onRefresh: () => ref.refresh(doctorsProvider(clinicId).future),
-        child: ListView.separated(
+        child: ListView(
           padding: const EdgeInsets.all(16),
-          itemCount: list.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 12),
-          itemBuilder: (_, i) => _DoctorCard(doctor: list[i]),
+          children: [
+            Sheet(
+              title: t.chooseDoctor,
+              trailing: Text(t.fee, style: UiType.label.copyWith(color: context.ui.mute)),
+              children: [
+                for (final d in list)
+                  SheetRow(
+                    title: d.name,
+                    facts: joinFacts('، ', [d.specialty, if (d.room != null) t.room(d.room!)]),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(d.feeLabel, style: UiType.amount.copyWith(color: context.ui.ink)),
+                        const SizedBox(width: 4),
+                        Icon(Icons.chevron_right_rounded, color: context.ui.mute),
+                      ],
+                    ),
+                    onTap: () => context.go('/patient/book/doctor/${d.id}', extra: d),
+                  ),
+              ],
+            ),
+          ],
         ),
       ),
       AsyncError(:final error) => ErrorView(error: error, onRetry: () => ref.invalidate(doctorsProvider(clinicId))),
       _ => const LoadingList(),
     };
-  }
-}
-
-class _DoctorCard extends StatelessWidget {
-  const _DoctorCard({required this.doctor});
-
-  final Doctor doctor;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    return Card(
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: CircleAvatar(child: Text(doctor.name.replaceFirst('د. ', '').characters.first)),
-        title: Text(doctor.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text(
-          [doctor.specialty, t.fee(doctor.feeLabel), if (doctor.room != null) t.room(doctor.room!)].whereType<String>().join(' · '),
-        ),
-        trailing: const Icon(Icons.chevron_left_rounded),
-        onTap: () => context.go('/patient/book/doctor/${doctor.id}', extra: doctor),
-      ),
-    );
   }
 }

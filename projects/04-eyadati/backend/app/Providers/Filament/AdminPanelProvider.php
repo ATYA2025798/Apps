@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Auth\Login;
+use App\Filament\Pages\Dashboard;
 use App\Filament\Support\LocalAvatarProvider;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
@@ -10,10 +11,10 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -37,15 +38,19 @@ class AdminPanelProvider extends PanelProvider
             ->favicon(asset('favicon.svg'))
             ->darkMode(true)
             ->defaultAvatarProvider(LocalAvatarProvider::class)
-            ->font('IBM Plex Sans Arabic', url: asset('fonts/fonts.css'), provider: LocalFontProvider::class)
+            // The theme file imports the font faces and carries the panel styles (docs/DESIGN.md).
+            ->font('IBM Plex Sans Arabic', url: asset('ui/theme.css').'?v='.filemtime(public_path('ui/theme.css')), provider: LocalFontProvider::class)
+            ->renderHook(PanelsRenderHook::SIMPLE_LAYOUT_START, fn () => view('filament.hooks.login-scene'))
+            ->sidebarWidth('16.25rem')
+            ->maxContentWidth('full')
             ->colors([
-                'primary' => Color::hex('#0369A1'),
-                'warning' => Color::hex('#B45309'),
-                'danger' => Color::hex('#B91C1C'),
-                'success' => Color::hex('#15803D'),
-                'info' => Color::hex('#6D28D9'),
-                'gray' => Color::Slate,
-                'accent' => Color::hex('#14B8A6'),
+                'primary' => array_replace(Color::hex('#0369A1'), [500 => '#0B7DBD', 600 => '#0369A1', 700 => '#075985']),
+                'warning' => array_replace(Color::hex('#B45309'), [600 => '#B45309']),
+                'danger' => array_replace(Color::hex('#B91C1C'), [600 => '#B91C1C']),
+                'success' => array_replace(Color::hex('#15803D'), [600 => '#15803D']),
+                'info' => array_replace(Color::hex('#6D28D9'), [600 => '#6D28D9']),
+                'gray' => Color::Zinc,
+                'accent' => array_replace(Color::hex('#14B8A6'), [600 => '#14B8A6']),
             ])
             ->navigationGroups([
                 NavigationGroup::make('daily')->label(fn () => __('admin.nav.daily')),

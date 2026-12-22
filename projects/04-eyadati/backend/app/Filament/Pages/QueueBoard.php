@@ -77,6 +77,11 @@ class QueueBoard extends Page
         return $q->get();
     }
 
+    public function getSubheading(): ?string
+    {
+        return __('admin.queue.auto_refresh');
+    }
+
     protected function getViewData(): array
     {
         $today = Clock::today();
@@ -143,13 +148,13 @@ class QueueBoard extends Page
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('checkIn')->label(__('admin.actions.check_in'))->icon(Heroicon::OutlinedCheckCircle)->color('success')
+            Action::make('checkIn')->label(__('admin.actions.check_in'))->icon(Heroicon::OutlinedCheckCircle)
                 ->visible(fn () => auth()->user()->isStaff())
                 ->schema([
                     Select::make('appointment_id')->label(__('admin.queue.today_appointments'))->required()->searchable()
                         ->options(fn () => Appointment::query()->visibleTo(auth()->user())->where('date', Clock::today())
                             ->where('status', AppointmentStatus::Booked)->with(['patient', 'doctor'])->orderBy('time')->get()
-                            ->mapWithKeys(fn (Appointment $a) => [$a->id => $a->time.' — '.$a->patient?->name.' ('.$a->patient?->phone.') — '.$a->doctor?->name])),
+                            ->mapWithKeys(fn (Appointment $a) => [$a->id => $a->time.'، '.$a->patient?->name.' '.$a->patient?->phone.'، '.$a->doctor?->name])),
                 ])
                 ->action(function (array $data) {
                     $a = Appointment::query()->visibleTo(auth()->user())->findOrFail($data['appointment_id']);
@@ -159,7 +164,7 @@ class QueueBoard extends Page
                         Notification::make()->success()->title(__('admin.actions.checked_in', ['number' => $t->number]))->send();
                     });
                 }),
-            Action::make('walkIn')->label(__('admin.actions.walk_in'))->icon(Heroicon::OutlinedUserPlus)
+            Action::make('walkIn')->label(__('admin.actions.walk_in'))->icon(Heroicon::OutlinedUserPlus)->color('gray')
                 ->visible(fn () => auth()->user()->isStaff())
                 ->schema([
                     Select::make('doctor_id')->label(__('admin.fields.doctor'))->required()

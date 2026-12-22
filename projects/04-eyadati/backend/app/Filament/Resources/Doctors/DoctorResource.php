@@ -69,7 +69,7 @@ class DoctorResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->sortable(),
+                TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->sortable()->extraAttributes(['class' => 'ui-name']),
                 TextColumn::make('specialty')->label(__('admin.fields.specialty')),
                 TextColumn::make('fee')->label(__('admin.fields.fee'))->state(fn (Doctor $d) => $d->feeLabel()),
                 TextColumn::make('room')->label(__('admin.fields.room')),

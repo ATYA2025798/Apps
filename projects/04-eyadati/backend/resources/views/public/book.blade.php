@@ -3,24 +3,25 @@
 @section('heading', $clinic->name)
 @section('content')
     @if ($errors->any())
-        <div class="error" role="alert">@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>
+        <div class="say bad" role="alert">@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>
     @endif
+    <h2>{{ __('eyadati.public.book_title') }}</h2>
+    <p class="muted">{{ $clinic->address }}، <span class="ltr">{{ $clinic->phone }}</span></p>
     <form method="post" action="{{ url('/book/'.$clinic->slug) }}" class="card" id="book">
         @csrf
-        <h2 style="margin-top:0">{{ __('eyadati.public.book_title') }}</h2>
         <label for="doctor">{{ __('eyadati.public.doctor') }}</label>
         <select id="doctor" name="doctor_id" required>
             <option value="">{{ __('eyadati.public.choose_doctor') }}</option>
             @foreach ($doctors as $d)
-                <option value="{{ $d->id }}" @selected(old('doctor_id') == $d->id)>{{ $d->displayName() }} — {{ $d->specialty }} ({{ __('eyadati.public.fee') }}: {{ $d->feeLabel() }})</option>
+                <option value="{{ $d->id }}" @selected(old('doctor_id') == $d->id)>{{ $d->displayName() }}، {{ $d->specialty }}، {{ $d->feeLabel() }}</option>
             @endforeach
         </select>
 
         <label for="date">{{ __('eyadati.public.date') }}</label>
-        <input id="date" type="date" name="date" min="{{ $today }}" max="{{ $maxDate }}" value="{{ old('date', $today) }}" required>
+        <input id="date" type="date" lang="en-GB" name="date" min="{{ $today }}" max="{{ $maxDate }}" value="{{ old('date', $today) }}" required>
 
-        <label>{{ __('eyadati.public.time') }}</label>
-        <div id="slots" class="slots" aria-live="polite"><span class="muted">{{ __('eyadati.public.choose_doctor') }}</span></div>
+        <div class="label" id="time-label">{{ __('eyadati.public.time') }}</div>
+        <div id="slots" class="slots" role="group" aria-labelledby="time-label" aria-live="polite"><span class="muted">{{ __('eyadati.public.choose_doctor') }}</span></div>
 
         <label for="name">{{ __('eyadati.public.name') }}</label>
         <input id="name" name="name" value="{{ old('name') }}" required minlength="3" maxlength="120" autocomplete="name">
@@ -31,7 +32,6 @@
         {{-- Honeypot, visually hidden without pushing the RTL page sideways (left:-9999px made it ~10000px wide on phones). --}}
         <div style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
         <button type="submit">{{ __('eyadati.public.book') }}</button>
-        <p class="muted">{{ $clinic->address }} · <span class="ltr">{{ $clinic->phone }}</span></p>
     </form>
     <script>
         (function () {
@@ -48,7 +48,7 @@
                             return '<label><input type="radio" name="time" required value="' + s.time + '"' + (s.time === oldTime ? ' checked' : '') + '><span>' + s.time + '</span></label>';
                         }).join('');
                     })
-                    .catch(function () { box.innerHTML = '<span class="muted">—</span>'; });
+                    .catch(function () { box.innerHTML = '<span class="muted">{{ __('eyadati.public.slots_failed') }}</span>'; });
             }
             doctor.addEventListener('change', load); date.addEventListener('change', load); load();
         })();

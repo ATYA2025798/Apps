@@ -37,6 +37,22 @@ if ($api === null) {
     exit;
 }
 
+if ($api === 'logo') {
+    // A project's logo for its card: only the file Scanner picked inside that project, served as an inert image.
+    $file = (new Hub)->logoFile((string) ($_GET['id'] ?? ''));
+    $type = $file ? (DevHub\Scanner::LOGO_TYPES[strtolower(pathinfo($file, PATHINFO_EXTENSION))] ?? null) : null;
+    if (! $type) {
+        http_response_code(404);
+        exit;
+    }
+    header('Content-Type: '.$type);
+    header('X-Content-Type-Options: nosniff');
+    header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox");
+    header('Cache-Control: private, max-age=604800'); // the URL carries the file's mtime
+    readfile($file);
+    exit;
+}
+
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 set_time_limit(120);

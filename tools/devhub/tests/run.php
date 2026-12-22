@@ -102,6 +102,22 @@ check('worktree branch (backslash path)', Scanner::gitBranch("$g/copy3") === 'fe
 check('no repo → null', Scanner::gitBranch(sys_get_temp_dir().'/nope-'.getmypid()) === null);
 rmTree($g);
 
+echo "Card logo\n";
+$lg = sys_get_temp_dir().'/devhub-logo-'.getmypid();
+@mkdir("$lg/app/mobile/assets/brand", 0777, true);
+@mkdir("$lg/app/backend/public/images/site", 0777, true);
+file_put_contents("$lg/secret.png", 'x');
+file_put_contents("$lg/app/mobile/assets/brand/app-icon-1024.png", 'png');
+file_put_contents("$lg/app/backend/public/images/site/logo.svg", '<svg/>');
+$proj = fn (string $pub) => ['path' => "$lg/app", 'flutter' => [['path' => "$lg/app/mobile"]], 'laravel' => [['path' => "$lg/app/backend"]]];
+file_put_contents("$lg/app/mobile/pubspec.yaml", "flutter_launcher_icons:\n  image_path: \"../../secret.png\"\n");
+check('app icon (outside path in pubspec ignored)', str_ends_with(str_replace('\\', '/', (string) Scanner::logoFile($proj(''))), 'mobile/assets/brand/app-icon-1024.png'));
+unlink("$lg/app/mobile/assets/brand/app-icon-1024.png");
+check('Laravel logo under public/', str_ends_with(str_replace('\\', '/', (string) Scanner::logoFile($proj(''))), 'public/images/site/logo.svg'));
+unlink("$lg/app/backend/public/images/site/logo.svg");
+check('no logo → null', Scanner::logoFile($proj('')) === null);
+rmTree($lg);
+
 echo "Sites (encrypted passwords)\n";
 $sf = DevHub\Config::storage('sites.json'); $kf = DevHub\Config::storage('secret.key');
 $hadS = is_file($sf) ? file_get_contents($sf) : null; $hadK = is_file($kf) ? file_get_contents($kf) : null;

@@ -104,6 +104,8 @@ main{max-width:1376px;margin:0 auto;padding:28px 32px 250px}
 .top{display:flex;gap:14px;align-items:flex-start}
 .avatar{width:48px;height:48px;flex:none;border-radius:15px;display:grid;place-items:center;font-size:21px;font-weight:700;
   color:hsl(var(--h) var(--av-s) var(--av-l));background:hsl(var(--h) 75% 55% / var(--av-a));box-shadow:inset 0 0 0 1px hsl(var(--h) 75% 55% / .28)}
+.avatar.logo{background:#fff;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.avatar.logo img{width:100%;height:100%;object-fit:contain;display:block}
 .ttl{min-width:0;flex:1}
 .ttl h2{margin:0;font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ttl h2 em{font:500 11px var(--mono);font-style:normal;padding:1px 8px;border-radius:7px;background:var(--accent-soft);color:var(--accent-text)}
@@ -479,7 +481,10 @@ function card(p) {
   if (l0 && l0.failed) badges += '<button class="pill bad" data-log="' + l0.id + '" title="لم يبدأ الخادم — اضغط لرؤية السجل">' + ic('alert') + 'فشل التشغيل</button>';
   if (f0 && f0.installed) badges += '<span class="pill">' + ic('check') + 'مثبت</span>';
   let h = '<section class="card' + (live ? ' live' : '') + '" style="--h:' + hue(p.id) + '">' +
-    '<div class="top"><div class="avatar">' + esc(initial) + '</div><div class="ttl"><h2>' + esc(p.name) + (p.dup ? '<em>' + esc(folder) + '</em>' : '') + '</h2>' +
+    '<div class="top">' + (p.logo
+      ? '<div class="avatar logo"><img src="?api=logo&amp;id=' + encodeURIComponent(p.id) + '&amp;v=' + p.logo + '" alt="شعار ' + esc(p.name) + '" data-i="' + esc(initial) + '" onerror="this.parentNode.classList.remove(\'logo\');this.replaceWith(this.dataset.i)"></div>'
+      : '<div class="avatar">' + esc(initial) + '</div>') +
+    '<div class="ttl"><h2>' + esc(p.name) + (p.dup ? '<em>' + esc(folder) + '</em>' : '') + '</h2>' +
     '<div class="path" title="' + esc(p.path) + '">' + esc(p.path) + '</div>' + (p.branch ? '<div style="margin-top:4px"><span class="branch" title="فرع git">' + ic('branch') + esc(p.branch) + '</span></div>' : '') + '</div>' +
     '<div class="badges">' + badges + '</div><button class="pin' + (pinned().includes(p.id) ? ' on' : '') + '" data-pin="' + p.id + '" title="تثبيت في الأعلى" aria-label="تثبيت ' + esc(p.name) + ' في الأعلى">' + ic('star') + '</button></div>' + bigButtons(p) +
     '<details class="more" data-more="' + p.id + '"' + (openMore.has(p.id) ? ' open' : '') + '><summary>' + ic('chev') + 'أدوات المشروع<span class="meta">' + [l0 ? 'Laravel' : '', f0 ? 'Flutter' : ''].filter(Boolean).join(' · ') + '</span></summary>' +

@@ -146,6 +146,18 @@ final class Hub
         return $id;
     }
 
+    /** The logo file of a project card (found by Scanner), or null. */
+    public function logoFile(string $projectId): ?string
+    {
+        foreach ($this->scan['projects'] as $p) {
+            if ($p['id'] === $projectId) {
+                return $p['logo_file'] ?? null;
+            }
+        }
+
+        return null;
+    }
+
     /** The backend a mobile app talks to: manual link, else the Laravel project in the same folder. */
     public function backendFor(array $f): ?array
     {

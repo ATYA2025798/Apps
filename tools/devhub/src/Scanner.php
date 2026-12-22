@@ -52,6 +52,8 @@ final class Scanner
         unset($p);
         foreach ($projects as &$p) {
             $p['branch'] = self::gitBranch($p['path']);
+            $p['logo_file'] = self::logoFile($p);
+            $p['logo'] = $p['logo_file'] ? (int) @filemtime($p['logo_file']) : null; // version for the image URL
         }
         unset($p);
         $list = array_values($projects);
@@ -214,6 +216,70 @@ final class Scanner
             }
 
             return $head !== '' ? substr($head, 0, 7) : null;
+        }
+
+        return null;
+    }
+
+    public const LOGO_TYPES = ['png' => 'image/png', 'svg' => 'image/svg+xml', 'webp' => 'image/webp', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg'];
+
+    /**
+     * The project's own logo for its card, or null (the card then shows the first letter).
+     * Looks first at the app icon (flutter_launcher_icons image_path in pubspec.yaml, then usual asset names),
+     * then at the Laravel side's logo/favicon, then at the project folder. Only files inside the project are used.
+     */
+    public static function logoFile(array $p): ?string
+    {
+        $tries = [];
+        foreach ($p['flutter'] as $f) {
+            $pubspec = (string) @file_get_contents($f['path'].DIRECTORY_SEPARATOR.'pubspec.yaml');
+            if (preg_match('/^\s+image_path(?:_android)?:\s*["\']?([^"\'\s#]+)/m', $pubspec, $m)) {
+                $tries[] = [$f['path'], $m[1]];
+            }
+            foreach (['assets/brand/app-icon-1024.png', 'assets/icon/icon.png', 'assets/icon/app_icon.png', 'assets/icons/icon.png', 'assets/images/logo.png', 'assets/logo.png', 'android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png'] as $rel) {
+                $tries[] = [$f['path'], $rel];
+            }
+        }
+        foreach ($p['laravel'] as $l) {
+            foreach (['public/brand/logo-mark.svg', 'public/favicon.svg', 'public/logo.svg', 'public/logo.png', 'public/images/logo.svg', 'public/images/logo.png', 'public/apple-touch-icon.png', 'public/favicon.png'] as $rel) {
+                $tries[] = [$l['path'], $rel];
+            }
+            // Other names: app-icon-512.png, Logo-x.png, images/site/logo.svg … (public/ and two folders below it)
+            $found = [];
+            foreach (['', '*/', '*/*/'] as $depth) {
+                foreach (glob($l['path'].'/public/'.$depth.'*.{svg,png,webp,SVG,PNG,WEBP}', GLOB_BRACE) ?: [] as $file) {
+                    $rel = substr($file, strlen($l['path']) + 1);
+                    $name = strtolower(basename($file));
+                    if (preg_match('#(^|/)(vendor|build|css|js|fonts|storage|filament|livewire)/#i', str_replace('\\', '/', $rel))) {
+                        continue;
+                    }
+                    $rank = match (true) {
+                        str_starts_with($name, 'app-icon') => 0,
+                        str_starts_with($name, 'logo') && ! str_contains($name, 'dark') && ! str_contains($name, 'white') => 1,
+                        str_starts_with($name, 'logo') || str_starts_with($name, 'icon') => 2,
+                        default => null,
+                    };
+                    if ($rank !== null) {
+                        $found[] = [$rank, -(int) @filesize($file), $rel];
+                    }
+                }
+            }
+            sort($found); // best name first, then the biggest file (largest icon size)
+            foreach ($found as [, , $rel]) {
+                $tries[] = [$l['path'], $rel];
+            }
+        }
+        foreach (['logo.svg', 'logo.png'] as $rel) {
+            $tries[] = [$p['path'], $rel];
+        }
+        foreach ($tries as [$base, $rel]) {
+            $file = realpath($base.DIRECTORY_SEPARATOR.str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $rel));
+            $root = realpath($base);
+            if ($file && $root && str_starts_with($file, $root.DIRECTORY_SEPARATOR) && is_file($file)
+                && isset(self::LOGO_TYPES[strtolower(pathinfo($file, PATHINFO_EXTENSION))])
+                && ($size = filesize($file)) > 0 && $size <= 2_000_000) {
+                return $file;
+            }
         }
 
         return null;

@@ -80,6 +80,8 @@ flowchart LR
   C --> M[DonorMatcher: توافق + أهلية + نطاق]
   M --> N[NotifyNextBatch: 20 ثم 20 كل 15 د]
   N --> DBN[(إشعارات قاعدة البيانات)]
+  N -. queue .-> FCM[(Firebase)]
+  FCM -.-> APP
   DBN -. polling .-> APP[تطبيق المتبرع]
   APP -- قبول --> R[RespondToRequest]
   H -- وصل / تأكيد --> D[RecordDonation]
@@ -118,7 +120,7 @@ cd ../mobile && flutter analyze && flutter test   # 0 مشاكل · 27 اختب�
 تشمل: 3 × 64 حالة توافق، الأهلية وفترات الانتظار، المطابقة (النطاق، المدينة، الترتيب، الإتاحة)، الدفعات عبر `nabd:tick`، الإغلاق التلقائي والإلغاء والانتهاء، كل نقاط الـAPI مع الصلاحيات والتحقق والـidempotency، سياسات كل دور، صفحات اللوحة وإجراءاتها، ومعايير القبول الأربعة.
 
 ## خارطة الطريق
-- إشعارات FCM (تحتاج ملف `google-services.json` الخاص بالمالك) ورسائل SMS حقيقية لرمز OTP.
+- رسائل SMS حقيقية لرمز OTP. (إشعارات الجوال جاهزة وتنتظر حساب Firebase: `docs/PUSH.ar.md`)
 - حملات تبرع مجدولة (أيام تبرع جماعي) وتذكير المتبرع عند انتهاء فترة انتظاره.
 - تقارير لوزارة الصحة/بنوك الدم (تصدير CSV)، ومخزون الوحدات لكل بنك دم.
 - شارات وإنجازات للمتبرعين المنتظمين، ودعوة الأصدقاء.
@@ -172,7 +174,7 @@ Demo accounts (password `password`): admin 0590000001 · hospital staff 05900000
 Backend: **301 Pest tests / 593 assertions**, Pint clean. Mobile: `flutter analyze` 0 issues, **27 tests**.
 
 ### Roadmap
-FCM push and a real SMS gateway for OTP, scheduled donation drives and "you can donate again" reminders, CSV reports for health authorities, per-blood-bank unit stock, donor achievements.
+A real SMS gateway for OTP (phone push is built and waits for the owner's Firebase account, see `docs/PUSH.ar.md`), scheduled donation drives and "you can donate again" reminders, CSV reports for health authorities, per-blood-bank unit stock, donor achievements.
 
 ### Credits
 Cairo font (SIL OFL 1.1), Heroicons (MIT), Material Symbols (Apache 2.0). License: MIT.

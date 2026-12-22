@@ -28,6 +28,7 @@ Nabd delivers urgent blood requests from **verified** hospitals and blood banks 
 | Health info | Yes, limited: blood type and donation dates (needed for matching) |
 | Location | Approximate, optional, user-initiated; rounded to ~1 km; not shared |
 | Shared with third parties | Hospitals see a donor's name and phone **only after the donor accepts** their request |
+| Device or other IDs | Yes: Firebase installation ID, for notifications only. Notification text passes through Google Firebase |
 | Encrypted in transit | Yes (HTTPS required in production) |
 | Users can request deletion | Yes (contact the operator; the admin deletes the profile and disables the sign-in) |
 | Ads | No |

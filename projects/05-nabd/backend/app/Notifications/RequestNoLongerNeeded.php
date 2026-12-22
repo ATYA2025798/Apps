@@ -9,6 +9,12 @@ class RequestNoLongerNeeded extends NabdNotification
 {
     public function __construct(public BloodRequest $request) {}
 
+    /** The donor may already be on the way. */
+    public function isUrgent(): bool
+    {
+        return true;
+    }
+
     protected function kind(): string
     {
         return 'closed_'.$this->request->status->value;

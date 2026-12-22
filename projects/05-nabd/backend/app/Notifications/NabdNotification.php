@@ -2,14 +2,17 @@
 
 namespace App\Notifications;
 
+use App\Push\FcmChannel;
+use App\Push\FcmClient;
+use App\Push\RingsPhone;
+use DateTimeInterface;
 use Illuminate\Notifications\Notification;
 
 /**
- * In-app (database) notification read by the donor app via polling.
- * Title/body are rendered in the recipient's locale at send time. FCM can be added as another channel
- * once the owner provides google-services.json.
+ * In-app (database) notification, which also rings the phone once a Firebase account is set up.
+ * Title/body are rendered in the recipient's locale at send time.
  */
-abstract class NabdNotification extends Notification
+abstract class NabdNotification extends Notification implements RingsPhone
 {
     abstract protected function kind(): string;
 
@@ -21,7 +24,22 @@ abstract class NabdNotification extends Notification
     /** @return list<string> */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return FcmClient::enabled() ? ['database', FcmChannel::class] : ['database'];
+    }
+
+    public function isUrgent(): bool
+    {
+        return false;
+    }
+
+    public function pushExpiresAt(): DateTimeInterface
+    {
+        return now()->addDay();
+    }
+
+    public function pushTag(object $notifiable): string
+    {
+        return 'request-'.($this->requestId() ?? $this->kind());
     }
 
     /** @return array<string, mixed> */

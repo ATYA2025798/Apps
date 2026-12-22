@@ -36,6 +36,8 @@ Auth: `Authorization: Bearer <token>` (Sanctum). Language: `Accept-Language: ar|
 ## Notifications (any signed-in user)
 `GET notifications` (`unread` count) · `POST notifications/{id}/read` · `POST notifications/read-all`. Payload `data`: `{kind: new_request|closed_fulfilled|closed_cancelled|closed_expired|donation_confirmed, request_id, title, body}`.
 
+`POST push-devices` `{installation_id}` registers this phone for push for the signed-in user; it stops with the session. Push data: `kind`, `request_id`.
+
 ## Examples
 ```bash
 B=http://localhost:8000/api/v1

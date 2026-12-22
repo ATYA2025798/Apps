@@ -167,7 +167,16 @@ final notificationsProvider = FutureProvider.autoDispose<({List<NotificationItem
   retry: noAutoRetry,
 );
 
-/// Unread badge, refreshed every [AppConfig.pollInterval] while the app is open (no push service yet).
+/// Everything on screen that a new notification makes old.
+void refreshDonorData(Ref ref) {
+  ref.invalidate(profileProvider);
+  ref.invalidate(nearbyProvider);
+  ref.invalidate(donationsProvider);
+  ref.invalidate(notificationsProvider);
+  ref.invalidate(requestProvider);
+}
+
+/// Unread badge, refreshed every [AppConfig.pollInterval] while the app is open (also where push cannot work).
 final unreadPollerProvider = StreamProvider.autoDispose<int>((ref) async* {
   final repo = ref.read(donorRepositoryProvider);
   final tick = ref.read(pollTickProvider);
@@ -177,11 +186,7 @@ final unreadPollerProvider = StreamProvider.autoDispose<int>((ref) async* {
       final unread = (await repo.notifications()).unread;
       // Something happened (new request, cancelled, donation confirmed): what is on screen is old now.
       if (last != null && unread > last!) {
-        ref.invalidate(profileProvider);
-        ref.invalidate(nearbyProvider);
-        ref.invalidate(donationsProvider);
-        ref.invalidate(notificationsProvider);
-        ref.invalidate(requestProvider);
+        refreshDonorData(ref);
       }
       return last = unread;
     } catch (_) {

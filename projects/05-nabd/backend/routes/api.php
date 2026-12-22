@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DonorController;
 use App\Http\Controllers\Api\HospitalRequestController;
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\PushDeviceController;
 use Illuminate\Support\Facades\Route;
 
 $staff = 'role:'.Role::Admin->value.','.Role::HospitalStaff->value;
@@ -43,6 +44,7 @@ Route::prefix('v1')->group(function () use ($staff) {
             Route::post('responses/{response}/confirm-donation', [HospitalRequestController::class, 'confirmDonation']);
         });
 
+        Route::post('push-devices', [PushDeviceController::class, 'store']);
         Route::get('notifications', [NotificationController::class, 'index']);
         Route::post('notifications/{id}/read', [NotificationController::class, 'read']);
         Route::post('notifications/read-all', [NotificationController::class, 'readAll']);

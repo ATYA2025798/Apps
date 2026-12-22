@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/l10n/app_localizations.dart';
 import 'core/providers.dart';
+import 'core/push/push_controller.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 
@@ -11,7 +12,9 @@ class NabdApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(pushProvider);
     return MaterialApp.router(
+      scaffoldMessengerKey: messengerKey,
       onGenerateTitle: (c) => AppLocalizations.of(c).appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),

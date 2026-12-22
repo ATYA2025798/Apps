@@ -4,11 +4,22 @@ namespace App\Notifications;
 
 use App\Enums\BloodType;
 use App\Models\BloodRequest;
+use DateTimeInterface;
 
 /** A compatible, nearby, verified request needs you. */
 class NewBloodRequest extends NabdNotification
 {
     public function __construct(public BloodRequest $request, public ?float $distanceKm) {}
+
+    public function isUrgent(): bool
+    {
+        return true;
+    }
+
+    public function pushExpiresAt(): DateTimeInterface
+    {
+        return $this->request->expires_at;
+    }
 
     protected function kind(): string
     {

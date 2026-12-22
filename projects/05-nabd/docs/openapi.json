@@ -7,7 +7,7 @@
     },
     "servers": [
         {
-            "url": "http://localhost:8000/api"
+            "url": "http://localhost:8001/api"
         }
     ],
     "paths": {
@@ -2058,6 +2058,80 @@
                     }
                 }
             }
+        },
+        "/v1/push-devices": {
+            "post": {
+                "operationId": "pushDevice.store",
+                "summary": "Register this phone for push notifications. A phone belongs to whoever signed in on it last",
+                "tags": [
+                    "PushDevice"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "installation_id": {
+                                        "type": "string",
+                                        "maxLength": 191
+                                    }
+                                },
+                                "required": [
+                                    "installation_id"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "ok"
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -2214,8 +2288,12 @@
                     "my_response": {
                         "type": "string"
                     },
-                    "can_accept": {
+                    "coming": {
                         "type": "string"
+                    },
+                    "can_accept": {
+                        "type": "string",
+                        "description": "other donors who promised"
                     },
                     "responses_summary": {
                         "type": "array",
@@ -2249,7 +2327,7 @@
             },
             "BloodType": {
                 "type": "string",
-                "description": "ABO/Rh blood groups. Compatibility rules live in App\\Domain\\Compatibility\\BloodCompatibility. Labels are the international notation (same in Arabic UIs: \"O-\", \"AB+\").\n",
+                "description": "ABO/Rh blood groups. Compatibility rules live in App\\Domain\\Compatibility\\BloodCompatibility. Labels are the international notation (same in Arabic UIs: \"O-\", \"AB+\"). Dashboard labels are wrapped in Unicode directional isolates (LRI \u2026 PDI) so an RTL page shows \"B-\" and not \"-B\".\n",
                 "enum": [
                     "O-",
                     "O+",

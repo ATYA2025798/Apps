@@ -7,6 +7,7 @@ import 'package:nabd/core/location.dart';
 import 'package:nabd/core/network/api_client.dart';
 import 'package:nabd/core/network/api_exception.dart';
 import 'package:nabd/core/providers.dart';
+import 'package:nabd/core/push/push_service.dart';
 import 'package:nabd/core/storage/prefs.dart';
 import 'package:nabd/features/auth/data/app_user.dart';
 import 'package:nabd/features/auth/data/auth_repository.dart';
@@ -14,6 +15,8 @@ import 'package:nabd/features/donor/data/donor_repository.dart';
 import 'package:nabd/features/donor/data/models.dart';
 import 'package:nabd/features/donor/presentation/request_detail_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fake_push.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -157,6 +160,8 @@ Future<Prefs> pumpNabd(
   String theme = 'system',
   List<Uri>? launched,
   Stream<void> ticks = const Stream<void>.empty(),
+  FakePush? push,
+  MockApi? api,
 }) async {
   registerFallbackValue(donorUser);
   registerFallbackValue(<String, dynamic>{});
@@ -171,7 +176,8 @@ Future<Prefs> pumpNabd(
       overrides: [
         prefsProvider.overrideWithValue(prefs),
         authRepositoryProvider.overrideWithValue(auth),
-        apiClientProvider.overrideWithValue(MockApi()),
+        apiClientProvider.overrideWithValue(api ?? MockApi()),
+        pushServiceProvider.overrideWithValue(push ?? FakePush()),
         donorRepositoryProvider.overrideWithValue(repo ?? donorRepo()),
         connectivityProvider.overrideWith((ref) => Stream.value(true)),
         pollTickProvider.overrideWithValue(ticks),

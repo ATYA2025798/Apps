@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_urgent">طلبات الدم</string>
+    <string name="channel_urgent_about">طلب يناسب فصيلتك، أو انتهاء الحاجة إليه</string>
+    <string name="channel_updates">تبرعاتي</string>
+    <string name="channel_updates_about">تأكيد تبرعك وموعدك القادم</string>
+</resources>

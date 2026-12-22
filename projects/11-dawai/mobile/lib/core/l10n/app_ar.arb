@@ -1,0 +1,328 @@
+{
+  "@@locale": "ar",
+  "appName": "دوائي",
+  "tagline": "دواؤك أقرب مما تظن",
+  "actAccept": "قبول وحجز",
+  "actCancel": "إلغاء الطلب",
+  "actReceive": "تم الاستلام",
+  "actReject": "رفض",
+  "actShip": "تم الشحن",
+  "alertCreated": "سننبّهك عند توفره قريباً منك",
+  "alternatives": "البدائل",
+  "alternativesHint": "نفس المادة الفعالة ونفس التركيز. استشر الصيدلي قبل الاستبدال.",
+  "anywhere": "في كل الصيدليات",
+  "arabic": "العربية",
+  "english": "English",
+  "available": "متوفر",
+  "limited": "كمية محدودة",
+  "notAvailable": "غير متوفر",
+  "back": "رجوع",
+  "barcodeUnknown": "الباركود {code} غير موجود في الكتالوج",
+  "@barcodeUnknown": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "batch": "تشغيلة",
+  "batchNo": "رقم التشغيلة",
+  "batchesCount": "{n, plural, =1{تشغيلة واحدة} =2{تشغيلتان} few{{n} تشغيلات} other{{n} تشغيلة}}",
+  "@batchesCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "board": "السوق",
+  "myOffers": "عروضي",
+  "requests": "الطلبات",
+  "call": "اتصال",
+  "map": "الخريطة",
+  "cameraError": "لا يمكن فتح الكاميرا. اسمح للتطبيق باستخدامها من الإعدادات.",
+  "cancel": "إلغاء",
+  "checkout": "إتمام الصرف",
+  "chooseMedicine": "اختر الدواء",
+  "clear": "مسح",
+  "closeOffer": "إغلاق العرض",
+  "confirmDispense": "تأكيد الصرف",
+  "conflictNotice": "قُبلت مع تعارض في المخزون، ويراجعها صاحب الصيدلية",
+  "createAccount": "إنشاء الحساب",
+  "createPatientAccount": "إنشاء حساب مريض",
+  "delete": "حذف",
+  "discard": "تجاهل",
+  "dispenseSaved": "تم حفظ عملية الصرف",
+  "errorForbidden": "لا تملك صلاحية لهذا الإجراء",
+  "errorGeneric": "حدث خطأ غير متوقع",
+  "errorNetwork": "لا يوجد اتصال بالخادم. حاول مرة أخرى.",
+  "errorUnauthorized": "انتهت الجلسة، سجّل الدخول من جديد",
+  "expiredAgo": "{n, plural, =1{انتهى أمس} =2{انتهى منذ يومين} few{انتهى منذ {n} أيام} other{انتهى منذ {n} يوماً}}",
+  "@expiredAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "expiresIn": "{n, plural, =0{ينتهي اليوم} =1{ينتهي غداً} =2{بعد يومين} few{بعد {n} أيام} other{بعد {n} يوماً}}",
+  "@expiresIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "expiryDate": "تاريخ الانتهاء",
+  "fefoNote": "يُصرف أولاً ما ينتهي أولاً، تلقائياً.",
+  "forPatients": "للمرضى",
+  "foundAt": "توفر في {name}",
+  "@foundAt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fromPharmacy": "من: {name}",
+  "@fromPharmacy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toPharmacy": "إلى: {name}",
+  "@toPharmacy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fullName": "الاسم",
+  "guest": "زائر",
+  "guestHint": "تبحث دون حساب. سجّل لتفعيل «نبّهني عند التوفر».",
+  "inPharmacies": "{n, plural, =1{في صيدلية واحدة} =2{في صيدليتين} few{في {n} صيدليات} other{في {n} صيدلية}}",
+  "@inPharmacies": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "inStockN": "بالمخزون: {n}",
+  "@inStockN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "invalidAmount": "مبلغ غير صالح",
+  "invalidPhone": "رقم الجوال يجب أن يكون 05XXXXXXXX أو +970…",
+  "invalidQuantity": "كمية غير صالحة",
+  "kindDispense": "صرف",
+  "kindReceipt": "استلام",
+  "km": "{v} كم",
+  "@km": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "language": "اللغة",
+  "lastSync": "آخر مزامنة",
+  "less": "إنقاص",
+  "locationOff": "الموقع غير مفعّل: القائمة غير مرتبة بالمسافة.",
+  "login": "تسجيل الدخول",
+  "loginForAlerts": "سجّل الدخول لتصلك التنبيهات عند توفر دوائك",
+  "logout": "تسجيل الخروج",
+  "logoutStay": "ابقَ حتى تُرسل",
+  "logoutAnyway": "اخرج واحذفها",
+  "logoutUnsent": "لم يُرسل بعد: {n, plural, one{عملية واحدة} two{عمليتان} few{{n} عمليات} other{{n} عملية}}. إذا خرجت الآن تُحذف من الجهاز ولا يمكن استرجاعها.",
+  "@logoutUnsent": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "markAllRead": "تعليم الكل كمقروء",
+  "maxN": "الحد {n}",
+  "@maxN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "more": "المزيد",
+  "newDispense": "صرف جديد",
+  "nightShift": "مناوبة ليلية",
+  "noAlerts": "لا توجد تنبيهات. ابحث عن دواء واضغط «نبّهني عند التوفر».",
+  "noLocalCatalog": "لا توجد أدوية محلياً بعد. اتصل بالإنترنت للمزامنة الأولى.",
+  "noNotifications": "لا توجد إشعارات",
+  "noOffers": "لا توجد عروض",
+  "noRequests": "لا توجد طلبات",
+  "noResults": "لا نتائج. جرّب الاسم العلمي أو امسح الباركود.",
+  "notAvailableNearby": "غير متوفر حالياً في الصيدليات القريبة الظاهرة في البحث",
+  "notEnoughLocal": "المتوفر محلياً {n} فقط",
+  "@notEnoughLocal": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nothingExpiring": "لا شيء ينتهي في هذه الفترة",
+  "notifyAnyBrand": "نبّهني بأي اسم تجاري بنفس المادة",
+  "notifyMe": "نبّهني عند التوفر",
+  "offerForExchange": "اعرض للتبادل",
+  "offerPrice": "سعر العرض للعبوة",
+  "offerPublished": "نُشر العرض في سوق التبادل",
+  "offlineBanner": "أنت غير متصل. الصرف يُحفظ على الجهاز ويُرسل لاحقاً.",
+  "otherForm": "شكل مختلف",
+  "packsN": "{n, plural, =1{عبوة واحدة} =2{عبوتان} few{{n} عبوات} other{{n} عبوة}}",
+  "@packsN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "password": "كلمة المرور",
+  "passwordRule": "8 أحرف على الأقل",
+  "payApp": "تطبيق",
+  "payCash": "نقدي",
+  "payInsurance": "تأمين",
+  "paymentMethod": "طريقة الدفع",
+  "pendingItems": "بانتظار الإرسال",
+  "pendingSync": "{n} بانتظار المزامنة",
+  "@pendingSync": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "phone": "رقم الجوال",
+  "phoneHint": "05XXXXXXXX",
+  "prescriptionOnly": "بوصفة طبية",
+  "prescriptionRequired": "في السلة دواء يحتاج وصفة طبية",
+  "privacyNote": "نعرض مؤشر التوفر فقط، لا الكميات ولا الأسعار.",
+  "publish": "نشر",
+  "purchasePrice": "سعر الشراء",
+  "salePrice": "سعر البيع",
+  "quantityPacks": "الكمية (عبوات)",
+  "queueEmpty": "كل العمليات مُرسلة",
+  "reason": "السبب",
+  "reasonNearExpiry": "قريب الانتهاء",
+  "reasonSurplus": "فائض",
+  "receipt": "الفاتورة",
+  "receiptQueuedOffline": "حُفظ الاستلام وسيُرسل عند الاتصال",
+  "receiptQueuedOnline": "أُرسل الاستلام وسيظهر بالمخزون بعد المزامنة",
+  "registerHint": "حساب المريض للبحث والتنبيه عند توفر الدواء. حسابات الصيدليات تُنشأ من لوحة الإدارة.",
+  "rejected": "مرفوض",
+  "remove": "إزالة",
+  "requestSent": "أُرسل طلب النقل",
+  "requestTransfer": "اطلب نقل",
+  "requiredField": "هذا الحقل مطلوب",
+  "retry": "إعادة المحاولة",
+  "roleOwner": "صاحب صيدلية",
+  "rolePatient": "مريض",
+  "rolePharmacist": "صيدلي",
+  "saveReceipt": "حفظ الاستلام",
+  "scanBarcode": "مسح الباركود",
+  "searchIntro": "اكتب اسم الدواء أو المادة الفعالة، أو امسح باركود العلبة",
+  "searchMedicineHint": "اسم الدواء / المادة الفعالة / الباركود",
+  "searchWithoutAccount": "ابحث عن دواء دون حساب",
+  "send": "إرسال",
+  "shortfallWarning": "نقص {n} عبوة في المخزون المحلي",
+  "@shortfallWarning": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "supplier": "المورد",
+  "syncNow": "زامن الآن",
+  "syncQueue": "طابور المزامنة",
+  "syncResult": "{state, select, idle{تمت المزامنة} running{جارية…} offline{لا يوجد اتصال} other{تعذّرت المزامنة}}",
+  "@syncResult": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "tabAlerts": "تنبيهاتي",
+  "tabDispense": "الصرف",
+  "tabExchange": "التبادل",
+  "tabExpiry": "الصلاحية",
+  "tabInbox": "الإشعارات",
+  "tabReceive": "الاستلام",
+  "tabSearch": "بحث",
+  "theme": "المظهر",
+  "themeDark": "داكن",
+  "themeLight": "فاتح",
+  "themeSystem": "حسب النظام",
+  "torch": "الكشاف",
+  "total": "الإجمالي",
+  "transferStatus": "{s, select, requested{مطلوب} accepted{مقبول} rejected{مرفوض} shipped{تم الشحن} received{تم الاستلام} cancelled{ملغى} other{{s}}}",
+  "@transferStatus": {
+    "placeholders": {
+      "s": {
+        "type": "String"
+      }
+    }
+  },
+  "valueAtRisk": "المعرّض للانتهاء (بسعر الشراء)",
+  "waitingForSync": "بانتظار المزامنة للحصول على رقم الفاتورة",
+  "whereToFind": "وين ألاقيه؟",
+  "withPrescription": "بوصفة طبية",
+  "withinDays": "{n} يوماً",
+  "@withinDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "withinKm": "ضمن {n} كم",
+  "@withinKm": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "adminUseDashboard": "حساب مدير الشبكة يعمل من لوحة الإدارة على الويب.",
+  "cartHint": "اضغط على الدواء أو امسح علبته، وينزل في الشريط.",
+  "packHint": "كل جيب أسبوع، وحجم الكبسولة بقيمة ما ينتهي فيه.",
+  "valueAtRiskShort": "قيمة ما سينتهي",
+  "before30": "تنتهي خلال 30 يوماً",
+  "expiredHeld": "منتهية وما زالت على الرف",
+  "showPassword": "إظهار كلمة المرور",
+  "settings": "الإعدادات",
+  "availableN": "{n} في المخزون",
+  "reservedN": "{n} محجوزة",
+  "pharmaciesHaving": "صيدليات فيها الدواء",
+  "neverSynced": "لم تتم بعد",
+  "@availableN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@reservedN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
+}

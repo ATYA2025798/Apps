@@ -34,3 +34,9 @@
 
 ## الهوية البصرية
 أخضر مزرق طبي `#0F766E` + كهرماني للتنبيه `#F59E0B` + حبر `#0F172A`. إحساس: ثقة وهدوء ووضوح.
+
+## تحديث 2026-12-17 (تحديث البحث عند بدء البناء)
+- ظهرت تطبيقات عربية جديدة للمريض من نوع «دليل صيدليات»: [DawakApp دليل الصيدليات](https://apps.apple.com/app/id6749831154)، [صيدليتي](https://apps.apple.com/app/id6738684223)، [Dwae](https://apps.apple.com/us/app/dwae/id6739754319) — كلها أدلة أو طلب من صيدلية واحدة، ولا تقرأ مخزوناً حقيقياً بالدفعات. هذا يؤكد زاويتنا: التوفر يأتي من مخزون الصيدلية الفعلي لا من إدخال يدوي.
+- برامج المخزون العامة ([Vyapar](https://vyaparapp.in/free/inventory-management-software/pharmacy)، وحدات Odoo للصيدليات مثل [sa_pharmacy_management](https://apps.odoo.com/apps/modules/18.0/sa_pharmacy_management)) ما زالت تتتبع الدفعات والانتهاء داخل الصيدلية فقط، دون سوق تبادل بين الصيدليات.
+- السياق في غزة 2026: تقارير مستمرة عن نقص حاد في الأدوية حتى بعد وقف إطلاق النار ([ReliefWeb/OCHA](https://reliefweb.int/report/occupied-palestinian-territory/ceasefire-name-only-gaza-still-facing-critical-shortages-medical-aid-six-months-after-ceasefire-agreement)، [LSHTM](https://www.lshtm.ac.uk/research/centres/health-humanitarian-crises-centre/news/471866/first-survey-reveals-gazas-critical-medicine-shortage)) و«البحث المضني عن الدواء» ([Anera](https://www.anera.org/stories/finding-medicine-can-hard-work-gaza/)). يبرر هذا: (1) تقرير «الطلب غير الملبّى» من سجل البحث، (2) البدائل بالمادة الفعالة، (3) العمل بدون إنترنت.
+- لا تغيير في النطاق. قرار تنفيذي: إشعار «توفر الدواء» يُحفظ إشعاراً في قاعدة البيانات ويقرأه التطبيق دورياً؛ إرسال Push عبر FCM يحتاج `google-services.json` من المالك فيبقى واجهة قابلة للتفعيل.

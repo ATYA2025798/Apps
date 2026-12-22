@@ -305,6 +305,7 @@ a.ui-cell:hover { background: var(--ui-night-raised); }
 
 /* ───────── Today's sessions ───────── */
 .ac-sessions { display: grid; gap: .75rem; }
+.ac-leftover { margin-top: 1rem; font-weight: 600; }
 .ac-session { display: grid; grid-template-columns: 5rem minmax(0, 1.4fr) minmax(12rem, 1fr) auto; align-items: center; gap: 1.5rem; height: auto; padding: 1.125rem 1.25rem; }
 .ac-session[data-status='open'] { box-shadow: 0 0 0 1px var(--ui-line), inset 0 3px 0 var(--ui-here), var(--ui-shade); }
 .ac-session:is([data-status='closed'], [data-status='cancelled']) :is(h2, .ac-time) { color: var(--ui-mute); }

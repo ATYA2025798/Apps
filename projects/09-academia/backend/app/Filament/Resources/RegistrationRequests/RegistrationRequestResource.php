@@ -11,12 +11,14 @@ use App\Filament\Concerns\MoneyField;
 use App\Filament\Concerns\RuleGuard;
 use App\Models\Group;
 use App\Models\RegistrationRequest;
+use App\Models\Student;
 use App\Support\Phone;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
@@ -53,6 +55,14 @@ class RegistrationRequestResource extends Resource
         return $n > 0 ? (string) $n : null;
     }
 
+    /** A brother, a sister or a parent already registered with this phone. */
+    private static function otherOwner(?string $phone, RegistrationRequest $request): ?Student
+    {
+        $student = $phone ? Student::query()->where('phone', $phone)->first() : null;
+
+        return $student && ! ConvertRegistrationRequest::sameName($student->name, $request->name) ? $student : null;
+    }
+
     public static function table(Table $table): Table
     {
         return $table
@@ -73,8 +83,12 @@ class RegistrationRequestResource extends Resource
                 Action::make('convert')->label(__('admin.actions.convert'))->icon(Heroicon::OutlinedUserPlus)->color('primary')
                     ->visible(fn (RegistrationRequest $r) => in_array($r->status, [RequestStatus::New, RequestStatus::Contacted], true))
                     ->authorize(fn (RegistrationRequest $record) => auth()->user()->can('update', $record))
-                    ->fillForm(fn (RegistrationRequest $r) => ['group_id' => $r->group_id, 'payment_plan' => PaymentPlan::Full->value, 'discount_minor' => 0])
+                    ->fillForm(fn (RegistrationRequest $r) => ['phone' => $r->phone, 'same_person' => false, 'group_id' => $r->group_id, 'payment_plan' => PaymentPlan::Full->value, 'discount_minor' => 0])
                     ->schema([
+                        TextInput::make('phone')->label(__('admin.fields.phone'))->tel()->required()->regex(Phone::ANY_REGEX)->live(onBlur: true)->extraInputAttributes(['dir' => 'ltr'])
+                            ->helperText(fn (Get $get, RegistrationRequest $record) => ($s = static::otherOwner($get('phone'), $record)) ? __('admin.fields.phone_used_by', ['name' => $s->name]) : null),
+                        Toggle::make('same_person')->label(__('admin.fields.same_person'))
+                            ->visible(fn (Get $get, RegistrationRequest $record) => static::otherOwner($get('phone'), $record) !== null),
                         Select::make('group_id')->label(__('admin.fields.group'))->required()
                             ->options(fn (RegistrationRequest $record) => Group::query()->where('course_id', $record->course_id)->whereIn('status', [GroupStatus::Open->value, GroupStatus::Running->value])->pluck('code', 'id')),
                         Select::make('payment_plan')->label(__('admin.fields.payment_plan'))->options(PaymentPlan::class)->required()->live(),
@@ -84,7 +98,7 @@ class RegistrationRequestResource extends Resource
                     ])
                     ->action(function (RegistrationRequest $record, array $data) {
                         $plan = $data['payment_plan'] instanceof PaymentPlan ? $data['payment_plan'] : PaymentPlan::from($data['payment_plan']);
-                        RuleGuard::run(fn () => app(ConvertRegistrationRequest::class)->handle($record, Group::findOrFail($data['group_id']), $plan, (int) ($data['discount_minor'] ?? 0), (int) ($data['installments'] ?? 1)));
+                        RuleGuard::run(fn () => app(ConvertRegistrationRequest::class)->handle($record, Group::findOrFail($data['group_id']), $plan, (int) ($data['discount_minor'] ?? 0), (int) ($data['installments'] ?? 1), $data['phone'], (bool) ($data['same_person'] ?? false)));
                         Notification::make()->success()->title(__('admin.actions.enrolled'))->send();
                     }),
                 Action::make('contacted')->label(__('admin.actions.contacted'))->icon(Heroicon::OutlinedPhone)->color('info')

@@ -26,13 +26,23 @@ class SessionScreen extends ConsumerStatefulWidget {
 class _SessionScreenState extends ConsumerState<SessionScreen> {
   bool _busy = false;
 
+  /// The group page behind this screen shows the same session: its state, its count and the students' percentages.
+  void _refresh() {
+    final groupId = ref.read(sessionRosterProvider(widget.sessionId)).value?.$1.groupId;
+    ref.invalidate(sessionRosterProvider(widget.sessionId));
+    ref.invalidate(trainerGroupsProvider);
+    if (groupId != null) {
+      ref.invalidate(groupSessionsProvider(groupId));
+      ref.invalidate(groupStudentsProvider(groupId));
+    }
+  }
+
   Future<void> _run(Future<String?> Function() action) async {
     final t = AppLocalizations.of(context);
     setState(() => _busy = true);
     try {
       final msg = await action();
-      ref.invalidate(sessionRosterProvider(widget.sessionId));
-      ref.invalidate(trainerGroupsProvider);
+      _refresh();
       if (msg != null && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage(t, e))));
@@ -138,7 +148,10 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                 else ...[
                   FilledButton.icon(
                     key: const Key('showQr'),
-                    onPressed: () => context.push('/trainer/groups/${session.groupId}/sessions/${session.id}/qr'),
+                    onPressed: () async {
+                      await context.push('/trainer/groups/${session.groupId}/sessions/${session.id}/qr');
+                      if (mounted) _refresh(); // whoever scanned meanwhile
+                    },
                     icon: const Icon(Icons.qr_code_2_rounded, size: 24),
                     label: Text(t.showQr),
                   ),

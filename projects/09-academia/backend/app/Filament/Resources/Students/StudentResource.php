@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Students;
 
 use App\Actions\Students\ActivateAppAccount;
+use App\Actions\Students\SyncLoginPhone;
 use App\Filament\Concerns\LocalizedResource;
 use App\Filament\Concerns\RuleGuard;
 use App\Models\Student;
@@ -84,7 +85,11 @@ class StudentResource extends Resource
                             $livewire->js('window.open('.json_encode($r['link']).', "_blank")');
                         }
                     }),
-                EditAction::make(),
+                EditAction::make()->after(function (Student $record) {
+                    if (! app(SyncLoginPhone::class)->handle($record)) {
+                        Notification::make()->warning()->persistent()->title(__('academia.student.login_phone_kept', ['phone' => $record->user->phone]))->send();
+                    }
+                }),
                 DeleteAction::make(),
             ]);
     }

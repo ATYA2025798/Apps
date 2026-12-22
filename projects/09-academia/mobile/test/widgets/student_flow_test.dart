@@ -119,4 +119,13 @@ void main() {
     expect(find.text('نسخة محفوظة، لا يوجد اتصال'), findsOneWidget);
     expect(find.text('2026-12-21'), findsOneWidget);
   });
+
+  testWidgets('a session cancelled today is said on the home page', (tester) async {
+    final api = MockApi();
+    stubStudentApi(api, schedule: [sessionJson(status: 'cancelled'), sessionJson(id: 12, date: '2026-12-21', number: 4)]);
+    await pumpAcademia(tester, auth: MockAuthRepository(), restoredUser: studentUser, api: api);
+    expect(find.byKey(const Key('cancelled-11')), findsOneWidget);
+    expect(find.text('ملغاة'), findsOneWidget);
+    expect(find.byKey(const Key('nextSession')), findsOneWidget);
+  });
 }

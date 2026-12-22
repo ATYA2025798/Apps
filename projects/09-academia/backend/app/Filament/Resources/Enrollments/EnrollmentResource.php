@@ -5,6 +5,8 @@ namespace App\Filament\Resources\Enrollments;
 use App\Actions\Certificates\IssueCertificate;
 use App\Actions\Enrollments\DropEnrollment;
 use App\Actions\Enrollments\EnrollStudent;
+use App\Actions\Enrollments\ReinstateEnrollment;
+use App\Actions\Enrollments\TransferEnrollment;
 use App\Enums\EnrollmentStatus;
 use App\Enums\GroupStatus;
 use App\Enums\PaymentPlan;
@@ -116,7 +118,27 @@ class EnrollmentResource extends Resource
                 Action::make('drop')->label(__('admin.actions.drop'))->icon(Heroicon::OutlinedUserMinus)->color('danger')->requiresConfirmation()
                     ->visible(fn (Enrollment $e) => in_array($e->status, [EnrollmentStatus::Active, EnrollmentStatus::Pending], true))
                     ->authorize(fn (Enrollment $record) => auth()->user()->can('update', $record))
+                    ->modalDescription(__('admin.actions.drop_help'))
                     ->action(fn (Enrollment $record) => RuleGuard::run(fn () => app(DropEnrollment::class)->handle($record))),
+                Action::make('transfer')->label(__('admin.actions.transfer'))->icon(Heroicon::OutlinedArrowsRightLeft)->color('gray')
+                    ->visible(fn (Enrollment $e) => in_array($e->status, [EnrollmentStatus::Active, EnrollmentStatus::Pending], true))
+                    ->authorize(fn (Enrollment $record) => auth()->user()->can('update', $record))
+                    ->modalDescription(__('admin.actions.transfer_help'))
+                    ->schema([Select::make('group_id')->label(__('admin.fields.group'))->required()
+                        ->options(fn (Enrollment $record) => Group::query()->where('course_id', $record->group->course_id)->whereKeyNot($record->group_id)
+                            ->whereIn('status', [GroupStatus::Open->value, GroupStatus::Running->value])->with('course')->get()->mapWithKeys(fn (Group $g) => [$g->id => $g->label()]))])
+                    ->action(function (Enrollment $record, array $data) {
+                        RuleGuard::run(fn () => app(TransferEnrollment::class)->handle($record, Group::findOrFail($data['group_id'])));
+                        Notification::make()->success()->title(__('admin.actions.transferred'))->send();
+                    }),
+                Action::make('reinstate')->label(__('admin.actions.reinstate'))->icon(Heroicon::OutlinedArrowUturnLeft)->color('success')->requiresConfirmation()
+                    ->visible(fn (Enrollment $e) => $e->status === EnrollmentStatus::Dropped)
+                    ->authorize(fn (Enrollment $record) => auth()->user()->can('update', $record))
+                    ->modalDescription(__('admin.actions.reinstate_help'))
+                    ->action(function (Enrollment $record) {
+                        RuleGuard::run(fn () => app(ReinstateEnrollment::class)->handle($record));
+                        Notification::make()->success()->title(__('admin.actions.reinstated'))->send();
+                    }),
             ]);
     }
 

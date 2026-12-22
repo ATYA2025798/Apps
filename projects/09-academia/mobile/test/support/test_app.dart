@@ -48,7 +48,7 @@ Map<String, dynamic> sessionJson({int id = 11, String status = 'scheduled', Stri
   'ends_at': '${date}T16:00:00+00:00',
   'topic': 'الوحدة 3: الواجهات',
   'status': status,
-  'status_label': {'scheduled': 'مجدولة', 'open': 'مفتوحة', 'closed': 'مغلقة'}[status] ?? status,
+  'status_label': {'scheduled': 'مجدولة', 'open': 'مفتوحة', 'closed': 'مغلقة', 'cancelled': 'ملغاة'}[status] ?? status,
   'group': {'id': 7, 'code': 'G-2611-07', 'course_title': 'تطوير تطبيقات الجوال باستخدام Flutter', 'room': 'قاعة الخوارزمي', 'trainer': 'م. سامي الحلبي'},
   'present_count': ?present,
   'my_attendance': myStatus == null ? null : {'status': myStatus, 'status_label': myStatus == 'present' ? 'حاضر' : 'غائب'},

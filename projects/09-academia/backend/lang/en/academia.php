@@ -13,14 +13,20 @@ return [
     ],
     'session' => [
         'not_openable' => 'This session cannot be opened (closed or cancelled).',
-        'not_today' => 'A session can only be opened on its day.',
+        'not_today' => 'The day of this session has not come yet.',
         'not_open' => 'The session is not open.',
+        'tell_students' => 'Session cancelled. The app sends no notification, so tell the students:',
+        'cancelled_message' => 'Hello :name, the session of ":course" on :date at :time is cancelled. We will tell you about any replacement. :academy',
         'not_started' => 'The session has not started yet.',
         'opened' => 'Session opened.',
         'closed' => 'Session closed; :count absences recorded.',
     ],
     'enroll' => [
         'group_finished' => 'The group has finished.',
+        'dropped_before' => 'The student withdrew from this group. Open that enrollment and press "Take back".',
+        'not_dropped' => 'This enrollment was not dropped.',
+        'not_active' => 'Only an active enrollment can be moved.',
+        'other_course' => 'A student can only be moved to a group of the same course.',
         'duplicate' => 'The student is already enrolled in this group.',
         'full' => 'The group is full.',
         'bad_discount' => 'Discount must be between zero and the course price.',
@@ -29,6 +35,8 @@ return [
     ],
     'payment' => [
         'already_paid' => 'The installment is already paid.',
+        'not_paid' => 'The installment is not paid.',
+        'has_certificate' => 'The student has a certificate. Revoke it first, then void the payment.',
         'recorded' => 'Payment recorded — receipt :receipt',
         'reminder_message' => 'Hello :name, a reminder that your installment for ":course" of :amount is due on :date. Thank you — :academy',
         'overdue_message' => 'Hello :name, your installment for ":course" of :amount has been overdue since :date. Please pay soon — :academy',
@@ -62,10 +70,13 @@ return [
     ],
     'student' => [
         'phone_taken' => 'This phone belongs to a staff account.',
+        'phone_of_other' => 'The app account on this phone belongs to :name. Give the student a phone of their own.',
+        'login_phone_kept' => 'The file has the new phone, but the app sign-in stays :phone because another account uses the new one.',
         'app_message' => "Hello :name 👋\nYour :academy app account is active.\nLogin: :phone\nPassword: :password\nYou can change the password after signing in.",
     ],
     'registration' => [
         'course_unavailable' => 'This course is not open for registration.',
+        'phone_of_other' => 'This phone belongs to :name. If it is the same person turn on "Same person", otherwise type another phone.',
         'thanks' => 'Thank you! We received your request and will contact you soon.',
     ],
     'auth' => [

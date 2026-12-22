@@ -24,11 +24,16 @@ class ActivateAppAccount
 
         return DB::transaction(function () use ($student, $password) {
             $user = $student->user ?? User::query()->where('phone', $student->phone)->first();
+            if ($user?->student && $user->student->isNot($student)) {
+                throw new BusinessRuleException(__('academia.student.phone_of_other', ['name' => $user->student->name]), 'phone');
+            }
             if ($user && ! $user->isStudent() && $user->roles()->exists()) {
                 throw new BusinessRuleException(__('academia.student.phone_taken'), 'phone');
             }
             $user ??= new User;
-            $user->fill(['name' => $student->name, 'phone' => $student->phone, 'email' => $student->email, 'password' => $password, 'is_active' => true]);
+            // Brothers and sisters often share one email; it is not needed to sign in, so it never blocks the account.
+            $email = $student->email && User::query()->where('email', $student->email)->whereKeyNot($user->id ?? 0)->doesntExist() ? $student->email : null;
+            $user->fill(['name' => $student->name, 'phone' => $student->phone, 'email' => $email, 'password' => $password, 'is_active' => true]);
             $user->save();
             $user->syncRoles([Role::Student->value]);
             $user->tokens()->delete();

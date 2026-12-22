@@ -11,6 +11,7 @@ use BackedEnum;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /** Spec §5 "Attendance Live": today's sessions → open → full-screen rotating QR for the hall + live counter. */
@@ -47,13 +48,29 @@ class AttendanceLive extends Page
     /** @return Collection<int, GroupSession> */
     public function sessions(): Collection
     {
+        return $this->query()->whereDate('date', Clock::today())->orderBy('start_time')->get();
+    }
+
+    /**
+     * Sessions of the last 30 days nobody opened, or opened and never closed: attendance is missing and the certificates wait for them.
+     *
+     * @return Collection<int, GroupSession>
+     */
+    public function leftOver(): Collection
+    {
+        return $this->query()->whereDate('date', '<', Clock::today())->whereDate('date', '>=', now(Clock::TZ)->subDays(30)->toDateString())
+            ->whereIn('status', ['scheduled', 'open'])->orderByDesc('date')->get();
+    }
+
+    /** @return Builder<GroupSession> */
+    private function query(): Builder
+    {
         $u = auth()->user();
 
-        return GroupSession::query()->whereDate('date', Clock::today())
+        return GroupSession::query()
             ->whereHas('group', fn ($query) => $u->isOffice() ? $query : $query->taughtBy($u))
             ->with(['group' => fn ($group) => $group->with(['course', 'room', 'trainer'])->withCount('attendingEnrollments')])
-            ->withCount(['attendances as present_count' => fn ($query) => $query->whereIn('status', ['present', 'late'])])
-            ->orderBy('start_time')->get();
+            ->withCount(['attendances as present_count' => fn ($query) => $query->whereIn('status', ['present', 'late'])]);
     }
 
     public function open(int $id): void
@@ -82,6 +99,6 @@ class AttendanceLive extends Page
 
     protected function getViewData(): array
     {
-        return ['sessions' => $this->sessions()];
+        return ['sessions' => $this->sessions(), 'leftOver' => $this->leftOver()];
     }
 }

@@ -9,7 +9,7 @@ use App\Exceptions\BusinessRuleException;
 use App\Models\Course;
 use App\Models\RegistrationRequest;
 
-/** Public pre-registration from /courses. One open request per phone + course (repeat submissions update it). */
+/** Public pre-registration from /courses. One open request per person (phone + name) + course: a repeat updates it, a brother or sister on the same phone gets their own. */
 class SubmitRegistrationRequest
 {
     /** @param array{name:string, phone:string, city?:?string, message?:?string, group_id?:?int} $data */
@@ -24,8 +24,8 @@ class SubmitRegistrationRequest
         }
 
         return RegistrationRequest::query()->updateOrCreate(
-            ['course_id' => $course->id, 'phone' => $data['phone'], 'status' => RequestStatus::New->value],
-            ['name' => $data['name'], 'city' => $data['city'] ?? null, 'message' => $data['message'] ?? null, 'group_id' => $groupId],
+            ['course_id' => $course->id, 'phone' => $data['phone'], 'name' => $data['name'], 'status' => RequestStatus::New->value],
+            ['city' => $data['city'] ?? null, 'message' => $data['message'] ?? null, 'group_id' => $groupId],
         );
     }
 }

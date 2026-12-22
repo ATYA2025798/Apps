@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\Installments;
 
 use App\Actions\Payments\RecordPayment;
+use App\Actions\Payments\VoidPayment;
+use App\Enums\EnrollmentStatus;
 use App\Enums\PaymentMethod;
 use App\Filament\Concerns\LocalizedResource;
 use App\Filament\Concerns\RuleGuard;
@@ -11,6 +13,7 @@ use App\Support\InstallmentReminder;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
@@ -69,7 +72,7 @@ class InstallmentResource extends Resource
     public static function remindAction(): Action
     {
         return Action::make('remind')->label(__('admin.actions.remind'))->icon(Heroicon::OutlinedChatBubbleLeftEllipsis)->color('success')
-            ->visible(fn (Installment $i) => ! $i->isPaid())
+            ->visible(fn (Installment $i) => ! $i->isPaid() && $i->enrollment->status !== EnrollmentStatus::Dropped)
             ->authorize(fn (Installment $record) => auth()->user()->can('update', $record))
             ->action(function (Installment $record, $livewire) {
                 $record->update(['reminded_at' => now()]);
@@ -77,6 +80,20 @@ class InstallmentResource extends Resource
                 if ($link) {
                     $livewire->js('window.open('.json_encode($link).', "_blank")');
                 }
+            });
+    }
+
+    /** Paid on the wrong student or the wrong installment: only the admin can take it back, with a reason. */
+    public static function voidAction(): Action
+    {
+        return Action::make('void')->label(__('admin.actions.void_payment'))->icon(Heroicon::OutlinedArrowUturnLeft)->color('danger')
+            ->visible(fn (Installment $i) => $i->isPaid())
+            ->authorize(fn (Installment $record) => auth()->user()->can('void', $record))
+            ->modalDescription(fn (Installment $record) => __('admin.actions.void_help', ['receipt' => $record->receipt_no, 'name' => $record->enrollment->student->name, 'amount' => $record->formattedAmount()]))
+            ->schema([TextInput::make('reason')->label(__('admin.actions.void_reason'))->required()->maxLength(200)])
+            ->action(function (Installment $record, array $data) {
+                RuleGuard::run(fn () => app(VoidPayment::class)->handle($record, auth()->user(), $data['reason']));
+                Notification::make()->success()->title(__('admin.actions.payment_voided'))->send();
             });
     }
 
@@ -93,7 +110,7 @@ class InstallmentResource extends Resource
                 TextColumn::make('amount_minor')->label(__('admin.fields.amount'))->state(fn (Installment $i) => $i->formattedAmount()),
                 TextColumn::make('due_date')->label(__('admin.fields.due_date'))->date('Y-m-d')->sortable(),
                 TextColumn::make('state')->label(__('admin.fields.state'))->badge()->state(fn (Installment $i) => $i->state()),
-                TextColumn::make('receipt_no')->label(__('admin.fields.receipt_no'))->placeholder('—')->toggleable(),
+                TextColumn::make('receipt_no')->label(__('admin.fields.receipt_no'))->state(fn (Installment $i) => $i->isPaid() ? $i->receipt_no : null)->placeholder('—')->toggleable(),
                 TextColumn::make('reminded_at')->label(__('admin.fields.reminded_at'))->since()->placeholder('—')->toggleable(),
             ])
             ->filters([
@@ -102,7 +119,7 @@ class InstallmentResource extends Resource
                 Filter::make('unpaid')->label(__('admin.filters.unpaid'))->query(fn (Builder $query) => $query->unpaid()),
                 SelectFilter::make('payment_method')->label(__('admin.fields.payment_method'))->options(PaymentMethod::class),
             ])
-            ->recordActions([static::remindAction(), static::payAction()]);
+            ->recordActions([static::remindAction(), static::payAction(), static::voidAction()]);
     }
 
     public static function getPages(): array

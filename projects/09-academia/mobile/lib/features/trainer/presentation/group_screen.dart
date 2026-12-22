@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
@@ -122,6 +123,14 @@ class _Students extends ConsumerWidget {
                     '${t.attendance} ${s.attendancePct.toStringAsFixed(0)}%',
                     if (s.gradePct != null) '${t.grade} ${s.gradePct!.toStringAsFixed(0)}%',
                   ].join('، '),
+                  trailing: s.phone == null
+                      ? null
+                      : IconButton(
+                          key: Key('call-${s.studentId}'),
+                          tooltip: s.phone,
+                          icon: const Icon(Icons.phone_rounded),
+                          onPressed: () => launchUrl(Uri(scheme: 'tel', path: s.phone)),
+                        ),
                 ),
             ],
           ),

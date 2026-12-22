@@ -8,6 +8,7 @@ use App\Enums\SessionStatus;
 use App\Models\Concerns\Auditable;
 use Database\Factories\GroupFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -89,6 +90,23 @@ class Group extends Model
     public function heldSessionsCount(): int
     {
         return $this->sessions()->where('status', SessionStatus::Closed->value)->count();
+    }
+
+    /**
+     * Other groups that need the same hall or the same trainer at the same hours.
+     *
+     * @return Collection<int, Group>
+     */
+    public function clashes(): Collection
+    {
+        return static::query()->whereKeyNot($this->id)->where('status', '!=', GroupStatus::Finished->value)
+            ->whereDate('start_date', '<=', $this->end_date)->whereDate('end_date', '>=', $this->start_date)
+            ->where(fn (Builder $q) => $q->where('trainer_id', $this->trainer_id)->when($this->room_id, fn (Builder $r) => $r->orWhere('room_id', $this->room_id)))
+            ->get()
+            ->filter(fn (Group $g) => array_intersect($g->days ?? [], $this->days ?? []) !== []
+                && substr((string) $g->start_time, 0, 5) < substr((string) $this->end_time, 0, 5)
+                && substr((string) $g->end_time, 0, 5) > substr((string) $this->start_time, 0, 5))
+            ->values();
     }
 
     public function label(): string

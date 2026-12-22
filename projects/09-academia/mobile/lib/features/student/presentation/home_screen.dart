@@ -54,6 +54,20 @@ class HomeScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // Said here too: whoever opens the app before leaving home reads this page, not the schedule.
+                    for (final s in sessions.where((s) => s.status == 'cancelled' && _sameDay(DateTime.parse(s.date), now))) ...[
+                      Sheet(
+                        key: Key('cancelled-${s.id}'),
+                        children: [
+                          SheetRow(
+                            title: s.courseTitle ?? '',
+                            facts: '${t.today}، ${s.startTime}',
+                            trailing: StateWord(s.statusLabel, sessionColor(context, s.status)),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                    ],
                     if (next != null) _NextSession(session: next, isToday: _sameDay(next.startsAt.toLocal(), now)),
                     if (due.isNotEmpty) ...[
                       const SizedBox(height: 16),

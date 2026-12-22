@@ -44,6 +44,7 @@ class CatalogController extends Controller
     public function register(Request $request, Course $course, SubmitRegistrationRequest $submit): RedirectResponse
     {
         abort_unless($course->status === CourseStatus::Published, 404);
+        $request->merge(['phone' => Phone::normalize($request->input('phone'))]);
         $data = $request->validate([
             'name' => ['required', 'string', 'min:3', 'max:120'],
             'phone' => ['required', 'regex:'.Phone::ANY_REGEX],

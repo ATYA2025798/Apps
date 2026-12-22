@@ -80,17 +80,19 @@ class RosterRow {
 }
 
 class StudentProgress {
-  const StudentProgress({required this.studentId, required this.name, required this.attendancePct, this.gradePct});
+  const StudentProgress({required this.studentId, required this.name, this.phone, required this.attendancePct, this.gradePct});
 
   factory StudentProgress.fromJson(Json j) => StudentProgress(
     studentId: j['student_id'] as int,
     name: j['name'] as String,
+    phone: j['phone'] as String?,
     attendancePct: (j['attendance_pct'] as num).toDouble(),
     gradePct: (j['grade_pct'] as num?)?.toDouble(),
   );
 
   final int studentId;
   final String name;
+  final String? phone;
   final double attendancePct;
   final double? gradePct;
 }

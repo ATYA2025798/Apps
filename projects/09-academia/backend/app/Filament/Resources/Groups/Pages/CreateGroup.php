@@ -14,6 +14,7 @@ class CreateGroup extends CreateRecord
     protected function afterCreate(): void
     {
         app(GenerateSessions::class)->handle($this->record);
+        GroupResource::warnClashes($this->record);
     }
 
     protected function getRedirectUrl(): string

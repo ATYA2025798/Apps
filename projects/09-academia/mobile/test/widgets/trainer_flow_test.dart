@@ -108,4 +108,48 @@ void main() {
     await settle(tester);
     expect(find.text('الحضور 88%، الدرجة 82%'), findsOneWidget);
   });
+
+  testWidgets('back from the QR screen the roster and the group page show who came', (tester) async {
+    var reads = 0;
+    when(() => api.get('/sessions/11/attendance', query: any(named: 'query'))).thenAnswer((_) async {
+      reads++;
+      return roster('open', studentStatus: reads == 1 ? null : 'present');
+    });
+    // the phone clock is ten minutes ahead of the server
+    var qrCalls = 0;
+    when(() => api.get('/sessions/11/qr', query: any(named: 'query'))).thenAnswer((_) async {
+      qrCalls++;
+      return {
+        'payload': 'ACA1.11.1.n$qrCalls.sig',
+        'expires_at': testNow.subtract(const Duration(minutes: 10)).toUtc().toIso8601String(),
+        'rotate_seconds': 30,
+        'ttl_seconds': 45,
+        'present_count': 1,
+        'enrolled_count': 2,
+      };
+    });
+    await pumpAcademia(tester, auth: MockAuthRepository(), restoredUser: trainerUser, api: api);
+    await tapKey(tester, 'group-7');
+    await tapKey(tester, 'session-11');
+    expect(tester.widget<Text>(find.byKey(const Key('presentCount'))).data, '0');
+    clearInteractions(api);
+
+    await tapKey(tester, 'showQr');
+    await settle(tester, 40);
+    expect(qrCalls, 1, reason: 'one code for 30 seconds, whatever the hour on the phone');
+    GoRouter.of(tester.element(find.byType(QrImageView))).pop();
+    await settle(tester);
+    expect(tester.widget<Text>(find.byKey(const Key('presentCount'))).data, '1');
+    verify(() => api.get('/trainer/groups/7/sessions', query: any(named: 'query'))).called(1);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('the trainer can call a student who stopped coming', (tester) async {
+    await pumpAcademia(tester, auth: MockAuthRepository(), restoredUser: trainerUser, api: api);
+    await tapKey(tester, 'group-7');
+    await tester.tap(find.text('الطلاب'));
+    await settle(tester);
+    expect(find.byKey(const Key('call-1')), findsOneWidget);
+    expect(find.byTooltip('0590000004'), findsOneWidget);
+  });
 }

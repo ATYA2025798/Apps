@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Student;
 
 use App\Actions\Attendance\ScanAttendance;
+use App\Enums\EnrollmentStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AttendanceResource;
 use App\Http\Resources\CertificateResource;
@@ -46,7 +47,7 @@ class StudentController extends Controller
         return EnrollmentResource::collection($items);
     }
 
-    /** GET /me/schedule?from=&days=14 — upcoming sessions (today first) with my attendance. */
+    /** GET /me/schedule?from=&days=14 — upcoming sessions (today first) with my attendance. Cancelled ones stay in the list, marked cancelled, so nobody comes for nothing. */
     public function schedule(Request $request): AnonymousResourceCollection
     {
         $data = $request->validate(['from' => ['nullable', 'date_format:Y-m-d'], 'days' => ['nullable', 'integer', 'min:1', 'max:60']]);
@@ -57,7 +58,6 @@ class StudentController extends Controller
 
         $sessions = GroupSession::query()->whereIn('group_id', $groupIds)
             ->whereDate('date', '>=', $from)->whereDate('date', '<=', $until)
-            ->where('status', '!=', 'cancelled')
             ->with(['group.course', 'group.room', 'group.trainer'])
             ->orderBy('date')->orderBy('start_time')->get();
         $mine = Attendance::query()->where('student_id', $student->id)->whereIn('group_session_id', $sessions->pluck('id'))->get()->keyBy('group_session_id');
@@ -90,6 +90,8 @@ class StudentController extends Controller
         $request->validate(['updated_since' => ['nullable', 'date']]);
         $items = Installment::query()
             ->whereHas('enrollment', fn ($q) => $q->where('student_id', $this->student($request)->id))
+            // What a student who withdrew had not paid is no longer asked for (same rule as the reminder list).
+            ->where(fn ($q) => $q->whereNotNull('paid_at')->orWhereHas('enrollment', fn ($e) => $e->where('status', '!=', EnrollmentStatus::Dropped->value)))
             ->with('enrollment.group.course')
             ->when($request->filled('updated_since'), fn ($q) => $q->where('updated_at', '>', $request->date('updated_since')))
             ->orderBy('due_date')

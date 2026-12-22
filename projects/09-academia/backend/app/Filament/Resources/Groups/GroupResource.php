@@ -122,6 +122,17 @@ class GroupResource extends Resource
             ->recordActions([ViewAction::make(), EditAction::make()]);
     }
 
+    /** Two groups in one hall, or one trainer in two halls: say it now, not when both arrive. */
+    public static function warnClashes(Group $group): void
+    {
+        $lines = $group->clashes()->map(fn (Group $g) => __($g->room_id && $g->room_id === $group->room_id ? 'admin.actions.clash_room' : 'admin.actions.clash_trainer', [
+            'code' => $g->code, 'from' => substr((string) $g->start_time, 0, 5), 'to' => substr((string) $g->end_time, 0, 5),
+        ]));
+        if ($lines->isNotEmpty()) {
+            Notification::make()->warning()->persistent()->title(__('admin.actions.clash'))->body($lines->map(fn ($x) => e($x))->implode('<br>'))->send();
+        }
+    }
+
     public static function generateSessionsAction(): Action
     {
         return Action::make('generateSessions')->label(__('admin.actions.generate_sessions'))->icon(Heroicon::OutlinedCalendarDays)

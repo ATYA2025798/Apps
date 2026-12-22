@@ -25,8 +25,7 @@ class CloseSession
             $recorded = $session->attendances()->pluck('student_id')->all();
             $missing = $session->group->attendingEnrollments()->whereNotIn('student_id', $recorded)->pluck('student_id');
             foreach ($missing as $studentId) {
-                Attendance::create([
-                    'group_session_id' => $session->id, 'student_id' => $studentId,
+                Attendance::firstOrCreate(['group_session_id' => $session->id, 'student_id' => $studentId], [
                     'status' => AttendanceStatus::Absent, 'method' => AttendanceMethod::System, 'recorded_by' => $by->id,
                 ]);
             }

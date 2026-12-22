@@ -36,6 +36,9 @@ class AuthRepository {
     final res = await api.post('/auth/login', data: {'phone': normalizeDigits(phone), 'password': password, 'device_name': 'android'});
     await secure.saveToken(res['token'] as String);
     final user = AppUser.fromJson(res['user'] as Map<String, dynamic>);
+    // The last session may have expired without a sign-out: a brother on the same phone must not see the other's courses and payments.
+    final last = prefs.userJson;
+    if (last != null && AppUser.fromJson(jsonDecode(last) as Map<String, dynamic>).id != user.id) await prefs.clearSession();
     await prefs.setUserJson(jsonEncode(user.toJson()));
     return user;
   }

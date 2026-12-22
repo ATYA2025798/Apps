@@ -26,7 +26,7 @@ class InstallmentResource extends JsonResource
             'paid_at' => $this->paid_at?->toIso8601String(),
             'payment_method' => $this->payment_method?->value,
             'payment_method_label' => $this->payment_method?->label(),
-            'receipt_no' => $this->receipt_no,
+            'receipt_no' => $this->isPaid() ? $this->receipt_no : null,
             'state' => $state->value,
             'state_label' => $state->label(),
             'updated_at' => $this->updated_at?->toIso8601String(),

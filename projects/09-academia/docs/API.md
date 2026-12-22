@@ -15,15 +15,15 @@
 | GET | `/courses` | public | published courses with open groups; `q`, `category`, `updated_since` |
 | GET | `/courses/{id}` | public | 404 for drafts |
 | GET | `/me/enrollments` | student | attendance %, grade %, balance, certificate eligibility + blockers |
-| GET | `/me/schedule` | student | `from` (Y-m-d, default today), `days` (≤ 60, default 14); `my_attendance` per session |
+| GET | `/me/schedule` | student | `from` (Y-m-d, default today), `days` (≤ 60, default 14); `my_attendance` per session; cancelled sessions are included with `status: cancelled` |
 | POST | `/attendance/scan` | student | `{payload}` → 201 recorded / 200 already recorded / 422 malformed, bad signature, expired, session closed, not enrolled; throttle 12/min |
-| GET | `/me/installments` | student | `state`: paid, upcoming, due_soon, overdue |
+| GET | `/me/installments` | student | `state`: paid, upcoming, due_soon, overdue; unpaid ones of a dropped enrollment are left out |
 | GET | `/me/certificates` | student | `verify_url`, `pdf_url`, `revoked` |
 | GET | `/me/certificates/{id}/pdf` | student (owner) | `application/pdf` |
 | GET | `/trainer/groups` | trainer | own groups, counts, `next_session` |
 | GET | `/trainer/groups/{id}/sessions` | trainer (owner) | with present counts |
 | GET | `/trainer/groups/{id}/students` | trainer (owner) | attendance % and grade per student |
-| POST | `/sessions/{id}/open` | trainer (owner) | only on the session's day; idempotent |
+| POST | `/sessions/{id}/open` | trainer (owner) | on the session's day or later (a forgotten session), never before; idempotent |
 | GET | `/sessions/{id}/qr` | trainer (owner) | fresh signed payload + `expires_at`, `rotate_seconds` (30), `ttl_seconds` (45), counts; `Cache-Control: no-store` |
 | GET | `/sessions/{id}/attendance` | trainer (owner) | roster with each student's status |
 | POST | `/sessions/{id}/attendance/manual` | trainer (owner) | `{student_id, status: present|late|absent|excused}` |

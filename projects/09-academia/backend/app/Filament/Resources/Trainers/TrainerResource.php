@@ -15,6 +15,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -52,8 +53,8 @@ class TrainerResource extends Resource
             TextInput::make('email')->label(__('admin.fields.email'))->email()->maxLength(255),
             TextInput::make('specialty')->label(__('admin.fields.specialty'))->maxLength(255),
             Toggle::make('is_active')->label(__('admin.fields.is_active'))->default(true),
-            Toggle::make('create_login')->label(__('admin.fields.create_login'))->default(true)->dehydrated()->visibleOn('create'),
-            TextInput::make('password')->label(__('admin.fields.password'))->password()->revealable()->minLength(8)->visibleOn('create'),
+            Toggle::make('create_login')->label(__('admin.fields.create_login'))->default(true)->live()->dehydrated()->visibleOn('create'),
+            TextInput::make('password')->label(__('admin.fields.password'))->password()->revealable()->minLength(8)->required(fn (Get $get) => (bool) $get('create_login'))->visibleOn('create'),
             Textarea::make('bio')->label(__('admin.fields.bio'))->rows(3)->columnSpanFull(),
         ])->columns(2);
     }

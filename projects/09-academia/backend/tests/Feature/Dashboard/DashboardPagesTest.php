@@ -121,7 +121,10 @@ it('saves grades in the gradebook for the group trainer', function () {
     Livewire::test(Gradebook::class, ['group' => $this->a['group']->id])
         ->set('scores.'.$a->id.':'.$this->a['student']->id, '60')
         ->call('save')->assertNotified();
-    expect(Grade::first()->score)->toBe(50.0); // clamped to max
+    expect(Grade::count())->toBe(0); // 60 out of 50 is a typing mistake: nothing is saved, the name is shown
+    Livewire::test(Gradebook::class, ['group' => $this->a['group']->id])
+        ->set('scores.'.$a->id.':'.$this->a['student']->id, '45.5')->call('save')->assertNotified();
+    expect(Grade::first()->score)->toBe(45.5);
 });
 
 it('opens a session, marks attendance and closes it from Attendance Live', function () {

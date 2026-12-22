@@ -9,6 +9,8 @@ use BackedEnum;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 
 /** Spec §5 "Grades": students × assessments grid for one group, weighted final grade per student. */
@@ -25,6 +27,10 @@ class Gradebook extends Page
 
     /** @var array<string, string|null> "assessmentId:studentId" => score */
     public array $scores = [];
+
+    /** What was on screen when the page loaded: only cells changed here are saved, so a colleague's grades stay. @var array<string, string> */
+    #[Locked]
+    public array $loaded = [];
 
     public static function getNavigationGroup(): ?string
     {
@@ -84,7 +90,7 @@ class Gradebook extends Page
 
     private function loadScores(): void
     {
-        $this->scores = [];
+        $this->scores = $this->loaded = [];
         $g = $this->current();
         if (! $g) {
             return;
@@ -92,28 +98,39 @@ class Gradebook extends Page
         foreach (Grade::query()->whereIn('assessment_id', $g->assessments->pluck('id'))->get() as $grade) {
             $this->scores[$grade->assessment_id.':'.$grade->student_id] = rtrim(rtrim(number_format($grade->score, 2, '.', ''), '0'), '.');
         }
+        $this->loaded = $this->scores;
     }
 
     public function save(): void
     {
         $g = $this->current();
         abort_unless($this->canEdit($g), 403);
-        $students = $g->attendingEnrollments()->pluck('student_id')->all();
-        $count = 0;
+        $students = $g->attendingEnrollments()->with('student')->get()->pluck('student.name', 'student_id')->all();
+        $changes = [];
         foreach ($g->assessments as $a) {
-            foreach ($students as $sid) {
-                $key = $a->id.':'.$sid;
-                $value = $this->scores[$key] ?? null;
-                if ($value === null || $value === '') {
-                    Grade::query()->where('assessment_id', $a->id)->where('student_id', $sid)->delete();
-
+            foreach ($students as $sid => $name) {
+                $value = trim((string) ($this->scores[$a->id.':'.$sid] ?? ''));
+                if ($value === (string) ($this->loaded[$a->id.':'.$sid] ?? '')) {
                     continue;
                 }
-                $score = max(0, min((float) $value, $a->max_score));
-                Grade::query()->updateOrCreate(['assessment_id' => $a->id, 'student_id' => $sid], ['score' => $score, 'graded_by' => auth()->id()]);
-                $count++;
+                // A grade above the maximum is a typing mistake (85 → 855): ask, never guess a full mark.
+                if ($value !== '' && (! is_numeric($value) || (float) $value < 0 || (float) $value > $a->max_score)) {
+                    Notification::make()->danger()->title(__('admin.gradebook.bad_score', ['name' => $name, 'title' => $a->title, 'max' => $a->max_score]))->send();
+
+                    return;
+                }
+                $changes[] = [$a->id, $sid, $value];
             }
         }
+        DB::transaction(function () use ($changes) {
+            foreach ($changes as [$assessment, $sid, $value]) {
+                $value === ''
+                    ? Grade::query()->where('assessment_id', $assessment)->where('student_id', $sid)->delete()
+                    : Grade::query()->updateOrCreate(['assessment_id' => $assessment, 'student_id' => $sid], ['score' => (float) $value, 'graded_by' => auth()->id()]);
+            }
+        });
+        $count = count($changes);
+        $this->loadScores();
         Notification::make()->success()->title(__('admin.gradebook.saved', ['count' => $count]))->send();
     }
 

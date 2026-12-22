@@ -7,7 +7,9 @@ use App\Actions\Sessions\OpenSession;
 use App\Enums\SessionStatus;
 use App\Filament\Concerns\RuleGuard;
 use App\Filament\Pages\SessionAttendance;
+use App\Messaging\MessagingChannel;
 use App\Models\GroupSession;
+use App\Models\Student;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
@@ -78,8 +80,32 @@ class SessionsRelationManager extends RelationManager
                 Action::make('attendance')->label(__('admin.actions.attendance'))->icon(Heroicon::OutlinedClipboardDocumentCheck)->color('gray')
                     ->visible(fn (GroupSession $s) => in_array($s->status, [SessionStatus::Open, SessionStatus::Closed], true))
                     ->url(fn (GroupSession $s) => SessionAttendance::getUrl(['session' => $s->id])),
-                EditAction::make()->authorize(fn (GroupSession $record) => auth()->user()->can('update', $record)),
+                EditAction::make()->authorize(fn (GroupSession $record) => auth()->user()->can('update', $record))
+                    ->after(function (GroupSession $record) {
+                        if ($record->wasChanged('status') && $record->status === SessionStatus::Cancelled) {
+                            static::notifyCancelled($record);
+                        }
+                    }),
             ])
             ->paginated([10, 25, 50]);
+    }
+
+    /** The app sends no push: the office tells the students, so their names and WhatsApp links stay on screen. */
+    private static function notifyCancelled(GroupSession $session): void
+    {
+        $students = $session->group->attendingEnrollments()->with('student')->get()->pluck('student')->filter();
+        if ($students->isEmpty()) {
+            return;
+        }
+        // Buttons, not links in the body: Filament removes the address of a link whose message has line breaks.
+        $links = $students->map(function (Student $s) use ($session) {
+            $url = app(MessagingChannel::class)->send($s->phone, __('academia.session.cancelled_message', [
+                'name' => $s->name, 'course' => $session->group->course->title, 'date' => $session->date->format('Y/m/d'),
+                'time' => substr((string) $session->start_time, 0, 5), 'academy' => config('academia.academy_name'),
+            ], 'ar'));
+
+            return Action::make('tell'.$s->id)->link()->label($s->name.' '.$s->phone)->url($url ?? 'tel:'.$s->phone, shouldOpenInNewTab: true);
+        });
+        Notification::make()->warning()->persistent()->title(__('academia.session.tell_students'))->actions($links->values()->all())->send();
     }
 }

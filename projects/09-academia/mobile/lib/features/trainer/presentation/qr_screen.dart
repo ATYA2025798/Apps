@@ -61,7 +61,9 @@ class _QrScreenState extends ConsumerState<QrScreen> {
       setState(() {
         _frame = f;
         _error = null;
-        _rotation = QrRotation(fetchedAt: ref.read(clockProvider)(), rotateSeconds: f.rotateSeconds, expiresAt: f.expiresAt.toLocal());
+        // Counted from the arrival on this phone, not from the server's hour: a phone clock a minute ahead would ask every second.
+        final now = ref.read(clockProvider)();
+        _rotation = QrRotation(fetchedAt: now, rotateSeconds: f.rotateSeconds, expiresAt: now.add(Duration(seconds: f.ttlSeconds)));
       });
     } catch (e) {
       if (mounted) setState(() => _error = e);

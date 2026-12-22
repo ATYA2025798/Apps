@@ -38,4 +38,9 @@ class InstallmentPolicy
     {
         return $this->office($user) && ! $model->isPaid();
     }
+
+    public function void(User $user, Installment $model): bool
+    {
+        return $this->admin($user) && $model->isPaid();
+    }
 }

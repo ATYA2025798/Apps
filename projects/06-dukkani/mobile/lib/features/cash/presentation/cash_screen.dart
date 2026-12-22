@@ -10,7 +10,10 @@ import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/surfaces.dart';
 import '../data/cash_repository.dart';
 
-final _current = FutureProvider.autoDispose<CashSession?>((ref) => ref.read(cashRepositoryProvider).current());
+final _current = FutureProvider.autoDispose<CashSession?>((ref) {
+  reloadAfterSync(ref);
+  return ref.read(cashRepositoryProvider).current();
+});
 
 /// Open the drawer with a float, close it with the counted cash → difference vs expected (needs the network).
 class CashScreen extends ConsumerWidget {
@@ -24,6 +27,23 @@ class CashScreen extends ConsumerWidget {
     Widget money(String label, int minor) => Fact(label, Money.format(minor), ltr: true);
 
     Future<void> close() async {
+      // Sales still on this phone are not in the expected cash: closing now would show their money as a surplus.
+      await ref.read(syncNowProvider)();
+      final unsent = await ref.read(dbProvider).pendingCount();
+      if (!context.mounted) return;
+      if (unsent > 0) {
+        final anyway = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            content: Text(t.closeWithUnsent(unsent)),
+            actions: [
+              TextButton(key: const Key('closeAnyway'), onPressed: () => Navigator.pop(ctx, true), child: Text(t.closeAnyway)),
+              FilledButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t.cancel)),
+            ],
+          ),
+        );
+        if (anyway != true || !context.mounted) return;
+      }
       final v = await _amount(context, t.countedCash);
       if (v == null || !context.mounted) return;
       final closed = await _run(context, ref, () => ref.read(cashRepositoryProvider).close(v));

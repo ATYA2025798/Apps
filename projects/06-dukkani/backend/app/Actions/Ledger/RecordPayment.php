@@ -2,6 +2,7 @@
 
 namespace App\Actions\Ledger;
 
+use App\Actions\Cash\CorrectClosedSession;
 use App\Actions\Cash\CurrentSession;
 use App\Enums\Currency;
 use App\Enums\LedgerType;
@@ -19,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  */
 class RecordPayment
 {
-    public function __construct(private AppendEntry $append, private CurrentSession $session) {}
+    public function __construct(private AppendEntry $append, private CurrentSession $session, private CorrectClosedSession $correct) {}
 
     /**
      * @param  array{amount_minor: int, currency?: string|null, exchange_rate?: string|null, note?: string|null, client_uuid?: string|null, occurred_at?: mixed}  $data
@@ -59,15 +60,21 @@ class RecordPayment
             $occurredAt = now();
         }
 
-        return DB::transaction(fn () => ['entry' => $this->append->handle($customer, LedgerType::Payment, -$amount, $by, [
-            'currency' => $currency,
-            'exchange_rate' => $rate,
-            'foreign_amount_minor' => $foreign,
-            'note' => $data['note'] ?? null,
-            'client_uuid' => $data['client_uuid'] ?? null,
-            'occurred_at' => $occurredAt,
+        return DB::transaction(function () use ($customer, $by, $data, $amount, $currency, $rate, $foreign, $occurredAt) {
             // a payment synced later belongs to the drawer that was open when the money was taken
-            'cash_session_id' => $this->session->at($by, $occurredAt)?->id,
-        ]), 'duplicate' => false]);
+            $session = $this->session->at($by, $occurredAt);
+            $entry = $this->append->handle($customer, LedgerType::Payment, -$amount, $by, [
+                'currency' => $currency,
+                'exchange_rate' => $rate,
+                'foreign_amount_minor' => $foreign,
+                'note' => $data['note'] ?? null,
+                'client_uuid' => $data['client_uuid'] ?? null,
+                'occurred_at' => $occurredAt,
+                'cash_session_id' => $session?->id,
+            ]);
+            $this->correct->handle($session);
+
+            return ['entry' => $entry, 'duplicate' => false];
+        });
     }
 }

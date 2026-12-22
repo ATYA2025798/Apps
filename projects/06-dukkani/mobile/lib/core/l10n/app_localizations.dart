@@ -1043,11 +1043,47 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{لا فواتير} one{فاتورة واحدة} two{فاتورتان} few{{count} فواتير} other{{count} فاتورة}}'**
   String receiptsCount(int count);
 
-  /// No description provided for @logoutConfirm.
+  /// No description provided for @logoutStay.
   ///
   /// In ar, this message translates to:
-  /// **'{count, plural, one{يوجد عنصر لم يُرفع بعد وسيُحذف من الجهاز عند الخروج. هل تريد الخروج؟} other{يوجد {count} عناصر لم تُرفع بعد وستُحذف من الجهاز عند الخروج. هل تريد الخروج؟}}'**
-  String logoutConfirm(int count);
+  /// **'ابقَ حتى تُرفع'**
+  String get logoutStay;
+
+  /// No description provided for @logoutAnyway.
+  ///
+  /// In ar, this message translates to:
+  /// **'اخرج واحذفها'**
+  String get logoutAnyway;
+
+  /// No description provided for @closeAnyway.
+  ///
+  /// In ar, this message translates to:
+  /// **'أغلق الآن'**
+  String get closeAnyway;
+
+  /// No description provided for @whatsappNeedsSync.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر حركة لهذا الزبون لم تُرفع بعد، فالرسالة ستحمل الرصيد القديم. أعد المحاولة عند عودة الإنترنت.'**
+  String get whatsappNeedsSync;
+
+  /// No description provided for @paymentOverDebt.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ أكبر من دينه {debt}. سيصبح له رصيد {credit}.'**
+  String paymentOverDebt(String debt, String credit);
+
+  /// No description provided for @closeWithUnsent.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُرفع بعد: {count, plural, one{عملية واحدة} two{عمليتان} few{{count} عمليات} other{{count} عملية}}. نقدها غير محسوب في المتوقع، فقد يظهر الفرق أكبر من الحقيقة حتى تُرفع.'**
+  String closeWithUnsent(int count);
+
+  /// No description provided for @logoutUnsent.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُرفع بعد: {count, plural, one{عملية واحدة} two{عمليتان} few{{count} عمليات} other{{count} عملية}}. إذا خرجت الآن تُحذف من الجهاز ولا يمكن استرجاعها.'**
+  String logoutUnsent(int count);
 
   /// No description provided for @barcodeUnknown.
   ///

@@ -10,9 +10,15 @@ final class Statement
 {
     public static function message(Customer $customer): string
     {
-        return __('dukkani.statement.whatsapp', [
+        $balance = $customer->balanceMinor();
+
+        return __(match (true) {
+            $balance > 0 => 'dukkani.statement.whatsapp',
+            $balance < 0 => 'dukkani.statement.whatsapp_credit',
+            default => 'dukkani.statement.whatsapp_settled',
+        }, [
             'shop' => $customer->shop->name,
-            'balance' => number_format($customer->balanceMinor() / 100, 2),
+            'balance' => number_format(abs($balance) / 100, 2),
             'url' => $customer->statementUrl(),
         ], 'ar');
     }

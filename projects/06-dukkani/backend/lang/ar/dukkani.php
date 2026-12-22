@@ -27,6 +27,8 @@ return [
     ],
     'statement' => [
         'whatsapp' => "رصيدك لدى دكان :shop هو :balance ₪\nكشف الحساب: :url",
+        'whatsapp_credit' => "لك عند دكان :shop رصيد :balance ₪\nكشف الحساب: :url",
+        'whatsapp_settled' => "حسابك لدى دكان :shop مسدد، لا شيء عليك.\nكشف الحساب: :url",
         'title' => 'كشف حساب',
         'balance' => 'الرصيد الحالي',
         'owes' => 'عليك',

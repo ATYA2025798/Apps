@@ -87,7 +87,8 @@ class CustomerController extends Controller
             'exchange_rate' => ['nullable', 'regex:/^\d+(\.\d{1,6})?$/'],
             'client_uuid' => ['nullable', 'uuid'],
             'note' => ['nullable', 'string', 'max:255'],
-            'occurred_at' => ['nullable', 'date', 'before_or_equal:+10 minutes'],
+            // a phone clock running ahead must not lose the payment: RecordPayment stores it as "now"
+            'occurred_at' => ['nullable', 'date'],
         ]);
         ['entry' => $entry, 'duplicate' => $dup] = $record->handle($customer, $request->user(), $data);
 

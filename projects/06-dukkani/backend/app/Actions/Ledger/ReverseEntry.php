@@ -3,6 +3,7 @@
 namespace App\Actions\Ledger;
 
 use App\Exceptions\BusinessRuleException;
+use App\Models\CashSession;
 use App\Models\LedgerEntry;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -29,6 +30,8 @@ class ReverseEntry
             return $this->append->handle($entry->customer, $entry->type, -$entry->amount_minor, $by, [
                 'reverses_id' => $entry->id,
                 'sale_id' => $entry->sale_id,
+                // the wrong payment is still counted in the drawer that took it: take it out while that drawer is open
+                'cash_session_id' => CashSession::query()->open()->whereKey($entry->cash_session_id)->value('id'),
                 'currency' => $entry->currency,
                 'exchange_rate' => (string) $entry->exchange_rate,
                 'foreign_amount_minor' => $entry->foreign_amount_minor,

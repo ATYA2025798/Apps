@@ -25,7 +25,10 @@ final _customer = StreamProvider.autoDispose.family<(Customer, int)?, String>((r
 });
 
 final _statement = FutureProvider.autoDispose.family<({int balance, List<StatementEntry> entries}), int>(
-  (ref, serverId) => ref.read(debtsRepositoryProvider).statement(serverId),
+  (ref, serverId) {
+    reloadAfterSync(ref);
+    return ref.read(debtsRepositoryProvider).statement(serverId);
+  },
 );
 
 /// One customer: balance, pay, WhatsApp statement, and the ledger lines (online).
@@ -47,9 +50,7 @@ class CustomerScreen extends ConsumerWidget {
                 FilledButton(key: const Key('recordPayment'), onPressed: () => _pay(context, ref, c), child: Text(t.recordPayment)),
                 OutlinedButton(
                   key: const Key('whatsapp'),
-                  onPressed: c.whatsappUrl == null
-                      ? null
-                      : () => launchUrl(Uri.parse(c.whatsappUrl!), mode: LaunchMode.externalApplication),
+                  onPressed: c.whatsappUrl == null ? null : () => _whatsapp(context, ref, c),
                   child: Text(t.whatsapp),
                 ),
               ],
@@ -131,8 +132,27 @@ class CustomerScreen extends ConsumerWidget {
     );
   }
 
+  /// The message text (with the balance) is written by the server, so what was just recorded here must reach it first:
+  /// a customer who paid a minute ago must not receive the old balance.
+  Future<void> _whatsapp(BuildContext context, WidgetRef ref, Customer c) async {
+    final t = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final db = ref.read(dbProvider);
+    if ((await db.pendingEffects()).containsKey(c.key)) {
+      await ref.read(syncNowProvider)();
+      if ((await db.pendingEffects()).containsKey(c.key)) {
+        messenger.showSnackBar(SnackBar(content: Text(t.whatsappNeedsSync)));
+        return;
+      }
+    }
+    final url = (await db.customerByKey(c.key))?.whatsappUrl ?? c.whatsappUrl!;
+    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+  }
+
   Future<void> _pay(BuildContext context, WidgetRef ref, Customer c) async {
     final t = AppLocalizations.of(context);
+    final balance = await ref.read(dbProvider).effectiveBalance(c);
+    if (!context.mounted) return;
     final rate = ref.read(prefsProvider).usdRate;
     final amount = TextEditingController();
     var usd = false;
@@ -170,6 +190,17 @@ class CustomerScreen extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Text('= ${Money.format(ils)}', textDirection: TextDirection.ltr),
+                  ),
+                if (ils != null && ils > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(
+                      ils > balance
+                          ? t.paymentOverDebt(amountIn(balance > 0 ? balance : 0), amountIn(ils - balance))
+                          : t.balanceAfter(amountIn(balance - ils)),
+                      key: const Key('balanceAfterPayment'),
+                      style: TextStyle(color: ils > balance ? ctx.ui.bad : ctx.ui.mute),
+                    ),
                   ),
               ],
             ),

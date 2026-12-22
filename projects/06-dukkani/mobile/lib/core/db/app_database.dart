@@ -1,5 +1,10 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+
+import '../util/arabic.dart';
+import '../util/money.dart';
 
 part 'app_database.g.dart';
 
@@ -109,8 +114,8 @@ class AppDatabase extends _$AppDatabase {
   Stream<List<Product>> watchProducts({String query = '', int? categoryId, bool lowOnly = false}) {
     final q = select(products)..where((p) => p.isActive.equals(true));
     if (query.trim().isNotEmpty) {
-      final like = '%${query.trim()}%';
-      q.where((p) => p.name.like(like) | p.barcode.equals(query.trim()));
+      final like = '%${foldArabic(query.trim())}%';
+      q.where((p) => foldedColumn(p.name).like(like) | p.barcode.equals(query.trim()));
     }
     if (categoryId != null) q.where((p) => p.categoryId.equals(categoryId));
     if (lowOnly) q.where((p) => p.stockMilli.isSmallerOrEqual(p.lowStockMilli));
@@ -144,8 +149,8 @@ class AppDatabase extends _$AppDatabase {
   Stream<List<(Customer, int)>> watchCustomers({String query = '', bool inDebtOnly = false}) {
     final q = select(customers);
     if (query.trim().isNotEmpty) {
-      final like = '%${query.trim()}%';
-      q.where((c) => c.name.like(like) | c.phone.like(like));
+      final like = '%${foldArabic(query.trim())}%';
+      q.where((c) => foldedColumn(c.name).like(like) | c.phone.like('%${normalizeDigits(query)}%'));
     }
     q.orderBy([(c) => OrderingTerm.asc(c.name)]);
     // re-run when either the customers or the outbox (pending debts/payments) change
@@ -193,9 +198,14 @@ class AppDatabase extends _$AppDatabase {
   });
 
   // ---------- outbox ----------
-  Stream<int> watchPendingCount() {
+  Stream<int> watchPendingCount() => _pendingCount().watchSingle();
+
+  /// The count right now, for a decision (signing out) rather than a badge.
+  Future<int> pendingCount() => _pendingCount().getSingle();
+
+  Selectable<int> _pendingCount() {
     final c = outbox.id.count(filter: outbox.status.equals('pending'));
-    return (selectOnly(outbox)..addColumns([c])).map((r) => r.read(c) ?? 0).watchSingle();
+    return (selectOnly(outbox)..addColumns([c])).map((r) => r.read(c) ?? 0);
   }
 
   Future<List<OutboxData>> pending(String kind, int limit) =>
@@ -215,10 +225,40 @@ class AppDatabase extends _$AppDatabase {
             ..orderBy([(o) => OrderingTerm.desc(o.id)]))
           .watch();
 
-  Future<void> markOutbox(String uuid, {required String status, String? error, bool needsReview = false}) =>
-      (update(outbox)..where((o) => o.clientUuid.equals(uuid))).write(
-        OutboxCompanion(status: Value(status), lastError: Value(error), needsReview: Value(needsReview)),
-      );
+  Future<void> markOutbox(String uuid, {required String status, String? error, bool needsReview = false}) => transaction(() async {
+    if (status == 'done') {
+      // The server has it now: keep the debt/payment in the shown balance until the next pull brings the server's figure.
+      final o = await (select(outbox)..where((o) => o.clientUuid.equals(uuid))).getSingleOrNull();
+      if (o != null && o.status == 'pending' && o.customerKey != null && o.amountMinor != 0) {
+        await customUpdate(
+          'UPDATE customers SET balance_minor = balance_minor + ? WHERE "key" = ?',
+          variables: [Variable.withInt(o.amountMinor), Variable.withString(o.customerKey!)],
+          updates: {customers},
+        );
+      }
+    }
+    await (update(outbox)..where((o) => o.clientUuid.equals(uuid))).write(
+      OutboxCompanion(status: Value(status), lastError: Value(error), needsReview: Value(needsReview)),
+    );
+  });
+
+  /// A sale the server refused only because the balance there is already over the limit. The goods left the shop, so it
+  /// is sent again as an offline sale: the server records it and flags it for the owner. False = it already was one.
+  Future<bool> resendAsOffline(String uuid) async {
+    final o = await (select(outbox)..where((o) => o.clientUuid.equals(uuid))).getSingleOrNull();
+    if (o == null) return false;
+    final payload = (jsonDecode(o.payloadJson) as Map).cast<String, dynamic>();
+    if (payload['created_offline'] == true) return false;
+    await (update(outbox)..where((o) => o.clientUuid.equals(uuid))).write(
+      OutboxCompanion(payloadJson: Value(jsonEncode({...payload, 'created_offline': true}))),
+    );
+    return true;
+  }
+
+  /// Everything the server has not accepted, to set aside when another user signs in on this device.
+  Future<List<OutboxData>> unfinished() => (select(outbox)..where((o) => o.status.equals('done').not())).get();
+
+  Future<void> restoreOutbox(List<OutboxData> rows) => batch((b) => b.insertAllOnConflictUpdate(outbox, rows));
 
   Future<void> bumpAttempts(List<String> uuids, String error) => customStatement(
     'UPDATE outbox SET attempts = attempts + 1, last_error = ? WHERE client_uuid IN (${List.filled(uuids.length, '?').join(',')})',

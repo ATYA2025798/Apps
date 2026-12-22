@@ -2,6 +2,7 @@
 
 namespace App\Actions\Sales;
 
+use App\Actions\Cash\CorrectClosedSession;
 use App\Actions\Cash\CurrentSession;
 use App\Actions\Ledger\AppendEntry;
 use App\Enums\Currency;
@@ -32,7 +33,7 @@ use Illuminate\Support\Facades\DB;
  */
 class RecordSale
 {
-    public function __construct(private AppendEntry $ledger, private CurrentSession $session) {}
+    public function __construct(private AppendEntry $ledger, private CurrentSession $session, private CorrectClosedSession $correct) {}
 
     /**
      * @param  array<string, mixed>  $data  validated payload (see SaleRequestRules)
@@ -182,6 +183,8 @@ class RecordSale
                 'note' => $sale->number,
             ]);
         }
+
+        $this->correct->handle($session);
 
         return $sale->refresh();
     }

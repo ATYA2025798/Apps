@@ -26,9 +26,10 @@ class _D extends Notifier<String> {
   void set(String d) => state = d;
 }
 
-final dailyReportProvider = FutureProvider.autoDispose<DailyReport>(
-  (ref) => ref.read(reportRepositoryProvider).daily(ref.watch(reportDateProvider)),
-);
+final dailyReportProvider = FutureProvider.autoDispose<DailyReport>((ref) {
+  reloadAfterSync(ref);
+  return ref.read(reportRepositoryProvider).daily(ref.watch(reportDateProvider));
+});
 
 /// Owner only: today's sales, profit, payment split, debts, best sellers and low stock.
 class ReportScreen extends ConsumerWidget {

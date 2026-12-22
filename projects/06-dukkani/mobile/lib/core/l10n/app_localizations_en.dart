@@ -510,15 +510,43 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String logoutConfirm(int count) {
+  String get logoutStay => 'Stay until uploaded';
+
+  @override
+  String get logoutAnyway => 'Sign out and delete';
+
+  @override
+  String get closeAnyway => 'Close now';
+
+  @override
+  String get whatsappNeedsSync =>
+      'This customer\'s last entry is not uploaded yet, so the message would carry the old balance. Try again when you are online.';
+
+  @override
+  String paymentOverDebt(String debt, String credit) {
+    return 'More than the debt of $debt. The customer will have $credit in credit.';
+  }
+
+  @override
+  String closeWithUnsent(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count items are not uploaded yet and will be deleted from this phone. Sign out?',
-      one: '1 item is not uploaded yet and will be deleted from this phone. Sign out?',
+      other: '$count records are',
+      one: '1 record is',
     );
-    return '$_temp0';
+    return '$_temp0 not uploaded yet. Their cash is not in the expected amount, so the difference may look bigger than it is until they are uploaded.';
+  }
+
+  @override
+  String logoutUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records are',
+      one: '1 record is',
+    );
+    return '$_temp0 not uploaded yet. If you sign out now they are deleted from this phone and cannot be recovered.';
   }
 
   @override

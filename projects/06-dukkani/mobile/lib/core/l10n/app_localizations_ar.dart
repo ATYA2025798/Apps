@@ -513,15 +513,47 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String logoutConfirm(int count) {
+  String get logoutStay => 'ابقَ حتى تُرفع';
+
+  @override
+  String get logoutAnyway => 'اخرج واحذفها';
+
+  @override
+  String get closeAnyway => 'أغلق الآن';
+
+  @override
+  String get whatsappNeedsSync =>
+      'آخر حركة لهذا الزبون لم تُرفع بعد، فالرسالة ستحمل الرصيد القديم. أعد المحاولة عند عودة الإنترنت.';
+
+  @override
+  String paymentOverDebt(String debt, String credit) {
+    return 'المبلغ أكبر من دينه $debt. سيصبح له رصيد $credit.';
+  }
+
+  @override
+  String closeWithUnsent(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'يوجد $count عناصر لم تُرفع بعد وستُحذف من الجهاز عند الخروج. هل تريد الخروج؟',
-      one: 'يوجد عنصر لم يُرفع بعد وسيُحذف من الجهاز عند الخروج. هل تريد الخروج؟',
+      other: '$count عملية',
+      few: '$count عمليات',
+      two: 'عمليتان',
+      one: 'عملية واحدة',
     );
-    return '$_temp0';
+    return 'لم يُرفع بعد: $_temp0. نقدها غير محسوب في المتوقع، فقد يظهر الفرق أكبر من الحقيقة حتى تُرفع.';
+  }
+
+  @override
+  String logoutUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عملية',
+      few: '$count عمليات',
+      two: 'عمليتان',
+      one: 'عملية واحدة',
+    );
+    return 'لم يُرفع بعد: $_temp0. إذا خرجت الآن تُحذف من الجهاز ولا يمكن استرجاعها.';
   }
 
   @override

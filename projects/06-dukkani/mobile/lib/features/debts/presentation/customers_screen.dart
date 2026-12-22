@@ -112,7 +112,7 @@ class CustomersScreen extends ConsumerWidget {
               loading: () => const LoadingList(),
               error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(customersListProvider)),
               data: (rows) => rows.isEmpty
-                  ? EmptyView(icon: Icons.menu_book_rounded, message: f.debtOnly ? t.noDebts : t.noCustomers)
+                  ? EmptyView(icon: Icons.menu_book_rounded, message: f.q.trim().isNotEmpty ? t.noResults : (f.debtOnly ? t.noDebts : t.noCustomers))
                   : ListView(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                       children: [

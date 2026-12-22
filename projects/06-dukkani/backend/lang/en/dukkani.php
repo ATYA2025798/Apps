@@ -27,6 +27,8 @@ return [
     ],
     'statement' => [
         'whatsapp' => "Your balance at :shop is :balance ILS\nStatement: :url",
+        'whatsapp_credit' => "You have :balance ILS in credit at :shop\nStatement: :url",
+        'whatsapp_settled' => "Your account at :shop is settled, nothing is due.\nStatement: :url",
         'title' => 'Account statement',
         'balance' => 'Current balance',
         'owes' => 'you owe',

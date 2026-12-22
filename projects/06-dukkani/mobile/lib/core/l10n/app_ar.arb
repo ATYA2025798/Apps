@@ -172,8 +172,31 @@
       }
     }
   },
-  "logoutConfirm": "{count, plural, one{يوجد عنصر لم يُرفع بعد وسيُحذف من الجهاز عند الخروج. هل تريد الخروج؟} other{يوجد {count} عناصر لم تُرفع بعد وستُحذف من الجهاز عند الخروج. هل تريد الخروج؟}}",
-  "@logoutConfirm": {
+  "logoutStay": "ابقَ حتى تُرفع",
+  "logoutAnyway": "اخرج واحذفها",
+  "closeAnyway": "أغلق الآن",
+  "whatsappNeedsSync": "آخر حركة لهذا الزبون لم تُرفع بعد، فالرسالة ستحمل الرصيد القديم. أعد المحاولة عند عودة الإنترنت.",
+  "paymentOverDebt": "المبلغ أكبر من دينه {debt}. سيصبح له رصيد {credit}.",
+  "@paymentOverDebt": {
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      },
+      "credit": {
+        "type": "String"
+      }
+    }
+  },
+  "closeWithUnsent": "لم يُرفع بعد: {count, plural, one{عملية واحدة} two{عمليتان} few{{count} عمليات} other{{count} عملية}}. نقدها غير محسوب في المتوقع، فقد يظهر الفرق أكبر من الحقيقة حتى تُرفع.",
+  "@closeWithUnsent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "logoutUnsent": "لم يُرفع بعد: {count, plural, one{عملية واحدة} two{عمليتان} few{{count} عمليات} other{{count} عملية}}. إذا خرجت الآن تُحذف من الجهاز ولا يمكن استرجاعها.",
+  "@logoutUnsent": {
     "placeholders": {
       "count": {
         "type": "int"

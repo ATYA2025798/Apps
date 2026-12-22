@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -100,6 +101,7 @@ class AuthNotifier extends Notifier<AuthState> {
   Future<void> _restore() async {
     final repo = ref.read(authRepositoryProvider);
     final user = await repo.restore();
+    if (user != null) await _claimDevice(user.id, ref.read(prefsProvider).dataOwner);
     state = user == null ? const SignedOut() : SignedIn(user);
     if (user != null) {
       try {
@@ -111,7 +113,34 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 
   Future<void> login(String phone, String password) async {
-    state = SignedIn(await ref.read(authRepositoryProvider).login(phone, password));
+    final prefs = ref.read(prefsProvider);
+    final cached = prefs.userJson;
+    final owner = prefs.dataOwner ?? (cached == null ? null : (jsonDecode(cached) as Map)['id'] as int?);
+    final user = await ref.read(authRepositoryProvider).login(phone, password);
+    await _claimDevice(user.id, owner);
+    state = SignedIn(user);
+  }
+
+  /// The local database belongs to one user. When a session expired and somebody else signs in, the first user's unsent
+  /// sales and payments are set aside (never sent under the second one's name and drawer) and come back with him.
+  Future<void> _claimDevice(int userId, int? owner) async {
+    final prefs = ref.read(prefsProvider);
+    if (owner != userId) {
+      final db = ref.read(dbProvider);
+      if (owner != null) {
+        final rows = await db.unfinished();
+        if (rows.isNotEmpty) await prefs.setParkedOutbox(owner, jsonEncode([for (final r in rows) r.toJson()]));
+        await db.wipe();
+        await prefs.clearData();
+        ref.read(cartProvider.notifier).set(const Cart());
+      }
+      final parked = prefs.parkedOutbox(userId);
+      if (parked != null) {
+        await db.restoreOutbox([for (final r in jsonDecode(parked) as List) OutboxData.fromJson((r as Map).cast<String, dynamic>())]);
+        await prefs.setParkedOutbox(userId, null);
+      }
+    }
+    await prefs.setDataOwner(userId);
   }
 
   Future<void> logout() async {
@@ -178,10 +207,24 @@ class SyncStatusNotifier extends Notifier<SyncState> {
 
 final syncStatusProvider = NotifierProvider<SyncStatusNotifier, SyncState>(SyncStatusNotifier.new);
 
+/// Counts finished syncs. Screens showing figures computed by the server reload on it.
+class SyncTick extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
+final syncTickProvider = NotifierProvider<SyncTick, int>(SyncTick.new);
+
+/// Inside a provider that reads server figures: reload it after every sync.
+void reloadAfterSync(Ref ref) => ref.listen(syncTickProvider, (_, _) => ref.invalidateSelf());
+
 /// Runs a sync. Overridden with a no-op in widget tests.
 final syncNowProvider = Provider<Future<SyncState> Function()>((ref) {
   return () async {
     final s = await ref.read(syncServiceProvider).run();
+    if (s == SyncState.idle) ref.read(syncTickProvider.notifier).bump();
     if (s != SyncState.running) ref.read(syncStatusProvider.notifier).set(s);
     return s;
   };

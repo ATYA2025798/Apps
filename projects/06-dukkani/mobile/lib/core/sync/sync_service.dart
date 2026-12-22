@@ -25,17 +25,24 @@ class SyncService {
   final ApiClient api;
   final Prefs prefs;
   bool _running = false;
+  bool _again = false;
 
   Future<SyncState> run() async {
-    if (_running) return SyncState.running;
+    if (_running) {
+      _again = true; // a sale made during this sync goes out right after it, not at the next periodic one
+      return SyncState.running;
+    }
     _running = true;
     try {
-      await pushCustomers();
-      await pushSales();
-      await pushPayments();
-      await pullCatalog();
-      await pullCustomers();
-      await prefs.setLastSyncAt(DateTime.now());
+      do {
+        _again = false;
+        await pushCustomers();
+        await pushSales();
+        await pushPayments();
+        await pullCatalog();
+        await pullCustomers();
+        await prefs.setLastSyncAt(DateTime.now());
+      } while (_again);
       return SyncState.idle;
     } on ApiException catch (e) {
       return e.isRetryable ? SyncState.offline : SyncState.error;
@@ -66,14 +73,10 @@ class SyncService {
           },
         );
       } on ApiException catch (e) {
-        if (e.isRetryable) {
-          await db.bumpAttempts([for (final o in chunk) o.clientUuid], e.message ?? e.kind.name);
-          rethrow;
-        }
-        for (final o in chunk) {
-          await db.markOutbox(o.clientUuid, status: 'rejected', error: _reason(e));
-        }
-        continue;
+        // The server answers each sale on its own; an error for the whole request (no network, 5xx, expired session)
+        // says nothing about the sales in it, so they all wait for the next sync.
+        await db.bumpAttempts([for (final o in chunk) o.clientUuid], _reason(e));
+        rethrow;
       }
       await applySaleResults((res['results'] as List).cast<Map<String, dynamic>>());
     }
@@ -85,6 +88,7 @@ class SyncService {
       final uuid = r['client_uuid'] as String?;
       if (uuid == null) continue;
       final ok = r['status'] == 'created' || r['status'] == 'duplicate';
+      if (!ok && r['field'] == 'owner_pin' && await db.resendAsOffline(uuid)) continue;
       await db.markOutbox(uuid, status: ok ? 'done' : 'rejected', error: r['error'] as String?, needsReview: r['needs_review'] == true);
       if (ok && r['number'] != null) {
         await (db.update(
@@ -150,7 +154,7 @@ class SyncService {
       await send();
       await db.markOutbox(o.clientUuid, status: 'done');
     } on ApiException catch (e) {
-      if (e.isRetryable) {
+      if (e.isRetryable || e.kind == ApiErrorKind.unauthorized) {
         await db.bumpAttempts([o.clientUuid], e.message ?? e.kind.name);
         rethrow;
       }

@@ -67,6 +67,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final split = _split(cart.totalMinor);
     if (split == null) return setState(() => _error = t.badSplit);
     final rate = ref.read(prefsProvider).usdRate;
+    if (_usd && _method == PayMethod.cash && rate != null && _tendered.text.trim().isNotEmpty) {
+      final cents = Money.parse(_tendered.text);
+      if (cents == null || Money.usdToIls(cents, rate) < cart.totalMinor) return setState(() => _error = t.notEnough);
+    }
     final check = checkCredit(
       debtMinor: split.debtMinor,
       hasCustomer: _customer != null,

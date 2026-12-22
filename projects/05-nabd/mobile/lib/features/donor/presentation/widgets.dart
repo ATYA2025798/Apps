@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../data/models.dart';
 
 String urgencyLabel(AppLocalizations t, String u) => switch (u) {
@@ -16,65 +18,63 @@ String componentLabel(AppLocalizations t, String c) => switch (c) {
   _ => t.component_whole,
 };
 
-/// Urgency is shown with an icon + text, never colour alone (the brand primary is already red).
-class UrgencyChip extends StatelessWidget {
-  const UrgencyChip(this.urgency, {super.key});
+String _western(String s) => s.replaceAllMapped(RegExp('[٠-٩]'), (m) => String.fromCharCode(m[0]!.codeUnitAt(0) - 0x630));
+
+/// Material writes Arabic dates with Arabic-Indic digits; the brand uses 0-9 everywhere.
+String dayLabel(BuildContext context, DateTime d) => _western(MaterialLocalizations.of(context).formatShortMonthDay(d));
+
+String dateLabel(BuildContext context, DateTime d) => _western(MaterialLocalizations.of(context).formatShortDate(d));
+
+String distanceLabel(AppLocalizations t, BloodRequestItem r) =>
+    r.distanceKm == null ? t.sameCity : t.distanceKm(r.distanceKm!.toStringAsFixed(1));
+
+/// How urgent a request is, always in words. Only a critical one gets a colour: the amber plate used for nothing else.
+class UrgencyWord extends StatelessWidget {
+  const UrgencyWord(this.urgency, {super.key});
 
   final String urgency;
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final (color, icon) = switch (urgency) {
-      'critical' => (AppTokens.urgencyCritical, Icons.bolt_rounded),
-      'urgent' => (AppTokens.urgencyUrgent, Icons.schedule_rounded),
-      _ => (AppTokens.urgencyNormal, Icons.circle_outlined),
-    };
+    final critical = urgency == 'critical';
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(999)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: Colors.white),
-          const SizedBox(width: 4),
-          Text(
-            urgencyLabel(t, urgency),
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
-          ),
-        ],
+      padding: critical ? const EdgeInsets.symmetric(horizontal: 8, vertical: 1) : EdgeInsets.zero,
+      decoration: critical ? BoxDecoration(color: UiColors.critical, borderRadius: BorderRadius.circular(4)) : null,
+      child: Text(
+        urgencyLabel(AppLocalizations.of(context), urgency),
+        style: UiType.label.copyWith(fontWeight: FontWeight.w600, color: critical ? const Color(0xFF171B20) : context.ui.text),
       ),
     );
   }
 }
 
-/// The blood type in a drop-shaped badge (the most important information on a card).
-class BloodTypeBadge extends StatelessWidget {
-  const BloodTypeBadge(this.type, {super.key, this.size = 56});
+/// A blood group printed like the label of a blood bag. Always read left to right ("O+").
+class BloodTypeLabel extends StatelessWidget {
+  const BloodTypeLabel(this.type, {super.key});
 
   final String type;
-  final double size;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: type,
-    child: Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary, borderRadius: BorderRadius.circular(size / 3)),
-      child: Text(
-        type,
-        textDirection: TextDirection.ltr,
-        style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontWeight: FontWeight.w700, fontSize: size * .36),
-      ),
+  Widget build(BuildContext context) => Container(
+    width: 52,
+    height: 44,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: context.ui.fill,
+      border: Border.all(color: context.ui.line),
+      borderRadius: BorderRadius.circular(6),
+    ),
+    child: Text(
+      type,
+      textDirection: TextDirection.ltr,
+      style: TextStyle(fontSize: 18, height: 1.2, fontWeight: FontWeight.w700, color: context.ui.ink),
     ),
   );
 }
 
-/// Card used in the home preview and the requests list: hospital, blood type, urgency, units left, distance.
-class RequestCard extends StatelessWidget {
-  const RequestCard({super.key, required this.item, required this.onTap});
+/// One request in a list: group, hospital, what is needed and how far away.
+class RequestRow extends StatelessWidget {
+  RequestRow({required this.item, required this.onTap}) : super(key: Key('request-${item.id}'));
 
   final BloodRequestItem item;
   final VoidCallback onTap;
@@ -82,47 +82,21 @@ class RequestCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Card(
-      key: Key('request-${item.id}'),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              BloodTypeBadge(item.bloodType),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(item.hospital.name, style: theme.textTheme.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: 4),
-                    Text('${componentLabel(t, item.component)} · ${t.unitsLeft(item.unitsRemaining)}', style: theme.textTheme.bodyMedium),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        UrgencyChip(item.urgency),
-                        Text(
-                          item.distanceKm != null ? t.distanceKm(item.distanceKm!.toStringAsFixed(1)) : t.sameCity,
-                          style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                        ),
-                        if (item.myResponse == 'accepted' || item.myResponse == 'arrived')
-                          const Icon(Icons.check_circle_rounded, size: 18, color: AppTokens.success),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_left_rounded, textDirection: TextDirection.ltr),
-            ],
-          ),
-        ),
+    final going = item.myResponse == 'accepted' || item.myResponse == 'arrived';
+    return SheetRow(
+      onTap: onTap,
+      leading: BloodTypeLabel(item.bloodType),
+      title: item.hospital.name,
+      facts: joinFacts('، ', [componentLabel(t, item.component), t.unitsLeft(item.unitsRemaining)]),
+      below: going ? StateWord(t.onMyWay, context.ui.good) : null,
+      trailing: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          UrgencyWord(item.urgency),
+          const SizedBox(height: 4),
+          Text(distanceLabel(t, item), style: UiType.label.copyWith(color: context.ui.mute)),
+        ],
       ),
     );
   }

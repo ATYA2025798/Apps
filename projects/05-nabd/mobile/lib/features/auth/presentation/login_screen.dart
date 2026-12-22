@@ -3,8 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
+import '../../../core/widgets/bag_scene.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../data/auth_repository.dart';
 
 /// Donors sign in with their phone + a one-time code (no passwords to forget).
@@ -61,96 +64,86 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final auth = ref.watch(authProvider);
     final expired = auth is SignedOut && auth.expired;
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          Stage(title: t.appName, note: t.tagline, scene: BagScene.sample, sceneHeight: 236),
+          Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Form(
-                key: _form,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Image.asset('assets/brand/splash-mark.png', height: 96, semanticLabel: t.appName),
-                    const SizedBox(height: 8),
-                    Text(
-                      t.appName,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.displaySmall?.copyWith(color: Theme.of(context).colorScheme.primary),
-                    ),
-                    Text(
-                      t.tagline,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                    ),
-                    const SizedBox(height: 32),
-                    if (expired && _error == null) _ErrorBox(t.errorUnauthorized),
-                    if (_error != null) _ErrorBox(_error!),
-                    TextFormField(
-                      key: const Key('phone'),
-                      controller: _phone,
-                      enabled: !_codeSent,
-                      keyboardType: TextInputType.phone,
-                      textDirection: TextDirection.ltr,
-                      autofillHints: const [AutofillHints.telephoneNumber],
-                      decoration: InputDecoration(labelText: t.phone, hintText: t.phoneHint, prefixIcon: const Icon(Icons.phone_rounded)),
-                      validator: (v) {
-                        if (v == null || v.trim().isEmpty) return t.requiredField;
-                        return isValidPhone(normalizeDigits(v)) ? null : t.invalidPhone;
-                      },
-                    ),
-                    if (_codeSent) ...[
-                      const SizedBox(height: 16),
-                      Text(t.otpSentTo(normalizeDigits(_phone.text)), textAlign: TextAlign.center),
-                      if (_demoCode != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Text(
-                            t.demoCode(_demoCode!),
-                            key: const Key('demoCode'),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                          ),
-                        ),
-                      const SizedBox(height: 12),
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+                child: Form(
+                  key: _form,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (expired && _error == null) _ErrorBox(t.errorUnauthorized),
+                      if (_error != null) _ErrorBox(_error!),
                       TextFormField(
-                        key: const Key('code'),
-                        controller: _code,
-                        keyboardType: TextInputType.number,
+                        key: const Key('phone'),
+                        controller: _phone,
+                        enabled: !_codeSent,
+                        keyboardType: TextInputType.phone,
                         textDirection: TextDirection.ltr,
-                        autofillHints: const [AutofillHints.oneTimeCode],
-                        maxLength: 6,
-                        onFieldSubmitted: (_) => _submit(),
-                        decoration: InputDecoration(labelText: t.otpCode, prefixIcon: const Icon(Icons.password_rounded)),
-                        validator: (v) => RegExp(r'^\d{6}$').hasMatch(normalizeDigits(v ?? '')) ? null : t.invalidCode,
+                        autofillHints: const [AutofillHints.telephoneNumber],
+                        decoration: InputDecoration(labelText: t.phone, hintText: t.phoneHint),
+                        validator: (v) {
+                          if (v == null || v.trim().isEmpty) return t.requiredField;
+                          return isValidPhone(normalizeDigits(v)) ? null : t.invalidPhone;
+                        },
                       ),
-                      TextButton(
-                        onPressed: _busy
-                            ? null
-                            : () => setState(() {
-                                _codeSent = false;
-                                _code.clear();
-                              }),
-                        child: Text(t.changePhone),
+                      if (_codeSent) ...[
+                        const SizedBox(height: 16),
+                        Text(t.otpSentTo(ltr(normalizeDigits(_phone.text)))),
+                        if (_demoCode != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              t.demoCode(_demoCode!),
+                              key: const Key('demoCode'),
+                              style: TextStyle(color: context.ui.mute),
+                            ),
+                          ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          key: const Key('code'),
+                          controller: _code,
+                          keyboardType: TextInputType.number,
+                          textDirection: TextDirection.ltr,
+                          autofillHints: const [AutofillHints.oneTimeCode],
+                          maxLength: 6,
+                          onFieldSubmitted: (_) => _submit(),
+                          decoration: InputDecoration(labelText: t.otpCode),
+                          validator: (v) => RegExp(r'^\d{6}$').hasMatch(normalizeDigits(v ?? '')) ? null : t.invalidCode,
+                        ),
+                        TextButton(
+                          onPressed: _busy
+                              ? null
+                              : () => setState(() {
+                                  _codeSent = false;
+                                  _code.clear();
+                                }),
+                          child: Text(t.changePhone),
+                        ),
+                      ],
+                      const SizedBox(height: 24),
+                      FilledButton(
+                        key: const Key('loginButton'),
+                        onPressed: _busy ? null : _submit,
+                        child: _busy
+                            ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                            : Text(_codeSent ? t.verify : t.sendCode),
                       ),
+                      const SizedBox(height: 24),
+                      Text(t.disclaimer, style: UiType.label.copyWith(color: context.ui.mute)),
                     ],
-                    const SizedBox(height: 24),
-                    FilledButton(
-                      key: const Key('loginButton'),
-                      onPressed: _busy ? null : _submit,
-                      child: _busy
-                          ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                          : Text(_codeSent ? t.verify : t.sendCode),
-                    ),
-                    const SizedBox(height: 24),
-                    Text(t.disclaimer, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -162,18 +155,8 @@ class _ErrorBox extends StatelessWidget {
   final String message;
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 16),
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(color: AppTokens.danger.withValues(alpha: .1), borderRadius: BorderRadius.circular(AppTokens.radiusMD)),
-    child: Row(
-      children: [
-        const Icon(Icons.error_outline_rounded, color: AppTokens.danger),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(message, style: const TextStyle(color: AppTokens.danger)),
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 16),
+    child: Notice(message, icon: Icons.error_outline_rounded, color: context.ui.bad),
   );
 }

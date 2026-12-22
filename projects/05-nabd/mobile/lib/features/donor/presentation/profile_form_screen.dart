@@ -4,10 +4,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/bag_scene.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../data/blood.dart';
 import '../data/models.dart';
+import 'widgets.dart';
 
 /// Registration (first sign-in) and profile editing: name, gender, birth year, the 8-button blood-type grid,
 /// city, optional approximate location, radius and (before any confirmed donation) the last donation date.
@@ -132,135 +135,153 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
     final cities = ref.watch(citiesProvider);
     final thisYear = DateTime.now().year;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.firstTime ? t.completeProfile : t.editProfile),
-        actions: [
-          if (widget.firstTime)
-            IconButton(
-              tooltip: t.logout,
-              onPressed: () => ref.read(authProvider.notifier).logout(),
-              icon: const Icon(Icons.logout_rounded),
+    final c = context.ui;
+    Widget heading(String s) => Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(
+        s,
+        style: TextStyle(fontSize: 15, height: 1.5, fontWeight: FontWeight.w600, color: c.ink),
+      ),
+    );
+
+    final fields = Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Notice(_error!, key: const Key('formError'), icon: Icons.error_outline_rounded, color: c.bad),
             ),
+          heading(t.chooseBloodType),
+          _BloodTypeGrid(selected: _bloodType, onSelect: (v) => setState(() => _bloodType = v)),
+          const SizedBox(height: 24),
+          TextFormField(
+            key: const Key('name'),
+            controller: _name,
+            decoration: InputDecoration(labelText: t.name),
+            validator: (v) => (v == null || v.trim().length < 2) ? t.requiredField : null,
+          ),
+          const SizedBox(height: 16),
+          heading(t.gender),
+          SegmentedButton<String>(
+            key: const Key('gender'),
+            showSelectedIcon: false,
+            emptySelectionAllowed: true,
+            segments: [
+              ButtonSegment(value: 'male', label: Text(t.male)),
+              ButtonSegment(value: 'female', label: Text(t.female)),
+            ],
+            selected: {?_gender},
+            onSelectionChanged: (s) => setState(() => _gender = s.firstOrNull),
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            key: const Key('birthYear'),
+            controller: _year,
+            keyboardType: TextInputType.number,
+            textDirection: TextDirection.ltr,
+            decoration: InputDecoration(labelText: t.birthYear),
+            validator: (v) {
+              final y = int.tryParse((v ?? '').trim());
+              if (y == null) return t.requiredField;
+              return (y < thisYear - 70 || y > thisYear - 17) ? t.invalidBirthYear : null;
+            },
+          ),
+          const SizedBox(height: 16),
+          DropdownButtonFormField<String>(
+            key: const Key('city'),
+            initialValue: _city,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: t.city),
+            items: [
+              for (final c in {...?cities.value, ?_city}) DropdownMenuItem(value: c, child: Text(c)),
+            ],
+            onChanged: (v) => setState(() => _city = v),
+            validator: (v) => v == null ? t.requiredField : null,
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            key: const Key('locate'),
+            onPressed: _busy ? null : _locate,
+            icon: Icon(_lat != null ? Icons.my_location_rounded : Icons.location_searching_rounded, size: 20),
+            label: Text(t.useMyLocation),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(_locationNote ?? t.locationHint, style: UiType.label.copyWith(color: c.mute)),
+          ),
+          const SizedBox(height: 20),
+          heading(t.radius(_radius.round().toString())),
+          Slider(
+            value: _radius,
+            min: 1,
+            max: 100,
+            divisions: 99,
+            label: '${_radius.round()}',
+            onChanged: (v) => setState(() => _radius = v),
+          ),
+          const SizedBox(height: 12),
+          Sheet(
+            children: [
+              SheetRow(
+                title: t.lastDonation,
+                facts: _baselineLocked ? t.lastDonationLocked : (_lastDonation == null ? t.none : dateLabel(context, _lastDonation!)),
+                onTap: _baselineLocked ? null : _pickDate,
+                trailing: _baselineLocked
+                    ? null
+                    : _lastDonation == null
+                    ? Icon(Icons.event_rounded, size: 20, color: c.mute)
+                    : IconButton(
+                        tooltip: t.cancel,
+                        onPressed: () => setState(() => _lastDonation = null),
+                        icon: const Icon(Icons.clear_rounded),
+                      ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(t.disclaimer, style: UiType.label.copyWith(color: c.mute)),
+        ],
+      ),
+    );
+
+    return Scaffold(
+      appBar: widget.firstTime ? null : AppBar(title: Text(t.editProfile)),
+      bottomNavigationBar: ActionDock(
+        children: [
+          FilledButton(
+            key: const Key('saveProfile'),
+            onPressed: _busy ? null : _save,
+            child: _busy
+                ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                : Text(widget.firstTime ? t.startSaving : t.save),
+          ),
         ],
       ),
       body: Form(
         key: _form,
         // a Column (not a lazy ListView) so every field stays built and is validated
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (widget.firstTime) Text(t.completeProfileHint, style: Theme.of(context).textTheme.bodyMedium),
-              if (_error != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: Text(
-                    _error!,
-                    key: const Key('formError'),
-                    style: const TextStyle(color: AppTokens.danger),
-                  ),
+              if (widget.firstTime)
+                Stage(
+                  title: t.completeProfile,
+                  note: t.completeProfileHint,
+                  // My own bag: it gets its label, and fills, once the blood type is chosen below.
+                  scene: BagScene([(label: _bloodType ?? '', level: _bloodType == null ? 0 : 1)]),
+                  actions: [
+                    IconButton(
+                      tooltip: t.logout,
+                      onPressed: () => ref.read(authProvider.notifier).logout(),
+                      icon: const Icon(Icons.logout_rounded),
+                    ),
+                  ],
                 ),
-              const SizedBox(height: 16),
-              Text(t.chooseBloodType, style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
-              _BloodTypeGrid(selected: _bloodType, onSelect: (v) => setState(() => _bloodType = v)),
-              const SizedBox(height: 20),
-              TextFormField(
-                key: const Key('name'),
-                controller: _name,
-                decoration: InputDecoration(labelText: t.name, prefixIcon: const Icon(Icons.badge_rounded)),
-                validator: (v) => (v == null || v.trim().length < 2) ? t.requiredField : null,
-              ),
-              const SizedBox(height: 16),
-              Text(t.gender, style: Theme.of(context).textTheme.labelLarge),
-              const SizedBox(height: 6),
-              SegmentedButton<String>(
-                key: const Key('gender'),
-                emptySelectionAllowed: true,
-                segments: [
-                  ButtonSegment(value: 'male', label: Text(t.male)),
-                  ButtonSegment(value: 'female', label: Text(t.female)),
-                ],
-                selected: {?_gender},
-                onSelectionChanged: (s) => setState(() => _gender = s.firstOrNull),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                key: const Key('birthYear'),
-                controller: _year,
-                keyboardType: TextInputType.number,
-                textDirection: TextDirection.ltr,
-                decoration: InputDecoration(labelText: t.birthYear, prefixIcon: const Icon(Icons.cake_rounded)),
-                validator: (v) {
-                  final y = int.tryParse((v ?? '').trim());
-                  if (y == null) return t.requiredField;
-                  return (y < thisYear - 70 || y > thisYear - 17) ? t.invalidBirthYear : null;
-                },
-              ),
-              const SizedBox(height: 16),
-              DropdownButtonFormField<String>(
-                key: const Key('city'),
-                initialValue: _city,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: t.city, prefixIcon: const Icon(Icons.location_city_rounded)),
-                items: [
-                  for (final c in {...?cities.value, ?_city}) DropdownMenuItem(value: c, child: Text(c)),
-                ],
-                onChanged: (v) => setState(() => _city = v),
-                validator: (v) => v == null ? t.requiredField : null,
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                key: const Key('locate'),
-                onPressed: _busy ? null : _locate,
-                icon: Icon(_lat != null ? Icons.my_location_rounded : Icons.location_searching_rounded),
-                label: Text(t.useMyLocation),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(_locationNote ?? t.locationHint, style: Theme.of(context).textTheme.bodySmall),
-              ),
-              const SizedBox(height: 16),
-              Text(t.radius(_radius.round().toString()), style: Theme.of(context).textTheme.labelLarge),
-              Slider(
-                value: _radius,
-                min: 1,
-                max: 100,
-                divisions: 99,
-                label: '${_radius.round()}',
-                onChanged: (v) => setState(() => _radius = v),
-              ),
-              const SizedBox(height: 8),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.event_rounded),
-                title: Text(t.lastDonation),
-                subtitle: Text(
-                  _baselineLocked
-                      ? t.lastDonationLocked
-                      : (_lastDonation == null ? t.none : MaterialLocalizations.of(context).formatMediumDate(_lastDonation!)),
-                ),
-                onTap: _baselineLocked ? null : _pickDate,
-                trailing: _lastDonation != null && !_baselineLocked
-                    ? IconButton(
-                        tooltip: t.cancel,
-                        onPressed: () => setState(() => _lastDonation = null),
-                        icon: const Icon(Icons.clear_rounded),
-                      )
-                    : null,
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                key: const Key('saveProfile'),
-                onPressed: _busy ? null : _save,
-                child: _busy
-                    ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                    : Text(widget.firstTime ? t.startSaving : t.save),
-              ),
-              const SizedBox(height: 16),
-              Text(t.disclaimer, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
+              fields,
             ],
           ),
         ),
@@ -278,14 +299,15 @@ class _BloodTypeGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final c = context.ui;
     return GridView.count(
       crossAxisCount: 4,
       shrinkWrap: true,
+      padding: EdgeInsets.zero,
       physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 10,
-      crossAxisSpacing: 10,
-      childAspectRatio: 1.25,
+      mainAxisSpacing: 8,
+      crossAxisSpacing: 8,
+      childAspectRatio: 1.4,
       children: [
         for (final type in bloodTypes)
           Semantics(
@@ -293,23 +315,19 @@ class _BloodTypeGrid extends StatelessWidget {
             selected: selected == type,
             child: Material(
               key: Key('bt-$type'),
-              color: selected == type ? scheme.primary : scheme.surface,
+              color: selected == type ? c.action : c.card,
+              clipBehavior: Clip.antiAlias,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppTokens.radiusMD),
-                side: BorderSide(color: scheme.primary, width: 1.5),
+                borderRadius: BorderRadius.circular(AppTheme.control),
+                side: BorderSide(color: selected == type ? c.action : c.edge),
               ),
               child: InkWell(
-                borderRadius: BorderRadius.circular(AppTokens.radiusMD),
                 onTap: () => onSelect(type),
                 child: Center(
                   child: Text(
                     type,
                     textDirection: TextDirection.ltr,
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: selected == type ? scheme.onPrimary : scheme.primary,
-                    ),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: selected == type ? c.onAction : c.ink),
                   ),
                 ),
               ),

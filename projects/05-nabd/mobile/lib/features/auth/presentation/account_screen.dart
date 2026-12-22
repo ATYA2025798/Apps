@@ -4,6 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
+import '../../../core/widgets/surfaces.dart';
+import '../../donor/presentation/widgets.dart';
 
 /// Account: identity, edit profile, settings (language, theme), about, sign out.
 class AccountScreen extends ConsumerWidget {
@@ -17,82 +21,107 @@ class AccountScreen extends ConsumerWidget {
     final profile = ref.watch(profileProvider).value?.profile;
     final locale = ref.watch(localeProvider);
     final theme = ref.watch(themeModeProvider);
+    final c = context.ui;
 
     return Scaffold(
       appBar: AppBar(title: Text(t.account)),
       body: ListView(
+        padding: const EdgeInsets.all(16),
         children: [
           if (user != null)
-            ListTile(
-              leading: CircleAvatar(
-                radius: 26,
-                child: Text(
-                  profile?.bloodType ?? user.name.characters.first,
-                  // A blood group is LTR ("O+"); in an RTL paragraph the sign would jump before the letter.
-                  textDirection: profile != null ? TextDirection.ltr : null,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+            Sheet(
+              children: [
+                SheetRow(
+                  leading: profile == null ? null : BloodTypeLabel(profile.bloodType, key: const Key('myBloodType')),
+                  title: profile?.name ?? user.name,
+                  facts: joinFacts('، ', [ltr(user.phone), ?profile?.city]),
+                ),
+                if (profile != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                    child: Text(t.radius(profile.radiusKm.toString()), style: TextStyle(fontSize: 15, color: c.text)),
+                  ),
+                SheetRow(
+                  key: const Key('editProfile'),
+                  title: t.editProfile,
+                  trailing: Icon(Icons.edit_rounded, size: 20, color: c.mute),
+                  onTap: () => context.go('/account/edit'),
+                ),
+              ],
+            ),
+          const SizedBox(height: 16),
+          Sheet(
+            title: t.settings,
+            children: [
+              _Choice(
+                label: t.language,
+                child: SegmentedButton<String>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(value: 'ar', label: Text(t.arabic)),
+                    ButtonSegment(value: 'en', label: Text(t.english)),
+                  ],
+                  selected: {locale.languageCode},
+                  onSelectionChanged: (s) => ref.read(localeProvider.notifier).set(Locale(s.first)),
                 ),
               ),
-              title: Text(profile?.name ?? user.name),
-              subtitle: Text(user.phone, textDirection: TextDirection.ltr, textAlign: TextAlign.start),
-            ),
-          if (profile != null)
-            ListTile(
-              leading: const Icon(Icons.location_city_rounded),
-              title: Text(profile.city),
-              subtitle: Text(t.radius(profile.radiusKm.toString())),
-            ),
-          ListTile(
-            key: const Key('editProfile'),
-            leading: const Icon(Icons.edit_rounded),
-            title: Text(t.editProfile),
-            onTap: () => context.go('/account/edit'),
+              _Choice(
+                label: t.theme,
+                child: SegmentedButton<ThemeMode>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(value: ThemeMode.system, label: Text(t.themeSystem)),
+                    ButtonSegment(value: ThemeMode.light, label: Text(t.themeLight)),
+                    ButtonSegment(value: ThemeMode.dark, label: Text(t.themeDark)),
+                  ],
+                  selected: {theme},
+                  onSelectionChanged: (s) => ref.read(themeModeProvider.notifier).set(s.first),
+                ),
+              ),
+            ],
           ),
-          const Divider(),
-          ListTile(title: Text(t.settings, style: Theme.of(context).textTheme.titleMedium)),
-          ListTile(
-            leading: const Icon(Icons.language_rounded),
-            title: Text(t.language),
-            trailing: SegmentedButton<String>(
-              segments: [
-                ButtonSegment(value: 'ar', label: Text(t.arabic)),
-                ButtonSegment(value: 'en', label: Text(t.english)),
-              ],
-              selected: {locale.languageCode},
-              onSelectionChanged: (s) => ref.read(localeProvider.notifier).set(Locale(s.first)),
-            ),
+          const SizedBox(height: 16),
+          Sheet(
+            title: t.about,
+            divided: false,
+            children: [
+              for (final s in [t.aboutText, t.disclaimer])
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                  child: Text(s, style: TextStyle(fontSize: 14, height: 1.65, color: c.text)),
+                ),
+            ],
           ),
-          ListTile(
-            leading: const Icon(Icons.dark_mode_rounded),
-            title: Text(t.theme),
-            subtitle: DropdownButton<ThemeMode>(
-              value: theme,
-              isExpanded: true,
-              underline: const SizedBox.shrink(),
-              items: [
-                DropdownMenuItem(value: ThemeMode.system, child: Text(t.themeSystem)),
-                DropdownMenuItem(value: ThemeMode.light, child: Text(t.themeLight)),
-                DropdownMenuItem(value: ThemeMode.dark, child: Text(t.themeDark)),
-              ],
-              onChanged: (m) => ref.read(themeModeProvider.notifier).set(m ?? ThemeMode.system),
-            ),
-          ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.info_outline_rounded),
-            title: Text(t.about),
-            subtitle: Text('${t.aboutText}\n\n${t.disclaimer}'),
-            isThreeLine: true,
-          ),
-          const Divider(),
-          ListTile(
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
             key: const Key('logout'),
-            leading: Icon(Icons.logout_rounded, color: Theme.of(context).colorScheme.error),
-            title: Text(t.logout, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            onTap: () => ref.read(authProvider.notifier).logout(),
+            style: OutlinedButton.styleFrom(foregroundColor: c.bad),
+            icon: const Icon(Icons.logout_rounded, size: 20),
+            label: Text(t.logout),
+            onPressed: () => ref.read(authProvider.notifier).logout(),
           ),
         ],
       ),
     );
   }
+}
+
+class _Choice extends StatelessWidget {
+  const _Choice({required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(label, style: TextStyle(fontSize: 14, color: context.ui.mute)),
+        const SizedBox(height: 8),
+        child,
+      ],
+    ),
+  );
 }

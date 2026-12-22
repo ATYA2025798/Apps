@@ -1,0 +1,1 @@
+<div class="fi-ta-text py-2.5"><x-units :received="$getRecord()->units_received" :needed="$getRecord()->units_needed" /></div>

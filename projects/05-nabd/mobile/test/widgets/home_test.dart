@@ -31,7 +31,6 @@ void main() {
     await pumpNabd(tester, auth: MockAuthRepository(), restoredUser: donorUser, repo: repo);
 
     expect(find.byKey(const Key('daysLeft')), findsOneWidget);
-    expect(find.text('46'), findsOneWidget);
     expect(find.text('46 يوماً'), findsOneWidget);
     await tester.scrollUntilVisible(find.textContaining('لا طلبات متوافقة'), 200);
   });

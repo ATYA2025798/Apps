@@ -57,9 +57,9 @@ class DonorResource extends Resource
             ->defaultSort('created_at', 'desc')
             ->modifyQueryUsing(fn (Builder $query) => $query->with('confirmedDonations')->withCount('confirmedDonations'))
             ->columns([
-                TextColumn::make('name')->label(__('admin.fields.name'))->searchable(),
+                TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->extraAttributes(['class' => 'ui-name']),
                 TextColumn::make('phone')->label(__('admin.fields.phone'))->searchable()->extraAttributes(['dir' => 'ltr']),
-                TextColumn::make('blood_type')->label(__('admin.fields.blood_type'))->badge()->sortable(),
+                TextColumn::make('blood_type')->label(__('admin.fields.blood_type'))->badge()->sortable()->extraAttributes(['class' => 'nb-type']),
                 TextColumn::make('city')->label(__('admin.fields.city'))->sortable(),
                 IconColumn::make('available')->label(__('admin.fields.available'))->boolean(),
                 TextColumn::make('eligible')->label(__('admin.fields.next_eligible'))

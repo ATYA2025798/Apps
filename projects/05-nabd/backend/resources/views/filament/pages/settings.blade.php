@@ -1,5 +1,5 @@
 <x-filament-panels::page>
-    <form wire:submit="save" class="space-y-6">
+    <form wire:submit="save" class="nb-form">
         {{ $this->form }}
 
         <div>
@@ -7,5 +7,5 @@
         </div>
     </form>
 
-    <p class="text-sm text-gray-500">{{ __('nabd.disclaimer') }}</p>
+    <p class="nb-note">{{ __('nabd.disclaimer') }}</p>
 </x-filament-panels::page>

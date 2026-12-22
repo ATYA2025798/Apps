@@ -95,12 +95,12 @@ class DonationResource extends Resource
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['donor', 'hospital']))
             ->columns([
                 TextColumn::make('donated_on')->label(__('admin.fields.donated_on'))->date('Y-m-d')->sortable(),
-                TextColumn::make('donor.name')->label(__('admin.fields.donor'))->searchable(),
-                TextColumn::make('donor.blood_type')->label(__('admin.fields.blood_type'))->badge(),
-                TextColumn::make('component')->label(__('admin.fields.component'))->badge(),
+                TextColumn::make('donor.name')->label(__('admin.fields.donor'))->searchable()->extraAttributes(['class' => 'ui-name']),
+                TextColumn::make('donor.blood_type')->label(__('admin.fields.blood_type'))->badge()->extraAttributes(['class' => 'nb-type']),
+                TextColumn::make('component')->label(__('admin.fields.component'))->state(fn (Donation $r) => $r->component->getLabel()),
                 TextColumn::make('hospital.name')->label(__('admin.fields.hospital')),
                 TextColumn::make('blood_request_id')->label(__('admin.fields.request'))->placeholder(__('admin.walk_in'))
-                    ->formatStateUsing(fn ($state) => '#'.$state),
+                    ->formatStateUsing(fn ($state) => __('admin.resources.request.one').' '.$state),
             ])
             ->filters([
                 SelectFilter::make('component')->label(__('admin.fields.component'))->options(Component::class),

@@ -24,9 +24,9 @@ return [
         'baseline_locked' => 'The last donation date cannot change once hospitals have confirmed your donations.',
     ],
     'notify' => [
-        'new_request' => ['title' => ':type needed — :urgency', 'body' => ':hospital needs :units unit(s). Can you help?'],
+        'new_request' => ['title' => ':type needed, :urgency', 'body' => ':hospital needs :units unit(s). Can you help?'],
         'closed_fulfilled' => ['title' => 'Thank you 🤍', 'body' => 'The request at :hospital is complete; no need to come. Thanks for being ready.'],
-        'closed_cancelled' => ['title' => 'Request cancelled', 'body' => ':hospital cancelled the request. No need to come — thank you.'],
+        'closed_cancelled' => ['title' => 'Request cancelled', 'body' => ':hospital cancelled the request. No need to come. Thank you.'],
         'closed_expired' => ['title' => 'Request ended', 'body' => 'The request at :hospital expired. Thanks for being ready.'],
         'donation_confirmed' => ['title' => 'Donation confirmed', 'body' => ':hospital confirmed your donation. Next eligible date (guidance): :date.'],
     ],

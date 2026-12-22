@@ -290,7 +290,7 @@ abstract class AppLocalizations {
   /// No description provided for @staleData.
   ///
   /// In ar, this message translates to:
-  /// **'نسخة محفوظة على الجهاز — قد لا تكون الأحدث'**
+  /// **'نسخة محفوظة على الجهاز، قد لا تكون الأحدث'**
   String get staleData;
 
   /// No description provided for @offlineBanner.
@@ -422,7 +422,7 @@ abstract class AppLocalizations {
   /// No description provided for @locationDenied.
   ///
   /// In ar, this message translates to:
-  /// **'لم يُسمح بالوصول للموقع؛ سنستخدم المدينة'**
+  /// **'لم يُسمح بالوصول للموقع، سنستخدم المدينة'**
   String get locationDenied;
 
   /// No description provided for @radius.
@@ -482,7 +482,7 @@ abstract class AppLocalizations {
   /// No description provided for @nextEligible.
   ///
   /// In ar, this message translates to:
-  /// **'موعدك القادم (استرشادي): {date}'**
+  /// **'في {date} تقريباً'**
   String nextEligible(String date);
 
   /// No description provided for @youCanGiveTo.
@@ -506,7 +506,7 @@ abstract class AppLocalizations {
   /// No description provided for @noRequests.
   ///
   /// In ar, this message translates to:
-  /// **'لا طلبات متوافقة قريبة الآن. سنُشعرك عند الحاجة 🤍'**
+  /// **'لا طلبات متوافقة قريبة الآن. سنُشعرك عند الحاجة'**
   String get noRequests;
 
   /// No description provided for @unitsLeft.
@@ -532,6 +532,66 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'القسم: {name}'**
   String department(String name);
+
+  /// No description provided for @untilNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبرعك القادم بعد'**
+  String get untilNext;
+
+  /// No description provided for @railHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحمر ما وصل من المطلوب'**
+  String get railHint;
+
+  /// No description provided for @onMyWay.
+  ///
+  /// In ar, this message translates to:
+  /// **'وعدت بالحضور'**
+  String get onMyWay;
+
+  /// No description provided for @unitsOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل {got} من {need}'**
+  String unitsOf(int got, int need);
+
+  /// No description provided for @distance.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسافة'**
+  String get distance;
+
+  /// No description provided for @arrived.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل من المطلوب'**
+  String get arrived;
+
+  /// No description provided for @endsAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتهي الطلب'**
+  String get endsAt;
+
+  /// No description provided for @patientLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'حرفا المريض'**
+  String get patientLabel;
+
+  /// No description provided for @departmentLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'القسم'**
+  String get departmentLabel;
+
+  /// No description provided for @address.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get address;
 
   /// No description provided for @expiresIn.
   ///
@@ -584,7 +644,7 @@ abstract class AppLocalizations {
   /// No description provided for @youDonated.
   ///
   /// In ar, this message translates to:
-  /// **'تم تأكيد تبرعك. شكراً لك 🤍'**
+  /// **'تم تأكيد تبرعك. شكراً لك'**
   String get youDonated;
 
   /// No description provided for @noLongerNeeded.

@@ -73,11 +73,11 @@ class UserResource extends Resource
     {
         return static::localizedEmptyState($table)
             ->columns([
-                TextColumn::make('name')->label(__('admin.fields.name'))->searchable(),
+                TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->extraAttributes(['class' => 'ui-name']),
                 TextColumn::make('phone')->label(__('admin.fields.phone'))->searchable()->extraAttributes(['dir' => 'ltr']),
                 TextColumn::make('roles.name')->label(__('admin.fields.role'))->badge()
                     ->formatStateUsing(fn (string $state) => Role::from($state)->label()),
-                TextColumn::make('hospital.name')->label(__('admin.fields.hospital'))->placeholder('—'),
+                TextColumn::make('hospital.name')->label(__('admin.fields.hospital'))->placeholder(__('admin.unset')),
                 IconColumn::make('is_active')->label(__('admin.fields.is_active'))->boolean(),
             ])
             ->recordActions([

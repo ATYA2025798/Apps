@@ -4,14 +4,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/bag_scene.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../data/blood.dart';
 import '../data/models.dart';
 import 'widgets.dart';
 
-/// Spec §6 home: my eligibility (countdown circle) + the "available" switch + nearby compatible requests.
+/// Spec §6 home: when I can give again (my bag fills up as the day comes closer), the "available" switch and
+/// the nearest compatible requests.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -20,122 +23,52 @@ class HomeScreen extends ConsumerWidget {
     final t = AppLocalizations.of(context);
     final profile = ref.watch(profileProvider);
     final unread = ref.watch(unreadPollerProvider).value ?? 0;
+    final p = profile.value?.profile;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(t.appName),
-        actions: [
-          IconButton(
-            key: const Key('bell'),
-            tooltip: t.notifications,
-            onPressed: () => context.push('/notifications'),
-            icon: Badge(isLabelVisible: unread > 0, label: Text('$unread'), child: const Icon(Icons.notifications_rounded)),
-          ),
-        ],
-      ),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(profileProvider);
           ref.invalidate(nearbyProvider);
           await ref.read(profileProvider.future).catchError((_) => (profile: null, stale: true) as dynamic);
         },
-        child: switch (profile) {
-          AsyncData(:final value) => ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              if (value.stale) const StaleNote(),
-              _EligibilityCard(profile: value.profile),
-              const SizedBox(height: 12),
-              _AvailabilityCard(profile: value.profile),
-              const SizedBox(height: 20),
-              _NearbyPreview(),
-            ],
-          ),
-          AsyncError(:final error) => ErrorView(error: error, onRetry: () => ref.invalidate(profileProvider)),
-          _ => const LoadingList(),
-        },
-      ),
-    );
-  }
-}
-
-class _EligibilityCard extends StatelessWidget {
-  const _EligibilityCard({required this.profile});
-
-  final DonorProfile profile;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final e = profile.eligibility;
-    final progress = waitingProgress(daysLeft: e.daysLeft, total: e.waitingDaysTotal);
-    final theme = Theme.of(context);
-    final next = e.nextEligibleAt;
-    return Card(
-      key: const Key('eligibilityCard'),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
+        child: ListView(
+          padding: EdgeInsets.zero,
           children: [
-            Semantics(
-              label: e.eligible ? t.eligibleNow : t.daysLeft(e.daysLeft),
-              child: SizedBox.square(
-                dimension: 176,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    SizedBox.expand(
-                      child: CircularProgressIndicator(
-                        value: progress,
-                        strokeWidth: 12,
-                        strokeCap: StrokeCap.round,
-                        color: e.eligible ? AppTokens.success : AppTokens.accent,
-                        backgroundColor: theme.colorScheme.onSurface.withValues(alpha: .08),
-                      ),
-                    ),
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        BloodTypeBadge(profile.bloodType, size: 52),
-                        const SizedBox(height: 8),
-                        if (e.eligible)
-                          Icon(Icons.check_circle_rounded, color: AppTokens.success, size: 32, semanticLabel: t.eligibleNow)
-                        else
-                          Text(
-                            '${e.daysLeft}',
-                            key: const Key('daysLeft'),
-                            style: theme.textTheme.displaySmall?.copyWith(color: theme.colorScheme.primary),
-                          ),
-                      ],
-                    ),
-                  ],
+            Stage(
+              title: t.appName,
+              note: p?.name,
+              sceneHeight: 236,
+              scene: p == null ? null : _MyBag(profile: p),
+              actions: [
+                IconButton(
+                  key: const Key('bell'),
+                  tooltip: t.notifications,
+                  onPressed: () => context.push('/notifications'),
+                  icon: Badge(isLabelVisible: unread > 0, label: Text('$unread'), child: const Icon(Icons.notifications_rounded)),
                 ),
-              ),
+              ],
             ),
-            const SizedBox(height: 16),
-            Text(
-              e.eligible ? t.eligibleNow : t.daysLeft(e.daysLeft),
-              key: const Key('eligibilityText'),
-              style: theme.textTheme.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-            if (!e.eligible && next != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(t.nextEligible(MaterialLocalizations.of(context).formatMediumDate(next)), textAlign: TextAlign.center),
-              ),
-            const SizedBox(height: 8),
-            Text(
-              t.youCanGiveTo(redCellRecipients(profile.bloodType).map(ltrIsolate).join('  ')), // LTR isolates keep "O+" readable in RTL
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              t.disclaimer,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
+            ...switch (profile) {
+              AsyncData(:final value) => [
+                if (value.stale) const StaleNote(),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _Giving(profile: value.profile),
+                      const SizedBox(height: 16),
+                      const _Nearby(),
+                      const SizedBox(height: 16),
+                      Text(t.disclaimer, style: UiType.label.copyWith(color: context.ui.mute)),
+                    ],
+                  ),
+                ),
+              ],
+              AsyncError(:final error) => [ErrorView(error: error, onRetry: () => ref.invalidate(profileProvider))],
+              _ => const [SizedBox(height: 420, child: LoadingList())],
+            },
           ],
         ),
       ),
@@ -143,16 +76,73 @@ class _EligibilityCard extends StatelessWidget {
   }
 }
 
-class _AvailabilityCard extends ConsumerStatefulWidget {
-  const _AvailabilityCard({required this.profile});
+class _MyBag extends StatelessWidget {
+  const _MyBag({required this.profile});
 
   final DonorProfile profile;
 
   @override
-  ConsumerState<_AvailabilityCard> createState() => _AvailabilityCardState();
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final e = profile.eligibility;
+    final next = e.nextEligibleAt;
+    const quiet = TextStyle(fontSize: 14, height: 1.55, color: UiColors.nightText);
+    return Stack(
+      key: const Key('eligibilityCard'),
+      children: [
+        Positioned.fill(
+          child: BagScene([
+            (label: profile.bloodType, level: waitingProgress(daysLeft: e.daysLeft, total: e.waitingDaysTotal)),
+          ], aside: true),
+        ),
+        Positioned.fill(
+          child: FractionallySizedBox(
+            widthFactor: .56,
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(start: 16, top: 44),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: SizedBox(
+                    width: 200,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (!e.eligible) Text(t.untilNext, style: quiet),
+                        Text(
+                          e.eligible ? t.eligibleNow : t.daysLeft(e.daysLeft),
+                          key: Key(e.eligible ? 'eligibilityText' : 'daysLeft'),
+                          style: TextStyle(fontSize: e.eligible ? 26 : 34, height: 1.35, fontWeight: FontWeight.w700, color: Colors.white),
+                        ),
+                        if (!e.eligible && next != null) Text(t.nextEligible(dayLabel(context, next)), style: quiet),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
-class _AvailabilityCardState extends ConsumerState<_AvailabilityCard> {
+/// Whether I receive requests at all, and who my blood can reach.
+class _Giving extends ConsumerStatefulWidget {
+  const _Giving({required this.profile});
+
+  final DonorProfile profile;
+
+  @override
+  ConsumerState<_Giving> createState() => _GivingState();
+}
+
+class _GivingState extends ConsumerState<_Giving> {
   bool? _value;
   bool _busy = false;
 
@@ -177,54 +167,53 @@ class _AvailabilityCardState extends ConsumerState<_AvailabilityCard> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return Card(
-      child: SwitchListTile(
-        key: const Key('availableSwitch'),
-        value: _value ?? widget.profile.available,
-        onChanged: _busy ? null : _toggle,
-        title: Text(t.available, style: Theme.of(context).textTheme.titleMedium),
-        subtitle: Text(t.availableHint),
-        secondary: const Icon(Icons.volunteer_activism_rounded),
-      ),
+    final c = context.ui;
+    return Sheet(
+      children: [
+        SwitchListTile(
+          key: const Key('availableSwitch'),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          value: _value ?? widget.profile.available,
+          onChanged: _busy ? null : _toggle,
+          title: Text(t.available, style: UiType.row.copyWith(color: c.ink)),
+          subtitle: Text(t.availableHint, style: UiType.label.copyWith(color: c.mute)),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Text(
+            t.youCanGiveTo(redCellRecipients(widget.profile.bloodType).map(ltrIsolate).join('، ')),
+            style: TextStyle(fontSize: 15, height: 1.6, color: c.text),
+          ),
+        ),
+      ],
     );
   }
 }
 
-class _NearbyPreview extends ConsumerWidget {
+class _Nearby extends ConsumerWidget {
+  const _Nearby();
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
-    final nearby = ref.watch(nearbyProvider);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(child: Text(t.nearbyTitle, style: Theme.of(context).textTheme.titleMedium)),
-            TextButton(onPressed: () => context.go('/requests'), child: Text(t.seeAll)),
-          ],
-        ),
-        switch (nearby) {
-          AsyncData(:final value) when value.items.isEmpty => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Text(t.noRequests, textAlign: TextAlign.center),
-          ),
-          AsyncData(:final value) => Column(
-            children: [
-              for (final r in value.items.take(3))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: RequestCard(item: r, onTap: () => context.go('/requests/${r.id}')),
-                ),
-            ],
-          ),
-          AsyncError(:final error) => Text(errorMessage(t, error), textAlign: TextAlign.center),
-          _ => const Padding(
-            padding: EdgeInsets.all(16),
+    Widget words(String s) => Padding(
+      padding: const EdgeInsets.all(16),
+      child: Text(s, style: TextStyle(fontSize: 15, height: 1.6, color: context.ui.text)),
+    );
+    return Sheet(
+      title: t.nearbyTitle,
+      trailing: TextButton(onPressed: () => context.go('/requests'), child: Text(t.seeAll)),
+      children: switch (ref.watch(nearbyProvider)) {
+        AsyncData(:final value) when value.items.isEmpty => [words(t.noRequests)],
+        AsyncData(:final value) => [for (final r in value.items.take(3)) RequestRow(item: r, onTap: () => context.go('/requests/${r.id}'))],
+        AsyncError(:final error) => [words(errorMessage(t, error))],
+        _ => const [
+          Padding(
+            padding: EdgeInsets.all(20),
             child: Center(child: CircularProgressIndicator()),
           ),
-        },
-      ],
+        ],
+      },
     );
   }
 }

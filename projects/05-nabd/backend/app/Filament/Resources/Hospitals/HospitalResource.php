@@ -60,7 +60,7 @@ class HospitalResource extends Resource
     {
         return static::localizedEmptyState($table)
             ->columns([
-                TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->sortable(),
+                TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->sortable()->extraAttributes(['class' => 'ui-name']),
                 TextColumn::make('city')->label(__('admin.fields.city'))->sortable(),
                 TextColumn::make('blood_bank_phone')->label(__('admin.fields.blood_bank_phone'))->extraAttributes(['dir' => 'ltr']),
                 IconColumn::make('verified_at')->label(__('admin.fields.verified'))->boolean()->state(fn (Hospital $h) => $h->isVerified()),

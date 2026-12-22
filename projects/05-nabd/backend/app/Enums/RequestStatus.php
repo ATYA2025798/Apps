@@ -23,10 +23,10 @@ enum RequestStatus: string implements HasColor, HasLabelContract
     public function color(): string
     {
         return match ($this) {
-            self::Open => 'primary',
+            self::Open => 'info',
             self::Fulfilled => 'success',
             self::Expired => 'gray',
-            self::Cancelled => 'danger',
+            self::Cancelled => 'gray',
         };
     }
 }

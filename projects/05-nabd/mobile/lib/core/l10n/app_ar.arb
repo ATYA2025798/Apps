@@ -46,7 +46,7 @@
   "errorNetwork": "تعذر الاتصال بالخادم. تحقق من الإنترنت.",
   "errorUnauthorized": "انتهت الجلسة، سجّل الدخول من جديد",
   "errorForbidden": "هذا الحساب يستخدم لوحة التحكم على الويب",
-  "staleData": "نسخة محفوظة على الجهاز — قد لا تكون الأحدث",
+  "staleData": "نسخة محفوظة على الجهاز، قد لا تكون الأحدث",
   "offlineBanner": "غير متصل بالإنترنت",
   "home": "الرئيسية",
   "requests": "الطلبات",
@@ -68,7 +68,7 @@
   "useMyLocation": "استخدم موقعي التقريبي",
   "locationHint": "يُقرَّب لنحو 1 كم ولا يُعرض لأحد. بدونه نطابقك بمدينتك فقط.",
   "locationSet": "تم تحديد الموقع التقريبي",
-  "locationDenied": "لم يُسمح بالوصول للموقع؛ سنستخدم المدينة",
+  "locationDenied": "لم يُسمح بالوصول للموقع، سنستخدم المدينة",
   "radius": "نطاق الإشعارات: {km} كم",
   "@radius": {
     "placeholders": {
@@ -92,7 +92,7 @@
       }
     }
   },
-  "nextEligible": "موعدك القادم (استرشادي): {date}",
+  "nextEligible": "في {date} تقريباً",
   "@nextEligible": {
     "placeholders": {
       "date": {
@@ -110,7 +110,7 @@
   },
   "nearbyTitle": "طلبات قريبة متوافقة",
   "seeAll": "عرض الكل",
-  "noRequests": "لا طلبات متوافقة قريبة الآن. سنُشعرك عند الحاجة 🤍",
+  "noRequests": "لا طلبات متوافقة قريبة الآن. سنُشعرك عند الحاجة",
   "unitsLeft": "{n, plural, =1{وحدة متبقية} =2{وحدتان متبقيتان} few{{n} وحدات متبقية} other{{n} وحدة متبقية}}",
   "@unitsLeft": {
     "placeholders": {
@@ -136,6 +136,26 @@
       }
     }
   },
+  "untilNext": "تبرعك القادم بعد",
+  "railHint": "الأحمر ما وصل من المطلوب",
+  "onMyWay": "وعدت بالحضور",
+  "unitsOf": "وصل {got} من {need}",
+  "@unitsOf": {
+    "placeholders": {
+      "got": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
+  "distance": "المسافة",
+  "arrived": "وصل من المطلوب",
+  "endsAt": "ينتهي الطلب",
+  "patientLabel": "حرفا المريض",
+  "departmentLabel": "القسم",
+  "address": "العنوان",
   "expiresIn": "ينتهي {when}",
   "@expiresIn": {
     "placeholders": {
@@ -151,7 +171,7 @@
   "youAccepted": "شكراً! توجّه إلى بنك الدم واذكر أنك من نبض.",
   "youDeclined": "سجّلنا اعتذارك. يمكنك التراجع ما دام الطلب مفتوحاً.",
   "youArrived": "سجّلت المستشفى وصولك",
-  "youDonated": "تم تأكيد تبرعك. شكراً لك 🤍",
+  "youDonated": "تم تأكيد تبرعك. شكراً لك",
   "noLongerNeeded": "اكتمل الطلب ولم تعد هناك حاجة للحضور. شكراً لاستعدادك.",
   "notEligibleYet": "لم تنته فترة انتظارك بعد",
   "requestClosed": "هذا الطلب مغلق",

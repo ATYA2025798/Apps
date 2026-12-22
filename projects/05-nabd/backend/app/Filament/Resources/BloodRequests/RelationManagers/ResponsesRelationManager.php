@@ -68,21 +68,21 @@ class ResponsesRelationManager extends RelationManager
                 ->orderByDesc('updated_at'))
             ->columns([
                 TextColumn::make('status')->label(__('admin.fields.status'))->badge(),
-                TextColumn::make('donor.name')->label(__('admin.fields.donor'))
+                TextColumn::make('donor.name')->label(__('admin.fields.donor'))->extraAttributes(['class' => 'ui-name'])
                     ->state(fn (RequestResponse $r) => $r->status === ResponseStatus::Declined ? __('admin.hidden') : $r->donor?->name),
                 TextColumn::make('donor.phone')->label(__('admin.fields.phone'))
-                    ->state(fn (RequestResponse $r) => $r->status === ResponseStatus::Declined ? '—' : $r->donor?->phone)
+                    ->state(fn (RequestResponse $r) => $r->status === ResponseStatus::Declined ? null : $r->donor?->phone)
                     ->url(fn (RequestResponse $r) => $r->status === ResponseStatus::Declined ? null : 'tel:'.$r->donor?->phone)
-                    ->extraAttributes(['dir' => 'ltr']),
-                TextColumn::make('donor.blood_type')->label(__('admin.fields.blood_type'))->badge(),
-                TextColumn::make('accepted_at')->label(__('admin.fields.accepted_at'))->since()->placeholder('—'),
-                TextColumn::make('arrived_at')->label(__('admin.fields.arrived_at'))->since()->placeholder('—'),
-                TextColumn::make('donated_at')->label(__('admin.fields.donated_at'))->since()->placeholder('—'),
-                TextColumn::make('released_at')->label(__('admin.fields.released_at'))->since()->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
+                    ->extraAttributes(['dir' => 'ltr'])->placeholder(__('admin.unset')),
+                TextColumn::make('donor.blood_type')->label(__('admin.fields.blood_type'))->badge()->extraAttributes(['class' => 'nb-type']),
+                TextColumn::make('accepted_at')->label(__('admin.fields.accepted_at'))->since()->placeholder(__('admin.not_yet')),
+                TextColumn::make('arrived_at')->label(__('admin.fields.arrived_at'))->since()->placeholder(__('admin.not_yet')),
+                TextColumn::make('donated_at')->label(__('admin.fields.donated_at'))->since()->placeholder(__('admin.not_yet')),
+                TextColumn::make('released_at')->label(__('admin.fields.released_at'))->since()->placeholder(__('admin.not_yet'))->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([SelectFilter::make('status')->label(__('admin.fields.status'))->options(ResponseStatus::class)])
             ->recordActions([
-                Action::make('arrived')->label(__('admin.actions.arrived'))->icon(Heroicon::OutlinedMapPin)->color('warning')
+                Action::make('arrived')->label(__('admin.actions.arrived'))->icon(Heroicon::OutlinedMapPin)->color('gray')
                     ->visible(fn (RequestResponse $r) => $r->status === ResponseStatus::Accepted)
                     ->authorize($can)
                     ->action(fn (RequestResponse $record) => $run('arrived', $record)),

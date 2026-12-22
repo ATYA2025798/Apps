@@ -111,7 +111,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorForbidden => 'This account uses the web dashboard';
 
   @override
-  String get staleData => 'Saved copy — may be out of date';
+  String get staleData => 'Saved copy, may be out of date';
 
   @override
   String get offlineBanner => 'You are offline';
@@ -179,7 +179,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationSet => 'Approximate location set';
 
   @override
-  String get locationDenied => 'Location not allowed; we\'ll use your city';
+  String get locationDenied => 'Location not allowed, we\'ll use your city';
 
   @override
   String radius(String km) {
@@ -221,7 +221,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String nextEligible(String date) {
-    return 'Next eligible (guidance): $date';
+    return 'Around $date';
   }
 
   @override
@@ -237,7 +237,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noRequests =>
-      'No compatible requests nearby right now. We\'ll notify you 🤍';
+      'No compatible requests nearby right now. We\'ll notify you';
 
   @override
   String unitsLeft(int n) {
@@ -262,6 +262,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String department(String name) {
     return 'Department: $name';
   }
+
+  @override
+  String get untilNext => 'Your next donation in';
+
+  @override
+  String get railHint => 'Red shows what has arrived';
+
+  @override
+  String get onMyWay => 'You said you are coming';
+
+  @override
+  String unitsOf(int got, int need) {
+    return '$got of $need arrived';
+  }
+
+  @override
+  String get distance => 'Distance';
+
+  @override
+  String get arrived => 'Arrived of needed';
+
+  @override
+  String get endsAt => 'Request ends';
+
+  @override
+  String get patientLabel => 'Patient initials';
+
+  @override
+  String get departmentLabel => 'Department';
+
+  @override
+  String get address => 'Address';
 
   @override
   String expiresIn(String when) {
@@ -292,7 +324,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get youArrived => 'The hospital recorded your arrival';
 
   @override
-  String get youDonated => 'Your donation is confirmed. Thank you 🤍';
+  String get youDonated => 'Your donation is confirmed. Thank you';
 
   @override
   String get noLongerNeeded =>

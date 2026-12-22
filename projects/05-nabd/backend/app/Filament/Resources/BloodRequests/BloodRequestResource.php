@@ -20,7 +20,6 @@ use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
@@ -28,6 +27,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Exceptions\Halt;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -101,27 +101,10 @@ class BloodRequestResource extends Resource
         }
     }
 
+    /** The facts live in the RequestBags header widget, next to the bags they describe. */
     public static function infolist(Schema $schema): Schema
     {
-        return $schema->components([
-            Section::make()->columns(4)->columnSpanFull()->schema([
-                TextEntry::make('blood_type')->label(__('admin.fields.blood_type'))->badge()->size('lg'),
-                TextEntry::make('component')->label(__('admin.fields.component'))->badge(),
-                TextEntry::make('urgency')->label(__('admin.fields.urgency'))->badge(),
-                TextEntry::make('status')->label(__('admin.fields.status'))->badge(),
-                TextEntry::make('units')->label(__('admin.fields.units'))
-                    ->state(fn (BloodRequest $r) => __('admin.units.received_of', ['r' => $r->units_received, 'n' => $r->units_needed])),
-                TextEntry::make('hospital.name')->label(__('admin.fields.hospital')),
-                TextEntry::make('patient_initials')->label(__('admin.fields.patient_initials')),
-                TextEntry::make('department')->label(__('admin.fields.department'))->placeholder('—'),
-                TextEntry::make('created_at')->label(__('admin.fields.created_at'))->since(),
-                TextEntry::make('expires_at')->label(__('admin.fields.expires_at'))->since(),
-                TextEntry::make('last_batch_no')->label(__('admin.fields.batches'))
-                    ->state(fn (BloodRequest $r) => __('admin.units.batches', ['b' => $r->last_batch_no, 'n' => $r->notifications()->count()])),
-                TextEntry::make('fulfilled_at')->label(__('admin.fields.fulfilled_at'))->since()->placeholder('—'),
-                TextEntry::make('notes')->label(__('admin.fields.notes'))->placeholder('—')->columnSpanFull(),
-            ]),
-        ]);
+        return $schema->components([]);
     }
 
     public static function table(Table $table): Table
@@ -131,12 +114,11 @@ class BloodRequestResource extends Resource
             ->poll('30s')
             ->modifyQueryUsing(fn (Builder $query) => $query->with('hospital'))
             ->columns([
-                TextColumn::make('blood_type')->label(__('admin.fields.blood_type'))->badge()->sortable(),
-                TextColumn::make('component')->label(__('admin.fields.component'))->badge(),
-                TextColumn::make('urgency')->label(__('admin.fields.urgency'))->badge(),
-                TextColumn::make('units')->label(__('admin.fields.units'))
-                    ->state(fn (BloodRequest $r) => $r->units_received.' / '.$r->units_needed),
-                TextColumn::make('hospital.name')->label(__('admin.fields.hospital'))->searchable(),
+                TextColumn::make('blood_type')->label(__('admin.fields.blood_type'))->badge()->sortable()->extraAttributes(['class' => 'nb-type']),
+                TextColumn::make('component')->label(__('admin.fields.component'))->state(fn (BloodRequest $r) => $r->component->getLabel()),
+                TextColumn::make('urgency')->label(__('admin.fields.urgency'))->badge()->extraAttributes(['class' => 'nb-urgency']),
+                ViewColumn::make('units')->label(__('admin.fields.units'))->view('filament.columns.units'),
+                TextColumn::make('hospital.name')->label(__('admin.fields.hospital'))->searchable()->extraAttributes(['class' => 'ui-name']),
                 TextColumn::make('department')->label(__('admin.fields.department'))->toggleable(),
                 TextColumn::make('status')->label(__('admin.fields.status'))->badge(),
                 TextColumn::make('created_at')->label(__('admin.fields.created_at'))->since()->sortable(),

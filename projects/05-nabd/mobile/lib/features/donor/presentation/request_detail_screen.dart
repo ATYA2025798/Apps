@@ -4,8 +4,11 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
+import '../../../core/widgets/bag_scene.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../data/models.dart';
 import 'widgets.dart';
 
@@ -46,126 +49,158 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final req = ref.watch(requestProvider(widget.id));
-    return Scaffold(
-      appBar: AppBar(title: Text(t.requests)),
-      body: switch (req) {
-        AsyncData(:final value) => _body(context, t, value),
-        AsyncError(:final error) => ErrorView(error: error, onRetry: () => ref.invalidate(requestProvider(widget.id))),
-        _ => const LoadingList(count: 2),
-      },
-    );
+    return switch (req) {
+      AsyncData(:final value) => _page(t, value),
+      AsyncError(:final error) => Scaffold(
+        appBar: AppBar(title: Text(t.requests)),
+        body: ErrorView(error: error, onRetry: () => ref.invalidate(requestProvider(widget.id))),
+      ),
+      _ => Scaffold(
+        appBar: AppBar(title: Text(t.requests)),
+        body: const LoadingList(count: 2),
+      ),
+    };
   }
 
-  Widget _body(BuildContext context, AppLocalizations t, BloodRequestItem r) {
-    final theme = Theme.of(context);
+  Widget _page(AppLocalizations t, BloodRequestItem r) {
+    final c = context.ui;
     final launch = ref.read(launcherProvider);
     final h = r.hospital;
     final status = _statusMessage(t, r);
-    final pending = r.myResponse == 'accepted' || r.myResponse == 'arrived';
+    final going = r.myResponse == 'accepted' || r.myResponse == 'arrived';
+    final canAnswer = r.isOpen && r.myResponse != 'donated' && r.myResponse != 'no_show';
+    final ends = r.expiresAt.toLocal();
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
+    return Scaffold(
+      bottomNavigationBar: !canAnswer || r.myResponse == 'arrived'
+          ? null
+          : ActionDock(
               children: [
-                BloodTypeBadge(r.bloodType, size: 80),
-                const SizedBox(height: 12),
-                Text(componentLabel(t, r.component), style: theme.textTheme.titleMedium),
-                const SizedBox(height: 8),
-                UrgencyChip(r.urgency),
-                const SizedBox(height: 12),
-                Text(t.unitsLeft(r.unitsRemaining), key: const Key('unitsLeft'), style: theme.textTheme.headlineSmall),
-                const SizedBox(height: 4),
-                Text(t.patient(r.patientInitials), style: theme.textTheme.bodyMedium),
-                if (r.department != null) Text(t.department(r.department!), style: theme.textTheme.bodyMedium),
-                Text(
-                  t.expiresIn(MaterialLocalizations.of(context).formatShortDate(r.expiresAt.toLocal())),
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                if (r.myResponse != 'declined')
+                  OutlinedButton(key: const Key('decline'), onPressed: _busy ? null : () => _respond('decline'), child: Text(t.decline)),
+                if (!going)
+                  FilledButton(
+                    key: const Key('accept'),
+                    onPressed: _busy || !r.canAccept ? null : () => _respond('accept'),
+                    child: Text(t.accept),
+                  ),
+              ],
+            ),
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          Stage(
+            back: true,
+            title: h.name,
+            note: joinFacts('، ', [h.city, componentLabel(t, r.component)]),
+            sceneHeight: 200,
+            scene: BagScene.units(r.bloodType, received: r.unitsNeeded - r.unitsRemaining, needed: r.unitsNeeded),
+            footer: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          t.unitsLeft(r.unitsRemaining),
+                          key: const Key('unitsLeft'),
+                          style: const TextStyle(fontSize: 24, height: 1.4, fontWeight: FontWeight.w700, color: Colors.white),
+                        ),
+                        Text(
+                          t.unitsOf(r.unitsNeeded - r.unitsRemaining, r.unitsNeeded),
+                          style: const TextStyle(fontSize: 14, height: 1.5, color: UiColors.nightText),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (r.urgency != 'normal')
+                    Text(
+                      urgencyLabel(t, r.urgency),
+                      style: TextStyle(
+                        fontSize: 20,
+                        height: 1.4,
+                        fontWeight: FontWeight.w700,
+                        color: r.urgency == 'critical' ? UiColors.critical : Colors.white,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (status != null) ...[
+                  Notice(
+                    status,
+                    key: const Key('responseStatus'),
+                    icon: r.myResponse == 'declined' || r.released ? Icons.info_outline_rounded : Icons.check_circle_outline_rounded,
+                    color: r.myResponse == 'declined' || r.released ? c.mute : c.good,
+                  ),
+                  const SizedBox(height: 16),
+                ] else if (!r.isOpen) ...[
+                  Notice(t.requestClosed, icon: Icons.info_outline_rounded, color: c.mute),
+                  const SizedBox(height: 16),
+                ] else if (!r.canAccept) ...[
+                  Notice(t.notEligibleYet, key: const Key('notEligible'), icon: Icons.hourglass_bottom_rounded, color: c.warn),
+                  const SizedBox(height: 16),
+                ],
+                Sheet(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            flex: 3,
+                            child: OutlinedButton.icon(
+                              key: const Key('call'),
+                              onPressed: h.phone.isEmpty ? null : () => launch(Uri(scheme: 'tel', path: h.phone)),
+                              icon: const Icon(Icons.call_rounded, size: 20),
+                              label: Text(t.callBloodBank),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            flex: 2,
+                            child: OutlinedButton.icon(
+                              key: const Key('map'),
+                              onPressed: () => launch(
+                                h.lat != null && h.lng != null
+                                    ? Uri.parse('geo:${h.lat},${h.lng}?q=${h.lat},${h.lng}(${Uri.encodeComponent(h.name)})')
+                                    : Uri.parse('geo:0,0?q=${Uri.encodeComponent('${h.name} ${h.city}')}'),
+                              ),
+                              icon: const Icon(Icons.map_rounded, size: 20),
+                              label: Text(t.openMap),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (h.address != null) Fact(t.address, h.address!),
+                    Fact(t.distance, distanceLabel(t, r)),
+                    if (r.department != null) Fact(t.departmentLabel, r.department!),
+                    Fact(t.patientLabel, r.patientInitials),
+                    Fact(
+                      t.endsAt,
+                      joinFacts('، ', [
+                        dayLabel(context, ends),
+                        MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(ends)),
+                      ]),
+                    ),
+                  ],
                 ),
+                const SizedBox(height: 16),
+                Text(t.disclaimer, style: UiType.label.copyWith(color: c.mute)),
               ],
             ),
           ),
-        ),
-        const SizedBox(height: 12),
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.local_hospital_rounded),
-            title: Text(h.name),
-            subtitle: Text([h.city, ?h.address, if (r.distanceKm != null) t.distanceKm(r.distanceKm!.toStringAsFixed(1))].join(' · ')),
-          ),
-        ),
-        const SizedBox(height: 12),
-        if (status != null)
-          Container(
-            key: const Key('responseStatus'),
-            padding: const EdgeInsets.all(12),
-            margin: const EdgeInsets.only(bottom: 12),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.secondary.withValues(alpha: .12),
-              borderRadius: BorderRadius.circular(AppTokens.radiusMD),
-            ),
-            child: Text(status, textAlign: TextAlign.center),
-          ),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                key: const Key('call'),
-                onPressed: h.phone.isEmpty ? null : () => launch(Uri(scheme: 'tel', path: h.phone)),
-                icon: const Icon(Icons.call_rounded),
-                label: Text(t.callBloodBank),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: OutlinedButton.icon(
-                key: const Key('map'),
-                onPressed: () => launch(
-                  h.lat != null && h.lng != null
-                      ? Uri.parse('geo:${h.lat},${h.lng}?q=${h.lat},${h.lng}(${Uri.encodeComponent(h.name)})')
-                      : Uri.parse('geo:0,0?q=${Uri.encodeComponent('${h.name} ${h.city}')}'),
-                ),
-                icon: const Icon(Icons.map_rounded),
-                label: Text(t.openMap),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        if (r.isOpen && r.myResponse != 'donated' && r.myResponse != 'no_show') ...[
-          if (!pending)
-            FilledButton.icon(
-              key: const Key('accept'),
-              onPressed: _busy || !r.canAccept ? null : () => _respond('accept'),
-              icon: const Icon(Icons.favorite_rounded),
-              label: Text(t.accept),
-            ),
-          if (!r.canAccept && !pending)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(
-                t.notEligibleYet,
-                key: const Key('notEligible'),
-                textAlign: TextAlign.center,
-                style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
-              ),
-            ),
-          if (r.myResponse != 'declined' && r.myResponse != 'arrived') ...[
-            const SizedBox(height: 10),
-            TextButton(key: const Key('decline'), onPressed: _busy ? null : () => _respond('decline'), child: Text(t.decline)),
-          ],
-        ] else if (!r.isOpen && status == null)
-          Text(t.requestClosed, textAlign: TextAlign.center),
-        const SizedBox(height: 16),
-        Text(
-          t.disclaimer,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

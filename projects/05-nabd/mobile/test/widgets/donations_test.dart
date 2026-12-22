@@ -57,8 +57,8 @@ void main() {
     await pumpNabd(tester, auth: auth, restoredUser: donorUser);
     await tester.tap(find.text('حسابي'));
     await settle(tester);
-    final avatar = tester.widget<Text>(find.descendant(of: find.byType(CircleAvatar), matching: find.byType(Text)));
-    expect(avatar.textDirection, TextDirection.ltr); // blood group shown as "O+", not "+O"
+    final label = tester.widget<Text>(find.descendant(of: find.byKey(const Key('myBloodType')), matching: find.byType(Text)));
+    expect(label.textDirection, TextDirection.ltr); // blood group shown as "O+", not "+O"
     await tapKey(tester, 'editProfile');
     expect(find.text('تعديل ملفي'), findsWidgets);
     expect(find.byKey(const Key('bt-O+')), findsOneWidget);

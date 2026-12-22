@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../network/cached_api.dart';
+import '../theme/app_theme.dart';
 import 'state_views.dart';
 
 /// loading / error-with-retry / data for a cached API call, with a small "offline copy" note when stale.
@@ -35,8 +36,8 @@ class StaleNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     width: double.infinity,
-    color: Theme.of(context).colorScheme.secondary.withValues(alpha: .15),
+    color: context.ui.fill,
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-    child: Text(AppLocalizations.of(context).staleData, style: Theme.of(context).textTheme.labelLarge),
+    child: Text(AppLocalizations.of(context).staleData, style: UiType.label.copyWith(color: context.ui.text)),
   );
 }

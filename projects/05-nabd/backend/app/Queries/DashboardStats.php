@@ -89,7 +89,7 @@ final class DashboardStats
     public static function minutesLabel(?int $minutes): string
     {
         if ($minutes === null) {
-            return '—';
+            return __('admin.unset');
         }
         $h = intdiv($minutes, 60);
         $m = $minutes % 60;

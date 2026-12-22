@@ -7,6 +7,7 @@ use App\Actions\Requests\NotifyNextBatch;
 use App\Enums\RequestStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Filament\Resources\BloodRequests\BloodRequestResource;
+use App\Filament\Resources\BloodRequests\Widgets\RequestBags;
 use App\Models\BloodRequest;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -18,10 +19,31 @@ class ViewBloodRequest extends ViewRecord
 {
     protected static string $resource = BloodRequestResource::class;
 
+    public function getTitle(): string
+    {
+        return __('admin.resources.request.one').' '.$this->getRecord()->getKey();
+    }
+
+    /** The header widget shows the facts; without this Filament would print the disabled create form under it. */
+    protected function hasInfolist(): bool
+    {
+        return true;
+    }
+
+    protected function getHeaderWidgets(): array
+    {
+        return [RequestBags::class];
+    }
+
+    public function getHeaderWidgetsColumns(): int|array
+    {
+        return 1;
+    }
+
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('notifyNow')->label(__('admin.actions.notify_next'))->icon(Heroicon::OutlinedMegaphone)->color('warning')
+            Action::make('notifyNow')->label(__('admin.actions.notify_next'))->icon(Heroicon::OutlinedMegaphone)->color('primary')
                 ->visible(fn (BloodRequest $record) => $record->isOpen() && $record->unitsRemaining() > 0)
                 ->authorize(fn (BloodRequest $record) => auth()->user()->can('cancel', $record))
                 ->requiresConfirmation()
@@ -31,7 +53,7 @@ class ViewBloodRequest extends ViewRecord
                         ->title($n > 0 ? __('admin.actions.notified', ['n' => $n]) : __('admin.actions.no_more_donors'))->send();
                     $this->refreshFormData(['last_batch_no']);
                 }),
-            Action::make('cancel')->label(__('admin.actions.cancel_request'))->icon(Heroicon::OutlinedXCircle)->color('danger')
+            Action::make('cancel')->label(__('admin.actions.cancel_request'))->icon(Heroicon::OutlinedXCircle)->color('gray')
                 ->visible(fn (BloodRequest $record) => $record->status === RequestStatus::Open)
                 ->authorize(fn (BloodRequest $record) => auth()->user()->can('cancel', $record))
                 ->requiresConfirmation()

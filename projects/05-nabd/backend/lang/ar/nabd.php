@@ -24,7 +24,7 @@ return [
         'baseline_locked' => 'لا يمكن تعديل تاريخ آخر تبرع بعد تأكيد تبرعاتك من المستشفى.',
     ],
     'notify' => [
-        'new_request' => ['title' => 'مطلوب :type — :urgency', 'body' => ':hospital تحتاج :units وحدة. هل تستطيع المساعدة؟'],
+        'new_request' => ['title' => 'مطلوب :type، :urgency', 'body' => ':hospital تحتاج :units وحدة. هل تستطيع المساعدة؟'],
         'closed_fulfilled' => ['title' => 'شكراً لك 🤍', 'body' => 'اكتمل طلب :hospital ولم تعد هناك حاجة للحضور. شكراً لاستعدادك.'],
         'closed_cancelled' => ['title' => 'أُلغي الطلب', 'body' => 'ألغت :hospital الطلب. لا حاجة للحضور، شكراً لك.'],
         'closed_expired' => ['title' => 'انتهى الطلب', 'body' => 'انتهت صلاحية طلب :hospital. شكراً لاستعدادك.'],

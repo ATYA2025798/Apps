@@ -1,0 +1,2 @@
+@props(['received', 'needed'])
+<span class="nb-units"><i style="--f: {{ $needed ? round(min(1, $received / $needed), 2) : 0 }}" aria-hidden="true"></i>{{ __('admin.units.received_of', ['r' => $received, 'n' => $needed]) }}</span>

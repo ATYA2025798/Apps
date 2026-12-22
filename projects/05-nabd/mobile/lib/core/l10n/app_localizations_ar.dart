@@ -111,7 +111,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorForbidden => 'هذا الحساب يستخدم لوحة التحكم على الويب';
 
   @override
-  String get staleData => 'نسخة محفوظة على الجهاز — قد لا تكون الأحدث';
+  String get staleData => 'نسخة محفوظة على الجهاز، قد لا تكون الأحدث';
 
   @override
   String get offlineBanner => 'غير متصل بالإنترنت';
@@ -179,7 +179,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get locationSet => 'تم تحديد الموقع التقريبي';
 
   @override
-  String get locationDenied => 'لم يُسمح بالوصول للموقع؛ سنستخدم المدينة';
+  String get locationDenied => 'لم يُسمح بالوصول للموقع، سنستخدم المدينة';
 
   @override
   String radius(String km) {
@@ -223,7 +223,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String nextEligible(String date) {
-    return 'موعدك القادم (استرشادي): $date';
+    return 'في $date تقريباً';
   }
 
   @override
@@ -238,7 +238,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get seeAll => 'عرض الكل';
 
   @override
-  String get noRequests => 'لا طلبات متوافقة قريبة الآن. سنُشعرك عند الحاجة 🤍';
+  String get noRequests => 'لا طلبات متوافقة قريبة الآن. سنُشعرك عند الحاجة';
 
   @override
   String unitsLeft(int n) {
@@ -265,6 +265,38 @@ class AppLocalizationsAr extends AppLocalizations {
   String department(String name) {
     return 'القسم: $name';
   }
+
+  @override
+  String get untilNext => 'تبرعك القادم بعد';
+
+  @override
+  String get railHint => 'الأحمر ما وصل من المطلوب';
+
+  @override
+  String get onMyWay => 'وعدت بالحضور';
+
+  @override
+  String unitsOf(int got, int need) {
+    return 'وصل $got من $need';
+  }
+
+  @override
+  String get distance => 'المسافة';
+
+  @override
+  String get arrived => 'وصل من المطلوب';
+
+  @override
+  String get endsAt => 'ينتهي الطلب';
+
+  @override
+  String get patientLabel => 'حرفا المريض';
+
+  @override
+  String get departmentLabel => 'القسم';
+
+  @override
+  String get address => 'العنوان';
 
   @override
   String expiresIn(String when) {
@@ -294,7 +326,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get youArrived => 'سجّلت المستشفى وصولك';
 
   @override
-  String get youDonated => 'تم تأكيد تبرعك. شكراً لك 🤍';
+  String get youDonated => 'تم تأكيد تبرعك. شكراً لك';
 
   @override
   String get noLongerNeeded =>

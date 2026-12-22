@@ -113,6 +113,7 @@ class BloodRequestItem {
     this.myResponse,
     this.released = false,
     this.canAccept = false,
+    this.coming = 0,
   });
 
   factory BloodRequestItem.fromJson(Json j) => BloodRequestItem(
@@ -131,6 +132,7 @@ class BloodRequestItem {
     myResponse: (j['my_response'] as Map?)?['status'] as String?,
     released: (j['my_response'] as Map?)?['released_at'] != null,
     canAccept: j['can_accept'] as bool? ?? false,
+    coming: j['coming'] as int? ?? 0,
   );
 
   final int id;
@@ -150,6 +152,9 @@ class BloodRequestItem {
   final String? myResponse;
   final bool released;
   final bool canAccept;
+
+  /// Other donors who promised to come and were not told to stay home.
+  final int coming;
 
   bool get isOpen => status == 'open';
 }

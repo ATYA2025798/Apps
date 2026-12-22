@@ -6,6 +6,7 @@ use App\Actions\Requests\RespondToRequest;
 use App\Domain\Compatibility\BloodCompatibility;
 use App\Domain\Matching\DonorMatcher;
 use App\Enums\BloodType;
+use App\Enums\ResponseStatus;
 use App\Enums\Urgency;
 use App\Exceptions\BusinessRuleException;
 use App\Http\Controllers\Controller;
@@ -143,6 +144,8 @@ class DonorController extends Controller
         $reach = DonorMatcher::reach($donor, $bloodRequest->hospital);
         $bloodRequest->distance_km = $reach === false ? null : $reach;
         $bloodRequest->my_response = $response ? (new ResponseResource($response))->resolve() : null;
+        $bloodRequest->coming = $bloodRequest->responses()->whereNull('released_at')->where('donor_id', '!=', $donor->id)
+            ->whereIn('status', [ResponseStatus::Accepted->value, ResponseStatus::Arrived->value])->count();
         $bloodRequest->can_accept = $bloodRequest->isOpen() && $donor->isEligible() && (! $response || ! $response->status->isFinal());
 
         return new BloodRequestResource($bloodRequest);

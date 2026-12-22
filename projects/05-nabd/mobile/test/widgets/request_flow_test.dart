@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -6,13 +8,13 @@ import 'package:nabd/features/donor/data/models.dart';
 import '../support/test_app.dart';
 
 void main() {
-  Future<MockDonorRepository> openDetail(WidgetTester tester, {required BloodRequestItem first, List<Uri>? launched}) async {
+  Future<MockDonorRepository> openDetail(WidgetTester tester, {required BloodRequestItem first, List<Uri>? launched, Stream<void> ticks = const Stream<void>.empty()}) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
     final repo = donorRepo();
     when(() => repo.request(11)).thenAnswer((_) async => first);
-    await pumpNabd(tester, auth: MockAuthRepository(), restoredUser: donorUser, repo: repo, launched: launched);
+    await pumpNabd(tester, auth: MockAuthRepository(), restoredUser: donorUser, repo: repo, launched: launched, ticks: ticks);
     await tester.tap(find.text('الطلبات'));
     await settle(tester);
     await tapKey(tester, 'request-11');
@@ -56,5 +58,43 @@ void main() {
     );
     expect(find.textContaining('اكتمل الطلب'), findsOneWidget);
     expect(find.byKey(const Key('accept')), findsNothing);
+  });
+
+  testWidgets('says why a request ended instead of always "complete"', (tester) async {
+    await openDetail(
+      tester,
+      first: request(myResponse: 'accepted', status: 'expired', released: true),
+    );
+    expect(find.textContaining('انتهت مدة الطلب قبل أن يكتمل'), findsOneWidget);
+    expect(find.textContaining('اكتمل الطلب'), findsNothing);
+  });
+
+  testWidgets('a donor marked as a no-show is told so, not "your waiting period is not over"', (tester) async {
+    await openDetail(tester, first: request(myResponse: 'no_show', canAccept: false));
+    expect(find.textContaining('سجّل المستشفى أنك لم تحضر'), findsOneWidget);
+    expect(find.byKey(const Key('notEligible')), findsNothing);
+  });
+
+  testWidgets('warns before travelling when enough donors already promised', (tester) async {
+    await openDetail(tester, first: request(coming: 4)); // 2 units are missing
+    expect(find.byKey(const Key('enoughComing')), findsOneWidget);
+    expect(find.byKey(const Key('accept')), findsOneWidget);
+  });
+
+  testWidgets('a donor on the way sees the cancellation without touching the screen', (tester) async {
+    final ticks = StreamController<void>.broadcast();
+    addTearDown(ticks.close);
+    final repo = await openDetail(
+      tester,
+      first: request(myResponse: 'accepted'),
+      ticks: ticks.stream,
+    );
+    expect(find.textContaining('توجّه إلى بنك الدم'), findsOneWidget);
+
+    when(() => repo.request(11)).thenAnswer((_) async => request(myResponse: 'accepted', status: 'cancelled', released: true));
+    when(() => repo.notifications()).thenAnswer((_) async => (items: <NotificationItem>[], unread: 1));
+    ticks.add(null);
+    await settle(tester);
+    expect(find.textContaining('ألغى المستشفى الطلب'), findsOneWidget);
   });
 }

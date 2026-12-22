@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Donations;
 
 use App\Actions\Donations\RecordDonation;
+use App\Actions\Donations\VoidDonation;
 use App\Enums\BloodType;
 use App\Enums\Component;
 use App\Exceptions\BusinessRuleException;
@@ -15,6 +16,7 @@ use App\Models\Hospital;
 use App\Support\Clock;
 use App\Support\Phone;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -106,6 +108,20 @@ class DonationResource extends Resource
                 SelectFilter::make('component')->label(__('admin.fields.component'))->options(Component::class),
                 ...(auth()->user()?->isAdmin() ? [SelectFilter::make('hospital_id')->label(__('admin.fields.hospital'))
                     ->options(fn () => Hospital::query()->pluck('name', 'id'))] : []),
+            ])
+            ->recordActions([
+                Action::make('void')->label(__('admin.actions.void_donation'))->icon(Heroicon::OutlinedArrowUturnLeft)->color('gray')
+                    ->authorize(fn (Donation $record) => auth()->user()->can('delete', $record))
+                    ->requiresConfirmation()
+                    ->modalDescription(__('admin.help.void_donation'))
+                    ->action(function (Donation $record) {
+                        try {
+                            app(VoidDonation::class)->handle($record);
+                            Notification::make()->success()->title(__('admin.actions.donation_voided'))->send();
+                        } catch (BusinessRuleException $e) {
+                            Notification::make()->danger()->title($e->getMessage())->send();
+                        }
+                    }),
             ]);
     }
 

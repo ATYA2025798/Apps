@@ -48,6 +48,8 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    // A donor on the way must see a cancelled request without pulling the page.
+    ref.listen(unreadPollerProvider, (_, _) {});
     final req = ref.watch(requestProvider(widget.id));
     return switch (req) {
       AsyncData(:final value) => _page(t, value),
@@ -67,6 +69,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
     final launch = ref.read(launcherProvider);
     final h = r.hospital;
     final status = _statusMessage(t, r);
+    final quiet = r.released || r.myResponse == 'declined' || r.myResponse == 'no_show';
     final going = r.myResponse == 'accepted' || r.myResponse == 'arrived';
     final canAnswer = r.isOpen && r.myResponse != 'donated' && r.myResponse != 'no_show';
     final ends = r.expiresAt.toLocal();
@@ -138,8 +141,8 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                   Notice(
                     status,
                     key: const Key('responseStatus'),
-                    icon: r.myResponse == 'declined' || r.released ? Icons.info_outline_rounded : Icons.check_circle_outline_rounded,
-                    color: r.myResponse == 'declined' || r.released ? c.mute : c.good,
+                    icon: quiet ? Icons.info_outline_rounded : Icons.check_circle_outline_rounded,
+                    color: quiet ? c.mute : c.good,
                   ),
                   const SizedBox(height: 16),
                 ] else if (!r.isOpen) ...[
@@ -147,6 +150,10 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                   const SizedBox(height: 16),
                 ] else if (!r.canAccept) ...[
                   Notice(t.notEligibleYet, key: const Key('notEligible'), icon: Icons.hourglass_bottom_rounded, color: c.warn),
+                  const SizedBox(height: 16),
+                ],
+                if (r.isOpen && r.myResponse == null && r.canAccept && r.coming >= r.unitsRemaining) ...[
+                  Notice(t.enoughComing(r.coming), key: const Key('enoughComing'), icon: Icons.groups_rounded, color: c.warn),
                   const SizedBox(height: 16),
                 ],
                 Sheet(
@@ -205,12 +212,18 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
   }
 
   String? _statusMessage(AppLocalizations t, BloodRequestItem r) {
-    if (r.released) return t.noLongerNeeded;
-    return switch (r.myResponse) {
+    if (r.released) {
+      return switch (r.status) {
+        'cancelled' => t.cancelledByHospital,
+        'expired' => t.ranOutOfTime,
+        _ => t.noLongerNeeded,
+      };
+    }    return switch (r.myResponse) {
       'accepted' => t.youAccepted,
       'arrived' => t.youArrived,
       'donated' => t.youDonated,
       'declined' => t.youDeclined,
+      'no_show' => t.markedNoShow,
       _ => null,
     };
   }

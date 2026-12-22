@@ -171,11 +171,21 @@ final notificationsProvider = FutureProvider.autoDispose<({List<NotificationItem
 final unreadPollerProvider = StreamProvider.autoDispose<int>((ref) async* {
   final repo = ref.read(donorRepositoryProvider);
   final tick = ref.read(pollTickProvider);
+  int? last;
   Future<int> load() async {
     try {
-      return (await repo.notifications()).unread;
+      final unread = (await repo.notifications()).unread;
+      // Something happened (new request, cancelled, donation confirmed): what is on screen is old now.
+      if (last != null && unread > last!) {
+        ref.invalidate(profileProvider);
+        ref.invalidate(nearbyProvider);
+        ref.invalidate(donationsProvider);
+        ref.invalidate(notificationsProvider);
+        ref.invalidate(requestProvider);
+      }
+      return last = unread;
     } catch (_) {
-      return 0;
+      return last ?? 0;
     }
   }
 

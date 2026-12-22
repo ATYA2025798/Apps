@@ -653,6 +653,30 @@ abstract class AppLocalizations {
   /// **'اكتمل الطلب ولم تعد هناك حاجة للحضور. شكراً لاستعدادك.'**
   String get noLongerNeeded;
 
+  /// No description provided for @cancelledByHospital.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغى المستشفى الطلب. لا حاجة للحضور، شكراً لاستعدادك.'**
+  String get cancelledByHospital;
+
+  /// No description provided for @ranOutOfTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت مدة الطلب قبل أن يكتمل. إن كنت ما زلت مستعداً فاتصل ببنك الدم قبل أن تتحرك.'**
+  String get ranOutOfTime;
+
+  /// No description provided for @markedNoShow.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل المستشفى أنك لم تحضر. إن وصلت أو كنت في الطريق فاتصل ببنك الدم ليصحّح ذلك.'**
+  String get markedNoShow;
+
+  /// No description provided for @enoughComing.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{وعد متبرع آخر بالحضور} =2{وعد متبرعان بالحضور} few{وعد {n} متبرعين بالحضور} other{وعد {n} متبرعاً بالحضور}}، وقد يكفي ذلك. اتصل ببنك الدم قبل أن تتحرك.'**
+  String enoughComing(int n);
+
   /// No description provided for @notEligibleYet.
   ///
   /// In ar, this message translates to:

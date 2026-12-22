@@ -41,6 +41,12 @@ class BloodRequestPolicy
         return $request->status === RequestStatus::Open && $this->adminOrStaffOf($user, $request->hospital_id);
     }
 
+    /** More time for a request that still misses units, also after it expired. */
+    public function extend(User $user, BloodRequest $request): bool
+    {
+        return in_array($request->status, [RequestStatus::Open, RequestStatus::Expired], true) && $this->adminOrStaffOf($user, $request->hospital_id);
+    }
+
     public function delete(User $user, BloodRequest $request): bool
     {
         return false;

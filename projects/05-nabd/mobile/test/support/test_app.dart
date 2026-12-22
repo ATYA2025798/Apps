@@ -72,7 +72,9 @@ Map<String, dynamic> requestJson({
   bool canAccept = true,
   String status = 'open',
   bool released = false,
+  int coming = 0,
 }) => {
+  'coming': coming,
   'id': id,
   'blood_type': 'A+',
   'component': 'whole',
@@ -110,8 +112,9 @@ BloodRequestItem request({
   bool canAccept = true,
   String status = 'open',
   bool released = false,
+  int coming = 0,
 }) => BloodRequestItem.fromJson(
-  requestJson(id: id, urgency: urgency, myResponse: myResponse, canAccept: canAccept, status: status, released: released),
+  requestJson(id: id, urgency: urgency, myResponse: myResponse, canAccept: canAccept, status: status, released: released, coming: coming),
 );
 
 /// Default donor repository answers (override per test with `when`).
@@ -153,6 +156,7 @@ Future<Prefs> pumpNabd(
   String locale = 'ar',
   String theme = 'system',
   List<Uri>? launched,
+  Stream<void> ticks = const Stream<void>.empty(),
 }) async {
   registerFallbackValue(donorUser);
   registerFallbackValue(<String, dynamic>{});
@@ -170,7 +174,7 @@ Future<Prefs> pumpNabd(
         apiClientProvider.overrideWithValue(MockApi()),
         donorRepositoryProvider.overrideWithValue(repo ?? donorRepo()),
         connectivityProvider.overrideWith((ref) => Stream.value(true)),
-        pollTickProvider.overrideWithValue(const Stream<void>.empty()),
+        pollTickProvider.overrideWithValue(ticks),
         locationServiceProvider.overrideWithValue(FakeLocation((lat: 31.52, lng: 34.45))),
         launcherProvider.overrideWithValue((uri) async {
           launched?.add(uri);

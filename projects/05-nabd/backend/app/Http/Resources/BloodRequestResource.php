@@ -49,6 +49,7 @@ class BloodRequestResource extends JsonResource
             ],
             'distance_km' => $this->when(isset($this->resource->distance_km), fn () => $this->resource->distance_km),
             'my_response' => $this->when(isset($this->resource->my_response), fn () => $this->resource->my_response),
+            'coming' => $this->when(isset($this->resource->coming), fn () => $this->resource->coming), // other donors who promised
             'can_accept' => $this->when(isset($this->resource->can_accept), fn () => $this->resource->can_accept),
             'responses_summary' => $this->when($this->relationLoaded('responses'), fn () => $this->responses->countBy(fn ($r) => $r->status->value)),
         ];

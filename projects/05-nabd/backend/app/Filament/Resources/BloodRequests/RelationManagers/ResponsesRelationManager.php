@@ -67,7 +67,8 @@ class ResponsesRelationManager extends RelationManager
                 ->orderByRaw("case status when 'arrived' then 0 when 'accepted' then 1 when 'donated' then 2 when 'no_show' then 3 else 4 end")
                 ->orderByDesc('updated_at'))
             ->columns([
-                TextColumn::make('status')->label(__('admin.fields.status'))->badge(),
+                TextColumn::make('status')->label(__('admin.fields.status'))->badge()
+                    ->description(fn (RequestResponse $r) => $r->status === ResponseStatus::Accepted && $r->released_at ? __('admin.fields.released_at') : null),
                 TextColumn::make('donor.name')->label(__('admin.fields.donor'))->extraAttributes(['class' => 'ui-name'])
                     ->state(fn (RequestResponse $r) => $r->status === ResponseStatus::Declined ? __('admin.hidden') : $r->donor?->name),
                 TextColumn::make('donor.phone')->label(__('admin.fields.phone'))
@@ -92,10 +93,14 @@ class ResponsesRelationManager extends RelationManager
                     ->schema([DatePicker::make('donated_on')->label(__('admin.fields.donated_on'))->default(Clock::today())->maxDate(Clock::today())->required()])
                     ->action(fn (RequestResponse $record, array $data) => $run('confirmDonation', $record, auth()->user(), substr((string) $data['donated_on'], 0, 10))),
                 Action::make('noShow')->label(__('admin.actions.no_show'))->icon(Heroicon::OutlinedUserMinus)->color('gray')
-                    ->visible(fn (RequestResponse $r) => $r->status->isPending())
+                    ->visible(fn (RequestResponse $r) => $r->status->isPending() && ! $r->released_at)
                     ->authorize($can)
                     ->requiresConfirmation()
                     ->action(fn (RequestResponse $record) => $run('noShow', $record)),
+                Action::make('undoNoShow')->label(__('admin.actions.undo_no_show'))->icon(Heroicon::OutlinedArrowUturnLeft)->color('gray')
+                    ->visible(fn (RequestResponse $r) => $r->status === ResponseStatus::NoShow)
+                    ->authorize($can)
+                    ->action(fn (RequestResponse $record) => $run('undoNoShow', $record)),
             ]);
     }
 }

@@ -28,7 +28,21 @@ class UpdateResponseStatus
     {
         return $this->locked($response, function (RequestResponse $r) {
             $this->assertPending($r);
+            if ($r->released_at) { // we told him not to come
+                throw new BusinessRuleException(__('nabd.errors.was_released'), 'status');
+            }
             $r->forceFill(['status' => ResponseStatus::NoShow, 'no_show_at' => now()])->save();
+        });
+    }
+
+    /** The donor marked as a no-show came after all (late, or the wrong row was pressed). */
+    public function undoNoShow(RequestResponse $response): RequestResponse
+    {
+        return $this->locked($response, function (RequestResponse $r) {
+            if ($r->status !== ResponseStatus::NoShow) {
+                throw new BusinessRuleException(__('nabd.errors.response_not_pending'), 'status');
+            }
+            $r->forceFill(['status' => ResponseStatus::Arrived, 'arrived_at' => now(), 'no_show_at' => null])->save();
         });
     }
 

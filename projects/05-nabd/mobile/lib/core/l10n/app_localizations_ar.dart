@@ -333,6 +333,31 @@ class AppLocalizationsAr extends AppLocalizations {
       'اكتمل الطلب ولم تعد هناك حاجة للحضور. شكراً لاستعدادك.';
 
   @override
+  String get cancelledByHospital =>
+      'ألغى المستشفى الطلب. لا حاجة للحضور، شكراً لاستعدادك.';
+
+  @override
+  String get ranOutOfTime =>
+      'انتهت مدة الطلب قبل أن يكتمل. إن كنت ما زلت مستعداً فاتصل ببنك الدم قبل أن تتحرك.';
+
+  @override
+  String get markedNoShow =>
+      'سجّل المستشفى أنك لم تحضر. إن وصلت أو كنت في الطريق فاتصل ببنك الدم ليصحّح ذلك.';
+
+  @override
+  String enoughComing(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'وعد $n متبرعاً بالحضور',
+      few: 'وعد $n متبرعين بالحضور',
+      two: 'وعد متبرعان بالحضور',
+      one: 'وعد متبرع آخر بالحضور',
+    );
+    return '$_temp0، وقد يكفي ذلك. اتصل ببنك الدم قبل أن تتحرك.';
+  }
+
+  @override
   String get notEligibleYet => 'لم تنته فترة انتظارك بعد';
 
   @override

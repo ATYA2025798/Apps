@@ -25,7 +25,8 @@ class RequestBags extends Widget
     {
         /** @var BloodRequest $r */
         $r = $this->record->refresh()->load('hospital');
-        $answers = $r->responses()->toBase()->selectRaw('status, count(*) as c')->groupBy('status')->pluck('c', 'status');
+        // whoever was told the need is over is not on the way
+        $answers = $r->responses()->whereNull('released_at')->toBase()->selectRaw('status, count(*) as c')->groupBy('status')->pluck('c', 'status');
         $bags = min(self::MAX_BAGS, $r->units_needed);
         // Above ten units the rail shows the same share instead of every bag.
         $full = $r->units_needed > self::MAX_BAGS ? (int) floor($bags * $r->units_received / $r->units_needed) : min($bags, $r->units_received);

@@ -20,6 +20,7 @@ return [
     ],
     'sections' => ['need' => 'Need', 'patient' => 'Patient (no health data)'],
     'fields' => [
+        'extra_hours' => 'Extra hours',
         'accepted_at' => 'Accepted', 'address' => 'Address', 'arrived_at' => 'Arrived', 'available' => 'Available',
         'batches' => 'Notification batches', 'birth_year' => 'Birth year', 'blood_bank_phone' => 'Blood bank phone',
         'blood_type' => 'Blood type', 'city' => 'City', 'component' => 'Component', 'created_at' => 'Created',
@@ -32,6 +33,8 @@ return [
         'units_needed' => 'Units needed', 'urgency' => 'Urgency', 'verified' => 'Verified',
     ],
     'help' => [
+        'extend' => 'The same request keeps its responses. If it had expired, it opens again and those who promised to come are told.',
+        'void_donation' => 'Use it when a donation was confirmed by mistake. The request misses that unit again and reopens if it was complete, and the donor gets the previous eligibility date and a notice.',
         'verified_only' => 'Only verified hospitals are listed.',
         'initials' => 'Two letters only, e.g. "M.A", never the patient\'s name.',
         'no_health_data' => 'Do not write a diagnosis or health data.',
@@ -42,6 +45,8 @@ return [
         'verify' => 'Once verified, the hospital staff can publish blood requests that reach donors.',
     ],
     'actions' => [
+        'extend' => 'Extend', 'reopen' => 'Reopen the request', 'extended' => 'The request was extended.',
+        'undo_no_show' => 'Came after all', 'void_donation' => 'Take back', 'donation_voided' => 'The donation was taken back.',
         'arrived' => 'Arrived', 'confirm_donation' => 'Confirm donation', 'no_show' => 'No-show',
         'cancel_request' => 'Cancel request', 'request_cancelled' => 'Request cancelled.',
         'request_created' => 'Request published; :n compatible donors notified.',
@@ -56,6 +61,7 @@ return [
         'received_of' => ':r of :n', 'batches' => 'batch :b, :n donors told', 'h_m' => ':hh :mm', 'm' => ':m min',
     ],
     'widgets' => [
+        'ran_out' => 'Time ran out, not complete',
         'open_requests' => 'Open requests', 'open_requests_desc' => ':c critical, :m units missing',
         'avg_fulfilment' => 'Average time to fulfil', 'avg_fulfilment_desc' => 'Last 90 days',
         'eligible_donors' => 'Available & eligible donors', 'eligible_donors_desc' => 'Waiting period over',

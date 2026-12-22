@@ -42,7 +42,14 @@ class RecordDonation
             throw new BusinessRuleException(__('nabd.errors.before_request'), 'donated_on');
         }
 
-        $donation = DB::transaction(function () use ($donor, $hospitalId, $component, $date, $by, $request, $response) {
+        $donation = DB::transaction(function () use ($donor, $hospitalId, $component, $date, $by, &$request, &$response) {
+            Donor::query()->whereKey($donor->id)->lockForUpdate()->first(); // two clicks, or two desks at once
+            if ($donor->confirmedDonations()->whereDate('donated_on', $date)->exists()) {
+                throw new BusinessRuleException(__('nabd.errors.already_recorded', ['date' => $date]), 'donated_on');
+            }
+            if (! $request && ($response = $this->promiseAt($donor, $hospitalId, $component, $date))) {
+                $request = $response->request; // came for a request but was recorded from the donations page
+            }
             $donation = new Donation([
                 'donor_id' => $donor->id,
                 'hospital_id' => $hospitalId,
@@ -66,6 +73,8 @@ class RecordDonation
                 $request->refresh();
             }
 
+            $this->freeFromOtherRequests($donor, $response);
+
             return $donation;
         });
 
@@ -77,5 +86,26 @@ class RecordDonation
         $donor->user?->notify(new DonationConfirmed($donation, (string) $donor->nextEligibleAt()?->toDateString()));
 
         return $donation;
+    }
+
+    /** The open request of this hospital the donor promised to come for, if any. */
+    private function promiseAt(Donor $donor, int $hospitalId, Component $component, string $date): ?RequestResponse
+    {
+        return $donor->responses()->with('request')->whereNull('released_at')
+            ->whereIn('status', [ResponseStatus::Accepted->value, ResponseStatus::Arrived->value])
+            ->whereHas('request', fn ($q) => $q->open()->where('hospital_id', $hospitalId)->where('component', $component->value))
+            ->oldest('accepted_at')->get()
+            ->first(fn (RequestResponse $r) => $date >= $r->request->created_at->setTimezone(Clock::TZ)->toDateString());
+    }
+
+    /** Whoever just donated cannot donate again: other hospitals must stop waiting for him. */
+    private function freeFromOtherRequests(Donor $donor, ?RequestResponse $response): void
+    {
+        if ($donor->unsetRelation('confirmedDonations')->isEligible()) {
+            return;
+        }
+        $donor->responses()->where('status', ResponseStatus::Accepted->value)->whereNull('released_at')
+            ->when($response, fn ($q) => $q->whereKeyNot($response->id))
+            ->each(fn (RequestResponse $r) => $r->forceFill(['status' => ResponseStatus::Declined, 'declined_at' => now()])->save());
     }
 }

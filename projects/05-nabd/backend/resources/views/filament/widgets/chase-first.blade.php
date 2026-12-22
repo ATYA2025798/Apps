@@ -17,7 +17,7 @@
                                 <small>@if ($r->urgency === App\Enums\Urgency::Critical)<em>{{ $r->urgency->getLabel() }}</em>@else{{ $r->urgency->getLabel() }}@endif{{ __('admin.stage.comma') }}{{ $r->component->getLabel() }}@if ($r->department){{ __('admin.stage.comma') }}{{ $r->department }}@endif</small>
                             </span>
                             <x-units :received="$r->units_received" :needed="$r->units_needed" />
-                            <time datetime="{{ $r->expires_at->toIso8601String() }}">{{ __('admin.widgets.closes', ['when' => $r->expires_at->diffForHumans(['parts' => 1, 'syntax' => Carbon\CarbonInterface::DIFF_ABSOLUTE])]) }}</time>
+                            <time datetime="{{ $r->expires_at->toIso8601String() }}">{{ $r->isOpen() ? __('admin.widgets.closes', ['when' => $r->expires_at->diffForHumans(['parts' => 1, 'syntax' => Carbon\CarbonInterface::DIFF_ABSOLUTE])]) : __('admin.widgets.ran_out') }}</time>
                         </a>
                     </li>
                 @endforeach

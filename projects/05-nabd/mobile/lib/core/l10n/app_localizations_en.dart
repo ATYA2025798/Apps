@@ -331,6 +331,29 @@ class AppLocalizationsEn extends AppLocalizations {
       'The request is complete; no need to come. Thanks for being ready.';
 
   @override
+  String get cancelledByHospital =>
+      'The hospital cancelled the request. No need to come, thank you for being ready.';
+
+  @override
+  String get ranOutOfTime =>
+      'The request ran out of time before it was complete. If you can still donate, call the blood bank before you go.';
+
+  @override
+  String get markedNoShow =>
+      'The hospital recorded that you did not come. If you are there or on the way, call the blood bank to correct it.';
+
+  @override
+  String enoughComing(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n other donors',
+      one: 'Another donor',
+    );
+    return '$_temp0 promised to come, which may be enough. Call the blood bank before you go.';
+  }
+
+  @override
   String get notEligibleYet => 'Your waiting period isn\'t over yet';
 
   @override

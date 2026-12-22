@@ -17,6 +17,7 @@ class RequestsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
+    ref.listen(unreadPollerProvider, (_, _) {}); // keeps this screen fresh while it is open
     final nearby = ref.watch(nearbyProvider);
     final items = nearby.value?.items ?? const [];
     return Scaffold(

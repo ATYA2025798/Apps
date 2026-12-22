@@ -6,6 +6,7 @@ import '../../../core/providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/util/bidi.dart';
 import '../../../core/widgets/surfaces.dart';
+import '../../../core/widgets/sync_widgets.dart';
 
 /// Profile + settings (language, theme) + logout (warns when uploads are still pending).
 class ProfileScreen extends ConsumerWidget {
@@ -19,6 +20,7 @@ class ProfileScreen extends ConsumerWidget {
     final locale = ref.watch(localeProvider);
     final theme = ref.watch(themeModeProvider);
     final pending = ref.watch(pendingCountProvider).value ?? 0;
+    ref.watch(todayVersionProvider); // the time of the last sync
     final lastSync = ref.read(prefsProvider).lastSyncAt;
 
     return Scaffold(
@@ -82,22 +84,7 @@ class ProfileScreen extends ConsumerWidget {
             style: OutlinedButton.styleFrom(foregroundColor: context.ui.bad),
             icon: const Icon(Icons.logout_rounded, size: 20),
             label: Text(t.logout),
-            onPressed: () async {
-              if (pending > 0) {
-                final ok = await showDialog<bool>(
-                  context: context,
-                  builder: (c) => AlertDialog(
-                    content: Text(t.logoutConfirm),
-                    actions: [
-                      TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t.cancel)),
-                      FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t.confirm)),
-                    ],
-                  ),
-                );
-                if (ok != true) return;
-              }
-              await ref.read(authProvider.notifier).logout();
-            },
+            onPressed: () => confirmLogout(context, ref),
           ),
         ],
       ),

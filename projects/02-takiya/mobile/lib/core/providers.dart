@@ -90,6 +90,7 @@ class AuthNotifier extends Notifier<AuthState> {
   Future<void> _restore() async {
     final repo = ref.read(authRepositoryProvider);
     final user = await repo.restore();
+    if (user != null) await _own(user);
     state = user == null ? const SignedOut() : SignedIn(user);
     if (user != null) {
       try {
@@ -101,7 +102,17 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 
   Future<void> login(String phone, String password) async {
-    state = SignedIn(await ref.read(authRepositoryProvider).login(phone, password));
+    final user = await ref.read(authRepositoryProvider).login(phone, password);
+    await _own(user);
+    state = SignedIn(user);
+  }
+
+  /// One phone, two distributors: each uploads only the meals he recorded.
+  Future<void> _own(AppUser user) async {
+    final prefs = ref.read(prefsProvider);
+    if (prefs.claimsOwner == user.id) return;
+    await ref.read(dbProvider).switchOwner(prefs.claimsOwner, user.id);
+    await prefs.setClaimsOwner(user.id);
   }
 
   Future<void> logout() async {
@@ -141,8 +152,10 @@ class PointNotifier extends Notifier<int?> {
   @override
   int? build() => ref.read(prefsProvider).pointId;
 
+  /// null opens the picker. The batch of the current point is dropped only when another point is chosen, so going back
+  /// to the same one works offline.
   Future<void> choose(int? id) async {
-    if (id != ref.read(prefsProvider).pointId) await ref.read(prefsProvider).setTodayJson(null);
+    if (id != null && ref.read(distributorRepositoryProvider).today?.pointId != id) await ref.read(prefsProvider).setTodayJson(null);
     await ref.read(prefsProvider).setPointId(id);
     state = id;
   }
@@ -175,6 +188,14 @@ final syncNowProvider = Provider<Future<SyncState> Function()>((ref) {
     final s = await ref.read(syncServiceProvider).run();
     ref.read(todayVersionProvider.notifier).bump();
     return s;
+  };
+});
+
+/// Sends a meal just recorded, so other phones and the kitchen know at once. A no-op in widget tests.
+final pushNowProvider = Provider<Future<void> Function()>((ref) {
+  return () async {
+    await ref.read(syncServiceProvider).pushNow();
+    ref.read(todayVersionProvider.notifier).bump();
   };
 });
 

@@ -19,6 +19,7 @@ use App\Models\BatchAllocation;
 use App\Models\CookingBatch;
 use App\Models\DistributionPoint;
 use App\Models\InventoryItem;
+use App\Queries\PointNeeds;
 use App\Support\BatchStats;
 use App\Support\Qty;
 use BackedEnum;
@@ -88,7 +89,12 @@ class CookingBatchResource extends Resource
                     ->addActionLabel(__('admin.actions.add_point'))
                     ->schema([
                         Select::make('point_id')->label(__('admin.fields.point'))->required()->distinct()
-                            ->options(fn () => DistributionPoint::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')),
+                            ->options(function () {
+                                $needs = app(PointNeeds::class)->portions();
+
+                                return DistributionPoint::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')
+                                    ->map(fn (string $name, int $id) => __('admin.fields.point_needs', ['point' => $name, 'n' => $needs[$id] ?? 0]));
+                            }),
                         TextInput::make('portions')->label(__('admin.fields.portions'))->numeric()->integer()->minValue(1)->required(),
                     ]),
             ]),
@@ -165,7 +171,7 @@ class CookingBatchResource extends Resource
             ->icon(Heroicon::OutlinedArrowLeftCircle)
             ->color(fn (CookingBatch $record) => $record->status->next() === BatchStatus::Closed ? 'success' : 'primary')
             ->requiresConfirmation()
-            ->modalDescription(fn (CookingBatch $record) => $record->status->next() === BatchStatus::Closed ? __('admin.messages.close_batch_desc') : null)
+            ->modalDescription(fn (CookingBatch $record) => $record->status->next() === BatchStatus::Closed ? __('admin.messages.close_batch_desc') : static::hiddenBatchWarning($record))
             ->action(function (CookingBatch $record) {
                 try {
                     app(AdvanceBatch::class)->handle($record, $record->status->next());
@@ -174,6 +180,18 @@ class CookingBatchResource extends Resource
                     Notification::make()->title($e->getMessage())->danger()->send();
                 }
             });
+    }
+
+    /** The phones show one batch per point, the newest: say which one disappears from them. */
+    private static function hiddenBatchWarning(CookingBatch $record): ?string
+    {
+        if ($record->status->next() !== BatchStatus::Distributing) {
+            return null;
+        }
+        $open = CookingBatch::query()->open()->whereKeyNot($record->id)
+            ->whereHas('allocations', fn (Builder $q) => $q->whereIn('point_id', $record->allocations()->select('point_id')))->first();
+
+        return $open ? __('admin.messages.other_batch_open', ['dish' => $open->dish, 'date' => $open->date->toDateString()]) : null;
     }
 
     /** Header action: consume raw materials from inventory for this batch. */

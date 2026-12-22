@@ -34,8 +34,12 @@ void main() {
   });
 
   testWidgets('red cards for already claimed, suspended and unknown', (tester) async {
-    await pump(tester, ScanAlreadyClaimed(h, DateTime(2026, 12, 17, 10, 42)));
+    final now = DateTime.now();
+    await pump(tester, ScanAlreadyClaimed(h, DateTime(now.year, now.month, now.day, 10, 42)));
     expect(find.text('استلم سابقاً 10:42'), findsOneWidget);
+    // another day: the date is shown, the time alone would read as this morning
+    await pump(tester, ScanAlreadyClaimed(h, DateTime(2020, 1, 2, 10, 42)));
+    expect(find.textContaining('2020-01-02 10:42'), findsOneWidget);
     await pump(tester, const ScanSuspended(h));
     expect(find.byKey(const Key('scanBad')), findsOneWidget);
     await pump(tester, const ScanUnknown());

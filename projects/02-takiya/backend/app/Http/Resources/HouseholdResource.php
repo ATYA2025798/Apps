@@ -25,7 +25,7 @@ class HouseholdResource extends JsonResource
             'qr_token' => $this->qr_token,
             'status' => $this->status->value,
             'special_needs' => $this->special_needs,
-            'deleted' => $this->trashed(),
+            'deleted' => $this->trashed() || ($request->filled('point') && $this->default_point_id !== $request->integer('point')),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];
     }

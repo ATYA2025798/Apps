@@ -115,6 +115,7 @@ Future<AppDatabase> pumpTakiya(
         connectivityProvider.overrideWith((ref) => Stream.value(true)),
         autoSyncProvider.overrideWithValue(null),
         syncNowProvider.overrideWithValue(() async => SyncState.idle),
+        pushNowProvider.overrideWithValue(() async {}),
         donorRepositoryProvider.overrideWithValue(donor ?? FakeDonorRepository()),
         pointsApiProvider.overrideWithValue(FakePointsApi(points)),
       ],

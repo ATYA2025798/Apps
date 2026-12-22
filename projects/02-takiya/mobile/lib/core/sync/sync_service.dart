@@ -24,25 +24,47 @@ class SyncService {
   final ApiClient api;
   final Prefs prefs;
   final DistributorRepository repo;
-  bool _running = false;
+  Future<SyncState>? _current;
+  bool _push = false;
+  bool _pull = false;
 
-  Future<SyncState> run() async {
-    if (_running) return SyncState.running;
-    final pointId = prefs.pointId;
-    if (pointId == null) return SyncState.noPoint;
-    _running = true;
+  Future<SyncState> run() => _start(pull: true);
+
+  /// Right after a meal is recorded: sends it and refreshes the point's numbers, without the longer pulls.
+  Future<SyncState> pushNow() => _start(pull: false);
+
+  /// One sync at a time. What is asked meanwhile is done in the next round, never dropped.
+  Future<SyncState> _start({required bool pull}) {
+    _push = true;
+    if (pull) _pull = true;
+    return _current ??= _loop().whenComplete(() => _current = null);
+  }
+
+  Future<SyncState> _loop() async {
+    var state = SyncState.idle;
+    while (_push || _pull) {
+      final pull = _pull;
+      _push = _pull = false;
+      state = await _once(pull: pull);
+      if (state == SyncState.offline || state == SyncState.error) _push = _pull = false;
+    }
+    return state;
+  }
+
+  Future<SyncState> _once({required bool pull}) async {
     try {
       await push();
-      await refreshToday(pointId);
-      await pullHouseholds(pointId);
+      final pointId = prefs.pointId;
+      if (pointId == null) return SyncState.noPoint;
+      final asOf = await refreshToday(pointId);
+      if (!pull) return SyncState.idle;
+      await pullHouseholds(pointId, asOf: asOf);
       final batch = repo.today?.batch;
       if (batch != null) await pullClaims(batch.id, pointId);
       await prefs.setLastSyncAt(DateTime.now());
       return SyncState.idle;
     } on ApiException catch (e) {
       return e.kind == ApiErrorKind.network || e.kind == ApiErrorKind.server ? SyncState.offline : SyncState.error;
-    } finally {
-      _running = false;
     }
   }
 
@@ -102,14 +124,19 @@ class SyncService {
     }
   });
 
-  Future<void> refreshToday(int pointId) async {
+  /// Returns the server time, used as the next households cursor.
+  Future<DateTime?> refreshToday(int pointId) async {
     final res = await api.get('/distributor/today', query: {'point': pointId});
-    await repo.saveToday(Today.fromJson((res['data'] as Map).cast<String, dynamic>()));
+    final data = (res['data'] as Map).cast<String, dynamic>();
+    // the point was changed while this answer was on its way
+    if (prefs.pointId == pointId) await repo.saveToday(Today.fromJson(data));
+    return DateTime.tryParse(data['server_time'] as String? ?? '');
   }
 
-  Future<void> pullHouseholds(int pointId) async {
+  /// [asOf] is the server's clock: a phone clock that runs ahead would skip changes made meanwhile.
+  Future<void> pullHouseholds(int pointId, {DateTime? asOf}) async {
     final since = prefs.householdsCursor(pointId);
-    final started = DateTime.now().toUtc().subtract(const Duration(seconds: 5)).toIso8601String();
+    final started = (asOf ?? DateTime.now()).toUtc().subtract(const Duration(seconds: 5)).toIso8601String();
     var page = 1;
     while (true) {
       final res = await api.get(
@@ -118,7 +145,7 @@ class SyncService {
       );
       final rows = (res['data'] as List).cast<Map<String, dynamic>>();
       await db.upsertHouseholds([for (final h in rows.where((h) => h['deleted'] != true)) DistributorRepository.householdFromJson(h)]);
-      await db.deleteHouseholds([for (final h in rows.where((h) => h['deleted'] == true)) h['id'] as int]);
+      await db.deleteHouseholds(pointId, [for (final h in rows.where((h) => h['deleted'] == true)) h['id'] as int]);
       final meta = res['meta'] as Map<String, dynamic>?;
       if (meta == null || (meta['current_page'] as int) >= (meta['last_page'] as int)) break;
       page++;
@@ -146,6 +173,20 @@ class SyncService {
               syncStatus: const Value('synced'),
             ),
             mode: InsertMode.insertOrIgnore,
+          );
+        }
+        // What the manager decided meanwhile: a voided meal no longer blocks the family, a settled conflict leaves the queue.
+        for (final c in rows) {
+          final settled = switch (c['conflict_status']) {
+            'voided' => 'voided',
+            'approved' => 'created',
+            _ => null,
+          };
+          if (settled == null) continue;
+          b.update(
+            db.claims,
+            ClaimsCompanion(syncStatus: Value(settled)),
+            where: (x) => x.clientUuid.equals(c['client_uuid'] as String) & x.syncStatus.isNotIn(['pending', settled]),
           );
         }
       });

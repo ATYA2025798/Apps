@@ -21,6 +21,8 @@ class Households extends Table {
 /// Every claim known to this device: recorded here (origin = local) or pulled from the server (origin = server,
 /// i.e. made by another device). Local rows with syncStatus = pending are the outbox: they are pushed in
 /// chunks to POST /distributor/claims/batch, which is idempotent by client_uuid.
+/// On a shared phone the rows of the distributor who is not signed in have origin = `user:<id>`: they still block a
+/// second meal, but only he uploads them.
 class Claims extends Table {
   TextColumn get clientUuid => text()();
   IntColumn get householdId => integer()();
@@ -30,7 +32,7 @@ class Claims extends Table {
   DateTimeColumn get claimedAt => dateTime()();
   TextColumn get origin => text().withDefault(const Constant('local'))();
 
-  /// pending → created | exists | conflict | rejected (server result), or synced for server-origin rows.
+  /// pending → created | exists | conflict | rejected (server result) → voided (by the manager), or synced for server-origin rows.
   TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
   IntColumn get attempts => integer().withDefault(const Constant(0))();
   TextColumn get lastError => text().nullable()();
@@ -55,10 +57,14 @@ class AppDatabase extends _$AppDatabase {
 
   static const _blocking = ['pending', 'created', 'exists', 'conflict', 'synced'];
 
-  Stream<int> watchPendingCount() {
-    final c = claims.clientUuid.count(filter: claims.syncStatus.equals('pending'));
-    return (selectOnly(claims)..addColumns([c])).map((r) => r.read(c) ?? 0).watchSingle();
+  Selectable<int> _pendingCount() {
+    final c = claims.clientUuid.count(filter: claims.syncStatus.equals('pending') & claims.origin.equals('local'));
+    return (selectOnly(claims)..addColumns([c])).map((r) => r.read(c) ?? 0);
   }
+
+  Stream<int> watchPendingCount() => _pendingCount().watchSingle();
+
+  Future<int> pendingCount() => _pendingCount().getSingle();
 
   Stream<int> watchHouseholdsCount() {
     final c = households.id.count();
@@ -88,11 +94,27 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> upsertHouseholds(List<HouseholdsCompanion> rows) => batch((b) => b.insertAllOnConflictUpdate(households, rows));
 
-  Future<void> deleteHouseholds(List<int> ids) => (delete(households)..where((h) => h.id.isIn(ids))).go();
+  /// Only the rows this phone still keeps under [pointId]: a family that moved may already be stored under its new point.
+  Future<void> deleteHouseholds(int pointId, List<int> ids) =>
+      (delete(households)..where((h) => h.id.isIn(ids) & h.pointId.equals(pointId))).go();
+
+  /// Another distributor signed in on this phone: the queue of the previous one waits for him.
+  Future<void> switchOwner(int? previous, int current) => transaction(() async {
+    if (previous == current) return;
+    if (previous != null) {
+      await (update(claims)..where((c) => c.origin.equals('local'))).write(ClaimsCompanion(origin: Value('user:$previous')));
+    }
+    await (update(claims)..where((c) => c.origin.equals('user:$current'))).write(const ClaimsCompanion(origin: Value('local')));
+  });
+
+  /// Sends a refused claim again, e.g. after the manager fixed the reason.
+  Future<void> retryClaim(String clientUuid) => (update(
+    claims,
+  )..where((c) => c.clientUuid.equals(clientUuid))).write(const ClaimsCompanion(syncStatus: Value('pending'), lastError: Value(null)));
 
   Future<List<Claim>> pendingClaims(int limit) =>
       (select(claims)
-            ..where((c) => c.syncStatus.equals('pending'))
+            ..where((c) => c.syncStatus.equals('pending') & c.origin.equals('local'))
             ..orderBy([(c) => OrderingTerm.asc(c.claimedAt)])
             ..limit(limit))
           .get();

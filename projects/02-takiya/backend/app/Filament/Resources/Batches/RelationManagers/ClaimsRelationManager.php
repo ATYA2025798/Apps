@@ -2,9 +2,14 @@
 
 namespace App\Filament\Resources\Batches\RelationManagers;
 
+use App\Actions\Claims\VoidClaim;
 use App\Filament\Support\Fmt;
 use App\Models\MealClaim;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Textarea;
+use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -44,6 +49,16 @@ class ClaimsRelationManager extends RelationManager
             ->filters([
                 SelectFilter::make('point_id')->label(__('admin.fields.point'))->relationship('point', 'name'),
                 TernaryFilter::make('conflict_flag')->label(__('admin.fields.conflict')),
+            ])
+            ->recordActions([
+                Action::make('void')->label(__('admin.actions.conflict_voided'))->icon(Heroicon::OutlinedXCircle)->color('danger')
+                    ->visible(fn (MealClaim $record) => auth()->user()->can('void', $record))
+                    ->modalDescription(__('admin.messages.void_claim_desc'))
+                    ->schema([Textarea::make('note')->label(__('admin.fields.review_note'))->required()->maxLength(500)])
+                    ->action(function (MealClaim $record, array $data) {
+                        app(VoidClaim::class)->handle(auth()->user(), $record, $data['note']);
+                        Notification::make()->title(__('admin.messages.saved'))->success()->send();
+                    }),
             ]);
     }
 }

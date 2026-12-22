@@ -15,7 +15,7 @@ class HouseholdController extends Controller
 
     /**
      * GET /distributor/households?point=&updated_since=&per_page= — households of my point for local storage.
-     * With updated_since, soft-deleted households are included (deleted=true) so the phone can drop them.
+     * With updated_since, households deleted or moved to another point are included (deleted=true) so the phone can drop them.
      */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -27,7 +27,10 @@ class HouseholdController extends Controller
         $point = $this->myPoint($request, $data['point']);
 
         $households = Household::query()
-            ->where('default_point_id', $point->id)
+            ->where(fn ($q) => $q->where('default_point_id', $point->id)
+                // families moved to another point since: the phone must drop them, or it keeps serving them
+                ->when($data['updated_since'] ?? null, fn ($q, $since) => $q->orWhereHas('activities', fn ($a) => $a
+                    ->where('properties->old->default_point_id', $point->id)->where('created_at', '>', Carbon::parse($since)->utc()))))
             ->when($data['updated_since'] ?? null,
                 fn ($q, $since) => $q->withTrashed()->where('updated_at', '>', Carbon::parse($since)->utc()),
             )

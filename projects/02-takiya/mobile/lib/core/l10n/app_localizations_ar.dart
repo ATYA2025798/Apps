@@ -37,8 +37,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get logout => 'تسجيل الخروج';
 
   @override
-  String get logoutConfirm =>
-      'يوجد استلامات لم تُرفع بعد وستبقى على الجهاز. هل تريد الخروج؟';
+  String logoutConfirm(int count) {
+    return 'استلامات لم تُرفع بعد: $count. تبقى محفوظة على هذا الهاتف، ولا تُرفع إلا إذا دخلت أنت مرة أخرى من الهاتف نفسه.';
+  }
+
+  @override
+  String get stay => 'ابقَ هنا';
+
+  @override
+  String oldBatch(Object date) {
+    return 'هذه دفعة بتاريخ $date وليست دفعة اليوم. إن بدأ توزيع اليوم فاضغط مزامنة قبل أن تسلّم، وإلا ظهرت الأسر كأنها استلمت.';
+  }
+
+  @override
+  String overAllocation(Object count) {
+    return 'سُلّم أكثر من المخصص لهذه النقطة. الزيادة: $count حصة. راجع مدير المطبخ.';
+  }
 
   @override
   String get profile => 'حسابي';

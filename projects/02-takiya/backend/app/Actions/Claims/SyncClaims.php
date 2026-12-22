@@ -75,12 +75,14 @@ class SyncClaims
         }
 
         $household = isset($item['household_id'])
-            ? Household::query()->find($item['household_id'])
-            : Household::query()->where('qr_token', $item['qr_token'] ?? '')->first();
-        if (! $household) {
+            ? Household::query()->withTrashed()->find($item['household_id'])
+            : Household::query()->withTrashed()->where('qr_token', $item['qr_token'] ?? '')->first();
+        // A phone clock that runs ahead must not lose the meal (nor the rest of the upload with it).
+        $at = Carbon::parse($item['claimed_at'])->utc()->min(now());
+        if (! $household || ($household->trashed() && $household->deleted_at->lt($at))) {
             return $this->rejected($uuid, __('takiya.errors.household_not_found'));
         }
-        if ($household->status !== HouseholdStatus::Active) {
+        if ($household->status !== HouseholdStatus::Active && ! $this->wasUntil($household, 'status', HouseholdStatus::Active->value, $at)) {
             return $this->rejected($uuid, __('takiya.errors.household_suspended'));
         }
 
@@ -93,7 +95,7 @@ class SyncClaims
         }
         // A distributor serves only the households registered at the point he is working at
         // (the phone only stores its point's cards); a card from another point is refused, not counted here.
-        if ((int) $household->default_point_id !== (int) $item['point_id']) {
+        if ((int) $household->default_point_id !== (int) $item['point_id'] && ! $this->wasUntil($household, 'default_point_id', (int) $item['point_id'], $at)) {
             return $this->rejected($uuid, __('takiya.errors.household_other_point'));
         }
 
@@ -104,7 +106,7 @@ class SyncClaims
             'point_id' => (int) $item['point_id'],
             'distributor_id' => $distributor->id,
             'portions' => $rules->portionsFor($household->members_count),
-            'claimed_at' => Carbon::parse($item['claimed_at'])->utc(),
+            'claimed_at' => $at,
             'device_id' => $item['device_id'] ?? null,
             'synced_at' => now(),
             'is_late' => $batch->status === BatchStatus::Closed,
@@ -134,6 +136,15 @@ class SyncClaims
         }
 
         return $this->result($uuid, $claim->conflict_flag ? 'conflict' : 'created', $claim);
+    }
+
+    /**
+     * The meal was handed over offline before the office changed the family (suspended, moved): it is out of the pot,
+     * so it is counted. Only meals after the change are refused.
+     */
+    private function wasUntil(Household $household, string $field, int|string $value, Carbon $at): bool
+    {
+        return $household->activities()->where("properties->old->$field", $value)->where('created_at', '>=', $at)->exists();
     }
 
     private function result(string $uuid, string $status, MealClaim $claim): array

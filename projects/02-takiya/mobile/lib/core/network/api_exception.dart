@@ -9,8 +9,9 @@ class ApiException implements Exception {
   final int? statusCode;
   final Map<String, List<String>> fieldErrors;
 
-  /// Retrying later can succeed (network drop, 5xx, 429). Validation/permission errors never will.
-  bool get isRetryable => kind == ApiErrorKind.network || kind == ApiErrorKind.server || statusCode == 429;
+  /// Retrying later can succeed (network drop, 5xx, 429, or after signing in again). Validation/permission errors never will.
+  bool get isRetryable =>
+      kind == ApiErrorKind.network || kind == ApiErrorKind.server || kind == ApiErrorKind.unauthorized || statusCode == 429;
 
   String? firstFieldError(String field) => fieldErrors[field]?.firstOrNull;
 

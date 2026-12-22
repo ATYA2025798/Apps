@@ -10,7 +10,7 @@ void main() {
     await pumpTakiya(tester, auth: MockAuthRepository(), restoredUser: distributorUser, today: todayWithBatch);
     expect(find.text('اختر نقطة التوزيع'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('point-1')));
+    await tester.tap(find.byKey(const Key('point-2')));
     await settle(tester);
 
     expect(find.text('اختر نقطة التوزيع'), findsNothing);

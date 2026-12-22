@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../providers.dart';
+import '../sync/sync_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_tokens.dart';
 
@@ -53,4 +54,30 @@ class SyncBadge extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Sign out: send what is waiting first, then say how many meals would stay behind. Staying is the default.
+Future<void> confirmLogout(BuildContext context, WidgetRef ref) async {
+  final db = ref.read(dbProvider);
+  if (await db.pendingCount() > 0) {
+    await ref.read(syncNowProvider)().timeout(const Duration(seconds: 8), onTimeout: () => SyncState.running);
+    final left = await db.pendingCount();
+    if (!context.mounted) return;
+    if (left > 0) {
+      final t = AppLocalizations.of(context);
+      final leave = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          content: Text(t.logoutConfirm(left)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, true), child: Text(t.logout)),
+            FilledButton(onPressed: () => Navigator.pop(c, false), child: Text(t.stay)),
+          ],
+        ),
+      );
+      if (leave != true) return;
+    }
+  }
+  if (!context.mounted) return;
+  await ref.read(authProvider.notifier).logout();
 }

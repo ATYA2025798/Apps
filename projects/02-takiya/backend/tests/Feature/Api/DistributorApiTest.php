@@ -94,7 +94,7 @@ it('validates the sync payload', function () {
         ['client_uuid' => $uuid, 'household_id' => 1, 'batch_id' => 1, 'point_id' => 1, 'claimed_at' => now()->addDay()->toIso8601String()],
         ['client_uuid' => $uuid, 'household_id' => 1, 'batch_id' => 1, 'point_id' => 1, 'claimed_at' => now()->toIso8601String()],
     ]])->assertStatus(422)->assertJsonValidationErrors([
-        'claims.0.client_uuid', 'claims.0.household_id', 'claims.0.claimed_at', 'claims.1.claimed_at', 'claims.1.client_uuid',
+        'claims.0.client_uuid', 'claims.0.household_id', 'claims.0.claimed_at', 'claims.1.client_uuid',
     ]);
     $this->postJson('/api/v1/distributor/claims/batch', ['claims' => []])->assertStatus(422);
     expect(MealClaim::query()->count())->toBe(0);

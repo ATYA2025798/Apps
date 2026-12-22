@@ -31,6 +31,11 @@ class SaveAllocations
             throw new BusinessRuleException(__('takiya.errors.unknown_point'), 'allocations');
         }
 
+        $serving = $batch->claims()->whereNotIn('point_id', array_keys($portionsByPoint))->with('point')->first();
+        if ($serving) {
+            throw new BusinessRuleException(__('takiya.errors.point_serving', ['point' => $serving->point?->name]), 'allocations');
+        }
+
         return DB::transaction(function () use ($batch, $portionsByPoint) {
             $batch->allocations()->whereNotIn('point_id', array_keys($portionsByPoint))->delete();
             foreach ($portionsByPoint as $pointId => $portions) {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +23,7 @@ class QueueScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final queue = ref.watch(queueProvider);
+    ref.watch(todayVersionProvider); // the time of the last sync
     final lastSync = ref.read(prefsProvider).lastSyncAt;
     return Scaffold(
       appBar: AppBar(title: Text(t.queue)),
@@ -85,7 +88,21 @@ class _QueueTile extends ConsumerWidget {
         return SheetRow(
           title: h?.headName ?? '#${claim.householdId}',
           facts: joinFacts('', [detail]),
-          below: StateWord(label, color),
+          below: claim.syncStatus != 'rejected'
+              ? StateWord(label, color)
+              : Row(
+                  children: [
+                    Expanded(child: StateWord(label, color)),
+                    TextButton(
+                      key: Key('retry-${claim.clientUuid}'),
+                      onPressed: () async {
+                        await ref.read(dbProvider).retryClaim(claim.clientUuid);
+                        unawaited(ref.read(pushNowProvider)());
+                      },
+                      child: Text(t.retry),
+                    ),
+                  ],
+                ),
           trailing: Text(
             DateFormat.Hm().format(claim.claimedAt.toLocal()),
             textDirection: TextDirection.ltr,

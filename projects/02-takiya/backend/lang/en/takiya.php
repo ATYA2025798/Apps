@@ -16,6 +16,8 @@ return [
         'household_other_point' => 'This household is registered at another distribution point.',
         'batch_not_open' => 'No batch is open for distribution.',
         'point_not_allocated' => 'This batch has no portions allocated to this point.',
+        'already_voided' => 'This claim was already voided.',
+        'point_serving' => 'Point ":point" has already served meals from this batch and cannot be removed from it.',
         'not_a_conflict' => 'This claim is not a conflict.',
         'invalid_decision' => 'Invalid decision.',
         'quantity_positive' => 'Quantity must be greater than zero.',

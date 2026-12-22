@@ -152,8 +152,26 @@ abstract class AppLocalizations {
   /// No description provided for @logoutConfirm.
   ///
   /// In ar, this message translates to:
-  /// **'يوجد استلامات لم تُرفع بعد وستبقى على الجهاز. هل تريد الخروج؟'**
-  String get logoutConfirm;
+  /// **'استلامات لم تُرفع بعد: {count}. تبقى محفوظة على هذا الهاتف، ولا تُرفع إلا إذا دخلت أنت مرة أخرى من الهاتف نفسه.'**
+  String logoutConfirm(int count);
+
+  /// No description provided for @stay.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابقَ هنا'**
+  String get stay;
+
+  /// No description provided for @oldBatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه دفعة بتاريخ {date} وليست دفعة اليوم. إن بدأ توزيع اليوم فاضغط مزامنة قبل أن تسلّم، وإلا ظهرت الأسر كأنها استلمت.'**
+  String oldBatch(Object date);
+
+  /// No description provided for @overAllocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'سُلّم أكثر من المخصص لهذه النقطة. الزيادة: {count} حصة. راجع مدير المطبخ.'**
+  String overAllocation(Object count);
 
   /// No description provided for @profile.
   ///

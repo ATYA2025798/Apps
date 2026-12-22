@@ -9,9 +9,11 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../../core/config.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
+import '../../../core/util/bidi.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/sync_widgets.dart';
 import '../data/distributor_repository.dart';
+import 'distributor_home_screen.dart';
 import 'scan_result_card.dart';
 import 'session.dart';
 
@@ -46,6 +48,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
       final outcome = await ref.read(distributorRepositoryProvider).scan(code);
       if (outcome is ScanAccepted) {
         ref.read(sessionProvider.notifier).add(outcome.portions);
+        unawaited(ref.read(pushNowProvider)());
         unawaited(HapticFeedback.mediumImpact());
       } else {
         unawaited(HapticFeedback.heavyImpact());
@@ -68,11 +71,20 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final session = ref.watch(sessionProvider);
+    final (:distributed, :allocation) = ref.watch(pointFiguresProvider);
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
         title: Text(t.scan),
         actions: [
+          // The queue may be longer than the meals: the one who serves sees it coming.
+          Center(
+            child: Text(
+              '${t.remaining} ${ltr('${allocation - distributed}')}',
+              key: const Key('scannerRemaining'),
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            ),
+          ),
           Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),

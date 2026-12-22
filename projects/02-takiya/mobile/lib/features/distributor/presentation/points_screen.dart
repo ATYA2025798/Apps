@@ -1,17 +1,32 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/util/bidi.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/surfaces.dart';
+import '../../../core/widgets/sync_widgets.dart';
 
-final pointsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) => ref.read(pointsApiProvider).points());
+/// Offline: the points of the last time, so a distributor who opened the picker is not stranded without his list.
+final pointsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+  final prefs = ref.read(prefsProvider);
+  try {
+    final list = await ref.read(pointsApiProvider).points();
+    await prefs.setPointsJson(jsonEncode(list));
+    return list;
+  } on ApiException catch (e) {
+    final saved = prefs.pointsJson;
+    if (saved == null || (e.kind != ApiErrorKind.network && e.kind != ApiErrorKind.server)) rethrow;
+    return (jsonDecode(saved) as List).cast<Map<String, dynamic>>();
+  }
+});
 
 class PointsScreen extends ConsumerWidget {
   const PointsScreen({super.key});
@@ -23,9 +38,7 @@ class PointsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(t.choosePoint),
-        actions: [
-          IconButton(tooltip: t.logout, onPressed: () => ref.read(authProvider.notifier).logout(), icon: const Icon(Icons.logout_rounded)),
-        ],
+        actions: [IconButton(tooltip: t.logout, onPressed: () => confirmLogout(context, ref), icon: const Icon(Icons.logout_rounded))],
       ),
       body: points.when(
         loading: () => const LoadingList(count: 3),

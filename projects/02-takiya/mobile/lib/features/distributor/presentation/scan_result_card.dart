@@ -13,6 +13,12 @@ class ScanResultCard extends StatelessWidget {
 
   final ScanOutcome outcome;
 
+  /// With the date when it was not today: "10:42" alone looks like this morning.
+  static String _when(DateTime at) {
+    final time = DateFormat.Hm().format(at);
+    return DateUtils.isSameDay(at, DateTime.now()) ? time : ltr('${DateFormat('yyyy-MM-dd', 'en').format(at)} $time');
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
@@ -27,7 +33,7 @@ class ScanResultCard extends StatelessWidget {
       ScanAlreadyClaimed(:final household, :final at) => (
         false,
         Icons.block_rounded,
-        t.scanAlready(DateFormat.Hm().format(at.toLocal())),
+        t.scanAlready(_when(at.toLocal())),
         household.headName,
         t.cardNo(household.cardNumber),
       ),

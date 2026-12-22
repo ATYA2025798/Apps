@@ -32,12 +32,22 @@ class Prefs {
   String? get userJson => _p.getString('user');
   Future<void> setUserJson(String? v) => v == null ? _p.remove('user') : _p.setString('user', v);
 
+  /// Points of the signed-in distributor, to choose one of them offline.
+  String? get pointsJson => _p.getString('points');
+  Future<void> setPointsJson(String v) => _p.setString('points', v);
+
+  /// Whose claims are the "local" ones in the database. Kept after signing out.
+  int? get claimsOwner => _p.getInt('claims_owner');
+  Future<void> setClaimsOwner(int id) => _p.setInt('claims_owner', id);
+
   /// Stable per-install id sent with every claim (shown on the Conflicts page).
   String get deviceId => _p.getString('device_id') ?? '';
   Future<void> setDeviceId(String v) => _p.setString('device_id', v);
 
   Future<void> clearSession() async {
-    for (final k in _p.getKeys().where((k) => k == 'user' || k == 'today' || k == 'point_id' || k.startsWith('hh_cursor_'))) {
+    for (final k in _p.getKeys().where(
+      (k) => k == 'user' || k == 'today' || k == 'point_id' || k == 'points' || k.startsWith('hh_cursor_'),
+    )) {
       await _p.remove(k);
     }
   }

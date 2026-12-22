@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/app_database.dart';
@@ -24,6 +25,15 @@ final localClaimsProvider = StreamProvider.family<List<Claim>, int>((ref, batchI
 
 final householdsCountProvider = StreamProvider<int>((ref) => ref.watch(dbProvider).watchHouseholdsCount());
 
+/// Meals handed out at my point (the server's count plus what this phone has not sent yet) against its share.
+final pointFiguresProvider = Provider<({int distributed, int allocation})>((ref) {
+  final today = ref.watch(todayProvider);
+  final batch = today?.batch;
+  final local = batch == null ? const <Claim>[] : (ref.watch(localClaimsProvider(batch.id)).value ?? const <Claim>[]);
+  final pending = local.where((c) => c.syncStatus == 'pending').fold<int>(0, (a, c) => a + c.portions);
+  return (distributed: (today?.distributed ?? 0) + pending, allocation: today?.allocation ?? 0);
+});
+
 class DistributorHomeScreen extends ConsumerWidget {
   const DistributorHomeScreen({super.key});
 
@@ -35,12 +45,9 @@ class DistributorHomeScreen extends ConsumerWidget {
     final batch = today?.batch;
     final session = ref.watch(sessionProvider);
     final hhCount = ref.watch(householdsCountProvider).value ?? 0;
-    final local = batch == null ? const <Claim>[] : (ref.watch(localClaimsProvider(batch.id)).value ?? const <Claim>[]);
-    final pendingPortions = local.where((c) => c.syncStatus == 'pending').fold<int>(0, (a, c) => a + c.portions);
-    final distributed = (today?.distributed ?? 0) + pendingPortions;
-    final allocation = today?.allocation ?? 0;
-
+    final (:distributed, :allocation) = ref.watch(pointFiguresProvider);
     final waiting = (allocation - distributed).clamp(0, 1 << 31);
+    final over = distributed - allocation;
 
     if (batch == null) {
       return Scaffold(
@@ -95,6 +102,15 @@ class DistributorHomeScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        // Yesterday's batch still open: every family of the queue would be refused as "already received".
+                        if (batch.date.compareTo(DateFormat('yyyy-MM-dd', 'en').format(DateTime.now())) < 0) ...[
+                          Notice(t.oldBatch(ltr(batch.date)), icon: Icons.event_busy_rounded, color: context.ui.warn),
+                          const SizedBox(height: 12),
+                        ],
+                        if (over > 0) ...[
+                          Notice(t.overAllocation(over), icon: Icons.warning_amber_rounded, color: context.ui.warn),
+                          const SizedBox(height: 12),
+                        ],
                         if (hhCount == 0) ...[
                           Notice(t.noHouseholds, icon: Icons.download_rounded, color: context.ui.warn),
                           const SizedBox(height: 12),

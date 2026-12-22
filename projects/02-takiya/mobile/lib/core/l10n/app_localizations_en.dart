@@ -37,8 +37,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Sign out';
 
   @override
-  String get logoutConfirm =>
-      'Some claims are not uploaded yet and will stay on this device. Sign out?';
+  String logoutConfirm(int count) {
+    return 'Meals not uploaded yet: $count. They stay on this phone and are uploaded only if you sign in again on this same phone.';
+  }
+
+  @override
+  String get stay => 'Stay here';
+
+  @override
+  String oldBatch(Object date) {
+    return 'This batch is from $date, not today. If today\'s distribution has started, sync before serving, or families will show as already served.';
+  }
+
+  @override
+  String overAllocation(Object count) {
+    return 'More was served than this point\'s share. Extra: $count portions. Check with the kitchen manager.';
+  }
 
   @override
   String get profile => 'Account';

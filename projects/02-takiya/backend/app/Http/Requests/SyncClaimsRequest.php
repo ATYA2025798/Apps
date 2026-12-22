@@ -21,7 +21,7 @@ class SyncClaimsRequest extends FormRequest
             'claims.*.qr_token' => ['required_without:claims.*.household_id', 'nullable', 'string', 'max:40'],
             'claims.*.batch_id' => ['required', 'integer'],
             'claims.*.point_id' => ['required', 'integer'],
-            'claims.*.claimed_at' => ['required', 'date', 'before_or_equal:'.now()->addMinutes(10)->toIso8601String()],
+            'claims.*.claimed_at' => ['required', 'date'],
             'claims.*.device_id' => ['nullable', 'string', 'max:100'],
         ];
     }

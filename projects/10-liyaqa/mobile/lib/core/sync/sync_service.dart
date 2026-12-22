@@ -23,14 +23,28 @@ class SyncService {
   final Prefs prefs;
   final ReceptionRepository repo;
   bool _running = false;
+  bool _again = false;
 
-  Future<SyncState> run() async {
-    if (_running) return SyncState.running;
+  /// [pushOnly] right after a scan: upload it without pulling the members again.
+  Future<SyncState> run({bool pushOnly = false}) async {
+    if (_running) {
+      _again = true; // scanned while a sync was under way: uploaded when it finishes
+      return SyncState.running;
+    }
     _running = true;
     try {
+      _again = false;
       await push();
+      if (pushOnly) {
+        while (_again) {
+          _again = false;
+          await push();
+        }
+        return SyncState.idle;
+      }
       await pullSections();
       await pullMembers();
+      if (_again) await push();
       await prefs.setLastSyncAt(DateTime.now());
       return SyncState.idle;
     } on ApiException catch (e) {
@@ -40,46 +54,53 @@ class SyncService {
     }
   }
 
-  /// Returns how many items the server answered for. Stops (rethrows) at the first retryable failure.
+  /// Returns how many items the server answered for. Stops (rethrows) at the first failure that is not about the data
+  /// itself: a dropped line, a busy server or an expired session leaves the scans pending.
   Future<int> push() async {
     final deviceId = await repo.deviceId();
     var answered = 0;
     while (true) {
       final pending = await db.pendingCheckIns(AppConfig.syncChunk);
       if (pending.isEmpty) return answered;
-      final Map<String, dynamic> res;
-      try {
-        res = await api.post(
-          '/reception/check-ins/batch',
-          data: {
-            'items': [
-              for (final c in pending)
-                {
-                  'client_uuid': c.clientUuid,
-                  if (c.qrToken != null) 'qr_token': c.qrToken else 'member_id': c.memberId,
-                  'section_id': c.sectionId,
-                  'checked_at': c.checkedAt.toUtc().toIso8601String(),
-                  'device_id': deviceId,
-                  'client_result': c.localResult,
-                },
-            ],
-          },
-        );
-      } on ApiException catch (e) {
-        if (e.isRetryable) {
-          await _bump(pending, e.message ?? e.kind.name);
-          rethrow;
-        }
-        // Whole request refused (validation / permission): mark the chunk as errored so the queue moves on.
-        await _fail(pending, e.fieldErrors.values.expand((v) => v).firstOrNull ?? e.message ?? e.kind.name);
-        answered += pending.length;
-        continue;
-      }
-      await applyResults((res['data'] as List).cast<Map<String, dynamic>>());
+      await _send(pending, deviceId);
       answered += pending.length;
     }
   }
 
+  Future<void> _send(List<CheckIn> items, String deviceId) async {
+    final Map<String, dynamic> res;
+    try {
+      res = await api.post(
+        '/reception/check-ins/batch',
+        data: {
+          'items': [
+            for (final c in items)
+              {
+                'client_uuid': c.clientUuid,
+                if (c.qrToken != null) 'qr_token': c.qrToken else 'member_id': c.memberId,
+                'section_id': c.sectionId,
+                'checked_at': c.checkedAt.toUtc().toIso8601String(),
+                'device_id': deviceId,
+                'client_result': c.localResult,
+              },
+          ],
+        },
+      );
+    } on ApiException catch (e) {
+      if (e.kind != ApiErrorKind.validation) {
+        await _bump(items, e.message ?? e.kind.name);
+        rethrow;
+      }
+      if (items.length == 1) {
+        return _fail(items, e.fieldErrors.values.expand((v) => v).firstOrNull ?? e.message ?? e.kind.name);
+      }
+      // One bad scan must not take the others down with it: halve until it stands alone.
+      final half = items.length ~/ 2;
+      await _send(items.sublist(0, half), deviceId);
+      return _send(items.sublist(half), deviceId);
+    }
+    await applyResults((res['data'] as List).cast<Map<String, dynamic>>());
+  }
   Future<void> applyResults(List<Map<String, dynamic>> results) => db.transaction(() async {
     for (final r in results) {
       await (db.update(db.checkIns)..where((c) => c.clientUuid.equals(r['client_uuid'] as String))).write(

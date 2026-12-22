@@ -44,6 +44,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
     _busy = true;
     try {
       final outcome = await ref.read(receptionRepositoryProvider).scan(code);
+      unawaited(ref.read(pushNowProvider)());
       unawaited(outcome.decision.allowed ? HapticFeedback.mediumImpact() : HapticFeedback.heavyImpact());
       if (!mounted) return;
       setState(() {

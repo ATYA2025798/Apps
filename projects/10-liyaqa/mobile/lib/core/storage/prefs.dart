@@ -29,6 +29,17 @@ class Prefs {
   String? get userJson => _p.getString('user');
   Future<void> setUserJson(String? v) => v == null ? _p.remove('user') : _p.setString('user', v);
 
+  /// Who the unsent scans on this device belong to. Survives sign out and an expired session.
+  int? get lastUserId => _p.getInt('last_user_id');
+  Future<void> setLastUserId(int v) => _p.setInt('last_user_id', v);
+
+  /// Another person signs in: his screens must not open on the previous person's card or bookings.
+  Future<void> clearCaches() async {
+    for (final k in _p.getKeys().where((k) => k == 'members_cursor' || k.startsWith('cache_')).toList()) {
+      await _p.remove(k);
+    }
+  }
+
   /// Generic JSON cache for read-only screens (membership card works offline at the door).
   String? cached(String key) => _p.getString('cache_$key');
   Future<void> setCached(String key, String? v) => v == null ? _p.remove('cache_$key') : _p.setString('cache_$key', v);
@@ -38,7 +49,7 @@ class Prefs {
   Future<void> setDeviceId(String v) => _p.setString('device_id', v);
 
   Future<void> clearSession() async {
-    for (final k in _p.getKeys().where((k) => k == 'user' || k == 'section_id' || k == 'members_cursor' || k.startsWith('cache_'))) {
+    for (final k in _p.getKeys().where((k) => k == 'user' || k == 'section_id' || k == 'members_cursor' || k.startsWith('cache_')).toList()) {
       await _p.remove(k);
     }
   }

@@ -1,5 +1,3 @@
-import 'package:uuid/uuid.dart';
-
 import '../../../core/network/api_client.dart';
 
 typedef Json = Map<String, dynamic>;
@@ -9,14 +7,14 @@ class TrainerRepository {
   TrainerRepository(this.api);
 
   final ApiClient api;
-  static const _uuid = Uuid();
 
   Future<List<Json>> members() async => ((await api.get('/trainer/members'))['data'] as List).cast<Json>();
 
   Future<Json> member(int id) async => ((await api.get('/trainer/members/$id'))['data'] as Map).cast();
 
+  /// [data] carries a client_uuid, kept by the form so that a second try after a lost answer is not a second row.
   Future<Json> addMeasurement(int memberId, Json data) async {
-    final res = await api.post('/trainer/members/$memberId/measurements', data: {'client_uuid': _uuid.v4(), ...data});
+    final res = await api.post('/trainer/members/$memberId/measurements', data: data);
     return (res['data'] as Map).cast();
   }
 

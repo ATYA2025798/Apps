@@ -73,23 +73,34 @@ class _SessionCard extends ConsumerStatefulWidget {
 }
 
 class _SessionCardState extends ConsumerState<_SessionCard> {
-  late final Map<int, bool> _marks = {
-    for (final b in (widget.session['bookings'] as List).cast<Map>()) b['id'] as int: b['status'] == 'attended' || b['status'] == 'booked',
-  };
+  /// Only what the trainer touched since the last save; the rest follows the server.
+  final Map<int, bool> _touched = {};
   bool _busy = false;
+
+  /// Attendance not taken yet: the server turns a started booking into no_show by itself, which is not the trainer's word.
+  static bool _open(Map b) => b['status'] == 'booked' || b['marked'] == false;
+
+  /// Present unless the trainer said otherwise.
+  bool _present(Map b) => _touched[b['id']] ?? (_open(b) || b['status'] == 'attended');
 
   Future<void> _save() async {
     final t = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
     try {
-      await ref.read(trainerRepositoryProvider).markAttendance(widget.session['id'] as int, _marks);
+      await ref.read(trainerRepositoryProvider).markAttendance(widget.session['id'] as int, {
+        for (final b in (widget.session['bookings'] as List).cast<Map>()) b['id'] as int: _present(b),
+      });
+      _touched.clear();
       messenger.showSnackBar(SnackBar(content: Text(t.saved)));
-      ref.invalidate(trainerSessionsProvider);
     } catch (e) {
       messenger.showSnackBar(SnackBar(backgroundColor: AppTokens.danger, content: Text(errorMessage(t, e))));
     } finally {
-      if (mounted) setState(() => _busy = false);
+      // also after a refusal: a member may have cancelled meanwhile
+      if (mounted) {
+        ref.invalidate(trainerSessionsProvider);
+        setState(() => _busy = false);
+      }
     }
   }
 
@@ -124,12 +135,14 @@ class _SessionCardState extends ConsumerState<_SessionCard> {
           for (final b in bookings)
             SwitchListTile(
               key: Key('attend-${b['id']}'),
-              value: _marks[b['id']] ?? false,
-              onChanged: (v) => setState(() => _marks[b['id'] as int] = v),
+              value: _present(b),
+              onChanged: (v) => setState(() => _touched[b['id'] as int] = v),
               title: Text((b['member'] as Map)['name'] as String, style: UiType.row.copyWith(color: c.ink)),
               subtitle: Text(
-                _marks[b['id']] == true ? t.bookingStatusAttended : t.bookingStatusNoShow,
-                style: UiType.label.copyWith(color: _marks[b['id']] == true ? c.good : c.mute),
+                _open(b) && !_touched.containsKey(b['id'])
+                    ? t.notMarkedYet
+                    : (_present(b) ? t.bookingStatusAttended : t.bookingStatusNoShow),
+                style: UiType.label.copyWith(color: _present(b) && !(_open(b) && !_touched.containsKey(b['id'])) ? c.good : c.mute),
               ),
             ),
           if (bookings.isNotEmpty)

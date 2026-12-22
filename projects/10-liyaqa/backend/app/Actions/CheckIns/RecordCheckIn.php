@@ -41,7 +41,7 @@ class RecordCheckIn
 
                 return CheckIn::create([
                     'member_id' => $member?->id,
-                    'scanned_token' => $member ? null : $qrToken,
+                    'scanned_token' => $member || $qrToken === null ? null : mb_substr($qrToken, 0, 64),   // any foreign QR (a menu link) may be shown
                     'section_id' => $section->id,
                     'checked_at' => $at,
                     'result' => $decision->allowed ? CheckInResult::Allowed : CheckInResult::Denied,

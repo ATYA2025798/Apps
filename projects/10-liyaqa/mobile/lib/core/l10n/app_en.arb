@@ -9,7 +9,18 @@
   "requiredField": "This field is required",
   "invalidPhone": "Invalid phone number",
   "logout": "Log out",
-  "logoutConfirm": "Some check-ins are not uploaded yet and will stay on this device. Log out anyway?",
+  "logoutConfirm": "{count, plural, =1{1 check-in is not uploaded yet} other{{count} check-ins are not uploaded yet}}. They stay on this device and are uploaded when you sign in here again.",
+  "@logoutConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stay": "Stay",
+  "uploadingFirst": "Uploading check-ins first...",
+  "syncHeld": "Uploaded when its user signs in",
+  "notMarkedYet": "Not marked yet",
   "profile": "Account",
   "settings": "Settings",
   "language": "Language",

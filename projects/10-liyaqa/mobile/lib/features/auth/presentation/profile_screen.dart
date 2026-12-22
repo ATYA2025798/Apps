@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/util/bidi.dart';
 import '../../../core/widgets/surfaces.dart';
 import '../data/app_user.dart';
+import 'sign_out.dart';
 
 /// Profile, this door (reception), settings, sign out (warns when check-ins are still waiting to upload).
 class ProfileScreen extends ConsumerWidget {
@@ -83,22 +84,7 @@ class ProfileScreen extends ConsumerWidget {
             style: OutlinedButton.styleFrom(foregroundColor: context.ui.bad),
             icon: const Icon(Icons.logout_rounded, size: 20),
             label: Text(t.logout),
-            onPressed: () async {
-              if (pending > 0) {
-                final ok = await showDialog<bool>(
-                  context: context,
-                  builder: (c) => AlertDialog(
-                    content: Text(t.logoutConfirm),
-                    actions: [
-                      TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t.cancel)),
-                      FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t.logout)),
-                    ],
-                  ),
-                );
-                if (ok != true) return;
-              }
-              await ref.read(authProvider.notifier).logout();
-            },
+            onPressed: () => signOut(context, ref),
           ),
         ],
       ),

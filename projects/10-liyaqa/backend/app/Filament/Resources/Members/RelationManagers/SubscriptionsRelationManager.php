@@ -28,6 +28,6 @@ class SubscriptionsRelationManager extends RelationManager
             ->modifyQueryUsing(fn ($query) => $query->with(['plan', 'payments', 'freezes']))
             ->columns(SubscriptionColumns::make())
             ->headerActions([SubscriptionActions::subscribe(fn () => $this->getOwnerRecord())])
-            ->recordActions([SubscriptionActions::addPayment(), SubscriptionActions::freeze(), SubscriptionActions::whatsapp(), SubscriptionActions::cancel()]);
+            ->recordActions([SubscriptionActions::addPayment(), SubscriptionActions::freeze(), SubscriptionActions::endFreeze(), SubscriptionActions::whatsapp(), SubscriptionActions::cancel()]);
     }
 }

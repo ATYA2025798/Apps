@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,6 +40,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   Future<void> _checkIn(Member m) async {
     final outcome = await ref.read(receptionRepositoryProvider).checkInMember(m.id);
+    unawaited(ref.read(pushNowProvider)());
     if (!mounted) return;
     await showDialog<void>(
       context: context,

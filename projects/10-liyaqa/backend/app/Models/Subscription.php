@@ -10,6 +10,7 @@ use App\Models\Concerns\Auditable;
 use App\Support\Clock;
 use App\Support\Money;
 use Database\Factories\SubscriptionFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -64,6 +65,16 @@ class Subscription extends Model
     public function balanceMinor(): int
     {
         return $this->dueMinor() - $this->paidMinor();
+    }
+
+    /** Not fully paid, with payments in any currency (the same conversion as balanceMinor()). */
+    public function scopeUnpaid(Builder $q): void
+    {
+        $per = fn (Currency $c) => $c->minorUnit() / (100 * max(0.000001, (float) Setting::get(strtolower($c->value).'_to_ils')));
+        $q->where('status', '!=', SubscriptionStatus::Cancelled->value)->whereRaw("(price_minor - discount_minor) > (
+            select coalesce(sum(case when payments.currency = subscriptions.currency then payments.amount_minor
+                else round(payments.amount_ils_minor * (case subscriptions.currency when 'USD' then ? when 'JOD' then ? else 1 end)) end), 0)
+            from payments where payments.subscription_id = subscriptions.id and payments.deleted_at is null)", [$per(Currency::USD), $per(Currency::JOD)]);
     }
 
     public function daysLeft(?string $today = null): int

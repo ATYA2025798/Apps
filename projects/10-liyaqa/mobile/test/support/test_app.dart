@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +16,7 @@ import 'package:liyaqa/features/auth/data/auth_repository.dart';
 import 'package:liyaqa/features/member/data/member_repository.dart';
 import 'package:liyaqa/features/reception/data/reception_repository.dart';
 import 'package:liyaqa/features/trainer/data/trainer_repository.dart';
+import 'package:material_ui/material_ui.dart' show Size;
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -80,6 +83,13 @@ Future<void> seedDoor(AppDatabase db, {List<Map<String, dynamic>> members = cons
   await db.upsertMembers([for (final m in members) ReceptionRepository.memberFromJson(m)]);
 }
 
+/// A phone tall enough to show a whole form without scrolling.
+void tallPhone(WidgetTester tester) {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = const Size(400, 1500);
+  addTearDown(tester.view.reset);
+}
+
 /// Bounded pump (spinners animate forever).
 Future<void> settle(WidgetTester tester) async {
   for (var i = 0; i < 20; i++) {
@@ -97,6 +107,7 @@ Future<AppDatabase> pumpLiyaqa(
   MemberRepository? memberRepo,
   TrainerRepository? trainerRepo,
   String locale = 'ar',
+  Future<SyncState> Function()? push,
 }) async {
   SharedPreferences.setMockInitialValues({'locale': locale, 'section_id': ?sectionId});
   final prefs = await Prefs.load();
@@ -114,6 +125,7 @@ Future<AppDatabase> pumpLiyaqa(
         connectivityProvider.overrideWith((ref) => Stream.value(true)),
         autoSyncProvider.overrideWithValue(null),
         syncNowProvider.overrideWithValue(() async => SyncState.idle),
+        pushNowProvider.overrideWithValue(push ?? () async => SyncState.idle),
         if (memberRepo != null) memberRepositoryProvider.overrideWithValue(memberRepo),
         if (trainerRepo != null) trainerRepositoryProvider.overrideWithValue(trainerRepo),
       ],
@@ -121,6 +133,7 @@ Future<AppDatabase> pumpLiyaqa(
     ),
   );
   await settle(tester);
-  addTearDown(db.close);
+  // Not awaited: drift waits for every listener, and Riverpod pauses the ones on a hidden tab.
+  addTearDown(() => unawaited(db.close()));
   return db;
 }

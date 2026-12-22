@@ -3,7 +3,9 @@
 namespace App\Filament\Support;
 
 use App\Actions\Payments\RecordPayment;
+use App\Actions\Payments\VoidPayment;
 use App\Actions\Subscriptions\CancelSubscription;
+use App\Actions\Subscriptions\EndFreeze;
 use App\Actions\Subscriptions\FreezeSubscription;
 use App\Actions\Subscriptions\SubscribeMember;
 use App\Enums\Currency;
@@ -18,13 +20,13 @@ use App\Models\Subscription;
 use App\Services\Pdf\ReceiptPdf;
 use App\Support\Clock;
 use App\Support\Money;
-use App\Support\Reminder;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Support\Exceptions\Halt;
 use Filament\Support\Icons\Heroicon;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -51,6 +53,11 @@ final class SubscriptionActions
             ])
             ->action(function (array $data, $record) use ($resolve) {
                 $plan = Plan::findOrFail($data['plan_id']);
+                $due = $plan->price_minor - Money::parse((string) ($data['discount'] ?: 0), $plan->currency);
+                if ($due >= 0 && Money::parse((string) ($data['pay_now'] ?? 0 ?: 0), $plan->currency) > $due) {
+                    Notification::make()->title(__('liyaqa.errors.above_balance', ['left' => Fmt::money($due, $plan->currency)]))->danger()->send();
+                    throw new Halt;
+                }
                 $sub = self::run(fn () => app(SubscribeMember::class)->handle($resolve($record), $plan, auth()->user(),
                     Money::parse((string) ($data['discount'] ?: 0), $plan->currency), null, $data['notes'] ?? null));
                 if (! $sub) {
@@ -83,12 +90,32 @@ final class SubscriptionActions
             });
     }
 
+    /** Back earlier than planned: the unused frozen days return to the member. */
+    public static function endFreeze(): Action
+    {
+        return Action::make('end_freeze')->label(__('admin.actions.end_freeze'))->icon(Heroicon::OutlinedPlay)->color('success')
+            ->visible(fn (Subscription $record) => $record->status !== SubscriptionStatus::Cancelled && EndFreeze::current($record) !== null && auth()->user()->can('update', $record))
+            ->requiresConfirmation()
+            ->modalDescription(function (Subscription $record) {
+                $back = ($f = EndFreeze::current($record)) ? EndFreeze::unusedDays($f) : 0;
+
+                return __('admin.messages.end_freeze_desc', ['n' => $back, 'end' => Clock::addDays($record->end_date, -$back)]);
+            })
+            ->action(function (Subscription $record) {
+                if ($sub = self::run(fn () => app(EndFreeze::class)->handle($record))) {
+                    $record->refresh();
+                    Notification::make()->title(__('admin.messages.freeze_ended', ['end' => $sub->end_date]))->success()->send();
+                }
+            });
+    }
+
     public static function cancel(): Action
     {
         return Action::make('cancel')->label(__('admin.actions.cancel'))->icon(Heroicon::OutlinedXCircle)->color('danger')
             ->visible(fn (Subscription $record) => in_array($record->status, [SubscriptionStatus::Active, SubscriptionStatus::Frozen], true)
                 && auth()->user()->can('update', $record))
-            ->requiresConfirmation()->modalDescription(__('admin.messages.cancel_desc'))
+            ->requiresConfirmation()->modalDescription(fn (Subscription $record) => __('admin.messages.cancel_desc')
+                .(($paid = $record->paidMinor()) > 0 ? ' '.__('admin.messages.cancel_paid', ['paid' => Fmt::money($paid, $record->currency)]) : ''))
             ->schema([TextInput::make('reason')->label(__('admin.fields.reason'))->maxLength(200)])
             ->action(function (array $data, Subscription $record) {
                 if (self::run(fn () => app(CancelSubscription::class)->handle($record, $data['reason'] ?? null))) {
@@ -129,7 +156,22 @@ final class SubscriptionActions
     {
         return Action::make('whatsapp')->label(__('admin.actions.whatsapp'))->icon(Heroicon::OutlinedChatBubbleLeftEllipsis)->color('success')
             ->visible(fn (Subscription $record) => $record->status === SubscriptionStatus::Active && $record->end_date >= Clock::today())
-            ->url(fn (Subscription $record) => Reminder::url($record), shouldOpenInNewTab: true);
+            ->url(fn (Subscription $record) => route('remind', $record), shouldOpenInNewTab: true);   // notes the time, then opens WhatsApp
+    }
+
+    /** Owner only (PaymentPolicy::delete). */
+    public static function voidPayment(): Action
+    {
+        return Action::make('void')->label(__('admin.actions.void_payment'))->icon(Heroicon::OutlinedXCircle)->color('danger')
+            ->visible(fn (Payment $record) => auth()->user()->can('delete', $record))
+            ->requiresConfirmation()->modalDescription(__('admin.messages.void_desc'))
+            ->schema([TextInput::make('reason')->label(__('admin.fields.reason'))->required()->maxLength(150)])
+            ->action(function (array $data, Payment $record) {
+                self::run(function () use ($record, $data) {
+                    app(VoidPayment::class)->handle($record, $data['reason']);
+                    Notification::make()->title(__('admin.messages.payment_voided', ['no' => $record->receipt_no]))->success()->send();
+                });
+            });
     }
 
     public static function receipt(): Action

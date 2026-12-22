@@ -37,8 +37,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get logout => 'تسجيل الخروج';
 
   @override
-  String get logoutConfirm =>
-      'توجد عمليات دخول لم تُرفع بعد وستبقى على الجهاز. هل تريد الخروج؟';
+  String logoutConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عملية دخول لم تُرفع بعد',
+      many: '$count عملية دخول لم تُرفع بعد',
+      few: '$count عمليات دخول لم تُرفع بعد',
+      two: 'عمليتا دخول لم تُرفعا بعد',
+      one: 'عملية دخول واحدة لم تُرفع بعد',
+    );
+    return '$_temp0. تبقى على هذا الجهاز وتُرفع عندما تدخل أنت من جديد.';
+  }
+
+  @override
+  String get stay => 'البقاء';
+
+  @override
+  String get uploadingFirst => 'نرفع عمليات الدخول أولاً...';
+
+  @override
+  String get syncHeld => 'تُرفع عندما يدخل صاحبها';
+
+  @override
+  String get notMarkedYet => 'لم يُسجَّل بعد';
 
   @override
   String get profile => 'حسابي';

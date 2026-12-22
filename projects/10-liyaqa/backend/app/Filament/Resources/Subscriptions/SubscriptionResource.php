@@ -60,13 +60,12 @@ class SubscriptionResource extends Resource
                 Filter::make('expiring')->label(__('admin.widgets.expiring'))
                     ->query(fn (Builder $query) => $query->where('status', 'active')->whereBetween('end_date', [$today, Clock::addDays($today, 7)])),
                 Filter::make('unpaid')->label(__('admin.fields.balance'))
-                    ->query(fn (Builder $query) => $query->where('status', '!=', 'cancelled')
-                        ->whereRaw('(price_minor - discount_minor) > (select coalesce(sum(amount_minor),0) from payments where payments.subscription_id = subscriptions.id and payments.deleted_at is null and payments.currency = subscriptions.currency)')),
+                    ->query(fn (Builder $query) => $query->unpaid()),
             ])
             ->recordActions([
                 SubscriptionActions::subscribe(),
                 ActionGroup::make([
-                    SubscriptionActions::addPayment(), SubscriptionActions::freeze(), SubscriptionActions::whatsapp(), SubscriptionActions::cancel(),
+                    SubscriptionActions::addPayment(), SubscriptionActions::freeze(), SubscriptionActions::endFreeze(), SubscriptionActions::whatsapp(), SubscriptionActions::cancel(),
                 ]),
             ]);
     }

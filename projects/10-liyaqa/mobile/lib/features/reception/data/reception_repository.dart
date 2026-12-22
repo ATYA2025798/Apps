@@ -56,7 +56,11 @@ class ReceptionRepository {
     for (final s in (jsonDecode(m.subscriptionsJson) as List)) SubSnapshot.fromJson((s as Map).cast<String, dynamic>()),
   ];
 
-  Future<ScanOutcome> scan(String qrToken) async => _record(await db.memberByToken(qrToken.trim()), qrToken: qrToken.trim());
+  Future<ScanOutcome> scan(String qrToken) async {
+    var code = qrToken.trim();
+    if (code.length > 64) code = code.substring(0, 64); // a menu or payment QR; our tokens are shorter
+    return _record(await db.memberByToken(code), qrToken: code);
+  }
 
   /// Manual check-in from the search screen (member forgot the phone/card).
   Future<ScanOutcome> checkInMember(int memberId) async => _record(await db.memberById(memberId), memberId: memberId);

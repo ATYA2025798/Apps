@@ -6,6 +6,7 @@ use App\Enums\Currency;
 use App\Enums\PaymentMethod;
 use App\Enums\SubscriptionStatus;
 use App\Exceptions\BusinessRuleException;
+use App\Filament\Support\Fmt;
 use App\Models\Payment;
 use App\Models\Setting;
 use App\Models\Subscription;
@@ -34,6 +35,18 @@ class RecordPayment
         $rate = $currency === Currency::ILS ? '1' : $rate;
 
         return DB::transaction(function () use ($subscription, $amountMinor, $currency, $method, $by, $rate, $paidAt, $notes) {
+            // 4000 typed instead of 400, or two people taking the same payment. Notes in another currency rarely match to
+            // the agora, so up to one unit of that currency above the balance is accepted.
+            /** @var Subscription $locked */
+            $locked = Subscription::query()->whereKey($subscription->id)->lockForUpdate()->firstOrFail();
+            $ils = fn (int $minor, Currency $c) => Money::toIlsMinor($minor, $c, $c === $currency ? $rate
+                : ($c === Currency::ILS ? '1' : (string) Setting::get(strtolower($c->value).'_to_ils')));
+            $left = max(0, $locked->balanceMinor());
+            if ($currency === $locked->currency ? $amountMinor > $left
+                : $ils(max(0, $amountMinor - $currency->minorUnit()), $currency) > $ils($left, $locked->currency)) {
+                throw new BusinessRuleException(__('liyaqa.errors.above_balance', ['left' => Fmt::money($left, $locked->currency)]), 'amount');
+            }
+
             $payment = Payment::create([
                 'subscription_id' => $subscription->id,
                 'amount_minor' => $amountMinor,

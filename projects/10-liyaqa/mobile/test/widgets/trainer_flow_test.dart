@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liyaqa/core/l10n/app_localizations.dart';
+import 'package:liyaqa/core/network/api_exception.dart';
 import 'package:liyaqa/core/theme/app_theme.dart';
 import 'package:liyaqa/features/trainer/presentation/plan_editor_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -84,6 +85,62 @@ void main() {
     final sent = verify(() => repo.addMeasurement(1, captureAny())).captured.single as Map;
     expect(sent['weight_kg'], 81.4);
     expect(sent['body_fat_pct'], 21.5);
+    expect(sent['client_uuid'], isNotEmpty);
+  });
+
+  testWidgets('a measurement typed with Arabic digits, sent twice after a lost answer, is one measurement', (tester) async {
+    tallPhone(tester);
+    when(() => repo.addMeasurement(any(), any())).thenThrow(ApiException(ApiErrorKind.network));
+    await pumpLiyaqa(tester, auth: MockAuthRepository(), restoredUser: trainerUser, trainerRepo: repo);
+    await tester.tap(find.byKey(const Key('trainee-1')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('addMeasurement')));
+    await settle(tester);
+    await tester.enterText(find.byKey(const Key('weight')), '٨١٫٥');
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byKey(const Key('saveMeasurement')));
+      await settle(tester);
+    }
+    final sent = verify(() => repo.addMeasurement(1, captureAny())).captured.cast<Map>();
+    expect(sent, hasLength(2));
+    expect(sent.first['weight_kg'], 81.5);
+    expect(sent.first['client_uuid'], sent.last['client_uuid']);
+  });
+
+  testWidgets('attendance follows the list: a cancelled booking is not sent, nobody is absent before he is marked', (tester) async {
+    Map<String, dynamic> booking(int id, String status, {bool marked = false}) => {
+      'id': id,
+      'status': status,
+      'marked': marked,
+      'member': {'id': id, 'name': 'عضو $id'},
+    };
+    var bookings = [booking(1, 'booked'), booking(2, 'booked')];
+    when(() => repo.sessions(any())).thenAnswer(
+      (_) async => [
+        {
+          'id': 9,
+          'class': {'name': 'كروس فت'},
+          'local_time': '18:00',
+          'booked': 2,
+          'capacity': 10,
+          'bookings': bookings,
+        },
+      ],
+    );
+    when(() => repo.markAttendance(any(), any())).thenAnswer((_) async => []);
+    await pumpLiyaqa(tester, auth: MockAuthRepository(), restoredUser: trainerUser, trainerRepo: repo);
+    await tester.tap(find.text('حصصي'));
+    await settle(tester);
+    expect(find.text('لم يُسجَّل بعد'), findsNWidgets(2));
+
+    // The class started: the server closed the bookings by itself; 1 had cancelled, 3 booked at the last minute.
+    bookings = [booking(2, 'no_show'), booking(3, 'no_show'), booking(4, 'no_show', marked: true)];
+    await tester.drag(find.text('كروس فت'), const Offset(0, 400));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('saveAttendance-9')));
+    await settle(tester);
+    final marks = verify(() => repo.markAttendance(9, captureAny())).captured.single as Map<int, bool>;
+    expect(marks, {2: true, 3: true, 4: false});
   });
 
   testWidgets('marks attendance for a session', (tester) async {

@@ -3,7 +3,12 @@
 return [
     'reminder' => "Hi :name 👋\nYour :gym membership (:plan) ends on :date (:days days left).\nRenew now to keep training without a break 💪\nQuestions: :phone",
     'welcome' => 'Welcome, :days days left',
+    'login_message' => "Hello :name,\nYour :gym app account is ready.\nSign-in number: :phone\nPassword: :password\nThis password is yours alone, please do not share it.",
+    'session_cancelled' => "Hello :name,\nSorry, the class :class (:time) is cancelled. Your class credit is back and you can book another time in the app.\n:gym",
     'errors' => [
+        'no_freeze' => 'There is no current or upcoming freeze on this subscription.',
+        'above_balance' => 'The amount is above what is left to pay (:left). Check the number.',
+        'payment_voided' => 'This payment is already voided.',
         'invalid_credentials' => 'Wrong phone number or password.',
         'inactive_account' => 'This account is disabled.',
         'generic' => 'Unexpected error.',

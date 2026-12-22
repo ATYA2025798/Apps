@@ -38,6 +38,7 @@ class QueueScreen extends ConsumerWidget {
                       final (label, color) = switch (c.syncStatus) {
                         'pending' => (t.syncPending, context.ui.warn),
                         'error' => (t.syncError, context.ui.bad),
+                        final s when s.startsWith('held:') => (t.syncHeld, context.ui.warn),
                         _ => (t.syncMismatch, context.ui.ink),
                       };
                       final server = c.serverResult == null

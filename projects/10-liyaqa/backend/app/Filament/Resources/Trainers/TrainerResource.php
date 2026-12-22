@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Trainers;
 
 use App\Filament\Concerns\LocalizedResource;
 use App\Filament\Resources\Trainers\Pages\ManageTrainers;
+use App\Filament\Support\LoginActions;
 use App\Models\Trainer;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -74,6 +75,7 @@ class TrainerResource extends Resource
 
                         return $record;
                     }),
+                LoginActions::newPassword(),
             ]);
     }
 

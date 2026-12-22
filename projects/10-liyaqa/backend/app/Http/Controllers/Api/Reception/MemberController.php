@@ -28,7 +28,8 @@ class MemberController extends Controller
         $cutoff = Clock::addDays(Clock::today(), -60);
 
         $members = Member::query()
-            ->when($since, fn ($q) => $q->withTrashed()->where('updated_at', '>', $since))
+            // >= : a change in the same second as the last pull is sent again rather than lost
+            ->when($since, fn ($q) => $q->withTrashed()->where('updated_at', '>=', $since))
             ->with(['subscriptions' => fn ($q) => $q->with(['freezes', 'plan'])
                 ->where(fn ($w) => $w->where('end_date', '>=', $cutoff)->where('status', '!=', SubscriptionStatus::Cancelled->value)
                     ->orWhere(fn ($c) => $c->where('status', SubscriptionStatus::Cancelled->value)->where('end_date', '>=', Clock::today())))])

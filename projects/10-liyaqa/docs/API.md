@@ -23,8 +23,8 @@ curl $API/me -H "Authorization: Bearer $TOKEN"
 | POST | `/bookings` | member | `{class_session_id, client_uuid}` → 201 new, 200 same uuid repeated; rule violations 422 |
 | DELETE | `/bookings/{id}` | member | cancel; `credit_refunded` true when ≥ 2 h before; idempotent; others' bookings → 404 |
 | GET | `/reception/sections` | reception, admin | sections with `opening_hours` (local Asia/Gaza) |
-| GET | `/reception/members?updated_since=&per_page=` | reception, admin | offline mirror: qr_token, section, subscriptions (+freezes); `deleted:true` rows in deltas; `server_time` = next cursor |
-| POST | `/reception/check-ins/batch` | reception, admin | `{items:[{client_uuid, qr_token \| member_id, section_id, checked_at, device_id?, client_result?}]}` (≤ 500) → per item `{client_uuid, status: created\|duplicate\|error, id, result, reason, counted, mismatch, error}` |
+| GET | `/reception/members?updated_since=&per_page=` | reception, admin | offline mirror: qr_token, section, subscriptions (+freezes), rows changed at or after `updated_since`; `deleted:true` rows in deltas; `server_time` = next cursor |
+| POST | `/reception/check-ins/batch` | reception, admin | `{items:[{client_uuid, qr_token \| member_id, section_id, checked_at, device_id?, client_result?}]}` (≤ 500; a `qr_token` that is no member card is answered `denied`, it never fails the batch) → per item `{client_uuid, status: created\|duplicate\|error, id, result, reason, counted, mismatch, error}` |
 | GET | `/reception/today` | reception, admin | server counters for today |
 | GET | `/trainer/members` | trainer | own trainees only, with subscription and last measurement |
 | GET | `/trainer/members/{id}` | trainer | detail + health notes + measurements + plan; not his trainee → 404 |

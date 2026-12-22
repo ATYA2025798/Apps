@@ -152,8 +152,32 @@ abstract class AppLocalizations {
   /// No description provided for @logoutConfirm.
   ///
   /// In ar, this message translates to:
-  /// **'توجد عمليات دخول لم تُرفع بعد وستبقى على الجهاز. هل تريد الخروج؟'**
-  String get logoutConfirm;
+  /// **'{count, plural, =1{عملية دخول واحدة لم تُرفع بعد} =2{عمليتا دخول لم تُرفعا بعد} few{{count} عمليات دخول لم تُرفع بعد} many{{count} عملية دخول لم تُرفع بعد} other{{count} عملية دخول لم تُرفع بعد}}. تبقى على هذا الجهاز وتُرفع عندما تدخل أنت من جديد.'**
+  String logoutConfirm(int count);
+
+  /// No description provided for @stay.
+  ///
+  /// In ar, this message translates to:
+  /// **'البقاء'**
+  String get stay;
+
+  /// No description provided for @uploadingFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'نرفع عمليات الدخول أولاً...'**
+  String get uploadingFirst;
+
+  /// No description provided for @syncHeld.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُرفع عندما يدخل صاحبها'**
+  String get syncHeld;
+
+  /// No description provided for @notMarkedYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُسجَّل بعد'**
+  String get notMarkedYet;
 
   /// No description provided for @profile.
   ///

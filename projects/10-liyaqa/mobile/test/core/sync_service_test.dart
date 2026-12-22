@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liyaqa/core/db/app_database.dart';
 import 'package:liyaqa/core/network/api_exception.dart';
@@ -92,6 +94,56 @@ void main() {
     final row = (await db.select(db.checkIns).get()).single;
     expect(row.syncStatus, 'error');
     expect(row.lastError, 'القسم غير معروف.');
+  });
+
+  test('one bad scan does not take the other scans of its chunk down with it', () async {
+    for (var i = 0; i < 5; i++) {
+      await repo.scan('LYQ-TOKEN-1');
+    }
+    await repo.scan('BAD-CARD');
+    await repo.scan('LYQ-TOKEN-2');
+    when(() => api.post(any(), data: any(named: 'data'))).thenAnswer((inv) async {
+      final sent = ((inv.namedArguments[#data] as Map)['items'] as List).cast<Map<String, dynamic>>();
+      if (sent.any((s) => s['qr_token'] == 'BAD-CARD')) throw ApiException(ApiErrorKind.validation, statusCode: 422, message: 'x');
+      return answer(sent, (_) => {'status': 'created', 'result': 'allowed', 'reason': null, 'counted': true, 'mismatch': false});
+    });
+    expect(await sync.push(), 7);
+    final rows = await db.select(db.checkIns).get();
+    expect(rows.where((r) => r.syncStatus == 'created'), hasLength(6));
+    expect(rows.singleWhere((r) => r.syncStatus == 'error').qrToken, 'BAD-CARD');
+  });
+
+  test('an expired session or a stopped account never throws scans away', () async {
+    await repo.scan('LYQ-TOKEN-1');
+    for (final kind in [ApiErrorKind.unauthorized, ApiErrorKind.forbidden, ApiErrorKind.unknown]) {
+      when(() => api.post(any(), data: any(named: 'data'))).thenThrow(ApiException(kind));
+      expect(await sync.run(), SyncState.error);
+      expect(await db.pendingCheckIns(5), hasLength(1));
+    }
+  });
+
+  test('a scan made while an upload is running goes up right after it', () async {
+    final gate = Completer<void>();
+    var calls = 0;
+    when(() => api.post(any(), data: any(named: 'data'))).thenAnswer((inv) async {
+      if (++calls == 1) await gate.future;
+      final sent = ((inv.namedArguments[#data] as Map)['items'] as List).cast<Map<String, dynamic>>();
+      return answer(sent, (_) => {'status': 'created', 'result': 'allowed', 'reason': null, 'counted': true, 'mismatch': false});
+    });
+    await repo.scan('LYQ-TOKEN-1');
+    final first = sync.run(pushOnly: true);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await repo.scan('LYQ-TOKEN-2');
+    expect(await sync.run(pushOnly: true), SyncState.running);
+    gate.complete();
+    expect(await first, SyncState.idle);
+    expect(await db.pendingCheckIns(5), isEmpty);
+    verifyNever(() => api.get(any(), query: any(named: 'query')));
+  });
+
+  test('a foreign QR longer than our cards is recorded cut to 64 characters', () async {
+    await repo.scan('https://menu.example.test/${'x' * 200}');
+    expect((await db.pendingCheckIns(5)).single.qrToken, hasLength(64));
   });
 
   test('pulls sections and member deltas (upsert + delete) and keeps the server cursor', () async {

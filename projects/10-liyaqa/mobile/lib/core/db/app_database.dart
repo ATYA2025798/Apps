@@ -47,7 +47,7 @@ class CheckIns extends Table {
   TextColumn get localResult => text()();
   TextColumn get localReason => text().nullable()();
 
-  /// pending → created | duplicate | error.
+  /// pending → created | duplicate | error. `held:<user id>` = scanned by a user who is not signed in now.
   TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
   TextColumn get serverResult => text().nullable()();
   TextColumn get serverReason => text().nullable()();
@@ -73,9 +73,14 @@ class AppDatabase extends _$AppDatabase {
   @override
   int get schemaVersion => 1;
 
-  Stream<int> watchPendingCount() {
+  Stream<int> watchPendingCount() => _pendingCount().watchSingle();
+
+  /// Asked once. Not `watchPendingCount().first`: that waits forever while a screen is already watching the same count.
+  Future<int> pendingCount() => _pendingCount().getSingle();
+
+  Selectable<int> _pendingCount() {
     final c = checkIns.clientUuid.count(filter: checkIns.syncStatus.equals('pending'));
-    return (selectOnly(checkIns)..addColumns([c])).map((r) => r.read(c) ?? 0).watchSingle();
+    return (selectOnly(checkIns)..addColumns([c])).map((r) => r.read(c) ?? 0);
   }
 
   Stream<int> watchMembersCount() {
@@ -139,10 +144,20 @@ class AppDatabase extends _$AppDatabase {
             ..orderBy([(c) => OrderingTerm.desc(c.checkedAt)]))
           .watch();
 
-  /// Sync queue screen: pending + anything the server disagreed with or refused.
+  /// Unsent scans belong to whoever made them: put them aside until that user signs in again.
+  Future<void> holdPending(int userId) => _restatus('pending', 'held:$userId');
+
+  Future<void> releaseHeld(int userId) => _restatus('held:$userId', 'pending');
+
+  Future<void> _restatus(String from, String to) =>
+      (update(checkIns)..where((c) => c.syncStatus.equals(from))).write(CheckInsCompanion(syncStatus: Value(to)));
+
+  /// Sync queue screen: pending (mine or put aside) + anything the server disagreed with or refused.
   Stream<List<CheckIn>> watchQueue() =>
       (select(checkIns)
-            ..where((c) => c.syncStatus.equals('pending') | c.syncStatus.equals('error') | c.mismatch.equals(true))
+            ..where(
+              (c) => c.syncStatus.equals('pending') | c.syncStatus.like('held:%') | c.syncStatus.equals('error') | c.mismatch.equals(true),
+            )
             ..orderBy([(c) => OrderingTerm.desc(c.checkedAt)])
             ..limit(300))
           .watch();

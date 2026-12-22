@@ -16,6 +16,8 @@ class BookingResource extends JsonResource
             'client_uuid' => $this->client_uuid,
             'status' => $this->status->value,
             'status_label' => $this->status->label(),
+            // false = nobody took attendance yet (the job turns a started booking into no_show by itself)
+            'marked' => $this->marked_by !== null,
             'credit_refunded' => $this->credit_refunded,
             'cancelled_at' => $this->cancelled_at?->toIso8601String(),
             'session' => $this->whenLoaded('session', fn () => new SessionResource($this->session)),

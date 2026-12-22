@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../features/auth/data/app_user.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/profile_screen.dart';
+import '../../features/auth/presentation/sign_out.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/member/presentation/bookings_screen.dart';
 import '../../features/member/presentation/card_screen.dart';
@@ -58,7 +59,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/unsupported',
         builder: (context, _) => Scaffold(
           appBar: AppBar(
-            actions: [IconButton(onPressed: () => ref.read(authProvider.notifier).logout(), icon: const Icon(Icons.logout_rounded))],
+            actions: [
+              Consumer(
+                builder: (context, ref, _) => IconButton(onPressed: () => signOut(context, ref), icon: const Icon(Icons.logout_rounded)),
+              ),
+            ],
           ),
           body: EmptyView(icon: Icons.desktop_windows_rounded, message: AppLocalizations.of(context).unsupportedRole),
         ),

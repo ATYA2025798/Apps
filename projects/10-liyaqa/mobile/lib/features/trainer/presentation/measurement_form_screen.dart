@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/surfaces.dart';
+import '../../auth/data/auth_repository.dart' show normalizeDigits;
 import 'trainer_providers.dart';
 
 /// Add a measurement: weight (required), body fat %, circumferences in cm. Validation mirrors the API.
@@ -26,6 +28,7 @@ class _MeasurementFormScreenState extends ConsumerState<MeasurementFormScreen> {
   final _circ = {
     for (final k in ['chest', 'waist', 'hips', 'arm', 'thigh']) k: TextEditingController(),
   };
+  final _uuid = const Uuid().v4(); // one form = one measurement, however often it is sent
   DateTime _date = DateTime.now();
   bool _busy = false;
   String? _error;
@@ -38,7 +41,7 @@ class _MeasurementFormScreenState extends ConsumerState<MeasurementFormScreen> {
     super.dispose();
   }
 
-  static double? _num(String v) => double.tryParse(v.trim().replaceAll(',', '.').replaceAll('٫', '.'));
+  static double? _num(String v) => double.tryParse(normalizeDigits(v).replaceAll(',', '.').replaceAll('٫', '.'));
 
   String? Function(String?) _range(AppLocalizations t, double min, double max, {bool required = false}) => (v) {
     if (v == null || v.trim().isEmpty) return required ? t.requiredField : null;
@@ -55,6 +58,7 @@ class _MeasurementFormScreenState extends ConsumerState<MeasurementFormScreen> {
     });
     try {
       await ref.read(trainerRepositoryProvider).addMeasurement(widget.memberId, {
+        'client_uuid': _uuid,
         'measured_on': ymdOf(_date),
         'weight_kg': _num(_weight.text),
         if (_fat.text.trim().isNotEmpty) 'body_fat_pct': _num(_fat.text),
@@ -70,7 +74,7 @@ class _MeasurementFormScreenState extends ConsumerState<MeasurementFormScreen> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.saved)));
       context.pop();
     } catch (e) {
-      setState(() => _error = errorMessage(t, e));
+      if (mounted) setState(() => _error = errorMessage(t, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

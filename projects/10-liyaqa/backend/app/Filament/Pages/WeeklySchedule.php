@@ -4,8 +4,12 @@ namespace App\Filament\Pages;
 
 use App\Actions\Classes\GenerateSessions;
 use App\Enums\BookingStatus;
+use App\Filament\Support\Fmt;
+use App\Messaging\MessagingChannel;
 use App\Models\ClassSession;
+use App\Models\Member;
 use App\Models\Section;
+use App\Models\Setting;
 use App\Support\Clock;
 use BackedEnum;
 use Carbon\CarbonImmutable;
@@ -87,6 +91,7 @@ class WeeklySchedule extends Page
     {
         abort_unless(auth()->user()->can('update', ClassSession::find($sessionId) ?? new ClassSession), 403);
         $session = ClassSession::query()->findOrFail($sessionId);
+        $booked = $session->bookings()->where('status', BookingStatus::Booked->value)->with('member')->get()->pluck('member')->filter();
         DB::transaction(function () use ($session) {
             $session->update(['is_cancelled' => ! $session->is_cancelled]);
             if ($session->is_cancelled) {
@@ -94,7 +99,14 @@ class WeeklySchedule extends Page
                     ->update(['status' => BookingStatus::Cancelled->value, 'credit_refunded' => true, 'cancelled_at' => now()]);
             }
         });
-        Notification::make()->title($session->is_cancelled ? __('admin.messages.session_cancelled') : __('admin.messages.saved'))->success()->send();
+        // The app sends no push: the front desk tells the booked members, so their names and WhatsApp links stay on screen.
+        Notification::make()->title($session->is_cancelled ? __('admin.messages.session_cancelled') : __('admin.messages.session_restored'))->success()
+            ->when($session->is_cancelled && $booked->isNotEmpty(), fn (Notification $n) => $n->persistent()->body(__('admin.messages.tell_booked'))
+                // Buttons, not links in the body: Filament removes the address of a link whose message has line breaks.
+                ->actions($booked->map(fn (Member $m) => Action::make('tell'.$m->id)->link()->label($m->name.' '.$m->phone)->url(app(MessagingChannel::class)->send($m->phone, __('liyaqa.session_cancelled', [
+                    'name' => explode(' ', $m->name)[0], 'class' => $session->gymClass?->name, 'time' => Fmt::local($session->starts_at), 'gym' => Setting::get('gym_name'),
+                ], 'ar')) ?? 'tel:'.$m->phone, shouldOpenInNewTab: true))->values()->all()))
+            ->send();
     }
 
     protected function getHeaderActions(): array

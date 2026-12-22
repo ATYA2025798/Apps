@@ -74,7 +74,7 @@ class PaymentResource extends Resource
                     ->when($data['from'] ?? null, fn ($w, $d) => $w->where('paid_at', '>=', Clock::dayRange(substr($d, 0, 10))[0]))
                     ->when($data['to'] ?? null, fn ($w, $d) => $w->where('paid_at', '<=', Clock::dayRange(substr($d, 0, 10))[1]))),
             ])
-            ->recordActions([SubscriptionActions::receipt()]);
+            ->recordActions([SubscriptionActions::receipt(), SubscriptionActions::voidPayment()]);
     }
 
     public static function getPages(): array

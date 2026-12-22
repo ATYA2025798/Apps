@@ -91,6 +91,7 @@ class AuthNotifier extends Notifier<AuthState> {
   Future<void> _restore() async {
     final repo = ref.read(authRepositoryProvider);
     final user = await repo.restore();
+    if (user != null) await ref.read(prefsProvider).setLastUserId(user.id);
     state = user == null ? const SignedOut() : SignedIn(user);
     if (user != null) {
       try {
@@ -102,7 +103,18 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 
   Future<void> login(String phone, String password) async {
-    state = SignedIn(await ref.read(authRepositoryProvider).login(phone, password));
+    final prefs = ref.read(prefsProvider), db = ref.read(dbProvider);
+    final previous = prefs.lastUserId;
+    // Before the new session exists, so a sync that starts right away cannot send the previous person's scans.
+    if (previous != null) await db.holdPending(previous);
+    final user = await ref.read(authRepositoryProvider).login(phone, password);
+    if (previous != null && previous != user.id) {
+      await db.clearMirror();
+      await prefs.clearCaches();
+    }
+    await db.releaseHeld(user.id);
+    await prefs.setLastUserId(user.id);
+    state = SignedIn(user);
   }
 
   Future<void> logout() async {
@@ -169,8 +181,14 @@ final syncNowProvider = Provider<Future<SyncState> Function()>((ref) {
   return () => ref.read(syncServiceProvider).run();
 });
 
-/// Reception: syncs when connectivity returns and every minute while the app is open.
+/// Right after a check-in: upload it now instead of at the next minute. Overridden with a no-op in widget tests.
+final pushNowProvider = Provider<Future<SyncState> Function()>((ref) {
+  return () => ref.read(syncServiceProvider).run(pushOnly: true);
+});
+
+/// Reception: syncs when connectivity returns and every minute while signed in.
 final autoSyncProvider = Provider<void>((ref) {
+  if (ref.watch(authProvider.select((a) => a is! SignedIn || a.user.role != UserRole.reception))) return;
   ref.listen<AsyncValue<bool>>(connectivityProvider, (prev, next) {
     if (next.value == true && prev?.value != true) unawaited(ref.read(syncNowProvider)());
   });

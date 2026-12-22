@@ -37,8 +37,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Log out';
 
   @override
-  String get logoutConfirm =>
-      'Some check-ins are not uploaded yet and will stay on this device. Log out anyway?';
+  String logoutConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count check-ins are not uploaded yet',
+      one: '1 check-in is not uploaded yet',
+    );
+    return '$_temp0. They stay on this device and are uploaded when you sign in here again.';
+  }
+
+  @override
+  String get stay => 'Stay';
+
+  @override
+  String get uploadingFirst => 'Uploading check-ins first...';
+
+  @override
+  String get syncHeld => 'Uploaded when its user signs in';
+
+  @override
+  String get notMarkedYet => 'Not marked yet';
 
   @override
   String get profile => 'Account';

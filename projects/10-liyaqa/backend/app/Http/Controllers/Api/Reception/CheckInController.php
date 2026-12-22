@@ -19,7 +19,7 @@ class CheckInController extends Controller
         $data = $request->validate([
             'items' => ['required', 'array', 'min:1', 'max:500'],
             'items.*.client_uuid' => ['required', 'uuid', 'distinct'],
-            'items.*.qr_token' => ['nullable', 'string', 'max:64', 'required_without:items.*.member_id'],
+            'items.*.qr_token' => ['nullable', 'string', 'max:4096', 'required_without:items.*.member_id'],
             'items.*.member_id' => ['nullable', 'integer', 'required_without:items.*.qr_token'],
             'items.*.section_id' => ['required', 'integer'],
             'items.*.checked_at' => ['required', 'date'],

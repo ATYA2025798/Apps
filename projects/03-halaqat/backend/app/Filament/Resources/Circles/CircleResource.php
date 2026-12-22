@@ -72,12 +72,12 @@ class CircleResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->sortable(),
+                TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->sortable()->extraAttributes(['class' => 'ui-name']),
                 TextColumn::make('center.name')->label(__('admin.fields.center'))->sortable(),
                 TextColumn::make('teacher.name')->label(__('admin.fields.teacher'))->searchable(),
                 TextColumn::make('students_count')->counts('students')->label(__('admin.fields.students'))->sortable(),
                 TextColumn::make('starts_at')->label(__('admin.fields.starts_at'))->time('H:i'),
-                TextColumn::make('days')->label(__('admin.fields.days'))->badge()->color('gray')
+                TextColumn::make('days')->label(__('admin.fields.days'))->wrap()
                     ->formatStateUsing(fn (string $state) => Weekday::tryFrom($state)?->label() ?? $state),
                 IconColumn::make('is_active')->label(__('admin.fields.is_active'))->boolean(),
             ])

@@ -4,9 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/cached_api.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 
 final notificationsProvider = FutureProvider.autoDispose<CachedResult>(retry: noAutoRetry, (ref) {
   ref.watch(dataVersionProvider);
@@ -44,28 +45,28 @@ class NotificationsScreen extends ConsumerWidget {
           if (rows.isEmpty) return EmptyView(icon: Icons.notifications_none_rounded, message: t.noNotifications);
           return RefreshIndicator(
             onRefresh: () => ref.refresh(notificationsProvider.future),
-            child: ListView.builder(
+            child: ListView(
               padding: const EdgeInsets.all(16),
-              itemCount: rows.length,
-              itemBuilder: (_, i) {
-                final n = rows[i];
-                final data = n['data'] as Json;
-                final read = n['read_at'] != null;
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  child: ListTile(
-                    leading: Icon(Icons.event_busy_rounded, color: read ? AppTokens.muted : AppTokens.danger),
-                    title: Text(data['title'] as String? ?? '', style: TextStyle(fontWeight: read ? FontWeight.w400 : FontWeight.w700)),
-                    subtitle: Text(data['body'] as String? ?? ''),
-                    onTap: read
-                        ? null
-                        : () async {
-                            await ref.read(parentRepositoryProvider).markRead(n['id'] as String);
-                            ref.invalidate(notificationsProvider);
-                          },
-                  ),
-                );
-              },
+              children: [
+                Sheet(
+                  children: [
+                    for (final n in rows)
+                      SheetRow(
+                        leading: Icon(Icons.event_busy_rounded, color: n['read_at'] != null ? context.ui.mute : context.ui.bad),
+                        title: (n['data'] as Json)['title'] as String? ?? '',
+                        facts: (n['data'] as Json)['body'] as String?,
+                        // A dot on the far edge: not read yet. Tapping the row marks it as read.
+                        trailing: n['read_at'] != null ? null : Icon(Icons.circle, size: 10, color: context.ui.action),
+                        onTap: n['read_at'] != null
+                            ? null
+                            : () async {
+                                await ref.read(parentRepositoryProvider).markRead(n['id'] as String);
+                                ref.invalidate(notificationsProvider);
+                              },
+                      ),
+                  ],
+                ),
+              ],
             ),
           );
         },

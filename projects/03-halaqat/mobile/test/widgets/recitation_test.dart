@@ -74,7 +74,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('mistake-plus')));
     await tester.tap(find.byKey(const ValueKey('mistake-plus')));
     await settle(tester);
-    expect(find.text('جيد جداً — مراجعة بعد 7 أيام'), findsOneWidget);
+    expect(find.text('جيد جداً، مراجعة بعد 7 أيام'), findsOneWidget);
     await tester.scrollUntilVisible(find.byKey(const ValueKey('save-recitation')), 300, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.byKey(const ValueKey('save-recitation')));
     await settle(tester);

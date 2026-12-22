@@ -7,11 +7,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/quran/quran_meta.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/grade_marks.dart' show knownGreen, weakRed;
 import '../../../core/widgets/one_line_label.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 
-/// Record a recitation: type · surah/ayah range (quick picker) · covered pages preview · stars · mistakes.
+/// Record a recitation: type, surah/ayah range (quick picker), covered pages, grade, mistakes.
 /// Saved to the outbox first, so it works without internet.
 class RecitationScreen extends ConsumerStatefulWidget {
   const RecitationScreen({super.key, required this.studentId, this.studentName});
@@ -92,7 +95,16 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
     final metaAsync = ref.watch(quranMetaProvider);
     final lang = Localizations.localeOf(context).languageCode;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.studentName == null ? t.recordRecitation : t.recitationFor(widget.studentName!))),
+      appBar: AppBar(title: TitleWithName(t.recordRecitation, widget.studentName)),
+      bottomNavigationBar: ActionDock(
+        children: [
+          FilledButton(
+            key: const ValueKey('save-recitation'),
+            onPressed: _saving || metaAsync.value == null ? null : () => _save(metaAsync.value!),
+            child: Text(t.save),
+          ),
+        ],
+      ),
       body: switch (metaAsync) {
         AsyncData(value: final meta) => _form(context, t, meta, lang),
         AsyncError(:final error) => ErrorView(error: error, onRetry: () => ref.invalidate(quranMetaProvider)),
@@ -119,79 +131,93 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
           onSelectionChanged: (s) => setState(() => _type = s.first),
         ),
         const SizedBox(height: 16),
-        _RangeRow(
-          label: t.from,
-          surah: meta.surah(_fromSurah),
-          ayah: _fromAyah,
-          lang: lang,
-          onSurah: () => _pickSurah(meta, true),
-          onAyah: (v) => setState(() => _fromAyah = v),
-          keyPrefix: 'from',
-        ),
-        const SizedBox(height: 8),
-        _RangeRow(
-          label: t.to,
-          surah: meta.surah(_toSurah),
-          ayah: _toAyah,
-          lang: lang,
-          onSurah: () => _pickSurah(meta, false),
-          onAyah: (v) => setState(() => _toAyah = v),
-          keyPrefix: 'to',
-        ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton.icon(
-            onPressed: () => setState(() {
-              _toSurah = _fromSurah;
-              _fromAyah = 1;
-              _toAyah = meta.surah(_fromSurah).ayahCount;
-            }),
-            icon: const Icon(Icons.select_all_rounded),
-            label: Text(t.wholeSurah),
-          ),
-        ),
-        Card(
-          color: range == null ? AppTokens.danger.withValues(alpha: .08) : AppTokens.primary.withValues(alpha: .06),
-          child: ListTile(
-            key: const ValueKey('pages-preview'),
-            leading: Icon(
-              range == null ? Icons.error_outline_rounded : Icons.auto_stories_rounded,
-              color: range == null ? AppTokens.danger : AppTokens.primary,
+        Sheet(
+          children: [
+            _RangeRow(
+              label: t.from,
+              surah: meta.surah(_fromSurah),
+              ayah: _fromAyah,
+              lang: lang,
+              onSurah: () => _pickSurah(meta, true),
+              onAyah: (v) => setState(() => _fromAyah = v),
+              keyPrefix: 'from',
             ),
-            title: Text(
-              range == null
-                  ? t.invalidRange
-                  : range.count == 1
-                  ? t.coversPage(range.from)
-                  : t.coversPages(range.from, range.to, range.count),
+            _RangeRow(
+              label: t.to,
+              surah: meta.surah(_toSurah),
+              ayah: _toAyah,
+              lang: lang,
+              onSurah: () => _pickSurah(meta, false),
+              onAyah: (v) => setState(() => _toAyah = v),
+              keyPrefix: 'to',
             ),
-            subtitle: range == null ? null : Text(t.juzN(meta.juzOfPage(range.from))),
-          ),
+            Row(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      key: const ValueKey('pages-preview'),
+                      children: [
+                        Text(
+                          range == null
+                              ? t.invalidRange
+                              : range.count == 1
+                              ? t.coversPage(range.from)
+                              : t.coversPages(range.from, range.to, range.count),
+                          style: UiType.label.copyWith(color: range == null ? context.ui.bad : context.ui.ink),
+                        ),
+                        if (range != null) Text(t.juzN(meta.juzOfPage(range.from)), style: UiType.label.copyWith(color: context.ui.mute)),
+                      ],
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => setState(() {
+                    _toSurah = _fromSurah;
+                    _fromAyah = 1;
+                    _toAyah = meta.surah(_fromSurah).ayahCount;
+                  }),
+                  child: Text(t.wholeSurah),
+                ),
+              ],
+            ),
+          ],
         ),
         const SizedBox(height: 20),
         Text(t.grade, style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 4),
         Row(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            for (var i = 1; i <= 5; i++)
-              IconButton(
-                key: ValueKey('star-$i'),
-                iconSize: 40,
-                tooltip: t.gradeOf(i),
-                onPressed: () => setState(() => _grade = i),
-                icon: Icon(
-                  i <= _grade ? Icons.star_rounded : Icons.star_outline_rounded,
-                  color: _grade <= 2 && _grade > 0 ? AppTokens.danger : AppTokens.accent,
+            for (var i = 1; i <= 5; i++) ...[
+              if (i > 1) const SizedBox(width: 8),
+              Expanded(
+                child: Tooltip(
+                  message: t.gradeOf(i),
+                  child: OutlinedButton(
+                    key: ValueKey('star-$i'),
+                    style: OutlinedButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      textStyle: UiType.figure.copyWith(fontFamily: AppTokens.fontFamily, fontSize: 20),
+                      backgroundColor: i > _grade ? null : (_grade <= 2 ? weakRed : knownGreen),
+                      foregroundColor: i > _grade ? null : Colors.white,
+                      side: i > _grade ? null : BorderSide.none,
+                    ),
+                    onPressed: () => setState(() => _grade = i),
+                    child: Text('$i'),
+                  ),
                 ),
               ),
+            ],
           ],
         ),
-        if (_tried && _grade == 0)
-          Center(
-            child: Text(t.gradeRequired, style: const TextStyle(color: AppTokens.danger)),
+        const SizedBox(height: 8),
+        if (_grade > 0 || _tried)
+          Text(
+            _grade == 0 ? t.gradeRequired : t.gradeHint('$_grade'),
+            style: UiType.label.copyWith(color: _grade == 0 ? context.ui.bad : context.ui.text),
           ),
-        if (_grade > 0) Center(child: Text(t.gradeHint('$_grade'), style: Theme.of(context).textTheme.bodySmall)),
         const SizedBox(height: 16),
         Row(
           children: [
@@ -227,13 +253,6 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
           maxLength: 500,
           decoration: InputDecoration(labelText: t.note),
         ),
-        const SizedBox(height: 8),
-        FilledButton.icon(
-          key: const ValueKey('save-recitation'),
-          onPressed: _saving ? null : () => _save(meta),
-          icon: const Icon(Icons.save_rounded),
-          label: Text(t.save),
-        ),
       ],
     );
   }
@@ -261,40 +280,42 @@ class _RangeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return Row(
-      children: [
-        SizedBox(width: 36, child: Text(label, style: Theme.of(context).textTheme.labelLarge)),
-        Expanded(
-          flex: 3,
-          child: OutlinedButton(
-            key: ValueKey('$keyPrefix-surah'),
-            onPressed: onSurah,
-            child: Text('${surah.number}. ${surah.name(lang)}', overflow: TextOverflow.ellipsis),
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 4, 10),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 32,
+            child: Text(label, style: UiType.label.copyWith(color: context.ui.mute)),
           ),
-        ),
-        const SizedBox(width: 6),
-        IconButton(
-          tooltip: t.decrease,
-          onPressed: ayah > 1 ? () => onAyah(ayah - 1) : null,
-          icon: const Icon(Icons.remove_circle_outline_rounded),
-        ),
-        SizedBox(
-          width: 52,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('$ayah', key: ValueKey('$keyPrefix-ayah'), style: Theme.of(context).textTheme.titleMedium),
-              Text(t.ayahOf(surah.ayahCount), style: Theme.of(context).textTheme.labelSmall),
-            ],
+          Expanded(
+            flex: 3,
+            child: OutlinedButton(key: ValueKey('$keyPrefix-surah'), onPressed: onSurah, child: OneLineLabel(surah.name(lang))),
           ),
-        ),
-        IconButton(
-          key: ValueKey('$keyPrefix-ayah-plus'),
-          tooltip: t.increase,
-          onPressed: ayah < surah.ayahCount ? () => onAyah(ayah + 1) : null,
-          icon: const Icon(Icons.add_circle_outline_rounded),
-        ),
-      ],
+          const SizedBox(width: 6),
+          IconButton(
+            tooltip: t.decrease,
+            onPressed: ayah > 1 ? () => onAyah(ayah - 1) : null,
+            icon: const Icon(Icons.remove_circle_outline_rounded),
+          ),
+          SizedBox(
+            width: 52,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('$ayah', key: ValueKey('$keyPrefix-ayah'), style: Theme.of(context).textTheme.titleMedium),
+                Text(t.ayahOf(surah.ayahCount), style: Theme.of(context).textTheme.labelSmall),
+              ],
+            ),
+          ),
+          IconButton(
+            key: ValueKey('$keyPrefix-ayah-plus'),
+            tooltip: t.increase,
+            onPressed: ayah < surah.ayahCount ? () => onAyah(ayah + 1) : null,
+            icon: const Icon(Icons.add_circle_outline_rounded),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -337,7 +358,10 @@ class _SurahPickerState extends State<_SurahPicker> {
               itemBuilder: (_, i) {
                 final s = list[i];
                 return ListTile(
-                  leading: CircleAvatar(radius: 16, child: Text('${s.number}', style: const TextStyle(fontSize: 12))),
+                  leading: SizedBox(
+                    width: 32,
+                    child: Text('${s.number}', style: UiType.amount.copyWith(color: context.ui.mute)),
+                  ),
                   title: Text(s.name(widget.lang)),
                   subtitle: Text(t.surahMeta(s.ayahCount, s.startPage)),
                   onTap: () => Navigator.pop(context, s.number),

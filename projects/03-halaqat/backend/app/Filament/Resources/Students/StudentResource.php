@@ -71,8 +71,8 @@ class StudentResource extends Resource
                 Select::make('parent_id')->label(__('admin.fields.parent'))->searchable()
                     ->getSearchResultsUsing(fn (string $search) => User::role(Role::Parent->value)
                         ->where(fn ($q) => $q->where('name', 'like', "%{$search}%")->orWhere('phone', 'like', "%{$search}%"))
-                        ->limit(30)->get()->mapWithKeys(fn (User $u) => [$u->id => "{$u->name} — {$u->phone}"]))
-                    ->getOptionLabelUsing(fn ($value) => ($u = User::find($value)) ? "{$u->name} — {$u->phone}" : null),
+                        ->limit(30)->get()->mapWithKeys(fn (User $u) => [$u->id => "{$u->name}، {$u->phone}"]))
+                    ->getOptionLabelUsing(fn ($value) => ($u = User::find($value)) ? "{$u->name}، {$u->phone}" : null),
                 Select::make('level')->label(__('admin.fields.level'))->options(StudentLevel::class)->required()->default(StudentLevel::Beginner->value),
                 TextInput::make('prior_pages')->label(__('admin.fields.prior_pages'))->numeric()->minValue(0)->maxValue(604)->default(0)
                     ->helperText(__('admin.fields.prior_pages_help')),
@@ -91,11 +91,12 @@ class StudentResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         return $schema->components([
+            ViewEntry::make('shelf')->hiddenLabel()->view('filament.students.shelf')->columnSpanFull(),
             Section::make(__('admin.sections.student'))->columns(4)->columnSpanFull()->schema([
                 TextEntry::make('circle.name')->label(__('admin.fields.circle')),
                 TextEntry::make('circle.teacher.name')->label(__('admin.fields.teacher')),
                 TextEntry::make('parent.name')->label(__('admin.fields.parent'))
-                    ->suffix(fn (Student $r) => $r->parent ? ' — '.$r->parent->phone : ''),
+                    ->suffix(fn (Student $r) => $r->parent ? '، '.$r->parent->phone : ''),
                 TextEntry::make('level')->label(__('admin.fields.level'))->badge(),
                 TextEntry::make('age')->label(__('admin.fields.age'))->state(fn (Student $r) => $r->age()),
                 TextEntry::make('plan.daily_review_pages')->label(__('admin.fields.daily_review_pages')),
@@ -112,13 +113,13 @@ class StudentResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->sortable(),
+                TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->sortable()->extraAttributes(['class' => 'ui-name']),
                 TextColumn::make('circle.name')->label(__('admin.fields.circle'))->sortable(),
                 TextColumn::make('parent.phone')->label(__('admin.fields.parent'))->searchable(),
                 TextColumn::make('level')->label(__('admin.fields.level'))->badge(),
                 TextColumn::make('memorized')->label(__('admin.fields.memorized_pages'))
                     ->state(fn (Student $r) => $r->page_progress_count)->sortable(query: fn (Builder $query, string $direction) => $query->orderBy('page_progress_count', $direction)),
-                TextColumn::make('weak')->label(__('admin.fields.weak_pages'))->color('danger')
+                TextColumn::make('weak')->label(__('admin.fields.weak_pages'))
                     ->state(fn (Student $r) => $r->weak_pages_count),
                 IconColumn::make('is_active')->label(__('admin.fields.is_active'))->boolean(),
             ])

@@ -60,8 +60,8 @@ class ExamResource extends Resource
             ->defaultSort('exam_date', 'desc')
             ->columns([
                 TextColumn::make('exam_date')->label(__('admin.fields.date'))->date('Y-m-d')->sortable(),
-                TextColumn::make('student.name')->label(__('admin.fields.student'))->searchable(),
-                TextColumn::make('juz')->label(__('admin.fields.juz_from'))
+                TextColumn::make('student.name')->label(__('admin.fields.student'))->searchable()->extraAttributes(['class' => 'ui-name']),
+                TextColumn::make('juz')->label(__('admin.fields.juz'))
                     ->state(fn (Exam $r) => $r->juz_from === $r->juz_to ? (string) $r->juz_from : $r->juz_from.'–'.$r->juz_to),
                 TextColumn::make('score')->label(__('admin.fields.score'))->sortable()->badge()
                     ->color(fn (int $state) => $state >= 85 ? 'success' : ($state >= 65 ? 'warning' : 'danger')),

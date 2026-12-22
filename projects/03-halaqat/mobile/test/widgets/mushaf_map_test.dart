@@ -76,6 +76,8 @@ void main() {
     await tester.tap(find.text('الجزء 30'));
     await tester.pump();
     await tester.scrollUntilVisible(find.text('603'), 200);
+    await tester.ensureVisible(find.text('603'));
+    await tester.pump();
     await tester.tap(find.text('603'));
     expect(tapped, 603);
     expect(st, CellStatus.weak);

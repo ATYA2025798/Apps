@@ -17,7 +17,11 @@ class RecitationsRelationManager extends RelationManager
 
     public function table(Table $table): Table
     {
-        return RecitationResource::table($table->defaultSort('recited_on', 'desc'))->recordActions([])->toolbarActions([]);
+        $table = RecitationResource::table($table->defaultSort('recited_on', 'desc'))->recordActions([])->toolbarActions([]);
+        // The page is already about this student.
+        $table->getColumn('student.name')?->hidden();
+
+        return $table;
     }
 
     public function isReadOnly(): bool

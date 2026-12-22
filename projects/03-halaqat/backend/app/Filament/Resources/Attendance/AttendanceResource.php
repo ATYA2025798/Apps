@@ -80,10 +80,10 @@ class AttendanceResource extends Resource
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['student.parent', 'circle', 'recorder']))
             ->columns([
                 TextColumn::make('date')->label(__('admin.fields.date'))->date('Y-m-d')->sortable(),
-                TextColumn::make('student.name')->label(__('admin.fields.student'))->searchable(),
+                TextColumn::make('student.name')->label(__('admin.fields.student'))->searchable()->extraAttributes(['class' => 'ui-name']),
                 TextColumn::make('circle.name')->label(__('admin.fields.circle')),
                 TextColumn::make('status')->label(__('admin.fields.status'))->badge(),
-                IconColumn::make('parent_notified_at')->label(__('admin.fields.parent_notified'))->boolean()
+                IconColumn::make('parent_notified_at')->label(__('admin.fields.parent_notified'))->boolean()->falseIcon(false)
                     ->getStateUsing(fn (Attendance $r) => $r->parent_notified_at !== null),
                 TextColumn::make('recorder.name')->label(__('admin.fields.recorded_by'))->toggleable(isToggledHiddenByDefault: true),
             ])

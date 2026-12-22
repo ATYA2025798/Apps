@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../providers.dart';
-import '../theme/app_tokens.dart';
+import '../theme/app_theme.dart';
 
 class OfflineBanner extends ConsumerWidget {
   const OfflineBanner({super.key});
@@ -13,15 +13,15 @@ class OfflineBanner extends ConsumerWidget {
     final online = ref.watch(connectivityProvider).value ?? true;
     if (online) return const SizedBox.shrink();
     return Material(
-      color: AppTokens.warning,
+      color: const Color(0xFFD5DDD8),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Row(
           children: [
-            const Icon(Icons.wifi_off_rounded, color: Colors.white, size: 18),
+            const Icon(Icons.wifi_off_rounded, color: UiColors.stage, size: 18),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(AppLocalizations.of(context).offlineBanner, style: const TextStyle(color: Colors.white, fontSize: 13)),
+              child: Text(AppLocalizations.of(context).offlineBanner, style: const TextStyle(color: UiColors.stage, fontSize: 13)),
             ),
           ],
         ),
@@ -46,8 +46,8 @@ class SyncBadge extends ConsumerWidget {
       icon: Badge(
         isLabelVisible: pending > 0,
         label: Text('$pending'),
-        backgroundColor: AppTokens.accent,
-        textColor: AppTokens.onAccent,
+        backgroundColor: context.ui.action,
+        textColor: context.ui.onAction,
         child: const Icon(Icons.sync_rounded),
       ),
     );

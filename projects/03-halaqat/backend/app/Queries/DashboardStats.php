@@ -14,17 +14,18 @@ use Illuminate\Support\Carbon;
 /** Numbers for the dashboard widgets, scoped to what the user may see. */
 class DashboardStats
 {
-    public function __construct(private User $user) {}
+    public function __construct(private User $user, private ?int $circleId = null) {}
 
-    public static function for(User $user): self
+    public static function for(User $user, ?int $circleId = null): self
     {
-        return new self($user);
+        return new self($user, $circleId);
     }
 
     /** @return Builder<Student> */
     private function students(): Builder
     {
-        return Student::query()->visibleTo($this->user)->where('is_active', true);
+        return Student::query()->visibleTo($this->user)->where('is_active', true)
+            ->when($this->circleId, fn (Builder $q) => $q->where('circle_id', $this->circleId));
     }
 
     /** @return array{present:int, late:int, absent:int, excused:int, unmarked:int, total:int, rate:int|null} */

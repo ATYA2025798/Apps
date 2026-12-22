@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><g stroke-linejoin="round">
+  <!-- the circle (halaqa) holding an eight-pointed geometric star (two rotated squares) -->
+  <circle cx="64" cy="64" r="50" fill="none" stroke="#EEF3EF" stroke-width="9"/>
+  <rect x="34" y="34" width="60" height="60" rx="4" fill="#E3B23C"/>
+  <rect x="34" y="34" width="60" height="60" rx="4" fill="#E3B23C" transform="rotate(45 64 64)"/>
+  <circle cx="64" cy="64" r="15" fill="#EEF3EF"/>
+  <circle cx="64" cy="64" r="6" fill="#F7F1E3"/>
+</g></svg>

@@ -6,13 +6,16 @@ import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/cached_api.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/grade_marks.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import 'mushaf_map_view.dart';
 import 'student_providers.dart';
 
-/// One student: mushaf map · today's review wird · recitation history · attendance.
+/// One student: mushaf map, today's review wird, recitation history, attendance.
 /// Teachers get a "record recitation" button; parents see the same tabs read-only.
 class StudentScreen extends ConsumerWidget {
   const StudentScreen({super.key, required this.studentId, this.name, this.canRecord = false});
@@ -33,9 +36,10 @@ class StudentScreen extends ConsumerWidget {
           bottom: TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.start,
-            labelColor: Theme.of(context).appBarTheme.foregroundColor,
-            unselectedLabelColor: Theme.of(context).appBarTheme.foregroundColor?.withValues(alpha: .7),
-            indicatorColor: AppTokens.accent,
+            labelColor: context.ui.ink,
+            unselectedLabelColor: context.ui.mute,
+            indicatorColor: context.ui.link,
+            dividerColor: Colors.transparent,
             tabs: [
               Tab(text: t.tabMap),
               Tab(text: t.tabWird),
@@ -44,11 +48,15 @@ class StudentScreen extends ConsumerWidget {
             ],
           ),
         ),
-        floatingActionButton: canRecord
-            ? FloatingActionButton.extended(
-                onPressed: () => context.push('/teacher/student/$studentId/recite', extra: profile?['name'] ?? name),
-                icon: const Icon(Icons.mic_rounded),
-                label: Text(t.recordRecitation),
+        bottomNavigationBar: canRecord
+            ? ActionDock(
+                children: [
+                  FilledButton.icon(
+                    onPressed: () => context.push('/teacher/student/$studentId/recite', extra: profile?['name'] ?? name),
+                    icon: const Icon(Icons.mic_rounded),
+                    label: Text(t.recordRecitation),
+                  ),
+                ],
               )
             : null,
         body: TabBarView(
@@ -86,7 +94,7 @@ class _MapTab extends ConsumerWidget {
             juzOfPage: [for (final p in meta.pages) p.juz],
             onPageTap: (page, s) => ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(content: Text('${t.pageN(page)} — ${meta.pageLabel(page, lang)} — ${cellLabel(t, s)}'))),
+              ..showSnackBar(SnackBar(content: Text(joinFacts('، ', [t.pageN(page), meta.pageLabel(page, lang), cellLabel(t, s)])))),
           ),
         );
       },
@@ -115,27 +123,27 @@ class _WirdTab extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             children: [
               Text(t.wirdSummary(pages.length, d['due_total'] as int), style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 4),
-              Text(t.wirdHint, style: Theme.of(context).textTheme.bodySmall),
-              const SizedBox(height: 12),
-              for (final r in ranges)
-                Card(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  child: ListTile(
-                    leading: const Icon(Icons.menu_book_rounded, color: AppTokens.primary),
-                    title: Text(r['label'] as String),
-                    subtitle: Text(r['from'] == r['to'] ? t.pageN(r['from'] as int) : t.pagesRange(r['from'] as int, r['to'] as int)),
-                  ),
-                ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
+              const SizedBox(height: 2),
+              Text(t.wirdHint, style: UiType.label.copyWith(color: context.ui.mute)),
+              const SizedBox(height: 14),
+              Sheet(
                 children: [
-                  for (final p in pages)
-                    Chip(
-                      avatar: CircleAvatar(backgroundColor: cellColor(cellFromChar(p['status'] == 'weak' ? 'w' : 'd')), radius: 6),
-                      label: Text('${p['page']}'),
+                  for (final r in ranges)
+                    SheetRow(
+                      title: r['label'] as String,
+                      below: Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            for (final p in pages.where(
+                              (p) => (p['page'] as int) >= (r['from'] as int) && (p['page'] as int) <= (r['to'] as int),
+                            ))
+                              PageCell(p['page'] as int, cellFromChar(p['status'] == 'weak' ? 'w' : 'd')),
+                          ],
+                        ),
+                      ),
                     ),
                 ],
               ),
@@ -167,19 +175,20 @@ class _HistoryTab extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              for (final o in local)
-                Card(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  child: ListTile(
-                    leading: Icon(
-                      o.status == 'error' ? Icons.error_outline_rounded : Icons.cloud_upload_outlined,
-                      color: o.status == 'error' ? AppTokens.danger : AppTokens.warning,
+              Sheet(
+                children: [
+                  for (final o in local)
+                    SheetRow(
+                      title: t.localRecitation,
+                      facts: o.status == 'error' ? (o.lastError ?? t.statusRejected) : t.statusPending,
+                      trailing: Icon(
+                        o.status == 'error' ? Icons.error_outline_rounded : Icons.cloud_upload_outlined,
+                        color: o.status == 'error' ? context.ui.bad : context.ui.mute,
+                      ),
                     ),
-                    title: Text(t.localRecitation),
-                    subtitle: Text(o.status == 'error' ? (o.lastError ?? t.statusRejected) : t.statusPending),
-                  ),
-                ),
-              for (final r in rows) RecitationTile(r: r),
+                  for (final r in rows) RecitationTile(r: r),
+                ],
+              ),
             ],
           ),
         );
@@ -202,43 +211,19 @@ class RecitationTile extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final grade = r['grade'] as int;
     final pages = r['pages'] as Json;
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
-        title: Text(r['range_label'] as String),
-        subtitle: Text(
-          '${r['type_label']} · ${r['recited_on']} · '
-          '${pages['from'] == pages['to'] ? t.pageN(pages['from'] as int) : t.pagesRange(pages['from'] as int, pages['to'] as int)}'
-          '${(r['mistakes'] as int? ?? 0) > 0 ? ' · ${t.mistakesN(r['mistakes'] as int)}' : ''}'
-          '${r['note'] != null ? '\n${r['note']}' : ''}',
-        ),
-        trailing: Stars(grade: grade),
-      ),
+    final note = r['note'] as String?;
+    return SheetRow(
+      title: r['range_label'] as String,
+      facts: joinFacts('، ', [
+        r['type_label'] as String,
+        r['recited_on'] as String,
+        pages['from'] == pages['to'] ? t.pageN(pages['from'] as int) : t.pagesRange(pages['from'] as int, pages['to'] as int),
+        if ((r['mistakes'] as int? ?? 0) > 0) t.mistakesN(r['mistakes'] as int),
+      ]),
+      trailing: GradeMarks(grade),
+      below: note == null ? null : Text(note, style: UiType.label.copyWith(color: context.ui.text)),
     );
   }
-}
-
-class Stars extends StatelessWidget {
-  const Stars({super.key, required this.grade, this.size = 16});
-
-  final int grade;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: AppLocalizations.of(context).gradeOf(grade),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 1; i <= 5; i++)
-          Icon(
-            i <= grade ? Icons.star_rounded : Icons.star_outline_rounded,
-            size: size,
-            color: grade <= 2 ? AppTokens.danger : AppTokens.accent,
-          ),
-      ],
-    ),
-  );
 }
 
 class _AttendanceTab extends ConsumerWidget {
@@ -262,25 +247,28 @@ class _AttendanceTab extends ConsumerWidget {
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(AppTheme.card),
+              child: ColoredBox(
+                color: UiColors.night,
+                child: StageFigures([for (final s in attendanceStatuses) StageFigure('${counts[s] ?? 0}', attendanceLabel(t, s))]),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Sheet(
               children: [
-                for (final s in attendanceStatuses)
-                  Chip(
-                    avatar: Icon(attendanceIcon(s), size: 18, color: attendanceColor(s)),
-                    label: Text('${attendanceLabel(t, s)}: ${counts[s] ?? 0}'),
+                for (final r in rows)
+                  Fact(
+                    r['date'] as String,
+                    attendanceLabel(t, r['status'] as String),
+                    trailing: Icon(
+                      attendanceIcon(r['status'] as String),
+                      size: 20,
+                      color: attendanceColor(context.ui, r['status'] as String),
+                    ),
                   ),
               ],
             ),
-            const SizedBox(height: 12),
-            for (final r in rows)
-              ListTile(
-                dense: true,
-                leading: Icon(attendanceIcon(r['status'] as String), color: attendanceColor(r['status'] as String)),
-                title: Text(r['date'] as String),
-                trailing: Text(attendanceLabel(t, r['status'] as String)),
-              ),
           ],
         );
       },
@@ -297,11 +285,11 @@ IconData attendanceIcon(String s) => switch (s) {
   _ => Icons.info_rounded,
 };
 
-Color attendanceColor(String s) => switch (s) {
-  'present' => AppTokens.success,
-  'late' => AppTokens.warning,
-  'absent' => AppTokens.danger,
-  _ => AppTokens.info,
+Color attendanceColor(UiColors c, String s) => switch (s) {
+  'present' => c.good,
+  'late' => c.warn,
+  'absent' => c.bad,
+  _ => c.mute,
 };
 
 String attendanceLabel(AppLocalizations t, String s) => switch (s) {

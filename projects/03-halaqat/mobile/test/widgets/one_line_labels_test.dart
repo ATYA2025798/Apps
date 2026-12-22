@@ -39,6 +39,8 @@ void main() {
     }
 
     // Marking absent adds the WhatsApp button to the same row: labels must still fit.
+    await tester.ensureVisible(row);
+    await tester.pump();
     await tester.tap(find.descendant(of: row, matching: find.text('غائب')));
     await settle(tester);
     for (final label in ['حاضر', 'متأخر', 'غائب', 'معذور']) {

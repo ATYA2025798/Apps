@@ -94,10 +94,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineBanner =>
-      'Offline — attendance and recitations are saved on the device and uploaded automatically';
+      'Offline, attendance and recitations are saved on the device and uploaded automatically';
 
   @override
-  String get staleData => 'Saved copy on this device — may not be the latest';
+  String get staleData => 'Saved copy on this device, may not be the latest';
 
   @override
   String pendingSync(int count) {
@@ -220,6 +220,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String knowsPages(int count) {
+    return 'Knows $count of 604 pages';
+  }
+
+  @override
+  String get shelfHint =>
+      'A volume stands as high as its memorised share. Gold is due for review.';
+
+  @override
   String juzN(int juz) {
     return 'Juz $juz';
   }
@@ -240,7 +249,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get wirdEmpty => 'Nothing is due for review today ✓';
+  String get wirdEmpty => 'Nothing is due for review today';
 
   @override
   String wirdSummary(int count, int total) {
@@ -310,10 +319,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String gradeHint(String grade) {
     String _temp0 = intl.Intl.selectLogic(grade, {
-      '5': 'Excellent — review in 14 days',
-      '4': 'Very good — review in 7 days',
-      '3': 'Good — review in 3 days',
-      'other': 'Weak — review tomorrow, pages marked weak',
+      '5': 'Excellent, review in 14 days',
+      '4': 'Very good, review in 7 days',
+      '3': 'Good, review in 3 days',
+      'other': 'Weak, review tomorrow, pages marked weak',
     });
     return '$_temp0';
   }
@@ -344,20 +353,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String surahMeta(int ayahs, int page) {
-    return '$ayahs ayahs · starts p. $page';
+    return '$ayahs ayahs, starts p. $page';
   }
 
   @override
-  String get queueEmpty => 'Everything is uploaded ✓';
+  String get queueEmpty => 'Everything is uploaded';
 
   @override
   String queueAttendance(String status, String date) {
-    return 'Attendance ($status) — $date';
+    return 'Attendance ($status), $date';
   }
 
   @override
   String queueRecitation(String date) {
-    return 'Recitation — $date';
+    return 'Recitation, $date';
   }
 
   @override

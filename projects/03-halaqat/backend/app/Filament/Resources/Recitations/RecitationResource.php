@@ -116,14 +116,12 @@ class RecitationResource extends Resource
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['student', 'teacher', 'fromSurah', 'toSurah']))
             ->columns([
                 TextColumn::make('recited_on')->label(__('admin.fields.date'))->date('Y-m-d')->sortable(),
-                TextColumn::make('student.name')->label(__('admin.fields.student'))->searchable(),
+                TextColumn::make('student.name')->label(__('admin.fields.student'))->searchable()->extraAttributes(['class' => 'ui-name']),
                 TextColumn::make('type')->label(__('admin.fields.type'))->badge(),
                 TextColumn::make('range')->label(__('admin.fields.range'))->state(fn (Recitation $r) => $r->rangeLabel()),
                 TextColumn::make('pages')->label(__('admin.fields.pages'))
-                    ->state(fn (Recitation $r) => $r->from_page === $r->to_page ? (string) $r->from_page : $r->from_page.'–'.$r->to_page)
-                    ->description(fn (Recitation $r) => $r->pages_count.' '.__('admin.fields.pages_count')),
-                TextColumn::make('grade')->label(__('admin.fields.grade'))->formatStateUsing(fn (int $state) => Fmt::stars($state))
-                    ->color(fn (int $state) => $state <= 2 ? 'danger' : ($state === 3 ? 'warning' : 'success'))->sortable(),
+                    ->state(fn (Recitation $r) => $r->from_page === $r->to_page ? (string) $r->from_page : $r->from_page.'–'.$r->to_page),
+                TextColumn::make('grade')->label(__('admin.fields.grade'))->formatStateUsing(fn (int $state) => Fmt::grade($state))->sortable(),
                 TextColumn::make('mistakes')->label(__('admin.fields.mistakes'))->sortable(),
                 TextColumn::make('teacher.name')->label(__('admin.fields.teacher'))->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('note')->label(__('admin.fields.note'))->limit(40)->toggleable(isToggledHiddenByDefault: true),

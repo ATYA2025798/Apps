@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Reports;
 use App\Filament\Resources;
 use App\Filament\Widgets;
@@ -9,7 +10,6 @@ use App\Models\Recitation;
 use App\Models\Student;
 use App\Models\User;
 use App\Notifications\StudentAbsent;
-use Filament\Pages\Dashboard;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 
@@ -129,7 +129,9 @@ it('creates users with one role, forced to the manager\'s center', function () {
 
 it('renders the dashboard widgets with real numbers', function () {
     $this->actingAs($this->s['manager']);
-    Livewire::test(Widgets\TodayStats::class)->assertOk()->assertSee('20');
+    $shelf = Livewire::test(Widgets\MemorizedShelf::class)->assertOk()->assertSee('data-scene', false)->assertViewHas('shelf', fn (array $s) => $s['students'] === 2 && $s['totals'] === ['known' => 20, 'review_due' => 0, 'weak' => 0]);
+    $shelf->call('shift', 1)->assertSet('circleId', $this->s['circle']->id)->assertSee($this->s['circle']->name)->call('shift', 1)->assertSet('circleId', $this->s['circle']->id)
+        ->call('shift', -1)->assertSet('circleId', 0);
     Livewire::test(Widgets\CircleComparison::class)->assertOk()->assertSee($this->s['circle']->name);
     Livewire::test(Widgets\TopStudents::class)->assertOk()->assertSee($this->s['student']->name);
     Livewire::test(Widgets\NewPagesChart::class)->assertOk();

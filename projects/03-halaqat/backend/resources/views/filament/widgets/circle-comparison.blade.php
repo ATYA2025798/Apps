@@ -1,38 +1,26 @@
+@php($max = max(1, collect($rows)->max('new_pages') ?? 1))
 <x-filament-widgets::widget>
-    <x-filament::section :heading="__('admin.widgets.circle_comparison')">
-        @php($max = max(1, collect($rows)->max('new_pages') ?? 1))
-        <div style="overflow-x:auto;">
-            <table style="width:100%; border-collapse:collapse; font-size:14px;">
+    <section class="ui-card">
+        <div class="ui-card-head"><h2>{{ __('admin.widgets.circle_comparison') }}</h2><p>{{ __('admin.filters.last_30_days') }}</p></div>
+        <div class="hq-scroll">
+            <table class="hq-table">
                 <thead>
-                    <tr style="text-align:start; color:#5B5F52;">
-                        <th style="padding:6px; text-align:start;">{{ __('admin.fields.circle') }}</th>
-                        <th style="padding:6px; text-align:start;">{{ __('admin.fields.teacher') }}</th>
-                        <th style="padding:6px;">{{ __('admin.fields.students') }}</th>
-                        <th style="padding:6px; min-width:180px; text-align:start;">{{ __('admin.fields.new_pages') }}</th>
-                        <th style="padding:6px;">{{ __('admin.fields.avg_grade') }}</th>
-                        <th style="padding:6px;">{{ __('admin.fields.attendance_rate') }}</th>
+                    <tr>
+                        @foreach (['circle', 'students', 'new_pages', 'avg_grade', 'attendance_rate'] as $h)<th scope="col">{{ __('admin.fields.'.$h) }}</th>@endforeach
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($rows as $r)
-                        <tr style="border-top:1px solid rgba(20,83,45,.12);">
-                            <td style="padding:6px; font-weight:600;">{{ $r['circle'] }}</td>
-                            <td style="padding:6px;">{{ $r['teacher'] ?? '—' }}</td>
-                            <td style="padding:6px; text-align:center;">{{ $r['students'] }}</td>
-                            <td style="padding:6px;">
-                                <div style="display:flex; align-items:center; gap:8px;">
-                                    <div style="flex:1; height:8px; background:rgba(20,83,45,.12); border-radius:4px;">
-                                        <div style="height:8px; width:{{ round($r['new_pages'] * 100 / $max) }}%; background:#14532D; border-radius:4px;"></div>
-                                    </div>
-                                    <b>{{ $r['new_pages'] }}</b>
-                                </div>
-                            </td>
-                            <td style="padding:6px; text-align:center;">{{ $r['avg_grade'] ?? '—' }}</td>
-                            <td style="padding:6px; text-align:center;">{{ $r['attendance_rate'] !== null ? $r['attendance_rate'].'%' : '—' }}</td>
+                        <tr>
+                            <td><strong>{{ $r['circle'] }}</strong>@if ($r['teacher'])<small>{{ $r['teacher'] }}</small>@endif</td>
+                            <td>{{ $r['students'] }}</td>
+                            <td><div class="hq-bar"><i style="--w: {{ round($r['new_pages'] * 100 / $max) }}%"></i><b>{{ $r['new_pages'] }}</b></div></td>
+                            <td>{{ $r['avg_grade'] === null ? '-' : number_format($r['avg_grade'], 1) }}</td>
+                            <td>{{ $r['attendance_rate'] === null ? '-' : $r['attendance_rate'].'%' }}</td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
         </div>
-    </x-filament::section>
+    </section>
 </x-filament-widgets::widget>

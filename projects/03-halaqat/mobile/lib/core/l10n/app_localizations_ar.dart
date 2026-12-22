@@ -13,7 +13,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appName => 'حلقات';
 
   @override
-  String get tagline => 'حفظٌ يُرى… ومراجعةٌ لا تُنسى';
+  String get tagline => 'حفظٌ يُرى، ومراجعةٌ لا تُنسى';
 
   @override
   String get login => 'تسجيل الدخول';
@@ -94,10 +94,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get offlineBanner =>
-      'غير متصل — الحضور والتسميع يُحفظان على الجهاز ويُرفعان تلقائياً';
+      'غير متصل، الحضور والتسميع يُحفظان على الجهاز ويُرفعان تلقائياً';
 
   @override
-  String get staleData => 'نسخة محفوظة على الجهاز — قد لا تكون الأحدث';
+  String get staleData => 'نسخة محفوظة على الجهاز، قد لا تكون الأحدث';
 
   @override
   String pendingSync(int count) {
@@ -219,6 +219,15 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String knowsPages(int count) {
+    return 'يحفظ $count صفحة من 604';
+  }
+
+  @override
+  String get shelfHint =>
+      'يعلو الجزء بقدر المحفوظ منه، والذهبي حان وقت مراجعته';
+
+  @override
   String juzN(int juz) {
     return 'الجزء $juz';
   }
@@ -239,7 +248,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get wirdEmpty => 'لا توجد صفحات مستحقة للمراجعة اليوم ✓';
+  String get wirdEmpty => 'لا توجد صفحات مستحقة للمراجعة اليوم';
 
   @override
   String wirdSummary(int count, int total) {
@@ -309,10 +318,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String gradeHint(String grade) {
     String _temp0 = intl.Intl.selectLogic(grade, {
-      '5': 'ممتاز — مراجعة بعد 14 يوماً',
-      '4': 'جيد جداً — مراجعة بعد 7 أيام',
-      '3': 'جيد — مراجعة بعد 3 أيام',
-      'other': 'ضعيف — مراجعة غداً وتُعلَّم الصفحات ضعيفة',
+      '5': 'ممتاز، مراجعة بعد 14 يوماً',
+      '4': 'جيد جداً، مراجعة بعد 7 أيام',
+      '3': 'جيد، مراجعة بعد 3 أيام',
+      'other': 'ضعيف، مراجعة غداً وتُعلَّم الصفحات ضعيفة',
     });
     return '$_temp0';
   }
@@ -342,20 +351,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String surahMeta(int ayahs, int page) {
-    return '$ayahs آية · تبدأ ص $page';
+    return '$ayahs آية، تبدأ ص $page';
   }
 
   @override
-  String get queueEmpty => 'كل شيء مرفوع ✓';
+  String get queueEmpty => 'كل شيء مرفوع';
 
   @override
   String queueAttendance(String status, String date) {
-    return 'حضور ($status) — $date';
+    return 'حضور ($status)، $date';
   }
 
   @override
   String queueRecitation(String date) {
-    return 'تسميع — $date';
+    return 'تسميع، $date';
   }
 
   @override

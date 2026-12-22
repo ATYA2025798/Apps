@@ -70,20 +70,18 @@ class ConflictResource extends Resource
         return $table
             ->defaultSort('claimed_at', 'desc')
             ->columns([
-                TextColumn::make('household.card_number')->label(__('admin.fields.card_number'))->searchable(),
-                TextColumn::make('household.head_name')->label(__('admin.fields.head_name'))->searchable(),
+                TextColumn::make('household.head_name')->label(__('admin.fields.head_name'))->searchable(['head_name', 'card_number'])
+                    ->description(fn (MealClaim $record) => $record->household?->card_number),
                 TextColumn::make('batch.date')->label(__('admin.resources.batch.one'))
-                    ->formatStateUsing(fn (MealClaim $record) => $record->batch?->date->toDateString().' — '.$record->batch?->dish),
+                    ->state(fn (MealClaim $record) => $record->batch?->dish)->description(fn (MealClaim $record) => $record->batch?->date->toDateString()),
                 TextColumn::make('first')->label(__('admin.fields.first_claim'))
-                    ->state(fn (MealClaim $record) => $record->conflictOf
-                        ? Fmt::local($record->conflictOf->claimed_at, 'H:i').' · '.$record->conflictOf->point?->name.' · '.$record->conflictOf->distributor?->name.' · '.($record->conflictOf->device_id ?? '-')
-                        : '-'),
+                    ->state(fn (MealClaim $record) => static::place($record->conflictOf))->description(fn (MealClaim $record) => static::hand($record->conflictOf)),
                 TextColumn::make('second')->label(__('admin.fields.second_claim'))
-                    ->state(fn (MealClaim $record) => Fmt::local($record->claimed_at, 'H:i').' · '.$record->point?->name.' · '.$record->distributor?->name.' · '.($record->device_id ?? '-')),
+                    ->state(fn (MealClaim $record) => static::place($record))->description(fn (MealClaim $record) => static::hand($record)),
                 TextColumn::make('portions')->label(__('admin.fields.portions')),
                 TextColumn::make('conflict_status')->label(__('admin.fields.conflict_status'))->badge(),
-                TextColumn::make('reviewer.name')->label(__('admin.fields.reviewed_by'))->placeholder('-')->toggleable(),
-                TextColumn::make('review_note')->label(__('admin.fields.review_note'))->placeholder('-')->limit(40)->toggleable(),
+                TextColumn::make('reviewer.name')->label(__('admin.fields.reviewed_by'))->placeholder('-')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('review_note')->label(__('admin.fields.review_note'))->placeholder('-')->limit(40)->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('conflict_status')->label(__('admin.fields.conflict_status'))->options(ConflictStatus::class)
@@ -94,6 +92,16 @@ class ConflictResource extends Resource
                 static::resolveAction(ConflictStatus::Approved, 'success', Heroicon::OutlinedCheckCircle),
                 static::resolveAction(ConflictStatus::Voided, 'danger', Heroicon::OutlinedXCircle),
             ]);
+    }
+
+    private static function place(?MealClaim $claim): string
+    {
+        return $claim ? Fmt::local($claim->claimed_at, 'H:i').' '.$claim->point?->name : '-';
+    }
+
+    private static function hand(?MealClaim $claim): ?string
+    {
+        return $claim ? implode('، ', array_filter([$claim->distributor?->name, $claim->device_id])) : null;
     }
 
     protected static function resolveAction(ConflictStatus $decision, string $color, Heroicon $icon): Action

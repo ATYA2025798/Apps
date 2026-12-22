@@ -254,13 +254,13 @@ abstract class AppLocalizations {
   /// No description provided for @errorForbidden.
   ///
   /// In ar, this message translates to:
-  /// **'ليست لديك صلاحية لهذا الإجراء — استخدم لوحة التحكم على الويب'**
+  /// **'ليست لديك صلاحية لهذا الإجراء. استخدم لوحة التحكم على الويب'**
   String get errorForbidden;
 
   /// No description provided for @offlineBanner.
   ///
   /// In ar, this message translates to:
-  /// **'غير متصل — المسح يعمل والاستلامات تُحفظ على الجهاز وتُرفع تلقائياً'**
+  /// **'لا يوجد إنترنت. المسح يعمل، والاستلامات تُحفظ على الجهاز وتُرفع تلقائياً'**
   String get offlineBanner;
 
   /// No description provided for @pendingSync.
@@ -398,7 +398,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanSuspended.
   ///
   /// In ar, this message translates to:
-  /// **'الأسرة موقوفة — لا تُسلَّم'**
+  /// **'الأسرة موقوفة، لا تُسلَّم'**
   String get scanSuspended;
 
   /// No description provided for @scanUnknown.
@@ -446,7 +446,7 @@ abstract class AppLocalizations {
   /// No description provided for @queueEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'كل الاستلامات رُفعت ✓'**
+  /// **'كل الاستلامات رُفعت'**
   String get queueEmpty;
 
   /// No description provided for @statusPending.
@@ -458,7 +458,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusConflict.
   ///
   /// In ar, this message translates to:
-  /// **'تعارض — سيراجعه المدير'**
+  /// **'تعارض، سيراجعه المدير'**
   String get statusConflict;
 
   /// No description provided for @statusRejected.

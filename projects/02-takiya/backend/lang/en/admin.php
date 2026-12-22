@@ -46,6 +46,7 @@ return [
     ],
     'filters' => ['last_30_days' => 'Last 30 days', 'low_stock' => 'Below threshold'],
     'actions' => [
+        'review' => 'Review',
         'save' => 'Save', 'activate' => 'Activate', 'suspend' => 'Suspend', 'print_card' => 'QR card', 'print_cards' => 'Print QR cards (PDF)',
         'print_point_cards' => 'Print a point\'s cards', 'reissue_qr' => 'Reissue QR', 'add_point' => 'Add point',
         'advance_to' => 'Move to: :status', 'consume_stock' => 'Use stock', 'add_movement' => 'Movement',
@@ -63,9 +64,16 @@ return [
         'invalid_portion_rules' => 'Invalid portion rule format.',
     ],
     'widgets' => [
-        'cooked_today' => 'Cooked today', 'distributed_today' => 'Distributed today', 'remaining_today' => 'Remaining today',
-        'cost_per_portion' => 'Cost per portion today', 'pending_conflicts' => 'Conflicts to review', 'low_stock' => 'Items below threshold',
-        'today_by_point' => 'Today\'s portions per point', 'no_batch_today' => 'No batch is cooking or distributing today.',
-        'chart_30' => 'Cooked vs distributed — last 30 days',
+        'pending_conflicts' => 'Households recorded twice', 'no_conflicts' => 'No household is recorded twice',
+        'low_stock' => 'Items below threshold', 'stock_enough' => 'Every item is above its threshold',
+        'chart_30' => 'Cooked and distributed, last 30 days',
+    ],
+    'stage' => [
+        'title' => 'Today\'s cooking', 'today' => 'Today', 'previous' => 'Previous cooking day', 'next' => 'Next cooking day',
+        'open' => 'Distribution is open. Each table holds what has not been collected yet.', 'closed' => 'Distribution is closed. The tables hold what was left.',
+        'empty' => 'Nothing cooked yet. Add the first batch to see it here.',
+        'waiting' => 'portions waiting', 'leftover' => 'portions left over',
+        'of_cooked' => ':taken of :cooked collected', 'cost' => ', :cost per portion', 'of_point' => ':taken of :allocated collected',
+        'login' => 'From the pot to every household, portion by portion',
     ],
 ];

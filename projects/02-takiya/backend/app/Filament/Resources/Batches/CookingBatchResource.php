@@ -33,6 +33,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\RepeatableEntry;
+use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
@@ -114,7 +115,10 @@ class CookingBatchResource extends Resource
                 TextEntry::make('notes')->label(__('admin.fields.notes'))->placeholder('-')->columnSpan(2),
             ]),
             Section::make(__('admin.sections.allocations'))->columnSpanFull()->schema([
-                RepeatableEntry::make('allocations')->hiddenLabel()->columns(4)->schema([
+                RepeatableEntry::make('allocations')->hiddenLabel()->table([
+                    TableColumn::make(__('admin.fields.point')), TableColumn::make(__('admin.fields.allocated')),
+                    TableColumn::make(__('admin.fields.portions_distributed')), TableColumn::make(__('admin.fields.portions_remaining')),
+                ])->schema([
                     TextEntry::make('point.name')->label(__('admin.fields.point')),
                     TextEntry::make('portions')->label(__('admin.fields.allocated')),
                     TextEntry::make('given')->label(__('admin.fields.portions_distributed'))

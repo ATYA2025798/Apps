@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Auth\Login;
+use App\Filament\Pages\Dashboard;
 use App\Filament\Support\LocalAvatarProvider;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
@@ -10,10 +11,10 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -37,14 +38,18 @@ class AdminPanelProvider extends PanelProvider
             ->favicon(asset('favicon.svg'))
             ->darkMode(true)
             ->defaultAvatarProvider(LocalAvatarProvider::class)
-            ->font('Tajawal', url: asset('fonts/fonts.css'), provider: LocalFontProvider::class)
+            // The theme file imports the font faces and carries the panel styles (docs/DESIGN.md).
+            ->font('Tajawal', url: asset('ui/theme.css').'?v='.filemtime(public_path('ui/theme.css')), provider: LocalFontProvider::class)
+            ->renderHook(PanelsRenderHook::SIMPLE_LAYOUT_START, fn () => view('filament.hooks.login-scene'))
+            ->sidebarWidth('16.25rem')
+            ->maxContentWidth('full')
             ->colors([
-                'primary' => Color::hex('#C2410C'),
-                'warning' => Color::hex('#A16207'),
-                'danger' => Color::hex('#9F1239'),
-                'success' => Color::hex('#15803D'),
-                'info' => Color::hex('#1D4ED8'),
-                'gray' => Color::Stone,
+                'primary' => array_replace(Color::hex('#C2410C'), [500 => '#D95A22', 600 => '#C2410C', 700 => '#9C330A']),
+                'warning' => array_replace(Color::hex('#A16207'), [600 => '#A16207']),
+                'danger' => array_replace(Color::hex('#9F1239'), [600 => '#9F1239']),
+                'success' => array_replace(Color::hex('#15803D'), [600 => '#15803D']),
+                'info' => array_replace(Color::hex('#1D4ED8'), [600 => '#1D4ED8']),
+                'gray' => Color::Zinc,
             ])
             ->navigationGroups([
                 NavigationGroup::make('distribution')->label(fn () => __('admin.nav.distribution')),

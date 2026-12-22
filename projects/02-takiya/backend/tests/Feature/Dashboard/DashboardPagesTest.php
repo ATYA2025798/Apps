@@ -2,6 +2,7 @@
 
 use App\Actions\Claims\SyncClaims;
 use App\Enums\BatchStatus;
+use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Settings;
 use App\Filament\Resources;
 use App\Filament\Widgets;
@@ -12,7 +13,6 @@ use App\Models\InventoryItem;
 use App\Models\MealClaim;
 use App\Models\PublicReport;
 use App\Models\Setting;
-use Filament\Pages\Dashboard;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -40,10 +40,27 @@ it('renders the dashboard widgets with today\'s numbers', function () {
     $this->actingAs(kitchen());
     app(SyncClaims::class)->handle($this->f['distributor'], [claimPayload($this->f, $this->f['households'][2])]);
 
-    Livewire::test(Widgets\TodayStats::class)->assertOk()->assertSee('500')->assertSee('3');
-    Livewire::test(Widgets\TodayByPoint::class)->assertOk()->assertSee($this->f['point']->name)->assertSee('300');
+    $n = (int) MealClaim::query()->sum('portions');
+    expect($n)->toBeGreaterThan(0);
+    Livewire::test(Widgets\ServingLine::class)->assertOk()->assertSee($this->f['point']->name)
+        ->assertSee((string) (500 - $n))->assertSee((string) (300 - $n))
+        ->assertViewHas('scene', fn ($scene) => $scene['hot'] && $scene['points'] === [[300, 300 - $n]]);
+    Livewire::test(Widgets\PendingConflicts::class)->assertOk();
     Livewire::test(Widgets\Portions30Chart::class)->assertOk();
     Livewire::test(Widgets\LowStock::class)->assertOk();
+});
+
+it('steps through cooking days only, and an emptied kitchen shows a plain message', function () {
+    $this->actingAs(kitchen());
+    $old = CookingBatch::factory()->create(['date' => now()->subDays(9)->toDateString(), 'dish' => 'طبق قديم', 'status' => BatchStatus::Closed]);
+
+    Livewire::test(Widgets\ServingLine::class)->assertDontSee('طبق قديم')
+        ->call('shift', -1)->assertSee('طبق قديم')->assertSet('day', $old->date->toDateString())
+        ->call('shift', -1)->assertSet('day', $old->date->toDateString())
+        ->call('shift', 1)->assertSet('day', '')->assertDontSee('طبق قديم');
+
+    CookingBatch::query()->delete();
+    Livewire::test(Widgets\ServingLine::class)->assertOk()->assertSee(__('admin.stage.empty'));
 });
 
 it('renders batch view and edit pages and the claims relation', function () {

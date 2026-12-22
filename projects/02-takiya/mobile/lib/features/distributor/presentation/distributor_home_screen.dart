@@ -5,8 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
+import '../../../core/widgets/kitchen_scene.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/sync_widgets.dart';
 import '../data/today.dart';
 import 'session.dart';
@@ -37,127 +40,128 @@ class DistributorHomeScreen extends ConsumerWidget {
     final distributed = (today?.distributed ?? 0) + pendingPortions;
     final allocation = today?.allocation ?? 0;
 
+    final waiting = (allocation - distributed).clamp(0, 1 << 31);
+
+    if (batch == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(today?.pointName ?? t.home), actions: const [SyncBadge()]),
+        body: Column(
+          children: [
+            const OfflineBanner(),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: () => ref.read(syncNowProvider)(),
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    if (hhCount == 0) Notice(t.noHouseholds, icon: Icons.download_rounded, color: context.ui.warn),
+                    SizedBox(
+                      height: 320,
+                      child: EmptyView(icon: Icons.no_meals_rounded, message: '${t.noBatch}\n${t.noBatchHint}'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Scaffold(
-      appBar: AppBar(title: Text(today?.pointName ?? t.home), actions: const [SyncBadge()]),
       body: Column(
         children: [
-          const OfflineBanner(),
           Expanded(
             child: RefreshIndicator(
               onRefresh: () => ref.read(syncNowProvider)(),
               child: ListView(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.zero,
                 children: [
-                  if (hhCount == 0) ...[
-                    Card(
-                      child: ListTile(
-                        leading: const Icon(Icons.download_rounded, color: AppTokens.warning),
-                        title: Text(t.noHouseholds),
+                  Stage(
+                    title: today?.pointName ?? t.home,
+                    note: joinFacts('، ', [batch.dish, ltr(batch.date)]),
+                    actions: const [SyncBadge()],
+                    scene: KitchenScene(portions: allocation, waiting: waiting),
+                    sceneHeight: 236,
+                    footer: StageFigures([
+                      StageFigure('$waiting', t.remaining, color: UiColors.hot),
+                      StageFigure('$distributed', t.distributed),
+                      StageFigure('$allocation', t.allocation),
+                    ]),
+                  ),
+                  const OfflineBanner(),
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (hhCount == 0) ...[
+                          Notice(t.noHouseholds, icon: Icons.download_rounded, color: context.ui.warn),
+                          const SizedBox(height: 12),
+                        ],
+                        Sheet(
+                          children: [
+                            GestureDetector(
+                              onLongPress: () => ref.read(sessionProvider.notifier).reset(),
+                              child: SheetRow(
+                                title: t.sessionCount,
+                                facts: t.sessionPortions(session.portions),
+                                trailing: Text(
+                                  '${session.claims}',
+                                  key: const Key('sessionCount'),
+                                  style: UiType.figure.copyWith(fontSize: 26, color: context.ui.ink),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          // Used hundreds of times in an hour, standing up, one-handed: always in the same place under the thumb.
+          ActionDock(
+            children: [
+              SizedBox(
+                height: 72,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        key: const Key('scanButton'),
+                        onPressed: () => context.go('/distributor/scan'),
+                        icon: const Icon(Icons.qr_code_scanner_rounded, size: 30),
+                        label: Text(t.scan, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
                       ),
                     ),
-                    const SizedBox(height: 12),
-                  ],
-                  if (batch == null)
+                    const SizedBox(width: 12),
+                    // Lost card or broken camera: one tap away, never the first choice.
                     SizedBox(
-                      height: 320,
-                      child: EmptyView(icon: Icons.no_meals_rounded, message: '${t.noBatch}\n${t.noBatchHint}'),
-                    )
-                  else ...[
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
+                      width: 104,
+                      child: OutlinedButton(
+                        key: const Key('searchButton'),
+                        style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
+                        onPressed: () => context.go('/distributor/search'),
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Row(
-                              children: [
-                                const Icon(Icons.soup_kitchen_rounded, color: AppTokens.primary, size: 32),
-                                const SizedBox(width: 8),
-                                Expanded(child: Text(batch.dish, style: Theme.of(context).textTheme.headlineSmall)),
-                                Text(
-                                  batch.date,
-                                  textDirection: TextDirection.ltr,
-                                  style: const TextStyle(color: AppTokens.muted),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 16),
-                            Row(
-                              children: [
-                                _Stat(label: t.allocation, value: allocation),
-                                _Stat(label: t.distributed, value: distributed, color: AppTokens.success),
-                                _Stat(label: t.remaining, value: (allocation - distributed).clamp(0, 1 << 31), color: AppTokens.accent),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            LinearProgressIndicator(
-                              value: allocation == 0 ? 0 : (distributed / allocation).clamp(0, 1),
-                              minHeight: 8,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
+                            const Icon(Icons.search_rounded, size: 24),
+                            Text(t.manualSearch, style: const TextStyle(fontSize: 14, height: 1.4)),
                           ],
                         ),
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    Card(
-                      child: ListTile(
-                        leading: const Icon(Icons.timer_rounded),
-                        title: Text(t.sessionCount),
-                        subtitle: Text(t.sessionPortions(session.portions)),
-                        trailing: Text(
-                          '${session.claims}',
-                          key: const Key('sessionCount'),
-                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: AppTokens.primary),
-                        ),
-                        onLongPress: () => ref.read(sessionProvider.notifier).reset(),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    SizedBox(
-                      height: 96,
-                      child: FilledButton.icon(
-                        key: const Key('scanButton'),
-                        onPressed: () => context.go('/distributor/scan'),
-                        icon: const Icon(Icons.qr_code_scanner_rounded, size: 40),
-                        label: Text(t.scan, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      key: const Key('searchButton'),
-                      onPressed: () => context.go('/distributor/search'),
-                      icon: const Icon(Icons.search_rounded),
-                      label: Text(t.manualSearch),
-                    ),
                   ],
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ],
       ),
     );
   }
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value, this.color});
-
-  final String label;
-  final int value;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) => Expanded(
-    child: Column(
-      children: [
-        Text(
-          '$value',
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: color, fontWeight: FontWeight.w800),
-        ),
-        Text(label, style: const TextStyle(color: AppTokens.muted, fontSize: 13)),
-      ],
-    ),
-  );
 }

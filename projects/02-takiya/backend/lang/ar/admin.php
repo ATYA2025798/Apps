@@ -46,6 +46,7 @@ return [
     ],
     'filters' => ['last_30_days' => 'آخر 30 يوماً', 'low_stock' => 'تحت حد التنبيه'],
     'actions' => [
+        'review' => 'مراجعة',
         'save' => 'حفظ', 'activate' => 'تفعيل', 'suspend' => 'إيقاف', 'print_card' => 'بطاقة QR', 'print_cards' => 'طباعة بطاقات QR (PDF)',
         'print_point_cards' => 'طباعة بطاقات نقطة', 'reissue_qr' => 'إعادة إصدار الرمز', 'add_point' => 'إضافة نقطة',
         'advance_to' => 'نقل إلى: :status', 'consume_stock' => 'صرف مواد من المخزون', 'add_movement' => 'حركة',
@@ -63,9 +64,16 @@ return [
         'invalid_portion_rules' => 'صيغة قاعدة الحصص غير صحيحة.',
     ],
     'widgets' => [
-        'cooked_today' => 'مطبوخ اليوم', 'distributed_today' => 'موزّع اليوم', 'remaining_today' => 'متبقٍ اليوم',
-        'cost_per_portion' => 'تكلفة الحصة اليوم', 'pending_conflicts' => 'تعارضات بانتظار المراجعة', 'low_stock' => 'أصناف تحت حد التنبيه',
-        'today_by_point' => 'حصص اليوم لكل نقطة', 'no_batch_today' => 'لا توجد دفعة قيد الطبخ أو التوزيع اليوم.',
-        'chart_30' => 'المطبوخ والموزّع — آخر 30 يوماً',
+        'pending_conflicts' => 'أسر سُجّلت مرتين', 'no_conflicts' => 'لا توجد أسرة مسجّلة مرتين',
+        'low_stock' => 'أصناف تحت حد التنبيه', 'stock_enough' => 'كل الأصناف فوق حد التنبيه',
+        'chart_30' => 'المطبوخ والموزّع في آخر 30 يوماً',
+    ],
+    'stage' => [
+        'title' => 'طبخة اليوم', 'today' => 'اليوم', 'previous' => 'يوم الطبخ السابق', 'next' => 'يوم الطبخ التالي',
+        'open' => 'التوزيع جارٍ، وعلى كل طاولة ما لم يُستلم بعد', 'closed' => 'أُغلق التوزيع، وعلى الطاولات ما بقي',
+        'empty' => 'لا توجد طبخات بعد. أضف أول دفعة لتظهر هنا.',
+        'waiting' => 'حصة تنتظر أصحابها', 'leftover' => 'حصة بقيت بلا استلام',
+        'of_cooked' => 'استُلم :taken من :cooked', 'cost' => '، تكلفة الحصة :cost', 'of_point' => 'استُلم :taken من :allocated',
+        'login' => 'من القِدر إلى كل أسرة، حصة بحصة',
     ],
 ];

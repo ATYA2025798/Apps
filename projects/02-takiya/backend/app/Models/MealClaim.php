@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ConflictStatus;
 use App\Models\Concerns\Auditable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -27,6 +28,16 @@ class MealClaim extends Model
             'conflict_status' => ConflictStatus::class,
             'is_late' => 'boolean',
         ];
+    }
+
+    /**
+     * Claims that count as handed-out food: everything except voided conflicts.
+     *
+     * @param  Builder<MealClaim>  $q
+     */
+    public function scopeCounted(Builder $q): void
+    {
+        $q->where(fn ($q) => $q->whereNull('conflict_status')->orWhere('conflict_status', '!=', ConflictStatus::Voided->value));
     }
 
     public static function dedupeKey(int $batchId, int $householdId): string

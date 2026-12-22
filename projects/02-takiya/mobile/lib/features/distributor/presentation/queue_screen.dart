@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/sync_widgets.dart';
 
 final queueProvider = StreamProvider<List<Claim>>((ref) => ref.watch(dbProvider).watchQueue());
@@ -21,32 +23,36 @@ class QueueScreen extends ConsumerWidget {
     final queue = ref.watch(queueProvider);
     final lastSync = ref.read(prefsProvider).lastSyncAt;
     return Scaffold(
-      appBar: AppBar(title: Text(t.queue), actions: const [SyncBadge()]),
+      appBar: AppBar(title: Text(t.queue)),
       body: Column(
         children: [
           const OfflineBanner(),
-          ListTile(
-            leading: const Icon(Icons.schedule_rounded),
-            title: Text(lastSync == null ? t.neverSynced : t.lastSync(DateFormat.Hm().format(lastSync))),
-            trailing: FilledButton.icon(
-              onPressed: () => ref.read(syncNowProvider)(),
-              icon: const Icon(Icons.sync_rounded),
-              label: Text(t.syncNow),
-            ),
-          ),
-          const Divider(height: 1),
           Expanded(
             child: queue.when(
               loading: () => const LoadingList(),
               error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(queueProvider)),
               data: (items) => items.isEmpty
                   ? EmptyView(icon: Icons.cloud_done_rounded, message: t.queueEmpty)
-                  : ListView.separated(
-                      itemCount: items.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
-                      itemBuilder: (_, i) => _QueueTile(items[i]),
+                  : ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
+                        Sheet(children: [for (final c in items) _QueueTile(c)]),
+                      ],
                     ),
             ),
+          ),
+          ActionDock(
+            children: [
+              Text(
+                lastSync == null ? t.neverSynced : t.lastSync(DateFormat.Hm().format(lastSync)),
+                style: TextStyle(fontSize: 14, color: context.ui.mute),
+              ),
+              FilledButton.icon(
+                onPressed: () => ref.read(syncNowProvider)(),
+                icon: const Icon(Icons.sync_rounded, size: 20),
+                label: Text(t.syncNow),
+              ),
+            ],
           ),
         ],
       ),
@@ -62,10 +68,10 @@ class _QueueTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
-    final (icon, color, label) = switch (claim.syncStatus) {
-      'conflict' => (Icons.warning_amber_rounded, AppTokens.warning, t.statusConflict),
-      'rejected' => (Icons.error_outline_rounded, AppTokens.danger, t.statusRejected),
-      _ => (Icons.cloud_upload_rounded, AppTokens.info, t.statusPending),
+    final (color, label) = switch (claim.syncStatus) {
+      'conflict' => (context.ui.warn, t.statusConflict),
+      'rejected' => (context.ui.bad, t.statusRejected),
+      _ => (context.ui.mute, t.statusPending),
     };
     return FutureBuilder<Household?>(
       future: ref.read(dbProvider).householdById(claim.householdId),
@@ -76,11 +82,15 @@ class _QueueTile extends ConsumerWidget {
           'rejected' => claim.lastError ?? '',
           _ => claim.lastError ?? '',
         };
-        return ListTile(
-          leading: Icon(icon, color: color),
-          title: Text(h?.headName ?? '#${claim.householdId}'),
-          subtitle: Text([label, if (detail.isNotEmpty) detail].join(' · ')),
-          trailing: Text(DateFormat.Hm().format(claim.claimedAt.toLocal()), textDirection: TextDirection.ltr),
+        return SheetRow(
+          title: h?.headName ?? '#${claim.householdId}',
+          facts: joinFacts('', [detail]),
+          below: StateWord(label, color),
+          trailing: Text(
+            DateFormat.Hm().format(claim.claimedAt.toLocal()),
+            textDirection: TextDirection.ltr,
+            style: UiType.amount.copyWith(color: context.ui.ink),
+          ),
         );
       },
     );

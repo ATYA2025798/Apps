@@ -16,7 +16,7 @@ void main() {
       households: [household(1)],
     );
     expect(find.text('نقطة مدرسة الرمال'), findsOneWidget);
-    expect(find.text('مقلوبة دجاج'), findsOneWidget);
+    expect(find.textContaining('مقلوبة دجاج'), findsOneWidget);
     expect(find.text('240'), findsOneWidget); // allocation
     expect(find.byKey(const Key('scanButton')), findsOneWidget);
     expect(find.text('طابور المزامنة'), findsOneWidget); // bottom navigation

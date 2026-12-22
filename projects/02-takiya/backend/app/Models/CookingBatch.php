@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Enums\BatchStatus;
-use App\Enums\ConflictStatus;
 use App\Models\Concerns\Auditable;
 use Database\Factories\CookingBatchFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -72,7 +71,7 @@ class CookingBatch extends Model
     /** Claims that count as handed-out food: everything except voided conflicts. */
     public function countedClaims(): HasMany
     {
-        return $this->claims()->where(fn ($q) => $q->whereNull('conflict_status')->orWhere('conflict_status', '!=', ConflictStatus::Voided->value));
+        return $this->claims()->counted();
     }
 
     public function distributedPortions(?int $pointId = null): int

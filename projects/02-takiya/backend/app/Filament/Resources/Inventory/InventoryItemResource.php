@@ -15,6 +15,7 @@ use App\Support\Money;
 use App\Support\Qty;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
@@ -95,8 +96,7 @@ class InventoryItemResource extends Resource
                 static::movementAction(),
                 Action::make('history')->label(__('admin.actions.history'))->icon(Heroicon::OutlinedClock)->color('gray')
                     ->url(fn (InventoryItem $record) => InventoryMovementResource::getUrl('index', ['filters' => ['item_id' => ['value' => $record->id]]])),
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([EditAction::make(), DeleteAction::make()]),
             ]);
     }
 

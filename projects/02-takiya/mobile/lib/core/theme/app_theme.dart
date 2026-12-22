@@ -2,72 +2,243 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_tokens.dart';
 
-/// Material 3 theme built from the brand tokens (exact primary/accent, not just a seed).
+/// The colours a screen needs beyond Material's scheme. Same values as the dashboard (backend/public/ui/theme.css).
+/// Amber ([hot]) has one meaning in the whole product: cooked food that is still waiting for its household.
+@immutable
+class UiColors extends ThemeExtension<UiColors> {
+  const UiColors({
+    required this.action,
+    required this.onAction,
+    required this.link,
+    required this.select,
+    required this.ground,
+    required this.card,
+    required this.line,
+    required this.edge,
+    required this.lineSoft,
+    required this.fill,
+    required this.ink,
+    required this.text,
+    required this.mute,
+    required this.bad,
+    required this.good,
+    required this.warn,
+  });
+
+  static const stage = Color(0xFF3B1B12);
+  static const night = Color(0xFF26120D);
+  static const nightRaised = Color(0xFF3A1F17);
+  static const nightLine = Color(0xFF4A2A20);
+  static const nightText = Color(0xFFDCC3B8);
+  static const hot = Color(0xFFF6B13B);
+
+  static const light = UiColors(
+    action: Color(0xFFC2410C),
+    onAction: Color(0xFFFFFFFF),
+    link: Color(0xFFB23A09),
+    select: Color(0xFFF8E8E2),
+    ground: Color(0xFFF3F3F4),
+    card: Color(0xFFFFFFFF),
+    line: Color(0xFFE1E0E1),
+    edge: Color(0xFF8C8381),
+    lineSoft: Color(0xFFECEBEC),
+    fill: Color(0xFFF7F6F7),
+    ink: Color(0xFF1D1715),
+    text: Color(0xFF3A3230),
+    mute: Color(0xFF6B605D),
+    bad: Color(0xFF9F1239),
+    good: Color(0xFF15803D),
+    warn: Color(0xFF93590A),
+  );
+
+  static const dark = UiColors(
+    action: Color(0xFFD2521C),
+    onAction: Color(0xFFFFFFFF),
+    link: Color(0xFFFF9D73),
+    select: Color(0xFF4A2A20),
+    ground: Color(0xFF141110),
+    card: Color(0xFF1F1A18),
+    line: Color(0xFF352D2A),
+    edge: Color(0xFF887C76),
+    lineSoft: Color(0xFF2A2421),
+    fill: Color(0xFF272120),
+    ink: Color(0xFFF5F0EE),
+    text: Color(0xFFD8CDC8),
+    mute: Color(0xFFA59791),
+    bad: Color(0xFFFB8AA5),
+    good: Color(0xFF5FD08A),
+    warn: Color(0xFFF0B455),
+  );
+
+  /// [line] divides; [edge] outlines something you can press or type in (at least 3:1 on a card).
+  final Color action, onAction, link, select, ground, card, line, edge, lineSoft, fill, ink, text, mute, bad, good, warn;
+
+  @override
+  UiColors copyWith() => this;
+
+  @override
+  UiColors lerp(UiColors? other, double t) => t < .5 || other == null ? this : other;
+}
+
+extension UiContext on BuildContext {
+  UiColors get ui => Theme.of(this).extension<UiColors>()!;
+}
+
+/// Type scale: 13 label, 15 body, 17 row title, 20 screen title, 34 the one number of the screen.
+abstract final class UiType {
+  static const digits = [FontFeature.tabularFigures()];
+  static const label = TextStyle(fontSize: 13, height: 1.5);
+  static const row = TextStyle(fontSize: 16, height: 1.4, fontWeight: FontWeight.w600);
+  static const amount = TextStyle(fontSize: 16, height: 1.4, fontWeight: FontWeight.w600, fontFeatures: digits);
+  static const figure = TextStyle(fontSize: 34, height: 1.25, fontWeight: FontWeight.w700, fontFeatures: digits);
+}
+
 abstract final class AppTheme {
+  static const double card = 10;
+  static const double control = 7;
+
   static ThemeData light() => _build(Brightness.light);
 
   static ThemeData dark() => _build(Brightness.dark);
 
   static ThemeData _build(Brightness b) {
     final isDark = b == Brightness.dark;
-    final base = ColorScheme.fromSeed(seedColor: AppTokens.primary, brightness: b);
-    final scheme = base.copyWith(
-      primary: isDark ? AppTokens.primary300 : AppTokens.primary,
-      onPrimary: isDark ? AppTokens.surfaceDark : AppTokens.onPrimary,
-      secondary: AppTokens.accent,
-      onSecondary: AppTokens.onAccent,
-      tertiary: AppTokens.success,
-      surface: isDark ? AppTokens.surfaceDark : AppTokens.surface,
-      onSurface: isDark ? AppTokens.onSurfaceDark : AppTokens.onSurface,
-      error: AppTokens.danger,
+    final c = isDark ? UiColors.dark : UiColors.light;
+    final primary = c.action;
+    final onPrimary = c.onAction;
+    final scheme = ColorScheme.fromSeed(seedColor: AppTokens.primary, brightness: b).copyWith(
+      primary: primary,
+      onPrimary: onPrimary,
+      primaryContainer: c.fill,
+      onPrimaryContainer: c.ink,
+      secondary: primary,
+      onSecondary: onPrimary,
+      secondaryContainer: c.select,
+      onSecondaryContainer: c.ink,
+      tertiary: c.good,
+      surface: c.card,
+      onSurface: c.ink,
+      onSurfaceVariant: c.mute,
+      outline: c.mute,
+      outlineVariant: c.line,
+      error: c.bad,
+      surfaceTint: Colors.transparent,
     );
-    final radius = BorderRadius.circular(AppTokens.radiusMD);
+    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(control));
+    const buttonText = TextStyle(fontFamily: AppTokens.fontFamily, fontSize: 16, fontWeight: FontWeight.w600);
+    OutlineInputBorder border(Color color, [double width = 1]) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(control),
+      borderSide: BorderSide(color: color, width: width),
+    );
 
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       brightness: b,
       fontFamily: AppTokens.fontFamily,
-      scaffoldBackgroundColor: scheme.surface,
+      scaffoldBackgroundColor: c.ground,
+      extensions: [c],
+      splashFactory: InkSparkle.splashFactory,
       appBarTheme: AppBarTheme(
-        backgroundColor: isDark ? AppTokens.surfaceDark : AppTokens.primary,
-        foregroundColor: isDark ? AppTokens.onSurfaceDark : AppTokens.onPrimary,
-        centerTitle: false,
-        titleTextStyle: const TextStyle(fontFamily: AppTokens.fontFamily, fontSize: 20, fontWeight: FontWeight.w600),
-      ),
-      cardTheme: CardThemeData(
+        backgroundColor: c.card,
+        foregroundColor: c.ink,
         elevation: 0,
-        color: isDark ? const Color(0xFF2A1A12) : Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppTokens.radiusLG),
-          side: BorderSide(color: isDark ? const Color(0xFF4A2F22) : const Color(0xFFF1DCCB)),
-        ),
-        margin: EdgeInsets.zero,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        shape: Border(bottom: BorderSide(color: c.line)),
+        titleTextStyle: TextStyle(fontFamily: AppTokens.fontFamily, fontSize: 20, fontWeight: FontWeight.w700, color: c.ink),
       ),
+      dividerTheme: DividerThemeData(color: c.lineSoft, space: 1, thickness: 1),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          minimumSize: const Size(64, 52),
-          shape: RoundedRectangleBorder(borderRadius: radius),
-        ),
+        style: FilledButton.styleFrom(minimumSize: const Size(64, 52), shape: shape, textStyle: buttonText),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(64, 52),
-          shape: RoundedRectangleBorder(borderRadius: radius),
+          shape: shape,
+          textStyle: buttonText,
+          foregroundColor: c.ink,
+          backgroundColor: c.card,
+          side: BorderSide(color: c.edge),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          shape: shape,
+          foregroundColor: c.link,
+          textStyle: buttonText.copyWith(fontSize: 15),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
-        border: OutlineInputBorder(borderRadius: radius),
         filled: true,
-        fillColor: isDark ? const Color(0xFF2A1A12) : Colors.white,
+        fillColor: c.card,
+        labelStyle: TextStyle(color: c.mute),
+        hintStyle: TextStyle(color: c.mute),
+        helperStyle: TextStyle(color: c.mute, fontSize: 13),
+        prefixIconColor: c.mute,
+        suffixIconColor: c.mute,
+        border: border(c.edge),
+        enabledBorder: border(c.edge),
+        focusedBorder: border(primary, 2),
+        errorBorder: border(c.bad),
+        focusedErrorBorder: border(c.bad, 2),
       ),
-      chipTheme: ChipThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999))),
-      textTheme: const TextTheme(
-        displaySmall: TextStyle(fontSize: 32, fontWeight: FontWeight.w700),
-        headlineSmall: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
-        titleMedium: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-        bodyMedium: TextStyle(fontSize: 15, height: 1.6),
-        labelLarge: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+      chipTheme: ChipThemeData(
+        backgroundColor: c.card,
+        selectedColor: c.select,
+        checkmarkColor: primary,
+        side: BorderSide(color: c.edge),
+        shape: shape,
+        labelStyle: TextStyle(fontFamily: AppTokens.fontFamily, fontSize: 14, fontWeight: FontWeight.w500, color: c.text),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          shape: shape,
+          side: BorderSide(color: c.edge),
+          backgroundColor: c.card,
+          foregroundColor: c.text,
+          selectedBackgroundColor: primary,
+          selectedForegroundColor: onPrimary,
+          textStyle: buttonText.copyWith(fontSize: 14),
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        height: 68,
+        backgroundColor: c.card,
+        indicatorColor: c.select,
+        indicatorShape: shape,
+        iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(color: s.contains(WidgetState.selected) ? c.link : c.mute)),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (s) => TextStyle(
+            fontFamily: AppTokens.fontFamily,
+            fontSize: 12.5,
+            fontWeight: s.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w500,
+            color: s.contains(WidgetState.selected) ? c.ink : c.mute,
+          ),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: isDark ? UiColors.nightLine : UiColors.night,
+        contentTextStyle: const TextStyle(fontFamily: AppTokens.fontFamily, fontSize: 15, color: Colors.white),
+        shape: shape,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: c.card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(card)),
+        titleTextStyle: TextStyle(fontFamily: AppTokens.fontFamily, fontSize: 18, height: 1.5, fontWeight: FontWeight.w600, color: c.ink),
+      ),
+      listTileTheme: ListTileThemeData(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+        iconColor: c.mute,
+        titleTextStyle: UiType.row.copyWith(fontFamily: AppTokens.fontFamily, color: c.ink, fontWeight: FontWeight.w500),
+        subtitleTextStyle: UiType.label.copyWith(fontFamily: AppTokens.fontFamily, color: c.mute),
+      ),
+      textTheme: TextTheme(
+        titleMedium: TextStyle(fontSize: 17, height: 1.4, fontWeight: FontWeight.w600, color: c.ink),
+        bodyMedium: TextStyle(fontSize: 15, height: 1.55, color: c.text),
       ),
     );
   }

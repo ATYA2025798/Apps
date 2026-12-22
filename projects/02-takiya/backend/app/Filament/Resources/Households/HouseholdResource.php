@@ -11,6 +11,7 @@ use App\Support\Phone;
 use App\Support\PortionRules;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -95,14 +96,15 @@ class HouseholdResource extends Resource
             ->recordActions([
                 Action::make('card')->label(__('admin.actions.print_card'))->icon(Heroicon::OutlinedQrCode)
                     ->action(fn (Household $record) => static::download(collect([$record]))),
-                Action::make('reissue')->label(__('admin.actions.reissue_qr'))->icon(Heroicon::OutlinedArrowPath)
+                EditAction::make(),
+                ActionGroup::make([Action::make('reissue')->label(__('admin.actions.reissue_qr'))->icon(Heroicon::OutlinedArrowPath)
                     ->requiresConfirmation()->modalDescription(__('admin.messages.reissue_qr_desc'))
                     ->action(function (Household $record) {
                         $record->update(['qr_token' => Household::newQrToken()]);
                         Notification::make()->title(__('admin.messages.qr_reissued'))->success()->send();
                     }),
-                EditAction::make(),
-                DeleteAction::make(),
+                    DeleteAction::make(),
+                ]),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

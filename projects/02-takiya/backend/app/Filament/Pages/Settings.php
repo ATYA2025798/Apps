@@ -12,6 +12,7 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 
@@ -51,11 +52,11 @@ class Settings extends Page
 
     public function form(Schema $schema): Schema
     {
-        return $schema->statePath('data')->columns(2)->components([
+        return $schema->statePath('data')->components([Section::make()->columns(2)->schema([
             TextInput::make('org_name')->label(__('admin.fields.org_name'))->required()->maxLength(120),
             TextInput::make('org_phone')->label(__('admin.fields.org_phone'))->required()->maxLength(20)->extraInputAttributes(['dir' => 'ltr']),
             TextInput::make('portion_rules')->label(__('admin.fields.portion_rules'))->required()->maxLength(100)
-                ->helperText(fn (?string $state) => __('admin.fields.portion_rules_help').(PortionRules::isValid((string) $state) ? ' — '.PortionRules::parse((string) $state)->describe() : ''))
+                ->helperText(fn (?string $state) => __('admin.fields.portion_rules_help').(PortionRules::isValid((string) $state) ? ' '.PortionRules::parse((string) $state)->describe() : ''))
                 ->live(onBlur: true)
                 ->rule(fn () => function (string $attribute, $value, \Closure $fail) {
                     if (! PortionRules::isValid((string) $value)) {
@@ -65,7 +66,7 @@ class Settings extends Page
                 ->extraInputAttributes(['dir' => 'ltr'])->columnSpanFull(),
             TextInput::make('usd_to_ils')->label(__('admin.fields.usd_to_ils'))->required()->regex('/^\d+(\.\d{1,6})?$/')->extraInputAttributes(['dir' => 'ltr']),
             TextInput::make('jod_to_ils')->label(__('admin.fields.jod_to_ils'))->required()->regex('/^\d+(\.\d{1,6})?$/')->extraInputAttributes(['dir' => 'ltr']),
-        ]);
+        ])]);
     }
 
     public function content(Schema $schema): Schema

@@ -37,9 +37,9 @@ class ClaimsRelationManager extends RelationManager
                 TextColumn::make('point.name')->label(__('admin.fields.point')),
                 TextColumn::make('distributor.name')->label(__('admin.fields.distributor')),
                 TextColumn::make('claimed_at')->label(__('admin.fields.claimed_at'))->formatStateUsing(fn (MealClaim $record) => Fmt::local($record->claimed_at, 'H:i')),
-                IconColumn::make('conflict_flag')->label(__('admin.fields.conflict'))->boolean()->trueColor('danger')->falseIcon(null),
+                IconColumn::make('conflict_flag')->label(__('admin.fields.conflict'))->boolean()->trueColor('danger')->falseIcon(false),
                 TextColumn::make('conflict_status')->label(__('admin.fields.conflict_status'))->badge()->placeholder('-'),
-                IconColumn::make('is_late')->label(__('admin.fields.is_late'))->boolean()->falseIcon(null)->toggleable(),
+                IconColumn::make('is_late')->label(__('admin.fields.is_late'))->boolean()->falseIcon(false)->toggleable(),
             ])
             ->filters([
                 SelectFilter::make('point_id')->label(__('admin.fields.point'))->relationship('point', 'name'),

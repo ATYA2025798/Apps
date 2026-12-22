@@ -2,17 +2,19 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Resources\Inventory\InventoryItemResource;
 use App\Models\InventoryItem;
 use App\Support\Qty;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
 
 class LowStock extends TableWidget
 {
-    protected static ?int $sort = 4;
+    protected static ?int $sort = 3;
 
-    protected int|string|array $columnSpan = 'full';
+    protected int|string|array $columnSpan = ['default' => 'full', 'xl' => 5];
 
     public function table(Table $table): Table
     {
@@ -20,7 +22,9 @@ class LowStock extends TableWidget
             ->heading(__('admin.widgets.low_stock'))
             ->query(InventoryItem::query()->low()->orderBy('name'))
             ->paginated([5])
-            ->emptyStateHeading('✓')
+            ->emptyStateHeading(__('admin.widgets.stock_enough'))
+            ->emptyStateIcon(Heroicon::OutlinedCheck)
+            ->recordUrl(InventoryItemResource::getUrl('index', ['filters' => ['low' => ['isActive' => true]]]))
             ->emptyStateDescription(null)
             ->columns([
                 TextColumn::make('name')->label(__('admin.fields.name')),

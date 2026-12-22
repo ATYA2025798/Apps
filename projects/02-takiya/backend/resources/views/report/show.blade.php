@@ -1,5 +1,12 @@
 @php
-    $fmt = fn (int $minor) => number_format($minor / 100, 2).' ₪';
+    // Arabic counts change shape with the number: one, two, 3 to 10, then the singular again.
+    $say = fn (int $n, string $one, string $two, string $few, string $many) => match (true) {
+        $n === 1 => $one,
+        $n === 2 => $two,
+        $n % 100 >= 3 && $n % 100 <= 10 => number_format($n).' '.$few,
+        default => number_format($n).' '.$many,
+    };
+    $cost = $data['cost_per_portion_minor'];
 @endphp
 <!doctype html>
 <html lang="ar" dir="rtl">
@@ -7,71 +14,74 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>{{ $report->title }} — {{ $org }}</title>
+    <meta name="theme-color" content="#3b1b12">
+    <title>{{ $report->title }} | {{ $org }}</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}">
+    <link rel="stylesheet" href="{{ asset('fonts/fonts.css') }}">
     <style>
-        @font-face { font-family: Tajawal; font-weight: 400; font-display: swap; src: url('{{ asset('fonts/Tajawal-Regular.ttf') }}'); }
-        @font-face { font-family: Tajawal; font-weight: 700; font-display: swap; src: url('{{ asset('fonts/Tajawal-Bold.ttf') }}'); }
-        :root { --primary: #C2410C; --accent: #92400E; --surface: #FFF7ED; --on: #2A1A12; --muted: #6B5B52; --card: #FFFFFF; --line: #F1DCCB; }
-        @media (prefers-color-scheme: dark) { :root { --surface: #1A0F0A; --on: #F5E9E0; --muted: #CDB8AA; --card: #2A1A12; --line: #4A2F22; --primary: #FF8E62; } }
-        * { box-sizing: border-box; }
-        body { margin: 0; font-family: Tajawal, system-ui, sans-serif; background: var(--surface); color: var(--on); line-height: 1.6; }
-        header { background: #C2410C; color: #fff; padding: 20px 16px; }
-        header img { height: 40px; vertical-align: middle; }
-        main { max-width: 860px; margin: 0 auto; padding: 16px; }
-        h1 { font-size: 1.5rem; margin: 8px 0 0; }
-        .period { opacity: .9; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
-        .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
-        .stat b { display: block; font-size: 1.6rem; color: var(--primary); }
-        .stat span { color: var(--muted); font-size: .9rem; }
-        table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; }
-        th, td { padding: 10px; border-bottom: 1px solid var(--line); text-align: right; }
-        th { color: var(--muted); font-weight: 700; font-size: .85rem; }
-        .photos { display: flex; gap: 6px; flex-wrap: wrap; }
-        .photos img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; }
-        .privacy { margin-top: 20px; font-size: .85rem; color: var(--muted); }
-        .ltr { direction: ltr; unicode-bidi: embed; white-space: nowrap; }
+        :root { --stage: #3b1b12; --line-n: #5a3022; --soft: #dcc3b8; --ground: #f3f3f4; --card: #fff; --line: #e1e0e1; --fill: #ecebec; --ink: #1d1715; --mute: #6b605d; --act: #c2410c }
+        @media (prefers-color-scheme: dark) { :root { --ground: #141110; --card: #1f1a18; --line: #352d2a; --fill: #352d2a; --ink: #f5f0ee; --mute: #a59791; --act: #d2521c } }
+        * { box-sizing: border-box }
+        body { margin: 0; background: var(--ground); color: var(--ink); font: 400 1rem/1.7 Tajawal, system-ui, Tahoma, sans-serif; font-variant-numeric: tabular-nums }
+        .in { max-width: 54rem; margin: 0 auto; padding-inline: 1.25rem }
+        header { background: var(--stage); color: #fff; padding: 1.5rem 0 2.25rem }
+        header img { display: block; height: 2.25rem; margin-bottom: 2.25rem }
+        h1 { margin: 0; font-size: 1.125rem; font-weight: 500 }
+        .period { margin: 0; color: var(--soft) }
+        .answer { margin: 1.25rem 0 0; font-size: clamp(1.75rem, 6.4vw, 2.875rem); line-height: 1.35; font-weight: 700; text-wrap: balance }
+        .how { margin: .875rem 0 0; max-width: 38rem; color: var(--soft); font-size: 1.0625rem }
+        .how b { color: #fff; font-weight: 700 }
+        h2 { margin: 2rem 0 .75rem; font-size: 1.25rem; line-height: 1.5 }
+        .days { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: .625rem }
+        .days li { display: grid; grid-template-columns: 1fr auto; gap: .125rem 1.5rem; padding: 1rem 1.125rem }
+        .days li + li { border-top: 1px solid var(--line) }
+        .days strong { font-weight: 700 }
+        .days small { font-size: .9375rem; color: var(--mute) }
+        .days .n { text-align: end }
+        .bar { grid-column: 1 / -1; height: .375rem; margin-top: .5rem; background: var(--fill); border-radius: 2px; overflow: hidden }
+        .bar i { display: block; height: 100%; background: var(--act) }
+        .photos { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: .75rem }
+        .photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .375rem; background: var(--fill) }
+        .none { margin: 0; padding: 2rem 1.125rem; color: var(--mute) }
+        .privacy { margin: 1.5rem 0 3rem; max-width: 40rem; font-size: .9375rem; color: var(--mute) }
+        bdi { white-space: nowrap }
     </style>
 </head>
 <body>
 <header>
-    <img src="{{ asset('brand/logo-on-dark.svg') }}" alt="تكية">
-    <h1>{{ $report->title }}</h1>
-    <div class="period">{{ $org }} · من <span class="ltr">{{ $data['from'] }}</span> إلى <span class="ltr">{{ $data['to'] }}</span></div>
+    <div class="in">
+        <img src="{{ asset('brand/logo-on-dark.svg') }}" alt="تكية">
+        <h1>{{ $report->title }}</h1>
+        <p class="period">{{ $org }}، من <bdi dir="ltr">{{ $data['from'] }}</bdi> إلى <bdi dir="ltr">{{ $data['to'] }}</bdi></p>
+        <p class="answer">{{ number_format($data['portions_distributed']) }} حصة موزّعة على {{ $say($data['households_served'], 'أسرة واحدة', 'أسرتين', 'أسر', 'أسرة') }}</p>
+        <p class="how">طبخنا <b>{{ $say($data['portions_cooked'], 'حصة واحدة', 'حصتين', 'حصص', 'حصة') }}</b> خلال <b>{{ $say($data['cooking_days'], 'يوم واحد', 'يومين', 'أيام', 'يوماً') }}</b>، ووزّعناها من <b>{{ $say($data['points'], 'نقطة واحدة', 'نقطتين', 'نقاط', 'نقطة') }}</b>.@if ($cost !== null) كلّفت الحصة الواحدة <b><bdi dir="ltr">{{ number_format($cost / 100, 2) }} ₪</bdi></b>.@endif</p>
+    </div>
 </header>
-<main>
-    <section class="grid" aria-label="الأرقام">
-        <div class="stat"><b>{{ number_format($data['portions_cooked']) }}</b><span>حصة مطبوخة</span></div>
-        <div class="stat"><b>{{ number_format($data['portions_distributed']) }}</b><span>حصة موزّعة</span></div>
-        <div class="stat"><b>{{ number_format($data['households_served']) }}</b><span>أسرة استفادت</span></div>
-        <div class="stat"><b>{{ $data['cooking_days'] }}</b><span>يوم طبخ</span></div>
-        <div class="stat"><b>{{ $data['points'] }}</b><span>نقطة توزيع</span></div>
-        <div class="stat"><b>{{ $data['cost_per_portion_minor'] !== null ? $fmt($data['cost_per_portion_minor']) : '—' }}</b><span>تكلفة الحصة</span></div>
-    </section>
-
-    <table>
-        <thead><tr><th>التاريخ</th><th>الطبق</th><th>مطبوخ</th><th>موزّع</th><th>صور</th></tr></thead>
-        <tbody>
-        @forelse ($data['days'] as $day)
-            <tr>
-                <td class="ltr">{{ $day['date'] }}</td>
-                <td>{{ $day['dish'] }}</td>
-                <td>{{ $day['cooked'] }}</td>
-                <td>{{ $day['distributed'] }}</td>
-                <td class="photos">
-                    @foreach (array_slice($day['photos'], 0, 3) as $i => $p)
-                        <img loading="lazy" src="{{ route('report.photo', [$report->token, $day['id'], $i]) }}" alt="صورة توزيع {{ $day['date'] }}">
-                    @endforeach
-                </td>
-            </tr>
-        @empty
-            <tr><td colspan="5">لا توجد دفعات في هذه الفترة.</td></tr>
-        @endforelse
-        </tbody>
-    </table>
-
-    <p class="privacy">هذا التقرير يعرض أرقاماً مجمّعة فقط. لا يحتوي على أسماء المستفيدين أو أرقام هواتفهم أو بطاقاتهم حفاظاً على كرامتهم وخصوصيتهم.</p>
+<main class="in">
+    <h2>أيام الطبخ</h2>
+    @if (count($data['days']) === 0)
+        <div class="days"><p class="none">لا توجد دفعات في هذه الفترة.</p></div>
+    @else
+        <ul class="days">
+            @foreach ($data['days'] as $day)
+                <li>
+                    <strong>{{ $day['dish'] }}</strong>
+                    <span class="n"><strong>{{ number_format($day['distributed']) }}</strong> من {{ number_format($day['cooked']) }}</span>
+                    <small><bdi dir="ltr">{{ $day['date'] }}</bdi></small>
+                    <small class="n">حصة وُزّعت</small>
+                    <div class="bar"><i style="width: {{ $day['cooked'] > 0 ? min(100, round($day['distributed'] / $day['cooked'] * 100)) : 0 }}%"></i></div>
+                    @if ($day['photos'])
+                        <div class="photos">
+                            @foreach (array_slice($day['photos'], 0, 3) as $i => $p)
+                                <img loading="lazy" src="{{ route('report.photo', [$report->token, $day['id'], $i]) }}" alt="صورة توزيع {{ $day['date'] }}">
+                            @endforeach
+                        </div>
+                    @endif
+                </li>
+            @endforeach
+        </ul>
+    @endif
+    <p class="privacy">أرقام هذا التقرير مجمّعة. لا نعرض أسماء الأسر ولا هواتفها ولا بطاقاتها، حفاظاً على كرامتها وخصوصيتها.</p>
 </main>
 </body>
 </html>

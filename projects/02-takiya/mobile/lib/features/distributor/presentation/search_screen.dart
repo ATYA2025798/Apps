@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../data/distributor_repository.dart';
 import 'scan_result_card.dart';
 import 'session.dart';
@@ -81,25 +83,23 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           Expanded(
             child: _q.text.trim().isNotEmpty && _results.isEmpty
                 ? EmptyView(icon: Icons.person_search_rounded, message: t.searchEmpty)
-                : ListView.separated(
-                    itemCount: _results.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
-                    itemBuilder: (_, i) {
-                      final h = _results[i];
-                      final suspended = h.status != 'active';
-                      return ListTile(
-                        minTileHeight: 64,
-                        leading: CircleAvatar(
-                          backgroundColor: suspended ? AppTokens.danger : AppTokens.primary,
-                          foregroundColor: Colors.white,
-                          child: Text('${h.membersCount}'),
+                : ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    children: [
+                      if (_results.isNotEmpty)
+                        Sheet(
+                          children: [
+                            for (final h in _results)
+                              SheetRow(
+                                title: h.headName,
+                                facts: joinFacts('، ', [t.cardNo(h.cardNumber), t.membersCount(h.membersCount)]),
+                                below: h.status == 'active' ? null : StateWord(t.scanSuspended, context.ui.bad),
+                                trailing: Icon(Icons.chevron_right_rounded, color: context.ui.mute),
+                                onTap: () => _serve(h),
+                              ),
+                          ],
                         ),
-                        title: Text(h.headName),
-                        subtitle: Text('${t.cardNo(h.cardNumber)} · ${t.membersCount(h.membersCount)}'),
-                        trailing: const Icon(Icons.chevron_left_rounded),
-                        onTap: () => _serve(h),
-                      );
-                    },
+                    ],
                   ),
           ),
         ],

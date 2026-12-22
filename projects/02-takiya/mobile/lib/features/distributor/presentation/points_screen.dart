@@ -6,7 +6,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 
 final pointsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) => ref.read(pointsApiProvider).points());
 
@@ -32,27 +35,24 @@ class PointsScreen extends ConsumerWidget {
             : ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  Text(t.choosePointHint, style: Theme.of(context).textTheme.bodyMedium),
-                  const SizedBox(height: 12),
-                  for (final p in list)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Card(
-                        child: ListTile(
+                  Text(t.choosePointHint, style: TextStyle(fontSize: 15, height: 1.6, color: context.ui.mute)),
+                  const SizedBox(height: 16),
+                  Sheet(
+                    children: [
+                      for (final p in list)
+                        SheetRow(
                           key: Key('point-${p['id']}'),
-                          minTileHeight: 72,
-                          leading: const Icon(Icons.place_rounded, size: 32),
-                          title: Text(p['name'] as String, style: const TextStyle(fontWeight: FontWeight.w700)),
-                          subtitle: Text('${p['area']} · ${t.householdsCount(p['households_count'] as int? ?? 0)}'),
-                          trailing: const Icon(Icons.chevron_left_rounded),
+                          title: p['name'] as String,
+                          facts: joinFacts('، ', [p['area'] as String?, t.householdsCount(p['households_count'] as int? ?? 0)]),
+                          trailing: Icon(Icons.chevron_right_rounded, color: context.ui.mute),
                           onTap: () async {
                             await ref.read(pointProvider.notifier).choose((p['id'] as num).toInt());
                             unawaited(ref.read(syncNowProvider)());
                             if (context.mounted) context.go('/distributor');
                           },
                         ),
-                      ),
-                    ),
+                    ],
+                  ),
                 ],
               ),
       ),

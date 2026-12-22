@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../data/donor_repository.dart';
 import 'donor_reports_screen.dart';
 
@@ -28,78 +30,70 @@ class ReportDetailScreen extends ConsumerWidget {
         data: (r) {
           final s = (r['summary'] as Map).cast<String, dynamic>();
           final cpp = s['cost_per_portion_minor'] as int?;
-          final stats = [
-            (s['portions_cooked'], t.portionsCooked),
-            (s['portions_distributed'], t.portionsDistributed),
-            (s['households_served'], t.householdsServed),
-            (s['cooking_days'] ?? s['batches'], t.cookingDays),
-            (s['points'], t.pointsCount),
-          ];
-          return ListView(
-            padding: const EdgeInsets.all(16),
+          return Column(
             children: [
-              Text(t.period(r['period_from'] as String, r['period_to'] as String), style: const TextStyle(color: AppTokens.muted)),
-              const SizedBox(height: 12),
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 1.6,
-                children: [
-                  for (final (v, label) in stats)
-                    Card(
-                      child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              '$v',
-                              style: Theme.of(context).textTheme.headlineSmall
-                                  ?.copyWith(color: AppTokens.primary, fontWeight: FontWeight.w800),
-                            ),
-                            Text(
-                              label,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(color: AppTokens.muted),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  Card(
-                    child: Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            cpp == null ? '—' : formatIls(cpp),
-                            textDirection: TextDirection.ltr,
-                            style: Theme.of(context).textTheme.headlineSmall,
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    Sheet(
+                      title: t.period(ltr(r['period_from'] as String), ltr(r['period_to'] as String)),
+                      children: [
+                        // What reached people comes first and largest; how it was cooked follows.
+                        IntrinsicHeight(
+                          child: Row(
+                            children: [
+                              Expanded(child: _Result('${s['portions_distributed']}', t.portionsDistributed)),
+                              const VerticalDivider(width: 1),
+                              Expanded(child: _Result('${s['households_served']}', t.householdsServed)),
+                            ],
                           ),
-                          Text(t.costPerPortion, style: const TextStyle(color: AppTokens.muted)),
-                        ],
-                      ),
+                        ),
+                        Fact(t.portionsCooked, '${s['portions_cooked']}'),
+                        Fact(t.cookingDays, '${s['cooking_days'] ?? s['batches']}'),
+                        Fact(t.pointsCount, '${s['points']}'),
+                        if (cpp != null) Fact(t.costPerPortion, formatIls(cpp), ltr: true),
+                      ],
                     ),
+                    const SizedBox(height: 16),
+                    Text(t.privacyNote, style: TextStyle(color: context.ui.mute, fontSize: 14, height: 1.6)),
+                  ],
+                ),
+              ),
+              ActionDock(
+                children: [
+                  FilledButton.icon(
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: r['url'] as String));
+                      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.linkCopied)));
+                    },
+                    icon: const Icon(Icons.link_rounded, size: 20),
+                    label: Text(t.copyLink),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: () async {
-                  await Clipboard.setData(ClipboardData(text: r['url'] as String));
-                  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.linkCopied)));
-                },
-                icon: const Icon(Icons.link_rounded),
-                label: Text(t.copyLink),
-              ),
-              const SizedBox(height: 12),
-              Text(t.privacyNote, style: const TextStyle(color: AppTokens.muted, fontSize: 13)),
             ],
           );
         },
       ),
     );
   }
+}
+
+class _Result extends StatelessWidget {
+  const _Result(this.value, this.label);
+
+  final String value, label;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(value, style: UiType.figure.copyWith(fontSize: 32, color: context.ui.ink)),
+        Text(label, style: TextStyle(fontSize: 14, color: context.ui.mute)),
+      ],
+    ),
+  );
 }

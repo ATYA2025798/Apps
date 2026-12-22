@@ -75,7 +75,7 @@ class DonationResource extends Resource
             TextInput::make('quantity')->label(__('admin.fields.quantity'))->numeric()->minValue(0.001)
                 ->required(fn (Get $get) => ! $cash($get))->visible(fn (Get $get) => ! $cash($get)),
             Select::make('batch_id')->label(__('admin.fields.for_batch'))->searchable()
-                ->options(fn () => CookingBatch::query()->latest('date')->limit(60)->get()->mapWithKeys(fn ($b) => [$b->id => $b->date->toDateString().' — '.$b->dish])),
+                ->options(fn () => CookingBatch::query()->latest('date')->limit(60)->get()->mapWithKeys(fn ($b) => [$b->id => $b->date->toDateString().' '.$b->dish])),
             DatePicker::make('received_at')->label(__('admin.fields.received_at'))->default(now('Asia/Gaza')->toDateString())->required(),
             Textarea::make('note')->label(__('admin.fields.notes'))->columnSpanFull(),
         ])->columns(2);

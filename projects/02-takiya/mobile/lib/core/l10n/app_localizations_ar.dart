@@ -90,11 +90,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorForbidden =>
-      'ليست لديك صلاحية لهذا الإجراء — استخدم لوحة التحكم على الويب';
+      'ليست لديك صلاحية لهذا الإجراء. استخدم لوحة التحكم على الويب';
 
   @override
   String get offlineBanner =>
-      'غير متصل — المسح يعمل والاستلامات تُحفظ على الجهاز وتُرفع تلقائياً';
+      'لا يوجد إنترنت. المسح يعمل، والاستلامات تُحفظ على الجهاز وتُرفع تلقائياً';
 
   @override
   String pendingSync(Object count) {
@@ -177,7 +177,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get scanSuspended => 'الأسرة موقوفة — لا تُسلَّم';
+  String get scanSuspended => 'الأسرة موقوفة، لا تُسلَّم';
 
   @override
   String get scanUnknown => 'بطاقة غير معروفة لهذه النقطة';
@@ -207,13 +207,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get queueEmpty => 'كل الاستلامات رُفعت ✓';
+  String get queueEmpty => 'كل الاستلامات رُفعت';
 
   @override
   String get statusPending => 'بانتظار الرفع';
 
   @override
-  String get statusConflict => 'تعارض — سيراجعه المدير';
+  String get statusConflict => 'تعارض، سيراجعه المدير';
 
   @override
   String get statusRejected => 'رفضه الخادم';

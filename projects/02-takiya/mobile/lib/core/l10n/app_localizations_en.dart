@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Takiya';
 
   @override
-  String get tagline => 'A meal for every home — no duplicates, no queues';
+  String get tagline => 'A meal for every home, no duplicates, no queues';
 
   @override
   String get login => 'Sign in';
@@ -90,11 +90,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorForbidden =>
-      'You don\'t have access — please use the web dashboard';
+      'You don\'t have access. Please use the web dashboard';
 
   @override
   String get offlineBanner =>
-      'Offline — scanning works, claims are saved on the device and uploaded automatically';
+      'No internet. Scanning works; claims are saved on the device and uploaded automatically';
 
   @override
   String pendingSync(Object count) {
@@ -178,7 +178,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get scanSuspended => 'Household suspended — do not serve';
+  String get scanSuspended => 'Household suspended, do not serve';
 
   @override
   String get scanUnknown => 'Unknown card for this point';
@@ -208,13 +208,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get queueEmpty => 'All claims uploaded ✓';
+  String get queueEmpty => 'All claims uploaded';
 
   @override
   String get statusPending => 'Waiting to upload';
 
   @override
-  String get statusConflict => 'Conflict — a manager will review';
+  String get statusConflict => 'Conflict, a manager will review';
 
   @override
   String get statusRejected => 'Rejected by server';

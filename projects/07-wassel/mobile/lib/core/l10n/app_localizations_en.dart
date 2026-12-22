@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Wassel';
 
   @override
-  String get tagline => 'Driver app — delivered on time, cash that adds up';
+  String get tagline => 'Driver app, delivered on time, cash that adds up';
 
   @override
   String get login => 'Sign in';
@@ -97,7 +97,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineBanner =>
-      'Offline — your changes are saved on the device and sent automatically';
+      'Offline, your changes are saved on the device and sent automatically';
 
   @override
   String pendingSync(int count) {
@@ -131,10 +131,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get availableOn => 'Available for orders';
 
   @override
-  String get availableOff => 'Offline — no new orders';
+  String get availableOff => 'Offline, no new orders';
 
   @override
-  String get trackingOn => 'Sharing location — an order is on the way';
+  String get trackingOn => 'Sharing location, an order is on the way';
 
   @override
   String get trackingOffHint =>
@@ -155,7 +155,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toCollect => 'Collect from customer';
 
   @override
-  String get prepaid => 'Prepaid — nothing to collect';
+  String get prepaid => 'Prepaid, nothing to collect';
 
   @override
   String feeIncluded(String fee) {
@@ -205,7 +205,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openMaps => 'Open the pin in maps';
 
   @override
-  String get noPin => 'No pin — follow the description';
+  String get noPin => 'No pin, follow the description';
 
   @override
   String get pickupFrom => 'Pick up from';
@@ -259,7 +259,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get differentAmountNote =>
-      'The amount differs from the expected one — explain why';
+      'The amount differs from the expected one, explain why';
 
   @override
   String get note => 'Note';
@@ -296,14 +296,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get secondAttemptWarning =>
-      'This is the second attempt — the order will go back to the store automatically.';
+      'This is the second attempt, the order will go back to the store automatically.';
 
   @override
   String get confirmFail => 'Record failure';
 
   @override
   String get savedOffline =>
-      'Saved on the device — will be sent when you are back online';
+      'Saved on the device, will be sent when you are back online';
 
   @override
   String get done => 'Done';
@@ -344,7 +344,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noCustody => 'No cash in your custody right now';
 
   @override
-  String get custodyCachedNote => 'Last known numbers — go online to refresh';
+  String get custodyCachedNote => 'Last known numbers, go online to refresh';
 
   @override
   String get settlementsTab => 'Settlements';
@@ -357,7 +357,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String ordersCount(int n) {
-    return '$n orders';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n orders',
+      one: '1 order',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -366,6 +372,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get problemsHint =>
       'Check them with the dispatcher, then you can hide them.';
+
+  @override
+  String ordersWithYou(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n orders with you',
+      one: '1 order with you',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String collectTotal(String amount) {
+    return 'Collect $amount from customers';
+  }
+
+  @override
+  String get openMapsShort => 'Map';
+
+  @override
+  String get matched => 'Matches';
+
+  @override
+  String get account => 'Account';
 
   @override
   String get dismiss => 'Hide';

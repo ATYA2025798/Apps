@@ -22,7 +22,7 @@ final class OrderActions
     {
         return Driver::query()->active()->where('status', '!=', DriverStatus::Offline)->withCount('activeOrders')
             ->orderBy('active_orders_count')->orderBy('name')->get()
-            ->mapWithKeys(fn (Driver $d) => [$d->id => $d->name.' — '.$d->status->label().' ('.__('admin.board.carrying', ['n' => $d->active_orders_count]).')'])
+            ->mapWithKeys(fn (Driver $d) => [$d->id => $d->name.' ('.($d->active_orders_count ? trans_choice('admin.board.carrying_n', $d->active_orders_count) : $d->status->label()).')'])
             ->all();
     }
 
@@ -48,7 +48,7 @@ final class OrderActions
 
     public static function returnToMerchant(): Action
     {
-        return Action::make('return')->label(__('admin.actions.return'))->icon(Heroicon::OutlinedArrowUturnLeft)->color('orange')
+        return Action::make('return')->label(__('admin.actions.return'))->icon(Heroicon::OutlinedArrowUturnLeft)->color('gray')
             ->visible(fn (Order $record) => auth()->user()->can('return', $record))
             ->requiresConfirmation()->modalDescription(__('admin.help.return_fee', ['percent' => config('wassel.return_fee_percent')]))
             ->action(fn (Order $record) => RunsActions::run(fn () => app(ReturnOrder::class)->handle($record, auth()->user(), __('wassel.events.returned_by_staff')), __('admin.notify.returned')));
@@ -57,7 +57,7 @@ final class OrderActions
     /** Send the tracking link to the customer on WhatsApp (wa.me with pre-filled Arabic text). */
     public static function shareTracking(): Action
     {
-        return Action::make('share')->label(__('admin.actions.share_tracking'))->icon(Heroicon::OutlinedChatBubbleLeftEllipsis)->color('success')
+        return Action::make('share')->label(__('admin.actions.share_tracking'))->icon(Heroicon::OutlinedChatBubbleLeftEllipsis)->color('gray')
             ->visible(fn (Order $record) => ! $record->status->isFinal() && (auth()->user()->isStaff() || auth()->user()->can('view', $record)))
             ->url(fn (Order $record) => app(MessagingChannel::class)->send($record->customer->phone, __('wassel.share_text', [
                 'name' => $record->customer->name, 'number' => $record->number, 'merchant' => $record->merchant->name, 'url' => $record->trackingUrl(),

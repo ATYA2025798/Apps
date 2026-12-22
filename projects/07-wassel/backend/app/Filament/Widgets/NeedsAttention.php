@@ -14,9 +14,9 @@ use Illuminate\Database\Eloquent\Builder;
 /** Orders waiting for a dispatcher decision: unassigned for > 20 min, or failed (re-assign or return). */
 class NeedsAttention extends TableWidget
 {
-    protected static ?int $sort = 3;
+    protected static ?int $sort = 2;
 
-    protected int|string|array $columnSpan = 'full';
+    protected int|string|array $columnSpan = ['default' => 1, 'xl' => 8];
 
     protected ?string $pollingInterval = '30s';
 
@@ -35,12 +35,11 @@ class NeedsAttention extends TableWidget
                 ->oldest('updated_at'))
             ->paginated([5, 10])
             ->defaultPaginationPageOption(5)
-            ->emptyStateHeading(__('admin.widgets.all_clear'))
+            ->emptyStateHeading(__('admin.widgets.all_clear'))->emptyStateDescription(null)
             ->columns([
-                TextColumn::make('number')->label(__('admin.fields.number'))->weight('bold')
+                TextColumn::make('number')->label(__('admin.fields.number'))->extraCellAttributes(['class' => 'wz-num'])
                     ->url(fn (Order $o) => route('filament.admin.resources.orders.view', $o)),
-                TextColumn::make('status')->label(__('admin.fields.status'))->badge(),
-                TextColumn::make('failure_reason')->label(__('admin.fields.failure_reason'))->placeholder('—'),
+                TextColumn::make('status')->label(__('admin.fields.status'))->badge()->description(fn (Order $o) => $o->failure_reason?->label()),
                 TextColumn::make('merchant.name')->label(__('admin.fields.merchant')),
                 TextColumn::make('zone.name')->label(__('admin.fields.zone')),
                 TextColumn::make('updated_at')->label(__('admin.fields.waiting_since'))->since(Clock::TZ),

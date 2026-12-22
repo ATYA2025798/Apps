@@ -12,7 +12,6 @@ use App\Filament\Resources\MerchantSettlements\Pages\ViewMerchantSettlement;
 use App\Filament\Support\RunsActions;
 use App\Models\Merchant;
 use App\Models\MerchantSettlement;
-use App\Models\Order;
 use App\Support\Clock;
 use App\Support\Money;
 use BackedEnum;
@@ -21,10 +20,8 @@ use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Infolists\Components\RepeatableEntry;
-use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -88,7 +85,7 @@ class MerchantSettlementResource extends Resource
                 TextColumn::make('id')->label('#'),
                 TextColumn::make('merchant.name')->label(__('admin.fields.merchant'))->searchable()->visible($staff),
                 TextColumn::make('period')->label(__('admin.fields.period'))
-                    ->state(fn (MerchantSettlement $s) => $s->period_from->format('m-d').' → '.$s->period_to->format('m-d')),
+                    ->state(fn (MerchantSettlement $s) => $s->period_from->format('m-d').__('admin.settlement.to').$s->period_to->format('m-d')),
                 TextColumn::make('status')->label(__('admin.fields.status'))->badge(),
                 TextColumn::make('orders_count')->label(__('admin.fields.orders_count')),
                 TextColumn::make('cod_collected')->label(__('admin.fields.cod_collected'))->formatStateUsing($money),
@@ -96,7 +93,7 @@ class MerchantSettlementResource extends Resource
                 TextColumn::make('return_fees')->label(__('admin.fields.return_fees'))->formatStateUsing($money),
                 TextColumn::make('payable')->label(__('admin.fields.payable'))->formatStateUsing($money)->weight('bold')
                     ->color(fn ($state) => $state < 0 ? 'danger' : null),
-                TextColumn::make('paid_at')->label(__('admin.fields.paid_at'))->date('Y-m-d', Clock::TZ)->placeholder('—'),
+                TextColumn::make('paid_at')->label(__('admin.fields.paid_at'))->date('Y-m-d', Clock::TZ)->placeholder(''),
             ])
             ->filters([
                 SelectFilter::make('status')->label(__('admin.fields.status'))->options(MerchantSettlementStatus::class),
@@ -108,31 +105,7 @@ class MerchantSettlementResource extends Resource
 
     public static function infolist(Schema $schema): Schema
     {
-        $money = fn ($state) => Money::format($state);
-
-        return $schema->components([
-            Section::make(__('admin.sections.settlement'))->columns(4)->schema([
-                TextEntry::make('merchant.name')->label(__('admin.fields.merchant')),
-                TextEntry::make('period_from')->label(__('admin.filters.date_from'))->date('Y-m-d'),
-                TextEntry::make('period_to')->label(__('admin.filters.date_to'))->date('Y-m-d'),
-                TextEntry::make('status')->label(__('admin.fields.status'))->badge(),
-                TextEntry::make('cod_collected')->label(__('admin.fields.cod_collected'))->formatStateUsing($money),
-                TextEntry::make('fees_deducted')->label(__('admin.fields.fees_deducted'))->formatStateUsing($money),
-                TextEntry::make('return_fees')->label(__('admin.fields.return_fees'))->formatStateUsing($money),
-                TextEntry::make('payable')->label(__('admin.fields.payable'))->formatStateUsing($money)->weight('bold'),
-                TextEntry::make('paid_at')->label(__('admin.fields.paid_at'))->dateTime('Y-m-d H:i', Clock::TZ)->placeholder('—'),
-                TextEntry::make('payment_reference')->label(__('admin.fields.payment_reference'))->placeholder('—'),
-            ]),
-            Section::make(__('admin.resources.order.many'))->schema([
-                RepeatableEntry::make('orders')->hiddenLabel()->contained(false)->columns(5)->schema([
-                    TextEntry::make('number')->hiddenLabel(),
-                    TextEntry::make('status')->hiddenLabel()->badge(),
-                    TextEntry::make('cod_amount')->hiddenLabel()->formatStateUsing($money)->prefix('COD '),
-                    TextEntry::make('fee')->hiddenLabel()->state(fn (Order $o) => $o->delivery_fee)->formatStateUsing(fn ($state, Order $o) => Money::format($state).' — '.$o->fee_payer->label()),
-                    TextEntry::make('net')->hiddenLabel()->state(fn (Order $o) => Money::format($o->merchantNet()))->weight('bold'),
-                ]),
-            ]),
-        ]);
+        return $schema->components([View::make('filament.settlements.merchant')])->columns(1);
     }
 
     public static function getPages(): array

@@ -12,19 +12,15 @@ use App\Filament\Resources\DriverSettlements\Pages\ViewDriverSettlement;
 use App\Filament\Support\RunsActions;
 use App\Models\Driver;
 use App\Models\DriverSettlement;
-use App\Models\Order;
 use App\Support\Clock;
 use App\Support\Money;
 use BackedEnum;
 use Filament\Actions\Action;
-use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Infolists\Components\RepeatableEntry;
-use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -96,47 +92,21 @@ class DriverSettlementResource extends Resource
                 TextColumn::make('collected_total')->label(__('admin.fields.collected_total'))->formatStateUsing($money),
                 TextColumn::make('driver_commission')->label(__('admin.fields.driver_commission'))->formatStateUsing($money),
                 TextColumn::make('expected_handover')->label(__('admin.fields.expected_handover'))->formatStateUsing($money)->weight('bold'),
-                TextColumn::make('received_amount')->label(__('admin.fields.received_amount'))->formatStateUsing($money)->placeholder('—'),
-                TextColumn::make('difference')->label(__('admin.fields.difference'))->formatStateUsing($money)->placeholder('—')
+                TextColumn::make('received_amount')->label(__('admin.fields.received_amount'))->formatStateUsing($money)->placeholder('')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('difference')->label(__('admin.fields.difference'))->formatStateUsing($money)->placeholder('')
                     ->color(fn ($state) => $state === null || $state === 0 ? 'gray' : ($state < 0 ? 'danger' : 'success')),
-                TextColumn::make('closed_at')->label(__('admin.fields.closed_at'))->dateTime('m-d H:i', Clock::TZ)->placeholder('—')->toggleable(),
+                TextColumn::make('closed_at')->label(__('admin.fields.closed_at'))->dateTime('m-d H:i', Clock::TZ)->placeholder('')->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('status')->label(__('admin.fields.status'))->options(DriverSettlementStatus::class),
                 SelectFilter::make('driver_id')->label(__('admin.fields.driver'))->options(fn () => Driver::query()->orderBy('name')->pluck('name', 'id')),
             ])
-            ->recordActions([ViewAction::make(), static::closeAction()]);
+            ->recordActions([static::closeAction()]);
     }
 
     public static function infolist(Schema $schema): Schema
     {
-        $money = fn ($state) => Money::format($state);
-
-        return $schema->components([
-            Section::make(__('admin.sections.settlement'))->columns(4)->schema([
-                TextEntry::make('driver.name')->label(__('admin.fields.driver')),
-                TextEntry::make('date')->label(__('admin.fields.date'))->date('Y-m-d'),
-                TextEntry::make('status')->label(__('admin.fields.status'))->badge(),
-                TextEntry::make('orders_count')->label(__('admin.fields.orders_count')),
-                TextEntry::make('collected_total')->label(__('admin.fields.collected_total'))->formatStateUsing($money),
-                TextEntry::make('fees_total')->label(__('admin.fields.fees_total'))->formatStateUsing($money),
-                TextEntry::make('driver_commission')->label(__('admin.fields.driver_commission'))->formatStateUsing($money),
-                TextEntry::make('expected_handover')->label(__('admin.fields.expected_handover'))->formatStateUsing($money)->weight('bold'),
-                TextEntry::make('received_amount')->label(__('admin.fields.received_amount'))->formatStateUsing($money)->placeholder('—'),
-                TextEntry::make('difference')->label(__('admin.fields.difference'))->formatStateUsing($money)->placeholder('—'),
-                TextEntry::make('closer.name')->label(__('admin.fields.closed_by'))->placeholder('—'),
-                TextEntry::make('notes')->label(__('admin.fields.notes'))->placeholder('—'),
-            ]),
-            Section::make(__('admin.resources.order.many'))->schema([
-                RepeatableEntry::make('orders')->hiddenLabel()->contained(false)->columns(5)->schema([
-                    TextEntry::make('number')->hiddenLabel()->url(fn (Order $o) => route('filament.admin.resources.orders.view', $o)),
-                    TextEntry::make('status')->hiddenLabel()->badge(),
-                    TextEntry::make('collected_amount')->hiddenLabel()->formatStateUsing($money)->prefix(__('admin.fields.collected_short').' '),
-                    TextEntry::make('driver_commission')->hiddenLabel()->formatStateUsing($money)->prefix(__('admin.fields.commission_short').' '),
-                    TextEntry::make('merchant.name')->hiddenLabel(),
-                ]),
-            ]),
-        ]);
+        return $schema->components([View::make('filament.settlements.driver')])->columns(1);
     }
 
     public static function getPages(): array

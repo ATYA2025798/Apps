@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/status_chip.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../data/driver_order.dart';
 
 /// Records a step on the device, then tries to send it right away (offline → stays in the outbox).
@@ -74,11 +76,14 @@ class _FailSheetState extends State<_FailSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(t.failTitle, style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              t.failTitle,
+              style: TextStyle(fontSize: 20, height: 1.4, fontWeight: FontWeight.w700, color: context.ui.ink),
+            ),
             if (widget.order.attempts >= 1)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Text(t.secondAttemptWarning, style: const TextStyle(fontWeight: FontWeight.w700)),
+                child: Notice(t.secondAttemptWarning, icon: Icons.undo_rounded, color: context.ui.warn),
               ),
             const SizedBox(height: 8),
             RadioGroup<String>(

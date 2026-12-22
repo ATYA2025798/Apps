@@ -104,7 +104,7 @@ abstract class AppLocalizations {
   /// No description provided for @tagline.
   ///
   /// In ar, this message translates to:
-  /// **'تطبيق السائق — الطلب يوصل، والحساب يطابق'**
+  /// **'الطلب يوصل، والحساب يطابق'**
   String get tagline;
 
   /// No description provided for @login.
@@ -266,7 +266,7 @@ abstract class AppLocalizations {
   /// No description provided for @offlineBanner.
   ///
   /// In ar, this message translates to:
-  /// **'غير متصل — تغييراتك تُحفظ على الجهاز وتُرسل تلقائياً'**
+  /// **'غير متصل، تغييراتك تُحفظ على الجهاز وتُرسل تلقائياً'**
   String get offlineBanner;
 
   /// No description provided for @pendingSync.
@@ -326,13 +326,13 @@ abstract class AppLocalizations {
   /// No description provided for @availableOff.
   ///
   /// In ar, this message translates to:
-  /// **'غير متصل — لن تصلك طلبات جديدة'**
+  /// **'غير متصل، لن تصلك طلبات جديدة'**
   String get availableOff;
 
   /// No description provided for @trackingOn.
   ///
   /// In ar, this message translates to:
-  /// **'مشاركة الموقع مفعّلة — طلب في الطريق'**
+  /// **'مشاركة الموقع مفعّلة، طلب في الطريق'**
   String get trackingOn;
 
   /// No description provided for @trackingOffHint.
@@ -368,7 +368,7 @@ abstract class AppLocalizations {
   /// No description provided for @prepaid.
   ///
   /// In ar, this message translates to:
-  /// **'مدفوع مسبقاً — لا تحصيل'**
+  /// **'مدفوع مسبقاً، لا تحصيل'**
   String get prepaid;
 
   /// No description provided for @feeIncluded.
@@ -464,7 +464,7 @@ abstract class AppLocalizations {
   /// No description provided for @noPin.
   ///
   /// In ar, this message translates to:
-  /// **'لا يوجد دبوس — اعتمد على الوصف'**
+  /// **'لا يوجد دبوس، اعتمد على الوصف'**
   String get noPin;
 
   /// No description provided for @pickupFrom.
@@ -560,7 +560,7 @@ abstract class AppLocalizations {
   /// No description provided for @differentAmountNote.
   ///
   /// In ar, this message translates to:
-  /// **'المبلغ مختلف عن المطلوب — اكتب السبب'**
+  /// **'المبلغ مختلف عن المطلوب، اكتب السبب'**
   String get differentAmountNote;
 
   /// No description provided for @note.
@@ -632,7 +632,7 @@ abstract class AppLocalizations {
   /// No description provided for @secondAttemptWarning.
   ///
   /// In ar, this message translates to:
-  /// **'هذه المحاولة الثانية — سيُعاد الطلب إلى المتجر تلقائياً.'**
+  /// **'هذه المحاولة الثانية، سيُعاد الطلب إلى المتجر تلقائياً.'**
   String get secondAttemptWarning;
 
   /// No description provided for @confirmFail.
@@ -722,7 +722,7 @@ abstract class AppLocalizations {
   /// No description provided for @custodyCachedNote.
   ///
   /// In ar, this message translates to:
-  /// **'آخر أرقام معروفة — اتصل بالإنترنت للتحديث'**
+  /// **'آخر أرقام معروفة، اتصل بالإنترنت للتحديث'**
   String get custodyCachedNote;
 
   /// No description provided for @settlementsTab.
@@ -746,7 +746,7 @@ abstract class AppLocalizations {
   /// No description provided for @ordersCount.
   ///
   /// In ar, this message translates to:
-  /// **'{n} طلب'**
+  /// **'{n, plural, =1{طلب واحد} =2{طلبان} few{{n} طلبات} many{{n} طلباً} other{{n} طلب}}'**
   String ordersCount(int n);
 
   /// No description provided for @problemsTitle.
@@ -760,6 +760,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'راجع الموزّع بخصوصها. يمكنك إخفاؤها بعد ذلك.'**
   String get problemsHint;
+
+  /// No description provided for @ordersWithYou.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{طلب واحد معك} =2{طلبان معك} few{{n} طلبات معك} many{{n} طلباً معك} other{{n} طلب معك}}'**
+  String ordersWithYou(int n);
+
+  /// No description provided for @collectTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحصّل من الزبائن {amount}'**
+  String collectTotal(String amount);
+
+  /// No description provided for @openMapsShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخريطة'**
+  String get openMapsShort;
+
+  /// No description provided for @matched.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطابق'**
+  String get matched;
+
+  /// No description provided for @account.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب'**
+  String get account;
 
   /// No description provided for @dismiss.
   ///

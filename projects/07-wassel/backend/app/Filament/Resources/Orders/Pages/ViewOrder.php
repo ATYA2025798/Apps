@@ -10,6 +10,11 @@ class ViewOrder extends ViewRecord
 {
     protected static string $resource = OrderResource::class;
 
+    public function getTitle(): string
+    {
+        return __('admin.resources.order.one').' '.$this->getRecord()->number;
+    }
+
     protected function getHeaderActions(): array
     {
         return [

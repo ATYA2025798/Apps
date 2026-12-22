@@ -9,6 +9,11 @@ class ViewMerchantSettlement extends ViewRecord
 {
     protected static string $resource = MerchantSettlementResource::class;
 
+    public function getTitle(): string
+    {
+        return __('admin.settlement.merchant_title', ['name' => $this->getRecord()->merchant?->name]);
+    }
+
     protected function getHeaderActions(): array
     {
         return [MerchantSettlementResource::markPaidAction()];

@@ -55,6 +55,16 @@ final class DashboardStats
         return $total ? round($delivered * 100 / $total, 1) : null;
     }
 
+    public function createdToday(): int
+    {
+        return $this->orders()->where('created_at', '>=', Clock::at(Clock::today(), '00:00'))->count();
+    }
+
+    public function returnedToday(): int
+    {
+        return $this->orders()->where('status', OrderStatus::Returned)->where('returned_at', '>=', Clock::at(Clock::today(), '00:00'))->count();
+    }
+
     /** Average minutes from assignment to delivery over a period. */
     public function avgDeliveryMinutes(int $days = 7): ?int
     {

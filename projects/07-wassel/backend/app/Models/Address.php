@@ -45,6 +45,6 @@ class Address extends Model
 
     public function label(): string
     {
-        return ($this->zone?->name ? $this->zone->name.' — ' : '').$this->description;
+        return ($this->zone?->name ? $this->zone->name.'، ' : '').$this->description;
     }
 }

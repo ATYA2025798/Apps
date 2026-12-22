@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' show Size;
 
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
@@ -159,6 +160,10 @@ Future<TestHarness> pumpWassel(
   Custody? custody,
   String? photoPath,
 }) async {
+  // The size of the phone in a driver's hand (412×915 dp), not the 800×600 test default.
+  tester.view.physicalSize = const Size(1236, 2745);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
   SharedPreferences.setMockInitialValues({'locale': locale});
   final prefs = await Prefs.load();
   final db = memoryDb();

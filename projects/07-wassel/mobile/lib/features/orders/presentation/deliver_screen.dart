@@ -9,8 +9,11 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/status_chip.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../data/driver_order.dart';
 import 'order_actions.dart';
 
@@ -90,17 +93,20 @@ class _DeliverScreenState extends ConsumerState<DeliverScreen> {
     }
     final differs = parseShekels(_amount.text) != order.amountToCollect;
     return Scaffold(
-      appBar: AppBar(title: Text('${t.proofTitle} — ${order.number}')),
+      appBar: AppBar(title: TitleWithName(t.proofTitle, order.number)),
       body: Form(
         key: _form,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
             AspectRatio(
-              aspectRatio: 4 / 3,
+              aspectRatio: 16 / 9,
               child: Material(
-                color: AppTokens.primary100,
-                borderRadius: BorderRadius.circular(AppTokens.radiusLG),
+                color: context.ui.card,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppTheme.card),
+                  side: BorderSide(color: context.ui.edge),
+                ),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   key: const Key('takePhoto'),
@@ -109,13 +115,10 @@ class _DeliverScreenState extends ConsumerState<DeliverScreen> {
                       ? Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.photo_camera_rounded, size: 56, color: AppTokens.onSurface),
+                            Icon(Icons.photo_camera_rounded, size: 40, color: context.ui.ink),
                             const SizedBox(height: 8),
-                            Text(
-                              t.takePhoto,
-                              style: const TextStyle(fontWeight: FontWeight.w700, color: AppTokens.onSurface),
-                            ),
-                            Text(t.photoHint, style: const TextStyle(color: AppTokens.muted, fontSize: 12)),
+                            Text(t.takePhoto, style: UiType.row.copyWith(color: context.ui.ink)),
+                            Text(t.photoHint, style: UiType.label.copyWith(color: context.ui.mute)),
                           ],
                         )
                       : Stack(
@@ -145,7 +148,7 @@ class _DeliverScreenState extends ConsumerState<DeliverScreen> {
               key: const Key('recipientName'),
               controller: _recipient,
               textInputAction: TextInputAction.next,
-              decoration: InputDecoration(labelText: t.recipientName, prefixIcon: const Icon(Icons.person_rounded)),
+              decoration: InputDecoration(labelText: t.recipientName),
               validator: (v) => (v == null || v.trim().isEmpty) ? t.requiredField : null,
             ),
             const SizedBox(height: 16),
@@ -155,11 +158,7 @@ class _DeliverScreenState extends ConsumerState<DeliverScreen> {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               textDirection: TextDirection.ltr,
               onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                labelText: t.collectedAmount,
-                helperText: t.expectedAmount(money(order.amountToCollect)),
-                prefixIcon: const Icon(Icons.payments_rounded),
-              ),
+              decoration: InputDecoration(labelText: t.collectedAmount, helperText: t.expectedAmount(ltr(money(order.amountToCollect)))),
               validator: (v) => parseShekels(v ?? '') == null ? t.invalidAmount : null,
             ),
             const SizedBox(height: 16),
@@ -167,20 +166,23 @@ class _DeliverScreenState extends ConsumerState<DeliverScreen> {
               key: const Key('deliverNote'),
               controller: _note,
               maxLength: 500,
-              decoration: InputDecoration(labelText: differs ? t.differentAmountNote : t.note, prefixIcon: const Icon(Icons.notes_rounded)),
+              decoration: InputDecoration(labelText: differs ? t.differentAmountNote : t.note),
               // Read the amount at validation time (not the value captured at build time).
               validator: (v) =>
                   parseShekels(_amount.text) != order.amountToCollect && (v == null || v.trim().isEmpty) ? t.differentAmountNote : null,
             ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              key: const Key('confirmDelivery'),
-              onPressed: _busy ? null : () => _submit(order),
-              icon: const Icon(Icons.check_circle_rounded),
-              label: Text(t.confirmDelivery),
-            ),
           ],
         ),
+      ),
+      bottomNavigationBar: ActionDock(
+        children: [
+          FilledButton(
+            key: const Key('confirmDelivery'),
+            style: goButton,
+            onPressed: _busy ? null : () => _submit(order),
+            child: Text(t.confirmDelivery),
+          ),
+        ],
       ),
     );
   }

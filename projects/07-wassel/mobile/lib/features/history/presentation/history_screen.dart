@@ -3,9 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/status_chip.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../custody/presentation/custody_screen.dart';
 import '../../orders/data/driver_order.dart';
 
@@ -19,15 +20,21 @@ class HistoryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
+    final c = context.ui;
+    TextStyle tab(FontWeight w) => TextStyle(fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily, fontSize: 15, fontWeight: w);
     return DefaultTabController(
       length: 2,
       child: Scaffold(
         appBar: AppBar(
           title: Text(t.tabHistory),
           bottom: TabBar(
-            labelColor: AppTokens.primary,
-            unselectedLabelColor: Colors.white70,
-            indicatorColor: AppTokens.primary,
+            labelColor: c.ink,
+            unselectedLabelColor: c.mute,
+            labelStyle: tab(FontWeight.w600),
+            unselectedLabelStyle: tab(FontWeight.w500),
+            indicatorColor: c.ink,
+            indicatorSize: TabBarIndicatorSize.tab,
+            dividerColor: Colors.transparent,
             tabs: [
               Tab(text: t.settlementsTab),
               Tab(text: t.ordersTab),
@@ -40,27 +47,46 @@ class HistoryScreen extends ConsumerWidget {
               provider: (ref) => ref.watch(settlementsHistoryProvider),
               itemBuilder: (s) => SettlementTile(json: s),
             ),
-            _AsyncList<DriverOrder>(
-              provider: (ref) => ref.watch(ordersHistoryProvider),
-              itemBuilder: (o) => Card(
-                margin: const EdgeInsets.only(top: 8),
-                child: ListTile(
-                  title: Text('${o.number} · ${o.zone}'),
-                  // The collected amount lives in the subtitle (which grows the tile); in the trailing slot under the
-                  // chip it overflowed the tile height with Cairo's tall line box.
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(o.failureReasonLabel ?? o.merchantName),
-                      if (o.collectedAmount != null) Text(money(o.collectedAmount!), textDirection: TextDirection.ltr),
-                    ],
-                  ),
-                  trailing: StatusChip(o.status),
-                ),
-              ),
-            ),
+            _AsyncList<DriverOrder>(provider: (ref) => ref.watch(ordersHistoryProvider), itemBuilder: (o) => _Finished(o)),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _Finished extends StatelessWidget {
+  const _Finished(this.order);
+
+  final DriverOrder order;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.ui;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(order.zone, style: UiType.row.copyWith(color: c.ink)),
+              ),
+              Plate(order.number),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              StatusChip(order.status),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(order.failureReasonLabel ?? order.merchantName, style: UiType.label.copyWith(color: c.mute)),
+              ),
+              if (order.collectedAmount != null) Amount(order.collectedAmount!),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -87,8 +113,10 @@ class _AsyncList<T> extends ConsumerWidget {
       data: (items) => items.isEmpty
           ? EmptyView(icon: Icons.history_rounded, message: t.noHistory)
           : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              children: [for (final i in items) itemBuilder(i)],
+              padding: const EdgeInsets.all(16),
+              children: [
+                Sheet(children: [for (final i in items) itemBuilder(i)]),
+              ],
             ),
     );
   }

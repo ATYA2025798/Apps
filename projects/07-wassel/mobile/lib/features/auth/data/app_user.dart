@@ -22,6 +22,7 @@ class AppUser {
   /// The app is for drivers; merchants and staff use the web dashboard.
   UserRole get role => roles.contains('driver') && driver != null ? UserRole.driver : UserRole.other;
 
+  String get vehicleType => driver?['vehicle_type'] as String? ?? 'motorcycle';
   String get driverStatus => driver?['status'] as String? ?? 'offline';
 
   AppUser withDriverStatus(String status) =>

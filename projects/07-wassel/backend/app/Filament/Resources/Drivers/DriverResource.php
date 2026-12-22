@@ -99,7 +99,7 @@ class DriverResource extends Resource
                 TextColumn::make('active_orders_count')->label(__('admin.fields.active_orders')),
                 TextColumn::make('custody')->label(__('admin.fields.custody_now'))->state(fn (Driver $d) => Money::format($d->openSettlement?->expected_handover ?? 0)),
                 TextColumn::make('commission_percent')->label(__('admin.fields.commission_percent'))->suffix('%'),
-                TextColumn::make('last_location_at')->label(__('admin.fields.last_location'))->since()->placeholder('—')->toggleable(),
+                TextColumn::make('last_location_at')->label(__('admin.fields.last_location'))->since()->placeholder('')->toggleable(),
                 IconColumn::make('is_active')->label(__('admin.fields.is_active'))->boolean(),
             ])
             ->filters([SelectFilter::make('status')->label(__('admin.fields.status'))->options(DriverStatus::class)])

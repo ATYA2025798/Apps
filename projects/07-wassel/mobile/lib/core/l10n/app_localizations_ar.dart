@@ -13,7 +13,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appName => 'وصّل';
 
   @override
-  String get tagline => 'تطبيق السائق — الطلب يوصل، والحساب يطابق';
+  String get tagline => 'الطلب يوصل، والحساب يطابق';
 
   @override
   String get login => 'تسجيل الدخول';
@@ -97,7 +97,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get offlineBanner =>
-      'غير متصل — تغييراتك تُحفظ على الجهاز وتُرسل تلقائياً';
+      'غير متصل، تغييراتك تُحفظ على الجهاز وتُرسل تلقائياً';
 
   @override
   String pendingSync(int count) {
@@ -131,10 +131,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get availableOn => 'متاح لاستلام الطلبات';
 
   @override
-  String get availableOff => 'غير متصل — لن تصلك طلبات جديدة';
+  String get availableOff => 'غير متصل، لن تصلك طلبات جديدة';
 
   @override
-  String get trackingOn => 'مشاركة الموقع مفعّلة — طلب في الطريق';
+  String get trackingOn => 'مشاركة الموقع مفعّلة، طلب في الطريق';
 
   @override
   String get trackingOffHint => 'لا نشارك موقعك إلا أثناء توصيل طلب';
@@ -152,7 +152,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toCollect => 'اطلب من الزبون';
 
   @override
-  String get prepaid => 'مدفوع مسبقاً — لا تحصيل';
+  String get prepaid => 'مدفوع مسبقاً، لا تحصيل';
 
   @override
   String feeIncluded(String fee) {
@@ -202,7 +202,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get openMaps => 'افتح الدبوس في الخرائط';
 
   @override
-  String get noPin => 'لا يوجد دبوس — اعتمد على الوصف';
+  String get noPin => 'لا يوجد دبوس، اعتمد على الوصف';
 
   @override
   String get pickupFrom => 'الاستلام من';
@@ -254,7 +254,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get differentAmountNote => 'المبلغ مختلف عن المطلوب — اكتب السبب';
+  String get differentAmountNote => 'المبلغ مختلف عن المطلوب، اكتب السبب';
 
   @override
   String get note => 'ملاحظة';
@@ -291,7 +291,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get secondAttemptWarning =>
-      'هذه المحاولة الثانية — سيُعاد الطلب إلى المتجر تلقائياً.';
+      'هذه المحاولة الثانية، سيُعاد الطلب إلى المتجر تلقائياً.';
 
   @override
   String get confirmFail => 'تسجيل التعذّر';
@@ -338,7 +338,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noCustody => 'لا نقد في عهدتك الآن';
 
   @override
-  String get custodyCachedNote => 'آخر أرقام معروفة — اتصل بالإنترنت للتحديث';
+  String get custodyCachedNote => 'آخر أرقام معروفة، اتصل بالإنترنت للتحديث';
 
   @override
   String get settlementsTab => 'التسويات';
@@ -351,7 +351,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String ordersCount(int n) {
-    return '$n طلب';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n طلب',
+      many: '$n طلباً',
+      few: '$n طلبات',
+      two: 'طلبان',
+      one: 'طلب واحد',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -359,6 +368,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get problemsHint => 'راجع الموزّع بخصوصها. يمكنك إخفاؤها بعد ذلك.';
+
+  @override
+  String ordersWithYou(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n طلب معك',
+      many: '$n طلباً معك',
+      few: '$n طلبات معك',
+      two: 'طلبان معك',
+      one: 'طلب واحد معك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String collectTotal(String amount) {
+    return 'تحصّل من الزبائن $amount';
+  }
+
+  @override
+  String get openMapsShort => 'الخريطة';
+
+  @override
+  String get matched => 'مطابق';
+
+  @override
+  String get account => 'الحساب';
 
   @override
   String get dismiss => 'إخفاء';

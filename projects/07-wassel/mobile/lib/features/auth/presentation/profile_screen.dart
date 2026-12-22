@@ -3,6 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
+import '../../../core/widgets/status_chip.dart';
+import '../../../core/widgets/surfaces.dart';
 
 /// Profile + settings (language, theme) + logout (warns when changes are still in the outbox).
 class ProfileScreen extends ConsumerWidget {
@@ -19,61 +23,73 @@ class ProfileScreen extends ConsumerWidget {
     final lastSync = ref.read(prefsProvider).lastSyncAt;
 
     return Scaffold(
-      appBar: AppBar(title: Text(t.profile)),
+      appBar: AppBar(title: Text(t.account)),
       body: ListView(
+        padding: const EdgeInsets.all(16),
         children: [
-          if (user != null)
-            ListTile(
-              leading: CircleAvatar(radius: 26, child: Text(user.name.characters.first)),
-              title: Text(user.name),
-              subtitle: Text(user.phone, textDirection: TextDirection.ltr, textAlign: TextAlign.start),
-            ),
-          if (user?.driver != null)
-            ListTile(
-              leading: const Icon(Icons.two_wheeler_rounded),
-              title: Text(user!.driver!['vehicle_label'] as String? ?? ''),
-              subtitle: Text('${t.commission}: ${user.driver!['commission_percent']}%'),
-            ),
-          ListTile(
-            leading: const Icon(Icons.sync_rounded),
-            title: Text(pending > 0 ? t.pendingSync(pending) : t.syncNow),
-            subtitle: Text(lastSync == null ? t.neverSynced : t.lastSync(TimeOfDay.fromDateTime(lastSync).format(context))),
-            onTap: () => ref.read(syncNowProvider)(),
-          ),
-          const Divider(),
-          ListTile(title: Text(t.settings, style: Theme.of(context).textTheme.titleMedium)),
-          ListTile(
-            leading: const Icon(Icons.language_rounded),
-            title: Text(t.language),
-            trailing: SegmentedButton<String>(
-              segments: [
-                ButtonSegment(value: 'ar', label: Text(t.arabic)),
-                ButtonSegment(value: 'en', label: Text(t.english)),
+          if (user != null) ...[
+            Sheet(
+              children: [
+                SheetRow(title: user.name, facts: ltr(user.phone)),
+                if (user.driver != null)
+                  SheetRow(
+                    title: user.driver!['vehicle_label'] as String? ?? '',
+                    trailing: Text(
+                      '${t.commission} ${ltr('${user.driver!['commission_percent']}%')}',
+                      style: TextStyle(fontSize: 15, color: context.ui.text),
+                    ),
+                  ),
               ],
-              selected: {locale.languageCode},
-              onSelectionChanged: (s) => ref.read(localeProvider.notifier).set(Locale(s.first)),
             ),
+            const SizedBox(height: 16),
+          ],
+          Sheet(
+            children: [
+              SheetRow(
+                title: pending > 0 ? t.pendingSync(pending) : t.syncNow,
+                facts: lastSync == null ? t.neverSynced : t.lastSync(clock(lastSync.toIso8601String())),
+                trailing: Icon(Icons.sync_rounded, color: context.ui.mute),
+                onTap: () => ref.read(syncNowProvider)(),
+              ),
+            ],
           ),
-          ListTile(
-            leading: const Icon(Icons.dark_mode_rounded),
-            title: Text(t.theme),
-            subtitle: DropdownButton<ThemeMode>(
-              value: theme,
-              isExpanded: true,
-              underline: const SizedBox.shrink(),
-              items: [
-                DropdownMenuItem(value: ThemeMode.system, child: Text(t.themeSystem)),
-                DropdownMenuItem(value: ThemeMode.light, child: Text(t.themeLight)),
-                DropdownMenuItem(value: ThemeMode.dark, child: Text(t.themeDark)),
-              ],
-              onChanged: (m) => ref.read(themeModeProvider.notifier).set(m ?? ThemeMode.system),
-            ),
+          const SizedBox(height: 16),
+          Sheet(
+            title: t.settings,
+            children: [
+              _Choice(
+                label: t.language,
+                child: SegmentedButton<String>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(value: 'ar', label: Text(t.arabic)),
+                    ButtonSegment(value: 'en', label: Text(t.english)),
+                  ],
+                  selected: {locale.languageCode},
+                  onSelectionChanged: (s) => ref.read(localeProvider.notifier).set(Locale(s.first)),
+                ),
+              ),
+              _Choice(
+                label: t.theme,
+                child: SegmentedButton<ThemeMode>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(value: ThemeMode.system, label: Text(t.themeSystem)),
+                    ButtonSegment(value: ThemeMode.light, label: Text(t.themeLight)),
+                    ButtonSegment(value: ThemeMode.dark, label: Text(t.themeDark)),
+                  ],
+                  selected: {theme},
+                  onSelectionChanged: (s) => ref.read(themeModeProvider.notifier).set(s.first),
+                ),
+              ),
+            ],
           ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.logout_rounded, color: Colors.red),
-            title: Text(t.logout, style: const TextStyle(color: Colors.red)),
-            onTap: () async {
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(foregroundColor: context.ui.bad),
+            icon: const Icon(Icons.logout_rounded, size: 20),
+            label: Text(t.logout),
+            onPressed: () async {
               if (pending > 0) {
                 final ok = await showDialog<bool>(
                   context: context,
@@ -94,4 +110,24 @@ class ProfileScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _Choice extends StatelessWidget {
+  const _Choice({required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(label, style: TextStyle(fontSize: 14, color: context.ui.mute)),
+        const SizedBox(height: 8),
+        child,
+      ],
+    ),
+  );
 }

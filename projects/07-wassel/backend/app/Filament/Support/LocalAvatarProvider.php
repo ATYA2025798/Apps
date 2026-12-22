@@ -14,8 +14,8 @@ class LocalAvatarProvider implements AvatarProvider
     {
         $name = Filament::getNameForDefaultAvatar($record);
         $letter = htmlspecialchars(mb_substr(trim($name), 0, 1) ?: '؟', ENT_XML1);
-        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#0A0A0A"/>'
-            .'<text x="32" y="42" font-size="30" text-anchor="middle" fill="#FACC15" font-family="sans-serif">'.$letter.'</text></svg>';
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#26292C"/>'
+            .'<text x="32" y="42" font-size="30" text-anchor="middle" fill="#facc15" font-family="sans-serif">'.$letter.'</text></svg>';
 
         return 'data:image/svg+xml;base64,'.base64_encode($svg);
     }

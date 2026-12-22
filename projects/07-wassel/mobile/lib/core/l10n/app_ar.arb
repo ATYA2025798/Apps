@@ -1,7 +1,7 @@
 {
   "@@locale": "ar",
   "appName": "وصّل",
-  "tagline": "تطبيق السائق — الطلب يوصل، والحساب يطابق",
+  "tagline": "الطلب يوصل، والحساب يطابق",
   "login": "تسجيل الدخول",
   "phone": "رقم الجوال",
   "phoneHint": "05XXXXXXXX",
@@ -28,7 +28,7 @@
   "errorUnauthorized": "انتهت الجلسة، سجّل الدخول من جديد",
   "errorForbidden": "ليست لديك صلاحية لهذا الإجراء",
   "onlyDrivers": "هذا التطبيق للسائقين. التجار والموزعون يستخدمون لوحة التحكم على الويب.",
-  "offlineBanner": "غير متصل — تغييراتك تُحفظ على الجهاز وتُرسل تلقائياً",
+  "offlineBanner": "غير متصل، تغييراتك تُحفظ على الجهاز وتُرسل تلقائياً",
   "pendingSync": "{count} بانتظار الإرسال",
   "@pendingSync": {
     "placeholders": {
@@ -52,14 +52,14 @@
   "tabHistory": "السجل",
   "available": "أنا متاح",
   "availableOn": "متاح لاستلام الطلبات",
-  "availableOff": "غير متصل — لن تصلك طلبات جديدة",
-  "trackingOn": "مشاركة الموقع مفعّلة — طلب في الطريق",
+  "availableOff": "غير متصل، لن تصلك طلبات جديدة",
+  "trackingOn": "مشاركة الموقع مفعّلة، طلب في الطريق",
   "trackingOffHint": "لا نشارك موقعك إلا أثناء توصيل طلب",
   "locationDenied": "فعّل خدمة الموقع والإذن ليرى الزبون أين وصلت",
   "noOrders": "لا طلبات معك الآن",
   "noOrdersHint": "عندما يعيّن لك الموزّع طلباً سيظهر هنا.",
   "toCollect": "اطلب من الزبون",
-  "prepaid": "مدفوع مسبقاً — لا تحصيل",
+  "prepaid": "مدفوع مسبقاً، لا تحصيل",
   "feeIncluded": "يشمل رسوم التوصيل {fee}",
   "@feeIncluded": {
     "placeholders": {
@@ -82,7 +82,7 @@
   "callCustomer": "اتصل بالزبون",
   "callMerchant": "اتصل بالمتجر",
   "openMaps": "افتح الدبوس في الخرائط",
-  "noPin": "لا يوجد دبوس — اعتمد على الوصف",
+  "noPin": "لا يوجد دبوس، اعتمد على الوصف",
   "pickupFrom": "الاستلام من",
   "deliverTo": "التسليم إلى",
   "notes": "ملاحظات",
@@ -112,7 +112,7 @@
       }
     }
   },
-  "differentAmountNote": "المبلغ مختلف عن المطلوب — اكتب السبب",
+  "differentAmountNote": "المبلغ مختلف عن المطلوب، اكتب السبب",
   "note": "ملاحظة",
   "confirmDelivery": "تأكيد التسليم",
   "invalidAmount": "مبلغ غير صالح",
@@ -124,7 +124,7 @@
   "reason_not_enough_cash": "لا يملك المبلغ",
   "reason_other": "سبب آخر",
   "failNoteRequired": "اكتب السبب",
-  "secondAttemptWarning": "هذه المحاولة الثانية — سيُعاد الطلب إلى المتجر تلقائياً.",
+  "secondAttemptWarning": "هذه المحاولة الثانية، سيُعاد الطلب إلى المتجر تلقائياً.",
   "confirmFail": "تسجيل التعذّر",
   "savedOffline": "حُفظ على الجهاز وسيُرسل عند عودة الاتصال",
   "done": "تم",
@@ -146,11 +146,11 @@
   "received": "المستلم",
   "difference": "الفرق",
   "noCustody": "لا نقد في عهدتك الآن",
-  "custodyCachedNote": "آخر أرقام معروفة — اتصل بالإنترنت للتحديث",
+  "custodyCachedNote": "آخر أرقام معروفة، اتصل بالإنترنت للتحديث",
   "settlementsTab": "التسويات",
   "ordersTab": "الطلبات المنتهية",
   "noHistory": "لا يوجد سجل بعد",
-  "ordersCount": "{n} طلب",
+  "ordersCount": "{n, plural, =1{طلب واحد} =2{طلبان} few{{n} طلبات} many{{n} طلباً} other{{n} طلب}}",
   "@ordersCount": {
     "placeholders": {
       "n": {
@@ -160,6 +160,13 @@
   },
   "problemsTitle": "تغييرات لم يقبلها الخادم",
   "problemsHint": "راجع الموزّع بخصوصها. يمكنك إخفاؤها بعد ذلك.",
+  "ordersWithYou": "{n, plural, =1{طلب واحد معك} =2{طلبان معك} few{{n} طلبات معك} many{{n} طلباً معك} other{{n} طلب معك}}",
+  "@ordersWithYou": {"placeholders": {"n": {"type": "int"}}},
+  "collectTotal": "تحصّل من الزبائن {amount}",
+  "@collectTotal": {"placeholders": {"amount": {"type": "String"}}},
+  "openMapsShort": "الخريطة",
+  "matched": "مطابق",
+  "account": "الحساب",
   "dismiss": "إخفاء",
   "trackingNotificationTitle": "وصّل",
   "trackingNotificationText": "يشارك موقعك أثناء توصيل الطلب فقط"

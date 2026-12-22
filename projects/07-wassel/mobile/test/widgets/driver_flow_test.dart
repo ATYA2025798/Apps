@@ -23,10 +23,10 @@ void main() {
     final second = tester.getTopLeft(find.byKey(const Key('order-1'))).dy;
     expect(first, lessThan(second));
     expect(find.text('60.00 ₪'), findsOneWidget);
-    expect(find.text('مدفوع مسبقاً — لا تحصيل'), findsOneWidget);
+    expect(find.text('مدفوع مسبقاً، لا تحصيل'), findsOneWidget);
     // an order is on the way → location sharing is on
     expect(h.source.started, isTrue);
-    expect(find.text('مشاركة الموقع مفعّلة — طلب في الطريق'), findsOneWidget);
+    expect(find.text('مشاركة الموقع مفعّلة، طلب في الطريق'), findsOneWidget);
   });
 
   testWidgets('no order on the way → location is not shared', (tester) async {
@@ -67,7 +67,7 @@ void main() {
     await tester.tap(find.byKey(const Key('order-1')));
     await settle(tester);
     expect(find.byKey(const Key('openMaps')), findsNothing);
-    expect(find.text('لا يوجد دبوس — اعتمد على الوصف'), findsOneWidget);
+    expect(find.text('لا يوجد دبوس، اعتمد على الوصف'), findsOneWidget);
   });
 
   testWidgets('delivery: recipient required; a different amount requires a note; queued with the photo', (tester) async {
@@ -86,7 +86,8 @@ void main() {
     await settle(tester);
     await tester.tap(find.byKey(const Key('nextStep')));
     await settle(tester);
-    expect(find.text('إثبات التسليم — W-000001'), findsOneWidget);
+    expect(find.text('إثبات التسليم'), findsOneWidget);
+    expect(find.text('W-000001'), findsWidgets);
     expect(
       tester
           .widget<EditableText>(find.descendant(of: find.byKey(const Key('collectedAmount')), matching: find.byType(EditableText)))
@@ -107,7 +108,7 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('confirmDelivery')));
     await tester.tap(find.byKey(const Key('confirmDelivery')));
     await settle(tester);
-    expect(find.text('المبلغ مختلف عن المطلوب — اكتب السبب'), findsWidgets);
+    expect(find.text('المبلغ مختلف عن المطلوب، اكتب السبب'), findsWidgets);
     expect(h.orders.acts, isEmpty);
 
     await tester.enterText(find.byKey(const Key('deliverNote')), 'الزبون دفع 55 فقط');
@@ -138,7 +139,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.byKey(const Key('failButton')));
     await settle(tester);
-    expect(find.text('هذه المحاولة الثانية — سيُعاد الطلب إلى المتجر تلقائياً.'), findsOneWidget);
+    expect(find.text('هذه المحاولة الثانية، سيُعاد الطلب إلى المتجر تلقائياً.'), findsOneWidget);
     expect(tester.widget<FilledButton>(find.byKey(const Key('confirmFail'))).onPressed, isNull);
 
     await tester.tap(find.byKey(const Key('reason-other')));
@@ -191,7 +192,7 @@ void main() {
     await tester.tap(find.byKey(const Key('availableSwitch')));
     await settle(tester);
     verify(() => h.custody.setAvailable(false)).called(1);
-    expect(find.text('غير متصل — لن تصلك طلبات جديدة'), findsOneWidget);
+    expect(find.text('غير متصل، لن تصلك طلبات جديدة'), findsOneWidget);
   });
 
   testWidgets('history and profile tabs open', (tester) async {

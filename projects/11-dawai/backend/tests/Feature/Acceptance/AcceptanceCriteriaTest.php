@@ -10,6 +10,7 @@ use App\Actions\Exchange\TransferFlow;
 use App\Models\AvailabilityAlert;
 use App\Models\Batch;
 use App\Models\Dispense;
+use App\Models\Pharmacy;
 use App\Models\StockConflict;
 use App\Models\StockMovement;
 use App\Queries\ExpiryReport;
@@ -60,6 +61,9 @@ it('AC3: public search reveals no quantities and no hidden pharmacies, and alter
     receive($this->n['pharmA'], $this->n['panadolish'], 37);
     receive($this->n['ownerC'], $this->n['panadolish'], 99);
     receive($this->n['pharmB'], $this->n['generic'], 2);
+
+    // The factory's random phones can hold 37 or 99 themselves.
+    Pharmacy::query()->update(['phone' => '082000000']);
 
     $avail = $this->getJson("/api/v1/medicines/{$this->n['panadolish']->id}/availability")->assertOk();
     $body = $avail->getContent();

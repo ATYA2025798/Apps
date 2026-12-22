@@ -102,7 +102,17 @@ class PharmacyHit {
 }
 
 class AlertItem {
-  const AlertItem({required this.id, required this.active, this.medicine, this.ingredient, this.district, this.radiusKm, this.notifiedAt, this.pharmacy, this.pharmacyPhone});
+  const AlertItem({
+    required this.id,
+    required this.active,
+    this.medicine,
+    this.ingredient,
+    this.district,
+    this.radiusKm,
+    this.notifiedAt,
+    this.pharmacy,
+    this.pharmacyPhone,
+  });
 
   factory AlertItem.fromJson(Map<String, dynamic> j) => AlertItem(
     id: j['id'] as int,
@@ -130,7 +140,15 @@ class AlertItem {
 }
 
 class InboxItem {
-  const InboxItem({required this.id, required this.title, required this.body, required this.read, required this.kind, this.createdAt, this.phone});
+  const InboxItem({
+    required this.id,
+    required this.title,
+    required this.body,
+    required this.read,
+    required this.kind,
+    this.createdAt,
+    this.phone,
+  });
 
   factory InboxItem.fromJson(Map<String, dynamic> j) {
     final d = (j['data'] as Map?)?.cast<String, dynamic>() ?? const {};

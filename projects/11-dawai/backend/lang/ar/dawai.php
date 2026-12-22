@@ -32,9 +32,9 @@ return [
     'notes' => [
         'auto_expire' => 'إتلاف تلقائي: انتهت الصلاحية',
         'batch_expired' => 'أُلغي لأن الدفعة انتهت صلاحيتها',
-        'expired_batch_line' => 'صُرف من دفعة منتهية (:batch) أثناء عدم الاتصال — لم يُخصم من المخزون',
-        'transfer_to' => 'تبادل — طلب #:id',
-        'transfer_from' => 'تبادل — طلب #:id',
+        'expired_batch_line' => 'صُرف من دفعة منتهية (:batch) أثناء عدم الاتصال، لم يُخصم من المخزون',
+        'transfer_to' => 'تبادل، طلب #:id',
+        'transfer_from' => 'تبادل، طلب #:id',
     ],
     'notifications' => [
         'available_title' => 'دواؤك متوفر الآن',

@@ -89,10 +89,10 @@ class UserResource extends Resource
             ->defaultSort('name')
             ->columns([
                 TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->sortable(),
-                TextColumn::make('phone')->label(__('admin.fields.phone'))->searchable()->fontFamily('mono'),
+                TextColumn::make('phone')->label(__('admin.fields.phone'))->searchable(),
                 TextColumn::make('role')->label(__('admin.fields.role'))->badge()->state(fn (User $r) => $r->roleEnum()),
                 TextColumn::make('pharmacy.name')->label(__('admin.resources.pharmacy.one'))->placeholder('-'),
-                IconColumn::make('is_active')->label(__('admin.fields.is_active'))->boolean(),
+                IconColumn::make('is_active')->label(__('admin.fields.is_active'))->state(fn ($record) => $record->is_active ?: null)->icon(Heroicon::Check)->color('gray'),
             ])
             ->filters([
                 SelectFilter::make('role')->label(__('admin.fields.role'))->options(Role::options())

@@ -22,7 +22,7 @@ enum OfferReason: string implements HasColor, HasLabelContract
     {
         return match ($this) {
             self::NearExpiry => 'warning',
-            self::Surplus => 'info',
+            self::Surplus => 'gray',
         };
     }
 }

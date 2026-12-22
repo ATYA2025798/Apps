@@ -13,7 +13,10 @@ class ExchangeRepository {
   }
 
   Future<void> createOffer({required int batchId, required int quantity, required int priceMinor, required String reason, String? note}) =>
-      api.post('/exchange/offers', data: {'batch_id': batchId, 'quantity': quantity, 'price_minor': priceMinor, 'reason': reason, 'note': ?note});
+      api.post(
+        '/exchange/offers',
+        data: {'batch_id': batchId, 'quantity': quantity, 'price_minor': priceMinor, 'reason': reason, 'note': ?note},
+      );
 
   Future<void> closeOffer(int id) => api.post('/exchange/offers/$id/close');
 

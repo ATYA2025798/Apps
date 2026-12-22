@@ -29,14 +29,14 @@ enum MedicineForm: string implements HasColor, HasLabelContract
     public function color(): string
     {
         return match ($this) {
-            self::Tablet => 'primary',
-            self::Capsule => 'primary',
-            self::Syrup => 'info',
-            self::Suspension => 'info',
-            self::Injection => 'danger',
-            self::Cream => 'warning',
-            self::Drops => 'info',
-            self::Inhaler => 'success',
+            self::Tablet => 'gray',
+            self::Capsule => 'gray',
+            self::Syrup => 'gray',
+            self::Suspension => 'gray',
+            self::Injection => 'gray',
+            self::Cream => 'gray',
+            self::Drops => 'gray',
+            self::Inhaler => 'gray',
             self::Suppository => 'gray',
             self::Sachet => 'gray',
         };

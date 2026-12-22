@@ -25,6 +25,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
@@ -67,19 +68,26 @@ class BatchResource extends Resource
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['medicine', 'pharmacy']))
             ->columns([
                 TextColumn::make('medicine.name_ar')->label(__('admin.resources.medicine.one'))->searchable(['name_ar', 'name_en', 'barcode'])->weight('bold')
-                    ->description(fn (Batch $r) => $r->medicine?->strength.' · '.$r->medicine?->form?->label()),
+                    ->description(fn (Batch $r) => "\u{2066}{$r->medicine?->strength}\u{2069}، ".$r->medicine?->form?->label()),
                 TextColumn::make('pharmacy.name')->label(__('admin.resources.pharmacy.one'))->visible($admin)->toggleable(),
-                TextColumn::make('batch_no')->label(__('admin.fields.batch_no'))->searchable()->fontFamily('mono'),
-                TextColumn::make('expiry_date')->label(__('admin.fields.expiry_date'))->sortable()->badge()
-                    ->formatStateUsing(fn (Batch $r) => Fmt::expiry($r->expiry_date))->color(fn (Batch $r) => Fmt::bandColor($r->expiry_date)),
+                TextColumn::make('batch_no')->label(__('admin.fields.batch_no'))->searchable(),
+                TextColumn::make('expiry_date')->label(__('admin.fields.expiry_date'))->sortable()
+                    ->formatStateUsing(fn (Batch $r) => Fmt::life($r->expiry_date)),
                 TextColumn::make('quantity')->label(__('admin.fields.quantity'))->sortable()->weight('bold'),
-                TextColumn::make('reserved_qty')->label(__('admin.fields.reserved'))->toggleable()->color(fn ($state) => $state ? 'warning' : 'gray'),
+                TextColumn::make('reserved_qty')->label(__('admin.fields.reserved'))->toggleable()->color(fn ($state) => $state ? 'primary' : 'gray'),
                 TextColumn::make('purchase_price_minor')->label(__('admin.fields.purchase_price'))->formatStateUsing(fn ($state) => Fmt::money($state))->toggleable(),
                 TextColumn::make('sale_price_minor')->label(__('admin.fields.sale_price'))->formatStateUsing(fn ($state) => Fmt::money($state)),
                 TextColumn::make('value')->label(__('admin.fields.stock_value'))->state(fn (Batch $r) => Fmt::money($r->quantity * $r->purchase_price_minor))->toggleable(),
                 TextColumn::make('supplier')->label(__('admin.fields.supplier'))->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                Filter::make('expires')->schema([
+                    DatePicker::make('from')->label(__('admin.filters.expires_from')),
+                    DatePicker::make('to')->label(__('admin.filters.expires_to')),
+                ])->query(fn (Builder $query, array $data) => $query
+                    ->when($data['from'] ?? null, fn ($query, $d) => $query->whereDate('expiry_date', '>=', $d))
+                    ->when($data['to'] ?? null, fn ($query, $d) => $query->whereDate('expiry_date', '<=', $d)))
+                    ->indicateUsing(fn (array $data) => ($data['from'] ?? null) || ($data['to'] ?? null) ? __('admin.filters.expires', ['from' => $data['from'] ?? '…', 'to' => $data['to'] ?? '…']) : null),
                 SelectFilter::make('band')->label(__('admin.fields.expiry_band'))->options(ExpiryBand::class)
                     ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
                         'expired' => $query->whereDate('expiry_date', '<', today()),
@@ -102,8 +110,8 @@ class BatchResource extends Resource
             ->schema([
                 Select::make('medicine_id')->label(__('admin.resources.medicine.one'))->required()->searchable()
                     ->getSearchResultsUsing(fn (string $search) => Medicine::query()->search($search)->limit(30)->get()
-                        ->mapWithKeys(fn (Medicine $m) => [$m->id => $m->displayName().' — '.$m->form->label()])->all())
-                    ->getOptionLabelUsing(fn ($value) => Medicine::find($value)?->displayName()),
+                        ->mapWithKeys(fn (Medicine $m) => [$m->id => Fmt::medicine($m).'، '.$m->form->label()])->all())
+                    ->getOptionLabelUsing(fn ($value) => Fmt::medicine(Medicine::find($value))),
                 TextInput::make('batch_no')->label(__('admin.fields.batch_no'))->required()->maxLength(40)->extraInputAttributes(['dir' => 'ltr']),
                 DatePicker::make('expiry_date')->label(__('admin.fields.expiry_date'))->required()->minDate(today()),
                 TextInput::make('quantity')->label(__('admin.fields.quantity'))->required()->integer()->minValue(1),
@@ -144,7 +152,7 @@ class BatchResource extends Resource
 
     public static function offerAction(): Action
     {
-        return Action::make('offer')->label(__('admin.actions.offer_exchange'))->icon(Heroicon::OutlinedArrowsRightLeft)->color('warning')
+        return Action::make('offer')->label(__('admin.actions.offer_exchange'))->icon(Heroicon::OutlinedArrowsRightLeft)
             ->visible(fn (Batch $record) => (bool) auth()->user()?->isOwner() && $record->samePharmacyAs(auth()->user()) && $record->available() > 0
                 && $record->expiry_date->gte(today()->addDays((int) config('dawai.exchange_min_days_to_expiry'))))
             ->schema(fn (Batch $record) => [

@@ -7,7 +7,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/chips.dart';
+import '../../../core/widgets/pack_scene.dart';
+import '../../../core/util/money.dart';
+import '../../../core/util/bidi.dart';
+import '../../../core/widgets/surfaces.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/state_views.dart';
 
@@ -23,41 +28,59 @@ class ReceiptScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
-    final r = ref.watch(_receiptProvider(id));
+    final c = context.ui;
     return Scaffold(
-      appBar: AppBar(title: Text(t.receipt)),
-      body: switch (r) {
-        AsyncValue(:final value?) => ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            const Icon(Icons.check_circle_rounded, color: AppTokens.success, size: 64),
-            const SizedBox(height: 8),
-            Text(t.dispenseSaved, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
-            Text(value.number ?? t.waitingForSync, textAlign: TextAlign.center, style: const TextStyle(color: AppTokens.muted)),
-            if (value.hasConflict)
-              Padding(padding: const EdgeInsets.only(top: 8), child: Text(t.conflictNotice, textAlign: TextAlign.center, style: const TextStyle(color: AppTokens.danger))),
-            const SizedBox(height: 16),
-            for (final i in (jsonDecode(value.itemsJson) as List).cast<Map<String, dynamic>>())
-              ListTile(
-                dense: true,
-                title: Text('${i['name']} × ${i['qty']}'),
-                subtitle: i['batch_no'] == null ? null : Text('${t.batch} ${i['batch_no']} · ${i['expiry']}'),
-                trailing: MoneyText((i['price'] as int) * (i['qty'] as int)),
-              ),
-            const Divider(),
-            ListTile(title: Text(t.total, style: const TextStyle(fontWeight: FontWeight.w700)), trailing: MoneyText(value.totalMinor, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18))),
-          ],
-        ),
+      appBar: ref.watch(_receiptProvider(id)).value == null ? AppBar(title: Text(t.receipt)) : null,
+      body: switch (ref.watch(_receiptProvider(id))) {
+        AsyncValue(:final value?) => _body(context, t, c, value),
         AsyncValue(:final error?) => ErrorView(error: error, onRetry: () => ref.invalidate(_receiptProvider(id))),
         AsyncData() => EmptyView(icon: Icons.receipt_long_rounded, message: t.errorGeneric),
         _ => const LoadingList(),
       },
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: FilledButton.icon(key: const Key('newDispense'), onPressed: () => context.go('/s/dispense'), icon: const Icon(Icons.add_rounded), label: Text(t.newDispense)),
-        ),
+      bottomNavigationBar: ActionDock(
+        children: [FilledButton(key: const Key('newDispense'), onPressed: () => context.go('/s/dispense'), child: Text(t.newDispense))],
       ),
+    );
+  }
+
+  Widget _body(BuildContext context, AppLocalizations t, UiColors c, Receipt r) {
+    final items = (jsonDecode(r.itemsJson) as List).cast<Map<String, dynamic>>();
+    final boxes = [
+      for (final i in items)
+        for (var n = 0; n < (i['qty'] as int); n++) Pill(soon: expiryBand(i['expiry'] as String? ?? '') == ExpiryBand.d30),
+    ].take(14).toList();
+    return Column(
+      children: [
+        Stage(
+          title: t.dispenseSaved,
+          note: r.number == null ? t.waitingForSync : ltr(r.number!),
+          scene: PackScene([for (var i = 0; i < (boxes.length > 7 ? 14 : 7); i++) i < boxes.length ? boxes[i] : null], leaving: true),
+          sceneHeight: 130,
+          footer: StageFigure(Money.format(r.totalMinor), t.total),
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              if (r.hasConflict) ...[Notice(t.conflictNotice, icon: Icons.error_outline_rounded, color: c.bad), const SizedBox(height: 12)],
+              Sheet(
+                children: [
+                  for (final i in items)
+                    SheetRow(
+                      title: dose('${i['name']}'),
+                      facts: joinFacts('، ', [
+                        t.packsN(i['qty'] as int),
+                        if (i['batch_no'] != null) '${t.batch} ${ltr('${i['batch_no']}')}',
+                      ]),
+                      below: i['expiry'] == null ? null : LifeLine('${i['expiry']}'),
+                      trailing: MoneyText((i['price'] as int) * (i['qty'] as int), style: UiType.amount.copyWith(color: c.ink)),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

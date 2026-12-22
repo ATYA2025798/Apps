@@ -6,7 +6,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/pack_scene.dart';
+import '../../../core/util/bidi.dart';
+import '../../../core/widgets/surfaces.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/scanner_screen.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/sync_widgets.dart';
@@ -69,69 +72,75 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final t = AppLocalizations.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final res = ref.watch(searchResultsProvider);
+    final idle = ref.watch(patientQueryProvider).trim().length < 2;
     return Scaffold(
-      appBar: AppBar(title: Text(t.whereToFind)),
-      body: Column(
-        children: [
-          const OfflineBanner(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    key: const Key('patientSearch'),
-                    controller: _c,
-                    onChanged: _changed,
-                    onSubmitted: ref.read(patientQueryProvider.notifier).set,
-                    textInputAction: TextInputAction.search,
-                    decoration: InputDecoration(hintText: t.searchMedicineHint, prefixIcon: const Icon(Icons.search_rounded)),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                IconButton.filled(
-                  tooltip: t.scanBarcode,
-                  style: IconButton.styleFrom(minimumSize: const Size(56, 56)),
-                  onPressed: _scan,
-                  icon: const Icon(Icons.qr_code_scanner_rounded),
-                ),
-              ],
+      body: LayoutBuilder(
+        builder: (context, box) => Column(
+          children: [
+            Stage(
+              title: t.whereToFind,
+              note: idle ? t.searchIntro : null,
+              scene: idle && box.maxHeight > 560 ? const PackScene.strip() : null,
+              sceneHeight: 210,
             ),
-          ),
-          Expanded(
-            child: switch (res) {
-              AsyncData(value: null) => EmptyView(icon: Icons.location_searching_rounded, message: t.searchIntro),
-              AsyncValue(:final value?) when value.isEmpty => EmptyView(icon: Icons.search_off_rounded, message: t.noResults),
-              AsyncValue(:final value?) => ListView.separated(
-                padding: const EdgeInsets.all(16),
-                itemCount: value.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 8),
-                itemBuilder: (context, i) {
-                  final m = value[i];
-                  final n = m.pharmaciesCount ?? 0;
-                  return Card(
-                    child: ListTile(
-                      key: Key('hit-${m.id}'),
-                      onTap: () => context.push('/p/search/medicine/${m.id}'),
-                      title: Text(m.title(lang), style: const TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: Text('${m.ingredientName(lang) ?? ''} · ${m.formLabel}'),
-                      trailing: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Icon(n > 0 ? Icons.storefront_rounded : Icons.remove_shopping_cart_rounded, color: n > 0 ? AppTokens.success : AppTokens.availabilityNone),
-                          Text(n > 0 ? t.inPharmacies(n) : t.notAvailable, style: TextStyle(fontSize: 12, color: n > 0 ? AppTokens.success : AppTokens.availabilityNone)),
-                        ],
-                      ),
+            const OfflineBanner(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      key: const Key('patientSearch'),
+                      controller: _c,
+                      onChanged: _changed,
+                      onSubmitted: ref.read(patientQueryProvider.notifier).set,
+                      textInputAction: TextInputAction.search,
+                      decoration: InputDecoration(hintText: t.searchMedicineHint, prefixIcon: const Icon(Icons.search_rounded)),
                     ),
-                  );
-                },
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filled(
+                    tooltip: t.scanBarcode,
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(56, 56),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.control)),
+                    ),
+                    onPressed: _scan,
+                    icon: const Icon(Icons.qr_code_scanner_rounded),
+                  ),
+                ],
               ),
-              AsyncValue(:final error?) => ErrorView(error: error, onRetry: () => ref.invalidate(searchResultsProvider)),
-              _ => const LoadingList(),
-            },
-          ),
-        ],
+            ),
+            Expanded(
+              child: switch (res) {
+                AsyncData(value: null) => const SizedBox.shrink(),
+                AsyncValue(:final value?) when value.isEmpty => EmptyView(icon: Icons.search_off_rounded, message: t.noResults),
+                AsyncValue(:final value?) => ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  children: [
+                    Sheet(
+                      children: [
+                        for (final m in value)
+                          SheetRow(
+                            key: Key('hit-${m.id}'),
+                            onTap: () => context.push('/p/search/medicine/${m.id}'),
+                            title: dose(m.title(lang)),
+                            facts: joinFacts('، ', [m.ingredientName(lang), m.formLabel]),
+                            below: StateWord(
+                              (m.pharmaciesCount ?? 0) > 0 ? t.inPharmacies(m.pharmaciesCount!) : t.notAvailable,
+                              (m.pharmaciesCount ?? 0) > 0 ? context.ui.good : context.ui.line,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+                AsyncValue(:final error?) => ErrorView(error: error, onRetry: () => ref.invalidate(searchResultsProvider)),
+                _ => const LoadingList(),
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -29,13 +29,10 @@ class AuthRepository {
 
   /// Patients create their own account.
   Future<AppUser> register(String name, String phone, String password, String locale) async {
-    final res = await api.post('/auth/register', data: {
-      'name': name.trim(),
-      'phone': normalizeDigits(phone),
-      'password': password,
-      'locale': locale,
-      'device_name': 'android',
-    });
+    final res = await api.post(
+      '/auth/register',
+      data: {'name': name.trim(), 'phone': normalizeDigits(phone), 'password': password, 'locale': locale, 'device_name': 'android'},
+    );
     return _signedIn(res);
   }
 

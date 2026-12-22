@@ -62,7 +62,10 @@ class _ScannerScreenState extends State<ScannerScreen> {
               child: Container(
                 width: 280,
                 height: 150,
-                decoration: BoxDecoration(border: Border.all(color: Colors.white, width: 3), borderRadius: BorderRadius.circular(16)),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.white, width: 3),
+                  borderRadius: BorderRadius.circular(16),
+                ),
               ),
             ),
           ),

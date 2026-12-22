@@ -75,12 +75,12 @@ class PharmacyResource extends Resource
             ->defaultSort('name')
             ->columns([
                 TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->sortable()->weight('bold'),
-                TextColumn::make('district')->label(__('admin.fields.district'))->badge()->color('gray')->sortable(),
-                TextColumn::make('phone')->label(__('admin.fields.phone'))->fontFamily('mono')->toggleable(),
+                TextColumn::make('district')->label(__('admin.fields.district'))->sortable(),
+                TextColumn::make('phone')->label(__('admin.fields.phone'))->toggleable(),
                 TextColumn::make('working_hours')->label(__('admin.fields.working_hours'))->toggleable(isToggledHiddenByDefault: true),
-                IconColumn::make('night_shift')->label(__('admin.fields.night_shift'))->boolean(),
-                IconColumn::make('public_listing')->label(__('admin.fields.public_listing'))->boolean(),
-                IconColumn::make('is_active')->label(__('admin.fields.is_active'))->boolean(),
+                IconColumn::make('night_shift')->label(__('admin.fields.night_shift'))->state(fn ($record) => $record->night_shift ?: null)->icon(Heroicon::Check)->color('gray'),
+                IconColumn::make('public_listing')->label(__('admin.fields.public_listing'))->state(fn ($record) => $record->public_listing ?: null)->icon(Heroicon::Check)->color('gray'),
+                IconColumn::make('is_active')->label(__('admin.fields.is_active'))->state(fn ($record) => $record->is_active ?: null)->icon(Heroicon::Check)->color('gray'),
                 TextColumn::make('staff_count')->label(__('admin.fields.staff'))->sortable(),
                 TextColumn::make('batches_count')->label(__('admin.fields.batches_in_stock'))->sortable(),
             ])

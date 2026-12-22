@@ -68,7 +68,7 @@ class Settings extends Page
             return $schema->statePath('data')->components([
                 Section::make(__('admin.sections.network'))->columns(3)->schema([
                     TextInput::make('network_name')->label(__('admin.fields.network_name'))->required()->maxLength(120),
-                    TextInput::make('default_radius_km')->label(__('admin.fields.default_radius'))->required()->integer()->minValue(1)->maxValue((int) config('dawai.max_radius_km'))->suffix('km'),
+                    TextInput::make('default_radius_km')->label(__('admin.fields.default_radius'))->required()->integer()->minValue(1)->maxValue((int) config('dawai.max_radius_km'))->suffix(__('admin.fields.km')),
                     TextInput::make('invoice_footer')->label(__('admin.fields.invoice_footer'))->maxLength(190),
                 ]),
             ]);

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
+import '../../../core/util/bidi.dart';
 import '../../../core/util/money.dart';
 import '../../../core/widgets/chips.dart';
 import '../../../core/widgets/state_views.dart';
@@ -25,7 +26,7 @@ Future<void> showOfferDialog(BuildContext context, WidgetRef ref, BatchRow b, Me
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(m == null ? b.batchNo : '${m.nameAr} ${m.strength} · ${b.batchNo}'),
+              Text(joinFacts('، ', [if (m != null) dose('${m.nameAr} ${m.strength}'), '${t.batch} ${ltr(b.batchNo)}'])),
               const SizedBox(height: 12),
               TextFormField(
                 key: const Key('offerQty'),
@@ -73,12 +74,9 @@ Future<void> showOfferDialog(BuildContext context, WidgetRef ref, BatchRow b, Me
   );
   if (ok != true || !context.mounted) return;
   try {
-    await ref.read(exchangeRepositoryProvider).createOffer(
-      batchId: b.id,
-      quantity: int.parse(normalizeDigits(qty.text)),
-      priceMinor: Money.parse(price.text)!,
-      reason: reason,
-    );
+    await ref
+        .read(exchangeRepositoryProvider)
+        .createOffer(batchId: b.id, quantity: int.parse(normalizeDigits(qty.text)), priceMinor: Money.parse(price.text)!, reason: reason);
     if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.offerPublished)));
   } catch (e) {
     if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage(t, e))));

@@ -51,7 +51,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/unsupported',
         builder: (context, _) => Scaffold(
-          appBar: AppBar(actions: [IconButton(onPressed: () => ref.read(authProvider.notifier).logout(), icon: const Icon(Icons.logout_rounded))]),
+          appBar: AppBar(
+            actions: [IconButton(onPressed: () => ref.read(authProvider.notifier).logout(), icon: const Icon(Icons.logout_rounded))],
+          ),
           body: EmptyView(icon: Icons.desktop_windows_rounded, message: AppLocalizations.of(context).adminUseDashboard),
         ),
       ),
@@ -65,14 +67,23 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (_, _) => const DispenseScreen(),
                 routes: [
                   GoRoute(path: 'checkout', builder: (_, _) => const CheckoutScreen()),
-                  GoRoute(path: 'receipt/:id', builder: (_, s) => ReceiptScreen(id: s.pathParameters['id']!)),
+                  GoRoute(
+                    path: 'receipt/:id',
+                    builder: (_, s) => ReceiptScreen(id: s.pathParameters['id']!),
+                  ),
                 ],
               ),
             ],
           ),
-          StatefulShellBranch(routes: [GoRoute(path: '/s/receive', builder: (_, _) => const ReceiveScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/s/expiry', builder: (_, _) => const ExpiryScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/s/exchange', builder: (_, _) => const ExchangeScreen())]),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/s/receive', builder: (_, _) => const ReceiveScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/s/expiry', builder: (_, _) => const ExpiryScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/s/exchange', builder: (_, _) => const ExchangeScreen())],
+          ),
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -92,13 +103,24 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/p/search',
                 builder: (_, _) => const SearchScreen(),
-                routes: [GoRoute(path: 'medicine/:id', builder: (_, s) => MedicineScreen(id: int.parse(s.pathParameters['id']!)))],
+                routes: [
+                  GoRoute(
+                    path: 'medicine/:id',
+                    builder: (_, s) => MedicineScreen(id: int.parse(s.pathParameters['id']!)),
+                  ),
+                ],
               ),
             ],
           ),
-          StatefulShellBranch(routes: [GoRoute(path: '/p/alerts', builder: (_, _) => const AlertsScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/p/inbox', builder: (_, _) => const InboxScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/p/more', builder: (_, _) => const MoreScreen())]),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/p/alerts', builder: (_, _) => const AlertsScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/p/inbox', builder: (_, _) => const InboxScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/p/more', builder: (_, _) => const MoreScreen())],
+          ),
         ],
       ),
     ],

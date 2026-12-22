@@ -69,15 +69,15 @@ class StockConflictResource extends Resource
                 TextColumn::make('created_at')->label(__('admin.fields.date'))->formatStateUsing(fn (StockConflict $r) => Fmt::local($r->created_at))->sortable(),
                 TextColumn::make('pharmacy.name')->label(__('admin.resources.pharmacy.one'))->visible(self::isAdminViewer()),
                 TextColumn::make('kind')->label(__('admin.fields.type'))->badge(),
-                TextColumn::make('medicine.name_ar')->label(__('admin.resources.medicine.one'))->formatStateUsing(fn (StockConflict $r) => $r->medicine?->displayName()),
-                TextColumn::make('batch.batch_no')->label(__('admin.fields.batch_no'))->placeholder('-')->fontFamily('mono'),
-                TextColumn::make('dispense.number')->label(__('admin.resources.dispense.one'))->fontFamily('mono')
+                TextColumn::make('medicine.name_ar')->label(__('admin.resources.medicine.one'))->formatStateUsing(fn (StockConflict $r) => Fmt::medicine($r->medicine)),
+                TextColumn::make('batch.batch_no')->label(__('admin.fields.batch_no'))->placeholder('-'),
+                TextColumn::make('dispense.number')->label(__('admin.resources.dispense.one'))
                     ->url(fn (StockConflict $r) => $r->dispense ? DispenseResource::getUrl('view', ['record' => $r->dispense]) : null),
                 TextColumn::make('requested_qty')->label(__('admin.fields.requested')),
                 TextColumn::make('fulfilled_qty')->label(__('admin.fields.fulfilled')),
                 TextColumn::make('shortfall')->label(__('admin.fields.shortfall'))->state(fn (StockConflict $r) => $r->shortfall())->color('danger')->weight('bold'),
                 TextColumn::make('resolved_at')->label(__('admin.fields.resolved_at'))->placeholder(__('admin.fields.open'))
-                    ->formatStateUsing(fn (StockConflict $r) => Fmt::local($r->resolved_at).' · '.$r->resolver?->name),
+                    ->formatStateUsing(fn (StockConflict $r) => Fmt::local($r->resolved_at).'، '.$r->resolver?->name),
                 TextColumn::make('note')->label(__('admin.fields.notes'))->wrap()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_tokens.dart';
+import '../theme/app_theme.dart';
 import '../util/money.dart';
 
 /// An amount in ₪, always laid out LTR so "-12.50 ₪" never flips in RTL.
@@ -15,7 +15,7 @@ class MoneyText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = !colored ? null : (minor > 0 ? Theme.of(context).colorScheme.error : (minor < 0 ? AppTokens.success : null));
+    final color = !colored ? null : (minor > 0 ? Theme.of(context).colorScheme.error : (minor < 0 ? context.ui.good : null));
     return Text(
       Money.format(minor),
       textDirection: TextDirection.ltr,

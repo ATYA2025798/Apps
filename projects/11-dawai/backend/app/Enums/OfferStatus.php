@@ -23,7 +23,7 @@ enum OfferStatus: string implements HasColor, HasLabelContract
     {
         return match ($this) {
             self::Open => 'success',
-            self::Reserved => 'warning',
+            self::Reserved => 'primary',
             self::Closed => 'gray',
         };
     }

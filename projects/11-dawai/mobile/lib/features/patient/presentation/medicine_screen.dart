@@ -5,7 +5,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/util/bidi.dart';
+import '../../../core/widgets/surfaces.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/chips.dart';
 import '../../../core/widgets/state_views.dart';
 import '../data/patient_models.dart';
@@ -46,12 +48,14 @@ class MedicineScreen extends ConsumerWidget {
     }
     try {
       final pos = await ref.read(locationProvider).current();
-      await ref.read(patientRepositoryProvider).createAlert(
-        medicineId: byIngredient ? null : m.id,
-        ingredientId: byIngredient ? m.ingredientId : null,
-        lat: pos?.$1,
-        lng: pos?.$2,
-      );
+      await ref
+          .read(patientRepositoryProvider)
+          .createAlert(
+            medicineId: byIngredient ? null : m.id,
+            ingredientId: byIngredient ? m.ingredientId : null,
+            lat: pos?.$1,
+            lng: pos?.$2,
+          );
       ref.invalidate(alertsProvider);
       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.alertCreated)));
     } catch (e) {
@@ -65,99 +69,136 @@ class MedicineScreen extends ConsumerWidget {
     final lang = Localizations.localeOf(context).languageCode;
     final data = ref.watch(medicineAvailabilityProvider(id));
     return Scaffold(
-      appBar: AppBar(title: Text(data.value?.medicine.title(lang) ?? t.whereToFind)),
+      appBar: data.value == null ? AppBar(title: Text(t.whereToFind)) : null,
       body: switch (data) {
         AsyncValue(:final value?) => RefreshIndicator(
           onRefresh: () => ref.refresh(medicineAvailabilityProvider(id).future),
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.zero,
             children: [
-              Text('${value.medicine.ingredientName(lang) ?? ''} · ${value.medicine.strength} · ${value.medicine.formLabel}', style: const TextStyle(color: AppTokens.muted)),
-              if (value.medicine.prescriptionOnly) Text('℞ ${t.prescriptionOnly}', style: const TextStyle(color: AppTokens.warning)),
-              const SizedBox(height: 8),
-              Text(t.privacyNote, style: const TextStyle(color: AppTokens.muted, fontSize: 12)),
-              const SizedBox(height: 12),
-              if (value.pharmacies.isEmpty)
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      children: [
-                        const Icon(Icons.remove_shopping_cart_rounded, size: 40, color: AppTokens.availabilityNone),
-                        const SizedBox(height: 8),
-                        Text(t.notAvailableNearby, textAlign: TextAlign.center),
-                        const SizedBox(height: 12),
-                        FilledButton.icon(key: const Key('notifyMe'), onPressed: () => _alert(context, ref, value.medicine), icon: const Icon(Icons.notifications_active_rounded), label: Text(t.notifyMe)),
-                        if (value.medicine.ingredientId != null)
-                          TextButton(onPressed: () => _alert(context, ref, value.medicine, byIngredient: true), child: Text(t.notifyAnyBrand)),
-                      ],
-                    ),
-                  ),
-                ),
-              for (final p in value.pharmacies)
-                Card(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(child: Text(p.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
-                            AvailabilityChip(p.availability),
-                          ],
-                        ),
-                        Text([p.district, p.address].whereType<String>().join(' · ')),
-                        Wrap(
-                          spacing: 8,
-                          children: [
-                            if (p.distanceKm != null) Text(t.km(p.distanceKm!.toStringAsFixed(1)), style: const TextStyle(fontWeight: FontWeight.w600)),
-                            if (p.workingHours != null) Text(p.workingHours!, style: const TextStyle(color: AppTokens.muted)),
-                            if (p.nightShift) Text('🌙 ${t.nightShift}', style: const TextStyle(color: AppTokens.info)),
-                          ],
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            if (p.phone != null)
-                              TextButton.icon(onPressed: () => launchUrl(Uri(scheme: 'tel', path: p.phone)), icon: const Icon(Icons.call_rounded), label: Text(t.call)),
-                            if (p.lat != null && p.lng != null)
-                              TextButton.icon(
-                                onPressed: () => launchUrl(Uri.parse('geo:${p.lat},${p.lng}?q=${p.lat},${p.lng}(${Uri.encodeComponent(p.name)})')),
-                                icon: const Icon(Icons.map_rounded),
-                                label: Text(t.map),
+              Stage(
+                title: dose(value.medicine.title(lang)),
+                note: joinFacts('، ', [
+                  value.medicine.ingredientName(lang),
+                  value.medicine.formLabel,
+                  if (value.medicine.prescriptionOnly) t.prescriptionOnly,
+                ]),
+                back: true,
+                footer: StageFigure('${value.pharmacies.length}', t.pharmaciesHaving),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (value.pharmacies.isEmpty)
+                      _NotFound(
+                        onAlert: (byIngredient) => _alert(context, ref, value.medicine, byIngredient: byIngredient),
+                        anyBrand: value.medicine.ingredientId != null,
+                      ),
+                    if (value.pharmacies.isNotEmpty) Sheet(children: [for (final p in value.pharmacies) _PharmacyRow(p)]),
+                    const SizedBox(height: 10),
+                    Text(t.privacyNote, style: UiType.label.copyWith(color: context.ui.mute)),
+                    if (!value.located && value.pharmacies.isNotEmpty)
+                      Text(t.locationOff, style: UiType.label.copyWith(color: context.ui.mute)),
+                    if (value.alternatives.isNotEmpty) ...[
+                      const SizedBox(height: 20),
+                      Sheet(
+                        title: t.alternatives,
+                        children: [
+                          for (final a in value.alternatives)
+                            SheetRow(
+                              key: Key('alt-${a.id}'),
+                              onTap: () => context.push('/p/search/medicine/${a.id}'),
+                              title: dose(a.title(lang)),
+                              facts: joinFacts('، ', [a.formLabel, if (a.sameForm == false) t.otherForm]),
+                              below: StateWord(
+                                (a.pharmaciesCount ?? 0) > 0 ? t.inPharmacies(a.pharmaciesCount!) : t.notAvailable,
+                                (a.pharmaciesCount ?? 0) > 0 ? context.ui.good : context.ui.line,
                               ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Text(t.alternativesHint, style: UiType.label.copyWith(color: context.ui.mute)),
+                    ],
+                  ],
                 ),
-              if (!value.located && value.pharmacies.isNotEmpty) Text(t.locationOff, style: const TextStyle(color: AppTokens.muted, fontSize: 12)),
-              if (value.alternatives.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                Text(t.alternatives, style: Theme.of(context).textTheme.titleMedium),
-                Text(t.alternativesHint, style: const TextStyle(color: AppTokens.muted, fontSize: 12)),
-                const SizedBox(height: 8),
-                for (final a in value.alternatives)
-                  Card(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    child: ListTile(
-                      key: Key('alt-${a.id}'),
-                      onTap: () => context.push('/p/search/medicine/${a.id}'),
-                      title: Text(a.title(lang)),
-                      subtitle: Text(a.sameForm == false ? '${a.formLabel} · ${t.otherForm}' : a.formLabel),
-                      trailing: Text((a.pharmaciesCount ?? 0) > 0 ? t.inPharmacies(a.pharmaciesCount!) : t.notAvailable),
-                    ),
-                  ),
-              ],
+              ),
             ],
           ),
         ),
         AsyncValue(:final error?) => ErrorView(error: error, onRetry: () => ref.invalidate(medicineAvailabilityProvider(id))),
         _ => const LoadingList(),
       },
+    );
+  }
+}
+
+class _NotFound extends StatelessWidget {
+  const _NotFound({required this.onAlert, required this.anyBrand});
+
+  final void Function(bool byIngredient) onAlert;
+  final bool anyBrand;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Sheet(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(t.notAvailableNearby, style: TextStyle(fontSize: 16, height: 1.6, color: context.ui.ink)),
+              const SizedBox(height: 14),
+              FilledButton(key: const Key('notifyMe'), onPressed: () => onAlert(false), child: Text(t.notifyMe)),
+              if (anyBrand) TextButton(onPressed: () => onAlert(true), child: Text(t.notifyAnyBrand)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PharmacyRow extends StatelessWidget {
+  const _PharmacyRow(this.p);
+
+  final PharmacyHit p;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.ui;
+    return SheetRow(
+      title: p.name,
+      facts: joinFacts('، ', [
+        if (p.distanceKm != null) t.km(p.distanceKm!.toStringAsFixed(1)),
+        p.district,
+        p.address,
+        p.workingHours,
+        if (p.nightShift) t.nightShift,
+      ]),
+      below: AvailabilityWord(p.availability),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (p.lat != null && p.lng != null)
+            IconButton(
+              tooltip: t.map,
+              onPressed: () => launchUrl(Uri.parse('geo:${p.lat},${p.lng}?q=${p.lat},${p.lng}(${Uri.encodeComponent(p.name)})')),
+              icon: Icon(Icons.directions_rounded, color: c.link),
+            ),
+          if (p.phone != null)
+            IconButton(
+              tooltip: t.call,
+              onPressed: () => launchUrl(Uri(scheme: 'tel', path: p.phone)),
+              icon: Icon(Icons.call_rounded, color: c.link),
+            ),
+        ],
+      ),
     );
   }
 }

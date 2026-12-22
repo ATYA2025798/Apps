@@ -61,9 +61,12 @@ class SyncService {
       if (chunk.isEmpty) return;
       final Map<String, dynamic> res;
       try {
-        res = await api.post('/pharmacy/dispenses/batch', data: {
-          'dispenses': [for (final o in chunk) jsonDecode(o.payloadJson)],
-        });
+        res = await api.post(
+          '/pharmacy/dispenses/batch',
+          data: {
+            'dispenses': [for (final o in chunk) jsonDecode(o.payloadJson)],
+          },
+        );
       } on ApiException catch (e) {
         if (e.isRetryable) {
           await db.bumpAttempts([for (final o in chunk) o.clientUuid], e.message ?? e.kind.name);

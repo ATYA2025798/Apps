@@ -4,8 +4,10 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../data/patient_models.dart';
 
 final alertsProvider = FutureProvider.autoDispose<List<AlertItem>>((ref) => ref.read(patientRepositoryProvider).alerts());
@@ -24,44 +26,50 @@ class AlertsScreen extends ConsumerWidget {
         AsyncValue(:final value?) when value.isEmpty => EmptyView(icon: Icons.notifications_none_rounded, message: t.noAlerts),
         AsyncValue(:final value?) => RefreshIndicator(
           onRefresh: () => ref.refresh(alertsProvider.future),
-          child: ListView.separated(
+          child: ListView(
             padding: const EdgeInsets.all(16),
-            itemCount: value.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 8),
-            itemBuilder: (context, i) {
-              final a = value[i];
-              return Card(
-                child: ListTile(
-                  leading: Icon(a.active ? Icons.notifications_active_rounded : Icons.check_circle_rounded, color: a.active ? AppTokens.warning : AppTokens.success),
-                  title: Text(a.target),
-                  subtitle: Text(
-                    a.active
-                        ? (a.radiusKm != null ? t.withinKm(a.radiusKm!) : (a.district ?? t.anywhere))
-                        : t.foundAt(a.pharmacy ?? '-'),
-                  ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (!a.active && a.pharmacyPhone != null)
-                        IconButton(tooltip: t.call, onPressed: () => launchUrl(Uri(scheme: 'tel', path: a.pharmacyPhone)), icon: const Icon(Icons.call_rounded)),
-                      IconButton(
-                        key: Key('deleteAlert-${a.id}'),
-                        tooltip: t.delete,
-                        onPressed: () async {
-                          try {
-                            await ref.read(patientRepositoryProvider).deleteAlert(a.id);
-                            ref.invalidate(alertsProvider);
-                          } catch (e) {
-                            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage(t, e))));
-                          }
-                        },
-                        icon: const Icon(Icons.delete_outline_rounded),
+            children: [
+              Sheet(
+                children: [
+                  for (final a in value)
+                    SheetRow(
+                      title: dose(a.target),
+                      below: StateWord(
+                        a.active
+                            ? (a.radiusKm != null ? t.withinKm(a.radiusKm!) : (a.district ?? t.anywhere))
+                            : t.foundAt(a.pharmacy ?? '-'),
+                        a.active ? context.ui.edge : context.ui.good,
                       ),
-                    ],
-                  ),
-                ),
-              );
-            },
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (!a.active && a.pharmacyPhone != null)
+                            IconButton(
+                              tooltip: t.call,
+                              onPressed: () => launchUrl(Uri(scheme: 'tel', path: a.pharmacyPhone)),
+                              icon: Icon(Icons.call_rounded, color: context.ui.link),
+                            ),
+                          IconButton(
+                            key: Key('deleteAlert-${a.id}'),
+                            tooltip: t.delete,
+                            onPressed: () async {
+                              try {
+                                await ref.read(patientRepositoryProvider).deleteAlert(a.id);
+                                ref.invalidate(alertsProvider);
+                              } catch (e) {
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage(t, e))));
+                                }
+                              }
+                            },
+                            icon: const Icon(Icons.delete_outline_rounded),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ],
           ),
         ),
         AsyncValue(:final error?) => ErrorView(error: error, onRetry: () => ref.invalidate(alertsProvider)),
@@ -84,7 +92,11 @@ class _LoginPrompt extends ConsumerWidget {
       body: EmptyView(
         icon: Icons.lock_person_rounded,
         message: t.loginForAlerts,
-        action: FilledButton(key: const Key('promptLogin'), onPressed: () => ref.read(authProvider.notifier).leaveGuest(), child: Text(t.login)),
+        action: FilledButton(
+          key: const Key('promptLogin'),
+          onPressed: () => ref.read(authProvider.notifier).leaveGuest(),
+          child: Text(t.login),
+        ),
       ),
     );
   }

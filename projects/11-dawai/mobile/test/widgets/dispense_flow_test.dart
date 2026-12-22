@@ -12,7 +12,7 @@ void main() {
 
   testWidgets('offline: tap to add, FEFO shown at checkout, confirm writes the outbox and decrements local stock', (tester) async {
     final db = await open(tester);
-    expect(find.text('أنت غير متصل — الصرف يُحفظ على الجهاز ويُرسل لاحقاً'), findsOneWidget);
+    expect(find.text('أنت غير متصل. الصرف يُحفظ على الجهاز ويُرسل لاحقاً.'), findsOneWidget);
     for (var i = 0; i < 5; i++) {
       await tester.tap(find.byKey(const Key('med-1')));
       await settle(tester, frames: 3);

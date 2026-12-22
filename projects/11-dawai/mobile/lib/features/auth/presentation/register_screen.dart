@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/util/money.dart';
 import '../../../core/widgets/state_views.dart';
 import '../data/auth_repository.dart';
@@ -61,18 +61,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(t.registerHint, style: const TextStyle(color: AppTokens.muted)),
+                Text(t.registerHint, style: TextStyle(fontSize: 15, height: 1.6, color: context.ui.text)),
                 const SizedBox(height: 16),
-                if (_error != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Text(_error!, style: const TextStyle(color: AppTokens.danger)),
-                  ),
+                if (_error != null) ErrorBox(_error!),
                 TextFormField(
                   key: const Key('regName'),
                   controller: _name,
                   textInputAction: TextInputAction.next,
-                  decoration: InputDecoration(labelText: t.fullName, prefixIcon: const Icon(Icons.person_rounded)),
+                  decoration: InputDecoration(labelText: t.fullName),
                   validator: (v) => (v == null || v.trim().length < 2) ? t.requiredField : null,
                 ),
                 const SizedBox(height: 16),
@@ -81,7 +77,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   controller: _phone,
                   keyboardType: TextInputType.phone,
                   textDirection: TextDirection.ltr,
-                  decoration: InputDecoration(labelText: t.phone, hintText: t.phoneHint, prefixIcon: const Icon(Icons.phone_rounded)),
+                  decoration: InputDecoration(labelText: t.phone, hintText: t.phoneHint),
                   validator: (v) {
                     if (v == null || v.trim().isEmpty) return t.requiredField;
                     return isValidPhone(normalizeDigits(v)) ? null : t.invalidPhone;
@@ -92,14 +88,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   key: const Key('regPassword'),
                   controller: _password,
                   obscureText: true,
-                  decoration: InputDecoration(labelText: t.password, helperText: t.passwordRule, prefixIcon: const Icon(Icons.lock_rounded)),
+                  decoration: InputDecoration(labelText: t.password, helperText: t.passwordRule),
                   validator: (v) => (v == null || v.length < 8) ? t.passwordRule : null,
                 ),
                 const SizedBox(height: 24),
                 FilledButton(
                   key: const Key('registerButton'),
                   onPressed: _busy ? null : _submit,
-                  child: _busy ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2)) : Text(t.createAccount),
+                  child: _busy
+                      ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                      : Text(t.createAccount),
                 ),
               ],
             ),

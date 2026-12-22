@@ -21,7 +21,7 @@ enum ConflictKind: string implements HasColor, HasLabelContract
     public function color(): string
     {
         return match ($this) {
-            self::Insufficient => 'warning',
+            self::Insufficient => 'danger',
             self::ExpiredBatch => 'danger',
         };
     }

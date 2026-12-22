@@ -25,9 +25,9 @@ enum ExpiryBand: string implements HasColor, HasLabelContract
     {
         return match ($this) {
             self::Expired => 'danger',
-            self::Within30 => 'danger',
-            self::Within90 => 'warning',
-            self::Ok => 'success',
+            self::Within30 => 'warning',
+            self::Within90 => 'primary',
+            self::Ok => 'gray',
         };
     }
 

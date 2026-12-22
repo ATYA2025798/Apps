@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Support\Fmt;
 use App\Models\Medicine;
 use App\Queries\UnmetDemand;
 use BackedEnum;
@@ -47,8 +48,8 @@ class UnmetDemandPage extends Page
         $meds = Medicine::withTrashed()->with('activeIngredient')->whereIn('id', $rows->pluck('medicine_id')->filter())->get()->keyBy('id');
 
         return $rows->map(fn ($r) => [
-            'name' => $r->medicine_id ? ($meds[$r->medicine_id]?->displayName() ?? '#'.$r->medicine_id) : '«'.$r->query.'»',
-            'ingredient' => $r->medicine_id ? $meds[$r->medicine_id]?->activeIngredient?->displayName() : null,
+            'name' => $r->medicine_id ? (Fmt::medicine($meds->get($r->medicine_id)) ?? '#'.$r->medicine_id) : '«'.$r->query.'»',
+            'ingredient' => $r->medicine_id ? $meds->get($r->medicine_id)?->activeIngredient?->displayName() : null,
             'district' => $r->district,
             'misses' => (int) $r->misses,
             'searches' => (int) $r->searches,

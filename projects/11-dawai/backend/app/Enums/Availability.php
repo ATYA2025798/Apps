@@ -23,7 +23,7 @@ enum Availability: string implements HasColor, HasLabelContract
     {
         return match ($this) {
             self::Available => 'success',
-            self::Limited => 'warning',
+            self::Limited => 'primary',
             self::None => 'gray',
         };
     }

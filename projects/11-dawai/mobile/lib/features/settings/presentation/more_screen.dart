@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../auth/data/app_user.dart';
 
 /// "More" for every role: profile, sync queue (staff), language, theme, sign out / sign in (guest).
@@ -29,62 +32,60 @@ class MoreScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Card(
-            child: ListTile(
-              leading: CircleAvatar(child: Text(user?.name.characters.first ?? '?')),
-              title: Text(user?.name ?? t.guest),
-              subtitle: user == null ? Text(t.guestHint) : Text([role(user), user.pharmacy?.name].whereType<String>().where((s) => s.isNotEmpty).join(' · ')),
-            ),
-          ),
-          if (staff) ...[
-            const SizedBox(height: 12),
-            Card(
-              child: ListTile(
-                key: const Key('syncTile'),
-                leading: const Icon(Icons.cloud_sync_rounded),
-                title: Text(t.syncQueue),
-                subtitle: pending > 0 ? Text(t.pendingSync(pending)) : null,
-                trailing: const Icon(Icons.chevron_left_rounded),
-                onTap: () => context.push('/s/more/sync'),
+          Sheet(
+            children: [
+              SheetRow(
+                title: user?.name ?? t.guest,
+                facts: user == null ? t.guestHint : joinFacts('، ', [role(user), user.pharmacy?.name]),
               ),
-            ),
-          ],
-          const SizedBox(height: 12),
-          Card(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.translate_rounded),
-                  title: Text(t.language),
-                  trailing: SegmentedButton<String>(
-                    segments: [ButtonSegment(value: 'ar', label: Text(t.arabic)), ButtonSegment(value: 'en', label: Text(t.english))],
-                    selected: {locale.languageCode},
-                    onSelectionChanged: (s) => ref.read(localeProvider.notifier).set(Locale(s.first)),
-                  ),
+              if (staff)
+                SheetRow(
+                  key: const Key('syncTile'),
+                  title: t.syncQueue,
+                  facts: pending > 0 ? t.pendingSync(pending) : t.queueEmpty,
+                  trailing: Icon(Icons.sync_rounded, color: context.ui.link),
+                  onTap: () => context.push('/s/more/sync'),
                 ),
-                ListTile(
-                  leading: const Icon(Icons.dark_mode_rounded),
-                  title: Text(t.theme),
-                  trailing: DropdownButton<ThemeMode>(
-                    value: theme,
-                    underline: const SizedBox.shrink(),
-                    items: [
-                      DropdownMenuItem(value: ThemeMode.system, child: Text(t.themeSystem)),
-                      DropdownMenuItem(value: ThemeMode.light, child: Text(t.themeLight)),
-                      DropdownMenuItem(value: ThemeMode.dark, child: Text(t.themeDark)),
-                    ],
-                    onChanged: (m) => m == null ? null : ref.read(themeModeProvider.notifier).set(m),
-                  ),
-                ),
-              ],
-            ),
+            ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
+          Sheet(
+            title: t.settings,
+            children: [
+              _Choice(
+                label: t.language,
+                child: SegmentedButton<String>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(value: 'ar', label: Text(t.arabic)),
+                    ButtonSegment(value: 'en', label: Text(t.english)),
+                  ],
+                  selected: {locale.languageCode},
+                  onSelectionChanged: (s) => ref.read(localeProvider.notifier).set(Locale(s.first)),
+                ),
+              ),
+              _Choice(
+                label: t.theme,
+                child: SegmentedButton<ThemeMode>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(value: ThemeMode.system, label: Text(t.themeSystem)),
+                    ButtonSegment(value: ThemeMode.light, label: Text(t.themeLight)),
+                    ButtonSegment(value: ThemeMode.dark, label: Text(t.themeDark)),
+                  ],
+                  selected: {theme},
+                  onSelectionChanged: (s) => ref.read(themeModeProvider.notifier).set(s.first),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
           if (user == null)
-            FilledButton.icon(key: const Key('signIn'), onPressed: () => ref.read(authProvider.notifier).leaveGuest(), icon: const Icon(Icons.login_rounded), label: Text(t.login))
+            FilledButton(key: const Key('signIn'), onPressed: () => ref.read(authProvider.notifier).leaveGuest(), child: Text(t.login))
           else
-            OutlinedButton.icon(
+            OutlinedButton(
               key: const Key('logout'),
+              style: OutlinedButton.styleFrom(foregroundColor: context.ui.bad),
               onPressed: () async {
                 if (pending > 0) {
                   final ok = await showDialog<bool>(
@@ -101,11 +102,30 @@ class MoreScreen extends ConsumerWidget {
                 }
                 await ref.read(authProvider.notifier).logout();
               },
-              icon: const Icon(Icons.logout_rounded),
-              label: Text(t.logout),
+              child: Text(t.logout),
             ),
         ],
       ),
     );
   }
+}
+
+class _Choice extends StatelessWidget {
+  const _Choice({required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(label, style: TextStyle(fontSize: 14, color: context.ui.mute)),
+        const SizedBox(height: 8),
+        child,
+      ],
+    ),
+  );
 }

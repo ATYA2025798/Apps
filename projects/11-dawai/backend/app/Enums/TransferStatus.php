@@ -25,10 +25,10 @@ enum TransferStatus: string implements HasColor, HasLabelContract
     public function color(): string
     {
         return match ($this) {
-            self::Requested => 'info',
+            self::Requested => 'primary',
             self::Accepted => 'primary',
             self::Rejected => 'danger',
-            self::Shipped => 'warning',
+            self::Shipped => 'primary',
             self::Received => 'success',
             self::Cancelled => 'gray',
         };

@@ -8,12 +8,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/pack_scene.dart';
+import '../../../core/util/bidi.dart';
+import '../../../core/widgets/surfaces.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/chips.dart';
 import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/scanner_screen.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/sync_widgets.dart';
+import 'checkout_screen.dart' show pocketsOf;
 
 final _queryProvider = NotifierProvider<_Query, String>(_Query.new);
 
@@ -64,95 +68,135 @@ class DispenseScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
+    final c = context.ui;
     final list = ref.watch(_stockedProvider);
     final cart = ref.watch(cartProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(t.tabDispense), actions: const [SyncBadge()]),
-      body: Column(
-        children: [
-          const OfflineBanner(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    key: const Key('dispenseSearch'),
-                    onChanged: ref.read(_queryProvider.notifier).set,
-                    decoration: InputDecoration(hintText: t.searchMedicineHint, prefixIcon: const Icon(Icons.search_rounded)),
+      body: LayoutBuilder(
+        builder: (context, box) => Column(
+          children: [
+            Stage(
+              title: t.tabDispense,
+              note: t.cartHint,
+              actions: const [SyncBadge()],
+              // The keyboard leaves no room for it.
+              scene: box.maxHeight < 560 ? null : PackScene(pocketsOf(cart)),
+              sceneHeight: cart.packs > 14 ? 170 : 116,
+            ),
+            const OfflineBanner(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      key: const Key('dispenseSearch'),
+                      onChanged: ref.read(_queryProvider.notifier).set,
+                      decoration: InputDecoration(hintText: t.searchMedicineHint, prefixIcon: const Icon(Icons.search_rounded)),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filled(
+                    key: const Key('scanButton'),
+                    tooltip: t.scanBarcode,
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(56, 56),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.control)),
+                    ),
+                    onPressed: () => _scan(context, ref),
+                    icon: const Icon(Icons.qr_code_scanner_rounded),
+                  ),
+                ],
+              ),
+            ),
+            Divider(color: c.line),
+            Expanded(
+              child: switch (list) {
+                AsyncValue(:final value?) when value.isEmpty => EmptyView(icon: Icons.medication_outlined, message: t.noLocalCatalog),
+                AsyncValue(:final value?) => ListView.separated(
+                  padding: EdgeInsets.zero,
+                  itemCount: value.length,
+                  separatorBuilder: (_, _) => const Divider(),
+                  itemBuilder: (context, i) => _MedicineRow(
+                    value[i],
+                    inCart: cart.qtyOf(value[i].medicine.id),
+                    onStep: (delta) => _add(context, ref, value[i].medicine, value[i].available, delta: delta),
                   ),
                 ),
-                const SizedBox(width: 8),
-                IconButton.filled(
-                  key: const Key('scanButton'),
-                  tooltip: t.scanBarcode,
-                  style: IconButton.styleFrom(minimumSize: const Size(56, 56)),
-                  onPressed: () => _scan(context, ref),
-                  icon: const Icon(Icons.qr_code_scanner_rounded),
+                AsyncValue(:final error?) => ErrorView(error: error, onRetry: () => ref.invalidate(_stockedProvider)),
+                _ => const LoadingList(),
+              },
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: cart.isEmpty
+          ? null
+          : ActionDock(
+              children: [
+                FilledButton(
+                  key: const Key('checkoutFab'),
+                  onPressed: () => context.push('/s/dispense/checkout'),
+                  child: Row(children: [Text(t.checkout), const Spacer(), MoneyText(cart.totalMinor)]),
                 ),
               ],
             ),
-          ),
-          Expanded(
-            child: switch (list) {
-              AsyncValue(:final value?) when value.isEmpty => EmptyView(icon: Icons.medication_rounded, message: t.noLocalCatalog),
-              AsyncValue(:final value?) => ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-                itemCount: value.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 8),
-                itemBuilder: (context, i) {
-                  final s = value[i];
-                  final inCart = cart.qtyOf(s.medicine.id);
-                  return Card(
-                    child: ListTile(
-                      key: Key('med-${s.medicine.id}'),
-                      enabled: s.available > 0,
-                      onTap: s.available > 0 ? () => _add(context, ref, s.medicine, s.available) : null,
-                      title: Text('${s.medicine.nameAr} ${s.medicine.strength}', style: const TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('${s.medicine.ingredientNameAr ?? s.medicine.ingredientName ?? ''} · ${s.medicine.formLabel ?? s.medicine.form}'),
-                          const SizedBox(height: 4),
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 4,
-                            children: [
-                              Text(t.inStockN(s.available), style: TextStyle(color: s.available > 0 ? AppTokens.success : AppTokens.muted, fontWeight: FontWeight.w600)),
-                              if (s.nearestExpiry != null) ExpiryChip(s.nearestExpiry!),
-                              if (s.medicine.prescriptionOnly) Text('℞ ${t.prescriptionOnly}', style: const TextStyle(color: AppTokens.warning)),
-                            ],
-                          ),
-                        ],
-                      ),
-                      trailing: inCart > 0
-                          ? Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                IconButton(tooltip: t.less, onPressed: () => _add(context, ref, s.medicine, s.available, delta: -1), icon: const Icon(Icons.remove_circle_outline_rounded)),
-                                Text('$inCart', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-                                IconButton(tooltip: t.more, onPressed: () => _add(context, ref, s.medicine, s.available), icon: const Icon(Icons.add_circle_rounded)),
-                              ],
-                            )
-                          : const Icon(Icons.add_rounded),
+    );
+  }
+}
+
+class _MedicineRow extends StatelessWidget {
+  const _MedicineRow(this.stock, {required this.inCart, required this.onStep});
+
+  final StockedMedicine stock;
+  final int inCart;
+  final void Function(int delta) onStep;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.ui;
+    final m = stock.medicine;
+    final has = stock.available > 0;
+    return Material(
+      color: inCart > 0 ? c.select : c.card,
+      child: SheetRow(
+        key: Key('med-${m.id}'),
+        onTap: has ? () => onStep(1) : null,
+        title: dose('${m.nameAr} ${m.strength}'),
+        facts: joinFacts('، ', [
+          m.ingredientNameAr ?? m.ingredientName,
+          m.formLabel ?? m.form,
+          t.availableN(stock.available),
+          if (m.prescriptionOnly) t.prescriptionOnly,
+        ]),
+        below: stock.nearestExpiry == null ? null : LifeLine(stock.nearestExpiry!, showDate: false),
+        trailing: inCart > 0
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: t.less,
+                    onPressed: () => onStep(-1),
+                    icon: Icon(Icons.remove_rounded, color: c.link),
+                  ),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minWidth: 22),
+                    child: Text(
+                      '$inCart',
+                      textAlign: TextAlign.center,
+                      style: UiType.amount.copyWith(fontSize: 18, color: c.ink),
                     ),
-                  );
-                },
-              ),
-              AsyncValue(:final error?) => ErrorView(error: error, onRetry: () => ref.invalidate(_stockedProvider)),
-              _ => const LoadingList(),
-            },
-          ),
-        ],
+                  ),
+                  IconButton(
+                    tooltip: t.more,
+                    onPressed: () => onStep(1),
+                    icon: Icon(Icons.add_rounded, color: c.link),
+                  ),
+                ],
+              )
+            : (has ? Icon(Icons.add_rounded, color: c.mute) : null),
       ),
-      floatingActionButton: cart.isEmpty
-          ? null
-          : FloatingActionButton.extended(
-              key: const Key('checkoutFab'),
-              onPressed: () => context.push('/s/dispense/checkout'),
-              icon: const Icon(Icons.shopping_bag_rounded),
-              label: Row(children: [Text('${t.checkout} · ${cart.packs}  '), MoneyText(cart.totalMinor, style: const TextStyle(fontWeight: FontWeight.w800))]),
-            ),
     );
   }
 }

@@ -30,8 +30,8 @@ enum MovementType: string implements HasColor, HasLabelContract
             self::Dispense => 'primary',
             self::Adjust => 'gray',
             self::Expire => 'danger',
-            self::TransferOut => 'warning',
-            self::TransferIn => 'info',
+            self::TransferOut => 'gray',
+            self::TransferIn => 'success',
             self::Return => 'gray',
         };
     }

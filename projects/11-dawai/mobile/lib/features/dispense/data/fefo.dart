@@ -3,7 +3,13 @@ import '../../../core/util/money.dart';
 
 /// One slice of a cart line taken from one batch.
 class Allocation {
-  const Allocation({required this.batchId, required this.batchNo, required this.expiryDate, required this.qty, required this.unitPriceMinor});
+  const Allocation({
+    required this.batchId,
+    required this.batchNo,
+    required this.expiryDate,
+    required this.qty,
+    required this.unitPriceMinor,
+  });
 
   final int batchId;
   final String batchNo;
@@ -74,5 +80,8 @@ class Cart {
     if (line.qty > 0) line,
   ]);
 
-  Cart remove(int medicineId) => Cart([for (final l in lines) if (l.medicine.id != medicineId) l]);
+  Cart remove(int medicineId) => Cart([
+    for (final l in lines)
+      if (l.medicine.id != medicineId) l,
+  ]);
 }

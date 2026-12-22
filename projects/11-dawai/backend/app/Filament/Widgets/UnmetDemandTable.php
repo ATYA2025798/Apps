@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Filament\Pages\UnmetDemandPage;
+use App\Filament\Support\Fmt;
 use App\Models\SearchLog;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -12,7 +13,9 @@ use Illuminate\Database\Eloquent\Builder;
 /** "Most searched and not available" (last 30 days). */
 class UnmetDemandTable extends TableWidget
 {
-    protected static ?int $sort = 3;
+    protected static ?int $sort = 4;
+
+    protected int|string|array $columnSpan = ['default' => 1, 'xl' => 5];
 
     public function table(Table $table): Table
     {
@@ -24,11 +27,11 @@ class UnmetDemandTable extends TableWidget
                 ->where('found', false)->whereNotNull('medicine_id')->where('created_at', '>=', now()->subDays(30))
                 ->groupBy('medicine_id')->with('medicine'))
             ->defaultSort('misses', 'desc')
-            ->paginated([5])
-            ->emptyStateHeading('✓')
+            ->paginated([10])
+            ->emptyStateHeading(__('admin.reports.no_unmet'))
             ->columns([
-                TextColumn::make('medicine.name_ar')->label(__('admin.resources.medicine.one'))->formatStateUsing(fn (SearchLog $r) => $r->medicine?->displayName()),
-                TextColumn::make('misses')->label(__('admin.reports.misses'))->badge()->color('danger'),
+                TextColumn::make('medicine.name_ar')->label(__('admin.resources.medicine.one'))->formatStateUsing(fn (SearchLog $r) => Fmt::medicine($r->medicine)),
+                TextColumn::make('misses')->label(__('admin.reports.misses'))->weight('bold'),
             ])
             ->recordUrl(fn () => UnmetDemandPage::getUrl());
     }

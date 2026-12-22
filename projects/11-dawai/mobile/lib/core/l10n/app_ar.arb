@@ -9,7 +9,7 @@
   "actShip": "تم الشحن",
   "alertCreated": "سننبّهك عند توفره قريباً منك",
   "alternatives": "البدائل",
-  "alternativesHint": "نفس المادة الفعالة ونفس التركيز — استشر الصيدلي قبل الاستبدال",
+  "alternativesHint": "نفس المادة الفعالة ونفس التركيز. استشر الصيدلي قبل الاستبدال.",
   "anywhere": "في كل الصيدليات",
   "arabic": "العربية",
   "english": "English",
@@ -27,7 +27,7 @@
   },
   "batch": "تشغيلة",
   "batchNo": "رقم التشغيلة",
-  "batchesCount": "{n} دفعة",
+  "batchesCount": "{n, plural, =1{تشغيلة واحدة} =2{تشغيلتان} few{{n} تشغيلات} other{{n} تشغيلة}}",
   "@batchesCount": {
     "placeholders": {
       "n": {
@@ -47,7 +47,7 @@
   "clear": "مسح",
   "closeOffer": "إغلاق العرض",
   "confirmDispense": "تأكيد الصرف",
-  "conflictNotice": "قُبلت مع تعارض مخزون — يراجعه صاحب الصيدلية",
+  "conflictNotice": "قُبلت مع تعارض في المخزون، ويراجعها صاحب الصيدلية",
   "createAccount": "إنشاء الحساب",
   "createPatientAccount": "إنشاء حساب مريض",
   "delete": "حذف",
@@ -57,7 +57,7 @@
   "errorGeneric": "حدث خطأ غير متوقع",
   "errorNetwork": "لا يوجد اتصال بالخادم. حاول مرة أخرى.",
   "errorUnauthorized": "انتهت الجلسة، سجّل الدخول من جديد",
-  "expiredAgo": "منتهٍ منذ {n} يوم",
+  "expiredAgo": "{n, plural, =1{انتهى أمس} =2{انتهى منذ يومين} few{انتهى منذ {n} أيام} other{انتهى منذ {n} يوماً}}",
   "@expiredAgo": {
     "placeholders": {
       "n": {
@@ -65,7 +65,7 @@
       }
     }
   },
-  "expiresIn": "بعد {n} يوم",
+  "expiresIn": "{n, plural, =0{ينتهي اليوم} =1{ينتهي غداً} =2{بعد يومين} few{بعد {n} أيام} other{بعد {n} يوماً}}",
   "@expiresIn": {
     "placeholders": {
       "n": {
@@ -74,7 +74,7 @@
     }
   },
   "expiryDate": "تاريخ الانتهاء",
-  "fefoNote": "يُصرف تلقائياً من الأقرب انتهاءً (FEFO)",
+  "fefoNote": "يُصرف أولاً ما ينتهي أولاً، تلقائياً.",
   "forPatients": "للمرضى",
   "foundAt": "توفر في {name}",
   "@foundAt": {
@@ -103,7 +103,7 @@
   "fullName": "الاسم",
   "guest": "زائر",
   "guestHint": "تبحث دون حساب. سجّل لتفعيل «نبّهني عند التوفر».",
-  "inPharmacies": "في {n} صيدلية",
+  "inPharmacies": "{n, plural, =1{في صيدلية واحدة} =2{في صيدليتين} few{في {n} صيدليات} other{في {n} صيدلية}}",
   "@inPharmacies": {
     "placeholders": {
       "n": {
@@ -180,9 +180,9 @@
   "offerForExchange": "اعرض للتبادل",
   "offerPrice": "سعر العرض للعبوة",
   "offerPublished": "نُشر العرض في سوق التبادل",
-  "offlineBanner": "أنت غير متصل — الصرف يُحفظ على الجهاز ويُرسل لاحقاً",
+  "offlineBanner": "أنت غير متصل. الصرف يُحفظ على الجهاز ويُرسل لاحقاً.",
   "otherForm": "شكل مختلف",
-  "packsN": "{n} عبوة",
+  "packsN": "{n, plural, =1{عبوة واحدة} =2{عبوتان} few{{n} عبوات} other{{n} عبوة}}",
   "@packsN": {
     "placeholders": {
       "n": {
@@ -214,7 +214,7 @@
   "purchasePrice": "سعر الشراء",
   "salePrice": "سعر البيع",
   "quantityPacks": "الكمية (عبوات)",
-  "queueEmpty": "كل شيء مُرسل ✓",
+  "queueEmpty": "كل العمليات مُرسلة",
   "reason": "السبب",
   "reasonNearExpiry": "قريب الانتهاء",
   "reasonSurplus": "فائض",
@@ -297,5 +297,30 @@
       }
     }
   },
-  "adminUseDashboard": "حساب مدير الشبكة يعمل من لوحة الإدارة على الويب."
+  "adminUseDashboard": "حساب مدير الشبكة يعمل من لوحة الإدارة على الويب.",
+  "cartHint": "اضغط على الدواء أو امسح علبته، وينزل في الشريط.",
+  "packHint": "كل جيب أسبوع، وحجم الكبسولة بقيمة ما ينتهي فيه.",
+  "valueAtRiskShort": "قيمة ما سينتهي",
+  "before30": "تنتهي خلال 30 يوماً",
+  "expiredHeld": "منتهية وما زالت على الرف",
+  "showPassword": "إظهار كلمة المرور",
+  "settings": "الإعدادات",
+  "availableN": "{n} في المخزون",
+  "reservedN": "{n} محجوزة",
+  "pharmaciesHaving": "صيدليات فيها الدواء",
+  "neverSynced": "لم تتم بعد",
+  "@availableN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@reservedN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

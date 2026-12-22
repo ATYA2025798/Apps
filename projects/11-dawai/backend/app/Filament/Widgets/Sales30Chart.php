@@ -7,9 +7,9 @@ use Filament\Widgets\ChartWidget;
 
 class Sales30Chart extends ChartWidget
 {
-    protected static ?int $sort = 2;
+    protected static ?int $sort = 5;
 
-    protected int|string|array $columnSpan = 'full';
+    protected int|string|array $columnSpan = ['default' => 1, 'xl' => 7];
 
     protected ?string $maxHeight = '260px';
 
@@ -26,10 +26,10 @@ class Sales30Chart extends ChartWidget
             'datasets' => [[
                 'label' => '₪',
                 'data' => array_map(fn ($v) => round($v / 100, 2), array_values($daily)),
-                'borderColor' => '#0F766E',
-                'backgroundColor' => 'rgba(15,118,110,0.12)',
-                'fill' => true,
-                'tension' => 0.3,
+                'backgroundColor' => '#0F766E',
+                'hoverBackgroundColor' => '#0A5A54',
+                'borderRadius' => 4,
+                'maxBarThickness' => 14,
             ]],
             'labels' => array_map(fn ($d) => substr($d, 5), array_keys($daily)),
         ];
@@ -37,6 +37,18 @@ class Sales30Chart extends ChartWidget
 
     protected function getType(): string
     {
-        return 'line';
+        return 'bar';
+    }
+
+    protected function getOptions(): array
+    {
+        return [
+            'locale' => 'en-US',
+            'plugins' => ['legend' => ['display' => false]],
+            'scales' => [
+                'x' => ['grid' => ['display' => false], 'ticks' => ['maxRotation' => 0, 'autoSkipPadding' => 16]],
+                'y' => ['beginAtZero' => true, 'border' => ['display' => false], 'ticks' => ['maxTicksLimit' => 5]],
+            ],
+        ];
     }
 }

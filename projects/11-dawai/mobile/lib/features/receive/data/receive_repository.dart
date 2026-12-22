@@ -23,22 +23,26 @@ class ReceiveRepository {
     String? supplier,
   }) async {
     final uuid = _uuid.v4();
-    await db.into(db.outbox).insert(OutboxCompanion.insert(
-      clientUuid: uuid,
-      kind: 'receipt',
-      payloadJson: jsonEncode({
-        'client_uuid': uuid,
-        'medicine_id': medicine.id,
-        'batch_no': batchNo.trim(),
-        'expiry_date': expiryDate,
-        'quantity': quantity,
-        'purchase_price_minor': purchasePriceMinor,
-        'sale_price_minor': salePriceMinor,
-        if (supplier != null && supplier.trim().isNotEmpty) 'supplier': supplier.trim(),
-      }),
-      label: Value('${medicine.nameAr} ${medicine.strength} · $batchNo × $quantity'),
-      createdAt: DateTime.now(),
-    ));
+    await db
+        .into(db.outbox)
+        .insert(
+          OutboxCompanion.insert(
+            clientUuid: uuid,
+            kind: 'receipt',
+            payloadJson: jsonEncode({
+              'client_uuid': uuid,
+              'medicine_id': medicine.id,
+              'batch_no': batchNo.trim(),
+              'expiry_date': expiryDate,
+              'quantity': quantity,
+              'purchase_price_minor': purchasePriceMinor,
+              'sale_price_minor': salePriceMinor,
+              if (supplier != null && supplier.trim().isNotEmpty) 'supplier': supplier.trim(),
+            }),
+            label: Value('${medicine.nameAr} ${medicine.strength} × $quantity'),
+            createdAt: DateTime.now(),
+          ),
+        );
     return uuid;
   }
 }

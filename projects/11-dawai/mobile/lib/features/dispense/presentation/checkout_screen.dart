@@ -6,7 +6,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/pack_scene.dart';
+import '../../../core/util/money.dart';
+import '../../../core/util/bidi.dart';
+import '../../../core/widgets/surfaces.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/chips.dart';
 import '../../../core/widgets/money_text.dart';
 import '../data/fefo.dart';
@@ -33,7 +37,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     }
     setState(() => _busy = true);
     final online = ref.read(connectivityProvider).value ?? false;
-    final uuid = await ref.read(dispenseRepositoryProvider).checkout(cart, paymentMethod: _payment, withPrescription: _prescription, offline: !online);
+    final uuid = await ref
+        .read(dispenseRepositoryProvider)
+        .checkout(cart, paymentMethod: _payment, withPrescription: _prescription, offline: !online);
     ref.read(cartProvider.notifier).set(const Cart());
     if (online) unawaited(ref.read(syncNowProvider)());
     if (mounted) context.go('/s/dispense/receipt/$uuid');
@@ -42,93 +48,129 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final c = context.ui;
     final cart = ref.watch(cartProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(t.checkout)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      body: Column(
         children: [
-          for (final l in cart.lines)
-            Card(
-              margin: const EdgeInsets.only(bottom: 12),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(child: Text('${l.medicine.nameAr} ${l.medicine.strength} × ${l.qty}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
-                        MoneyText(l.totalMinor, style: const TextStyle(fontWeight: FontWeight.w700)),
-                        IconButton(
-                          tooltip: t.remove,
-                          onPressed: () => ref.read(cartProvider.notifier).set(cart.remove(l.medicine.id)),
-                          icon: const Icon(Icons.delete_outline_rounded),
-                        ),
-                      ],
-                    ),
-                    Text(t.fefoNote, style: const TextStyle(color: AppTokens.muted, fontSize: 12)),
-                    const SizedBox(height: 6),
-                    for (final a in l.fefo.allocations)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Wrap(
-                          spacing: 8,
-                          crossAxisAlignment: WrapCrossAlignment.center,
+          Stage(
+            title: t.checkout,
+            note: t.fefoNote,
+            back: true,
+            scene: PackScene(pocketsOf(cart)),
+            sceneHeight: cart.packs > 14 ? 190 : 130,
+            footer: StageFigures([StageFigure(Money.format(cart.totalMinor), t.total), StageFigure('${cart.packs}', t.quantityPacks)]),
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                for (final l in cart.lines) ...[
+                  Sheet(
+                    children: [
+                      SheetRow(
+                        title: dose('${l.medicine.nameAr} ${l.medicine.strength}'),
+                        facts: joinFacts('، ', [t.packsN(l.qty), if (l.medicine.prescriptionOnly) t.prescriptionOnly]),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text('${t.batch} ${a.batchNo}', textDirection: TextDirection.ltr, style: const TextStyle(fontFamily: 'monospace')),
-                            ExpiryChip(a.expiryDate),
-                            Text('× ${a.qty}'),
+                            MoneyText(l.totalMinor, style: UiType.amount.copyWith(color: c.ink)),
+                            IconButton(
+                              tooltip: t.remove,
+                              onPressed: () => ref.read(cartProvider.notifier).set(cart.remove(l.medicine.id)),
+                              icon: Icon(Icons.close_rounded, color: c.mute),
+                            ),
                           ],
                         ),
                       ),
-                    if (!l.fefo.complete) Text(t.shortfallWarning(l.fefo.shortfall), style: const TextStyle(color: AppTokens.danger)),
+                      for (final a in l.fefo.allocations)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text('${t.batch} ${ltr(a.batchNo)}', style: UiType.label.copyWith(color: c.text)),
+                                  ),
+                                  Text(
+                                    t.packsN(a.qty),
+                                    style: UiType.label.copyWith(color: c.ink, fontWeight: FontWeight.w600),
+                                  ),
+                                ],
+                              ),
+                              LifeLine(a.expiryDate),
+                            ],
+                          ),
+                        ),
+                      if (!l.fefo.complete)
+                        Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Notice(t.shortfallWarning(l.fefo.shortfall), icon: Icons.error_outline_rounded, color: c.bad),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                Sheet(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(t.paymentMethod, style: TextStyle(fontSize: 14, color: c.mute)),
+                          const SizedBox(height: 8),
+                          SegmentedButton<String>(
+                            showSelectedIcon: false,
+                            segments: [
+                              ButtonSegment(value: 'cash', label: Text(t.payCash)),
+                              ButtonSegment(value: 'app', label: Text(t.payApp)),
+                              ButtonSegment(value: 'insurance', label: Text(t.payInsurance)),
+                            ],
+                            selected: {_payment},
+                            onSelectionChanged: (s) => setState(() => _payment = s.first),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SwitchListTile(
+                      key: const Key('prescriptionSwitch'),
+                      value: _prescription,
+                      onChanged: (v) => setState(() => _prescription = v),
+                      title: Text(t.withPrescription),
+                      subtitle: cart.needsPrescription && !_prescription
+                          ? Text(t.prescriptionRequired, style: TextStyle(color: c.bad))
+                          : null,
+                    ),
                   ],
                 ),
-              ),
+              ],
             ),
-          const SizedBox(height: 8),
-          Text(t.paymentMethod, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          SegmentedButton<String>(
-            segments: [
-              ButtonSegment(value: 'cash', label: Text(t.payCash), icon: const Icon(Icons.payments_rounded)),
-              ButtonSegment(value: 'app', label: Text(t.payApp), icon: const Icon(Icons.phone_iphone_rounded)),
-              ButtonSegment(value: 'insurance', label: Text(t.payInsurance), icon: const Icon(Icons.health_and_safety_rounded)),
-            ],
-            selected: {_payment},
-            onSelectionChanged: (s) => setState(() => _payment = s.first),
-          ),
-          const SizedBox(height: 8),
-          SwitchListTile(
-            key: const Key('prescriptionSwitch'),
-            contentPadding: EdgeInsets.zero,
-            value: _prescription,
-            onChanged: (v) => setState(() => _prescription = v),
-            title: Text(t.withPrescription),
-            subtitle: cart.needsPrescription ? Text(t.prescriptionRequired, style: const TextStyle(color: AppTokens.warning)) : null,
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Text(t.total, style: Theme.of(context).textTheme.titleMedium),
-              const Spacer(),
-              MoneyText(cart.totalMinor, style: Theme.of(context).textTheme.headlineSmall),
-            ],
           ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: FilledButton.icon(
+      bottomNavigationBar: ActionDock(
+        children: [
+          FilledButton(
             key: const Key('confirmDispense'),
             onPressed: _busy || cart.isEmpty ? null : _confirm,
-            icon: const Icon(Icons.check_rounded),
-            label: Text(t.confirmDispense),
+            child: Text(t.confirmDispense),
           ),
-        ),
+        ],
       ),
     );
   }
+}
+
+/// The cart as a pack: one capsule per box, amber when its batch expires within 30 days. Shows the first 28 boxes.
+List<Pill?> pocketsOf(Cart cart) {
+  final boxes = [
+    for (final l in cart.lines)
+      for (final a in l.fefo.allocations)
+        for (var i = 0; i < a.qty; i++) Pill(soon: expiryBand(a.expiryDate) == ExpiryBand.d30),
+  ].take(28).toList();
+  final rows = boxes.length <= 7 ? 1 : (boxes.length / 7).ceil();
+  return [for (var i = 0; i < rows * 7; i++) i < boxes.length ? boxes[i] : null];
 }

@@ -14,7 +14,6 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
-use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
@@ -67,13 +66,13 @@ class DispenseResource extends Resource
                 TextEntry::make('pharmacy.name')->label(__('admin.resources.pharmacy.one')),
                 TextEntry::make('payment_method')->label(__('admin.fields.payment_method'))->badge(),
                 TextEntry::make('total_minor')->label(__('admin.fields.total'))->formatStateUsing(fn ($state) => Fmt::money($state))->weight('bold'),
-                IconEntry::make('with_prescription')->label(__('admin.fields.with_prescription'))->boolean(),
-                IconEntry::make('created_offline')->label(__('admin.fields.offline'))->boolean(),
-                IconEntry::make('has_conflict')->label(__('admin.fields.has_conflict'))->boolean()->trueColor('danger')->falseColor('success'),
+                TextEntry::make('with_prescription')->label(__('admin.fields.with_prescription'))->formatStateUsing(fn ($state) => $state ? __('admin.yes') : __('admin.no')),
+                TextEntry::make('created_offline')->label(__('admin.fields.offline'))->formatStateUsing(fn ($state) => $state ? __('admin.yes') : __('admin.no')),
+                TextEntry::make('has_conflict')->label(__('admin.fields.has_conflict'))->formatStateUsing(fn ($state) => $state ? __('admin.yes') : __('admin.no'))->color(fn ($state) => $state ? 'danger' : null),
             ]),
             RepeatableEntry::make('items')->label(__('admin.sections.items'))->columns(6)->columnSpanFull()->schema([
                 TextEntry::make('medicine.name_ar')->label(__('admin.resources.medicine.one'))
-                    ->formatStateUsing(fn (DispenseItem $record) => $record->medicine?->displayName()),
+                    ->formatStateUsing(fn (DispenseItem $record) => Fmt::medicine($record->medicine)),
                 TextEntry::make('batch.batch_no')->label(__('admin.fields.batch_no'))->placeholder(__('admin.fields.no_batch')),
                 TextEntry::make('batch.expiry_date')->label(__('admin.fields.expiry_date'))->placeholder('-')
                     ->formatStateUsing(fn (DispenseItem $record) => $record->batch?->expiry_date?->toDateString()),
@@ -90,15 +89,15 @@ class DispenseResource extends Resource
             ->defaultSort('dispensed_at', 'desc')
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['pharmacist', 'pharmacy'])->withCount('items'))
             ->columns([
-                TextColumn::make('number')->label(__('admin.fields.number'))->searchable()->fontFamily('mono'),
+                TextColumn::make('number')->label(__('admin.fields.number'))->searchable(),
                 TextColumn::make('dispensed_at')->label(__('admin.fields.date'))->formatStateUsing(fn (Dispense $r) => Fmt::local($r->dispensed_at))->sortable(),
                 TextColumn::make('pharmacy.name')->label(__('admin.resources.pharmacy.one'))->visible(self::isAdminViewer())->toggleable(),
                 TextColumn::make('pharmacist.name')->label(__('admin.fields.pharmacist'))->toggleable(),
                 TextColumn::make('items_count')->label(__('admin.fields.items')),
                 TextColumn::make('total_minor')->label(__('admin.fields.total'))->formatStateUsing(fn ($state) => Fmt::money($state))->sortable(),
                 TextColumn::make('payment_method')->label(__('admin.fields.payment_method'))->badge(),
-                IconColumn::make('created_offline')->label(__('admin.fields.offline'))->boolean()->toggleable(),
-                IconColumn::make('has_conflict')->label(__('admin.fields.has_conflict'))->boolean()->trueColor('danger')->falseColor('gray'),
+                IconColumn::make('created_offline')->label(__('admin.fields.offline'))->state(fn ($record) => $record->created_offline ?: null)->icon(Heroicon::Check)->color('gray')->toggleable(),
+                IconColumn::make('has_conflict')->label(__('admin.fields.has_conflict'))->state(fn ($record) => $record->has_conflict ?: null)->icon(Heroicon::ExclamationTriangle)->color('danger'),
             ])
             ->filters([
                 TernaryFilter::make('has_conflict')->label(__('admin.fields.has_conflict')),

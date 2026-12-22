@@ -23,9 +23,9 @@ enum Role: string implements HasColor, HasLabelContract
     public function color(): string
     {
         return match ($this) {
-            self::Admin => 'danger',
-            self::PharmacyOwner => 'primary',
-            self::Pharmacist => 'info',
+            self::Admin => 'primary',
+            self::PharmacyOwner => 'gray',
+            self::Pharmacist => 'gray',
             self::Patient => 'gray',
         };
     }

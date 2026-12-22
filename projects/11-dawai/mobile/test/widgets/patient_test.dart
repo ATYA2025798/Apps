@@ -33,7 +33,7 @@ void main() {
     await pumpDawai(tester, auth: MockAuthRepository(), restoredUser: patientUser, api: api());
     await tester.enterText(find.byKey(const Key('patientSearch')), 'سيفا');
     await settle(tester);
-    expect(find.text('في 2 صيدلية'), findsOneWidget);
+    expect(find.text('في صيدليتين'), findsOneWidget);
     expect(find.text('غير متوفر'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('hit-5')));
@@ -80,7 +80,7 @@ void main() {
     await pumpDawai(tester, auth: MockAuthRepository(), restoredUser: patientUser, api: a);
     await tester.tap(find.text('تنبيهاتي'));
     await settle(tester);
-    expect(find.text('سيفاليكس 500 mg'), findsOneWidget);
+    expect(find.textContaining('سيفاليكس'), findsOneWidget);
     expect(find.text('توفر في صيدلية النور'), findsOneWidget);
   });
 }

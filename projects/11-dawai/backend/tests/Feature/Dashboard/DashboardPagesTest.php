@@ -3,6 +3,7 @@
 use App\Actions\Dispense\RecordDispense;
 use App\Actions\Exchange\CreateOffer;
 use App\Actions\Exchange\TransferFlow;
+use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\ExpiryReportPage;
 use App\Filament\Pages\Settings;
 use App\Filament\Pages\UnmetDemandPage;
@@ -16,7 +17,6 @@ use App\Models\Setting;
 use App\Models\StockConflict;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
-use Filament\Pages\Dashboard;
 use Illuminate\Http\UploadedFile;
 use Livewire\Livewire;
 
@@ -55,6 +55,7 @@ it('renders every dashboard page for a pharmacy owner', function (string $page) 
 
 it('renders the widgets', function () {
     $this->actingAs($this->n['ownerA']);
+    Livewire::test(Widgets\ExpiryCalendar::class)->assertOk()->assertSee('data-scene-state', false);
     Livewire::test(Widgets\NetworkStats::class)->assertOk()->assertSee('30.00'); // 2 × 15 ₪ today (online)
     Livewire::test(Widgets\Sales30Chart::class)->assertOk();
     Livewire::test(Widgets\UnmetDemandTable::class)->assertOk();

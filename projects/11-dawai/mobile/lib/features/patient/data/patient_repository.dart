@@ -13,10 +13,13 @@ class PatientRepository {
   }
 
   Future<(MedicineHit, List<PharmacyHit>)> availability(int medicineId, {double? lat, double? lng, double? radiusKm}) async {
-    final res = await api.get('/medicines/$medicineId/availability', query: {
-      if (lat != null && lng != null) ...{'lat': lat, 'lng': lng},
-      'radius': ?radiusKm,
-    });
+    final res = await api.get(
+      '/medicines/$medicineId/availability',
+      query: {
+        if (lat != null && lng != null) ...{'lat': lat, 'lng': lng},
+        'radius': ?radiusKm,
+      },
+    );
     return (
       MedicineHit.fromJson((res['medicine'] as Map).cast<String, dynamic>()),
       [for (final p in (res['data'] as List).cast<Map<String, dynamic>>()) PharmacyHit.fromJson(p)],
@@ -34,11 +37,14 @@ class PatientRepository {
   }
 
   Future<AlertItem> createAlert({int? medicineId, int? ingredientId, double? lat, double? lng, int? radiusKm}) async {
-    final res = await api.post('/availability-alerts', data: {
-      'medicine_id': ?medicineId,
-      if (medicineId == null) 'active_ingredient_id': ?ingredientId,
-      if (lat != null && lng != null) ...{'lat': lat, 'lng': lng, 'radius_km': radiusKm ?? 10},
-    });
+    final res = await api.post(
+      '/availability-alerts',
+      data: {
+        'medicine_id': ?medicineId,
+        if (medicineId == null) 'active_ingredient_id': ?ingredientId,
+        if (lat != null && lng != null) ...{'lat': lat, 'lng': lng, 'radius_km': radiusKm ?? 10},
+      },
+    );
     return AlertItem.fromJson((res['data'] as Map).cast<String, dynamic>());
   }
 

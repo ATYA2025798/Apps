@@ -75,13 +75,13 @@ class TransferRequestResource extends Resource
             ->defaultSort('id', 'desc')
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['offer.batch.medicine', 'fromPharmacy', 'toPharmacy']))
             ->columns([
-                TextColumn::make('id')->label('#')->fontFamily('mono'),
+                TextColumn::make('id')->label('#'),
                 TextColumn::make('direction')->label(__('admin.fields.direction'))->badge()
-                    ->state(fn (TransferRequest $r) => (int) $r->from_pharmacy_id === (int) auth()->user()?->pharmacy_id ? __('admin.transfer.outgoing') : ((int) $r->to_pharmacy_id === (int) auth()->user()?->pharmacy_id ? __('admin.transfer.incoming') : '—'))
-                    ->color(fn (TransferRequest $r) => (int) $r->from_pharmacy_id === (int) auth()->user()?->pharmacy_id ? 'warning' : 'info'),
+                    ->state(fn (TransferRequest $r) => (int) $r->from_pharmacy_id === (int) auth()->user()?->pharmacy_id ? __('admin.transfer.outgoing') : ((int) $r->to_pharmacy_id === (int) auth()->user()?->pharmacy_id ? __('admin.transfer.incoming') : null))
+                    ->color(fn (TransferRequest $r) => (int) $r->from_pharmacy_id === (int) auth()->user()?->pharmacy_id ? 'gray' : 'primary'),
                 TextColumn::make('offer.batch.medicine.name_ar')->label(__('admin.resources.medicine.one'))->weight('bold')
-                    ->formatStateUsing(fn (TransferRequest $r) => $r->offer?->batch?->medicine?->displayName()),
-                TextColumn::make('offer.batch.batch_no')->label(__('admin.fields.batch_no'))->fontFamily('mono'),
+                    ->formatStateUsing(fn (TransferRequest $r) => Fmt::medicine($r->offer?->batch?->medicine)),
+                TextColumn::make('offer.batch.batch_no')->label(__('admin.fields.batch_no')),
                 TextColumn::make('fromPharmacy.name')->label(__('admin.fields.from_pharmacy')),
                 TextColumn::make('toPharmacy.name')->label(__('admin.fields.to_pharmacy')),
                 TextColumn::make('quantity')->label(__('admin.fields.quantity')),
@@ -95,7 +95,7 @@ class TransferRequestResource extends Resource
             ->recordActions([
                 self::step('accept', Heroicon::OutlinedCheck, 'success', 'actAsSeller', [TransferStatus::Requested]),
                 self::step('reject', Heroicon::OutlinedXMark, 'danger', 'actAsSeller', [TransferStatus::Requested]),
-                self::step('ship', Heroicon::OutlinedTruck, 'warning', 'actAsSeller', [TransferStatus::Accepted]),
+                self::step('ship', Heroicon::OutlinedTruck, 'primary', 'actAsSeller', [TransferStatus::Accepted]),
                 self::step('receive', Heroicon::OutlinedInboxArrowDown, 'success', 'actAsBuyer', [TransferStatus::Shipped]),
                 self::step('cancel', Heroicon::OutlinedNoSymbol, 'gray', 'actAsBuyer', [TransferStatus::Requested, TransferStatus::Accepted]),
             ]);

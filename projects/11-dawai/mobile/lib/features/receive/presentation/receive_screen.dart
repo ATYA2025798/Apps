@@ -6,7 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/chips.dart';
+import '../../../core/util/bidi.dart';
+import '../../../core/widgets/surfaces.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/util/money.dart';
 import '../../../core/widgets/scanner_screen.dart';
 import '../../../core/widgets/sync_widgets.dart';
@@ -58,7 +61,12 @@ class _ReceiveScreenState extends ConsumerState<ReceiveScreen> {
 
   Future<void> _pickExpiry() async {
     final now = today();
-    final d = await showDatePicker(context: context, firstDate: now, lastDate: DateTime(now.year + 10), initialDate: _expiry ?? DateTime(now.year + 1, now.month, 1));
+    final d = await showDatePicker(
+      context: context,
+      firstDate: now,
+      lastDate: DateTime(now.year + 10),
+      initialDate: _expiry ?? DateTime(now.year + 1, now.month, 1),
+    );
     if (d != null) setState(() => _expiry = d);
   }
 
@@ -70,15 +78,17 @@ class _ReceiveScreenState extends ConsumerState<ReceiveScreen> {
       return;
     }
     setState(() => _busy = true);
-    await ref.read(receiveRepositoryProvider).enqueue(
-      medicine: _medicine!,
-      batchNo: _batch.text,
-      expiryDate: ymd(_expiry!),
-      quantity: int.parse(normalizeDigits(_qty.text)),
-      purchasePriceMinor: Money.parse(_cost.text)!,
-      salePriceMinor: Money.parse(_price.text)!,
-      supplier: _supplier.text,
-    );
+    await ref
+        .read(receiveRepositoryProvider)
+        .enqueue(
+          medicine: _medicine!,
+          batchNo: _batch.text,
+          expiryDate: ymd(_expiry!),
+          quantity: int.parse(normalizeDigits(_qty.text)),
+          purchasePriceMinor: Money.parse(_cost.text)!,
+          salePriceMinor: Money.parse(_price.text)!,
+          supplier: _supplier.text,
+        );
     final online = ref.read(connectivityProvider).value ?? false;
     if (online) unawaited(ref.read(syncNowProvider)());
     if (!mounted) return;
@@ -99,8 +109,11 @@ class _ReceiveScreenState extends ConsumerState<ReceiveScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final c = context.ui;
+    final m = _medicine;
+    const gap = SizedBox(height: 14);
     return Scaffold(
-      appBar: AppBar(title: Text(t.tabReceive), actions: const [SyncBadge()]),
+      appBar: AppBar(title: Text(t.tabReceive)),
       body: Column(
         children: [
           const OfflineBanner(),
@@ -110,17 +123,33 @@ class _ReceiveScreenState extends ConsumerState<ReceiveScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  Card(
-                    child: ListTile(
-                      key: const Key('pickMedicine'),
-                      leading: const Icon(Icons.medication_rounded, color: AppTokens.primary),
-                      title: Text(_medicine == null ? t.chooseMedicine : '${_medicine!.nameAr} ${_medicine!.strength}'),
-                      subtitle: _medicine == null ? null : Text('${_medicine!.ingredientNameAr ?? ''} · ${_medicine!.formLabel ?? _medicine!.form}'),
-                      onTap: _pickMedicine,
-                      trailing: IconButton(tooltip: t.scanBarcode, onPressed: _scan, icon: const Icon(Icons.qr_code_scanner_rounded)),
-                    ),
+                  Sheet(
+                    children: [
+                      SheetRow(
+                        key: const Key('pickMedicine'),
+                        title: m == null ? t.chooseMedicine : dose('${m.nameAr} ${m.strength}'),
+                        facts: m == null ? null : joinFacts('، ', [m.ingredientNameAr, m.formLabel ?? m.form]),
+                        onTap: _pickMedicine,
+                        trailing: IconButton(
+                          tooltip: t.scanBarcode,
+                          onPressed: _scan,
+                          icon: Icon(Icons.qr_code_scanner_rounded, color: c.link),
+                        ),
+                      ),
+                      SheetRow(
+                        key: const Key('pickExpiry'),
+                        title: t.expiryDate,
+                        // The life left shows at once, so a short-dated delivery is noticed before it is accepted.
+                        below: _expiry == null ? null : LifeLine(ymd(_expiry!)),
+                        onTap: _pickExpiry,
+                        trailing: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Icon(Icons.edit_calendar_rounded, color: c.link),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 12),
+                  gap,
                   TextFormField(
                     key: const Key('batchNo'),
                     controller: _batch,
@@ -128,14 +157,7 @@ class _ReceiveScreenState extends ConsumerState<ReceiveScreen> {
                     decoration: InputDecoration(labelText: t.batchNo),
                     validator: (v) => (v == null || v.trim().isEmpty) ? t.requiredField : null,
                   ),
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    key: const Key('pickExpiry'),
-                    onPressed: _pickExpiry,
-                    icon: const Icon(Icons.event_rounded),
-                    label: Text(_expiry == null ? t.expiryDate : '${t.expiryDate}: ${ymd(_expiry!)}'),
-                  ),
-                  const SizedBox(height: 12),
+                  gap,
                   TextFormField(
                     key: const Key('qty'),
                     controller: _qty,
@@ -143,43 +165,37 @@ class _ReceiveScreenState extends ConsumerState<ReceiveScreen> {
                     decoration: InputDecoration(labelText: t.quantityPacks),
                     validator: (v) => (int.tryParse(normalizeDigits(v ?? '')) ?? 0) < 1 ? t.invalidQuantity : null,
                   ),
-                  const SizedBox(height: 12),
+                  gap,
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: TextFormField(
-                          key: const Key('cost'),
-                          controller: _cost,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          decoration: InputDecoration(labelText: t.purchasePrice, suffixText: '₪'),
-                          validator: (v) => _money(v, t),
+                      for (final (i, (key, field, name)) in [('cost', _cost, t.purchasePrice), ('price', _price, t.salePrice)].indexed) ...[
+                        if (i > 0) const SizedBox(width: 12),
+                        Expanded(
+                          child: TextFormField(
+                            key: Key(key),
+                            controller: field,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            decoration: InputDecoration(labelText: name, suffixText: '₪'),
+                            validator: (v) => _money(v, t),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: TextFormField(
-                          key: const Key('price'),
-                          controller: _price,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          decoration: InputDecoration(labelText: t.salePrice, suffixText: '₪'),
-                          validator: (v) => _money(v, t),
-                        ),
-                      ),
+                      ],
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  TextFormField(controller: _supplier, decoration: InputDecoration(labelText: t.supplier)),
+                  gap,
+                  TextFormField(
+                    controller: _supplier,
+                    decoration: InputDecoration(labelText: t.supplier),
+                  ),
                 ],
               ),
             ),
           ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: FilledButton.icon(key: const Key('saveReceipt'), onPressed: _busy ? null : _save, icon: const Icon(Icons.inventory_rounded), label: Text(t.saveReceipt)),
-        ),
+      bottomNavigationBar: ActionDock(
+        children: [FilledButton(key: const Key('saveReceipt'), onPressed: _busy ? null : _save, child: Text(t.saveReceipt))],
       ),
     );
   }
@@ -192,10 +208,13 @@ class _MedicineSearch extends SearchDelegate<Medicine?> {
   final AppLocalizations t;
 
   @override
-  List<Widget> buildActions(BuildContext context) => [IconButton(tooltip: t.clear, onPressed: () => query = '', icon: const Icon(Icons.clear_rounded))];
+  List<Widget> buildActions(BuildContext context) => [
+    IconButton(tooltip: t.clear, onPressed: () => query = '', icon: const Icon(Icons.clear_rounded)),
+  ];
 
   @override
-  Widget buildLeading(BuildContext context) => IconButton(tooltip: t.back, onPressed: () => close(context, null), icon: const BackButtonIcon());
+  Widget buildLeading(BuildContext context) =>
+      IconButton(tooltip: t.back, onPressed: () => close(context, null), icon: const BackButtonIcon());
 
   @override
   Widget buildResults(BuildContext context) => buildSuggestions(context);
@@ -204,13 +223,18 @@ class _MedicineSearch extends SearchDelegate<Medicine?> {
   Widget buildSuggestions(BuildContext context) => StreamBuilder<List<StockedMedicine>>(
     stream: db.watchStocked(query: query),
     builder: (context, snap) => ListView(
+      padding: const EdgeInsets.all(16),
       children: [
-        for (final s in snap.data ?? const <StockedMedicine>[])
-          ListTile(
-            title: Text('${s.medicine.nameAr} ${s.medicine.strength}'),
-            subtitle: Text('${s.medicine.ingredientNameAr ?? ''} · ${s.medicine.formLabel ?? s.medicine.form}'),
-            onTap: () => close(context, s.medicine),
-          ),
+        Sheet(
+          children: [
+            for (final s in snap.data ?? const <StockedMedicine>[])
+              SheetRow(
+                title: dose('${s.medicine.nameAr} ${s.medicine.strength}'),
+                facts: joinFacts('، ', [s.medicine.ingredientNameAr, s.medicine.formLabel ?? s.medicine.form]),
+                onTap: () => close(context, s.medicine),
+              ),
+          ],
+        ),
       ],
     ),
   );

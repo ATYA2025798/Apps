@@ -62,19 +62,19 @@ class ExchangeOfferResource extends Resource
                 ->withCount(['requests as pending_count' => fn (Builder $r) => $r->where('status', 'requested')]))
             ->columns([
                 TextColumn::make('batch.medicine.name_ar')->label(__('admin.resources.medicine.one'))->weight('bold')
-                    ->formatStateUsing(fn (ExchangeOffer $r) => $r->batch?->medicine?->displayName())
+                    ->formatStateUsing(fn (ExchangeOffer $r) => Fmt::medicine($r->batch?->medicine))
                     ->searchable(query: fn (Builder $query, string $search) => $query->whereHas('batch.medicine', fn (Builder $m) => $m->search($search))),
                 TextColumn::make('pharmacy.name')->label(__('admin.resources.pharmacy.one'))
                     ->description(fn (ExchangeOffer $r) => $r->pharmacy?->district),
-                TextColumn::make('batch.batch_no')->label(__('admin.fields.batch_no'))->fontFamily('mono'),
-                TextColumn::make('batch.expiry_date')->label(__('admin.fields.expiry_date'))->badge()
-                    ->formatStateUsing(fn (ExchangeOffer $r) => Fmt::expiry($r->batch?->expiry_date))->color(fn (ExchangeOffer $r) => Fmt::bandColor($r->batch?->expiry_date)),
+                TextColumn::make('batch.batch_no')->label(__('admin.fields.batch_no'))->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('batch.expiry_date')->label(__('admin.fields.expiry_date'))
+                    ->formatStateUsing(fn (ExchangeOffer $r) => Fmt::life($r->batch?->expiry_date)),
                 TextColumn::make('quantity')->label(__('admin.fields.offered_qty')),
                 TextColumn::make('price_minor')->label(__('admin.fields.offer_price'))->formatStateUsing(fn ($state) => Fmt::money($state)),
                 TextColumn::make('reason')->label(__('admin.fields.reason'))->badge(),
                 TextColumn::make('status')->label(__('admin.fields.status'))->badge(),
-                TextColumn::make('expires_on')->label(__('admin.fields.offer_ends'))->date('Y-m-d')->toggleable(),
-                TextColumn::make('pending_count')->label(__('admin.fields.pending_requests'))->badge()->color(fn ($state) => $state ? 'warning' : 'gray'),
+                TextColumn::make('expires_on')->label(__('admin.fields.offer_ends'))->date('Y-m-d')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('pending_count')->label(__('admin.fields.pending_requests'))->badge()->color(fn ($state) => $state ? 'primary' : 'gray'),
             ])
             ->filters([
                 TernaryFilter::make('mine')->label(__('admin.filters.my_offers'))->visible((bool) $me?->isStaff())

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../providers.dart';
-import '../theme/app_tokens.dart';
+import '../theme/app_theme.dart';
 
 class OfflineBanner extends ConsumerWidget {
   const OfflineBanner({super.key});
@@ -12,16 +12,17 @@ class OfflineBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final online = ref.watch(connectivityProvider).value ?? true;
     if (online) return const SizedBox.shrink();
+    final c = context.ui;
     return Material(
-      color: AppTokens.warning,
+      color: c.select,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Row(
           children: [
-            const Icon(Icons.wifi_off_rounded, color: Colors.white, size: 18),
+            Icon(Icons.wifi_off_rounded, color: c.ink, size: 18),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(AppLocalizations.of(context).offlineBanner, style: const TextStyle(color: Colors.white, fontSize: 13)),
+              child: Text(AppLocalizations.of(context).offlineBanner, style: TextStyle(color: c.ink, fontSize: 13)),
             ),
           ],
         ),
@@ -30,7 +31,7 @@ class OfflineBanner extends ConsumerWidget {
   }
 }
 
-/// App-bar action: pending outbox count; tap to sync now.
+/// How many operations still wait to be sent; tap to sync now.
 class SyncBadge extends ConsumerWidget {
   const SyncBadge({super.key});
 
@@ -49,8 +50,8 @@ class SyncBadge extends ConsumerWidget {
       icon: Badge(
         isLabelVisible: pending > 0,
         label: Text('$pending'),
-        backgroundColor: AppTokens.primary,
-        textColor: Colors.white,
+        backgroundColor: Colors.white,
+        textColor: UiColors.night,
         child: const Icon(Icons.sync_rounded),
       ),
     );

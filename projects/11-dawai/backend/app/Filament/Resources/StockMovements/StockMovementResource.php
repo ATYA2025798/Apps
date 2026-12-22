@@ -53,11 +53,11 @@ class StockMovementResource extends Resource
                 TextColumn::make('created_at')->label(__('admin.fields.date'))->formatStateUsing(fn (StockMovement $r) => Fmt::local($r->created_at))->sortable(),
                 TextColumn::make('pharmacy.name')->label(__('admin.resources.pharmacy.one'))->visible(self::isAdminViewer())->toggleable(),
                 TextColumn::make('batch.medicine.name_ar')->label(__('admin.resources.medicine.one'))->wrap()
-                    ->description(fn (StockMovement $r) => $r->batch?->medicine?->strength),
-                TextColumn::make('batch.batch_no')->label(__('admin.fields.batch_no'))->fontFamily('mono'),
+                    ->description(fn (StockMovement $r) => $r->batch?->medicine ? Fmt::ltr($r->batch->medicine->strength) : null),
+                TextColumn::make('batch.batch_no')->label(__('admin.fields.batch_no')),
                 TextColumn::make('type')->label(__('admin.fields.type'))->badge(),
                 TextColumn::make('quantity')->label(__('admin.fields.quantity'))->weight('bold')
-                    ->formatStateUsing(fn (int $state) => ($state > 0 ? '+' : '').$state)->color(fn (int $state) => $state > 0 ? 'success' : 'danger'),
+                    ->formatStateUsing(fn (int $state) => Fmt::ltr(($state > 0 ? '+' : '').$state))->color(fn (int $state) => $state > 0 ? 'success' : 'danger'),
                 TextColumn::make('user.name')->label(__('admin.fields.user'))->placeholder(__('admin.fields.system'))->toggleable(),
                 TextColumn::make('reason')->label(__('admin.fields.reason'))->wrap()->toggleable(),
             ])

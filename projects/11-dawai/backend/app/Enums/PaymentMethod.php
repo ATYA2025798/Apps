@@ -22,9 +22,9 @@ enum PaymentMethod: string implements HasColor, HasLabelContract
     public function color(): string
     {
         return match ($this) {
-            self::Cash => 'success',
-            self::App => 'info',
-            self::Insurance => 'warning',
+            self::Cash => 'gray',
+            self::App => 'gray',
+            self::Insurance => 'gray',
         };
     }
 }

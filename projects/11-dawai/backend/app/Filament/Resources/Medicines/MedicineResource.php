@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Medicines;
 use App\Enums\MedicineForm;
 use App\Filament\Concerns\LocalizedResource;
 use App\Filament\Resources\Medicines\Pages\ManageMedicines;
+use App\Filament\Support\Fmt;
 use App\Models\Medicine;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -72,12 +73,12 @@ class MedicineResource extends Resource
                 TextColumn::make('name_en')->label(__('admin.fields.name_en'))->searchable()->toggleable(),
                 TextColumn::make('activeIngredient.name')->label(__('admin.resources.active_ingredient.one'))->searchable()
                     ->description(fn (Medicine $r) => $r->activeIngredient?->name_ar),
-                TextColumn::make('strength')->label(__('admin.fields.strength')),
+                TextColumn::make('strength')->label(__('admin.fields.strength'))->formatStateUsing(fn (string $state) => Fmt::ltr($state)),
                 TextColumn::make('form')->label(__('admin.fields.form'))->badge(),
                 TextColumn::make('pack_size')->label(__('admin.fields.pack_size'))->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('barcode')->label(__('admin.fields.barcode'))->searchable()->fontFamily('mono')->toggleable(),
-                IconColumn::make('prescription_only')->label(__('admin.fields.prescription_only'))->boolean(),
-                IconColumn::make('is_chronic')->label(__('admin.fields.is_chronic'))->boolean(),
+                TextColumn::make('barcode')->label(__('admin.fields.barcode'))->searchable()->toggleable(),
+                IconColumn::make('prescription_only')->label(__('admin.fields.prescription_only'))->state(fn ($record) => $record->prescription_only ?: null)->icon(Heroicon::Check)->color('gray'),
+                IconColumn::make('is_chronic')->label(__('admin.fields.is_chronic'))->state(fn ($record) => $record->is_chronic ?: null)->icon(Heroicon::Check)->color('gray'),
             ])
             ->filters([
                 SelectFilter::make('form')->label(__('admin.fields.form'))->options(MedicineForm::class),

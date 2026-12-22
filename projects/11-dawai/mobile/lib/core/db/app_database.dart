@@ -131,7 +131,14 @@ class AppDatabase extends _$AppDatabase {
       final sel = select(medicines);
       if (q.isNotEmpty) {
         final like = '%$q%';
-        sel.where((m) => m.nameAr.like(like) | m.nameEn.like(like) | m.ingredientName.like(like) | m.ingredientNameAr.like(like) | m.barcode.equals(normalizeDigits(q)));
+        sel.where(
+          (m) =>
+              m.nameAr.like(like) |
+              m.nameEn.like(like) |
+              m.ingredientName.like(like) |
+              m.ingredientNameAr.like(like) |
+              m.barcode.equals(normalizeDigits(q)),
+        );
       }
       sel.orderBy([(m) => OrderingTerm.asc(m.nameAr)]);
       final meds = await sel.get();
@@ -152,10 +159,7 @@ class AppDatabase extends _$AppDatabase {
       final free = b.quantity - b.reservedQty;
       if (free <= 0) continue;
       final prev = m[b.medicineId];
-      m[b.medicineId] = (
-        (prev?.$1 ?? 0) + free,
-        prev == null || b.expiryDate.compareTo(prev.$2) < 0 ? b.expiryDate : prev.$2,
-      );
+      m[b.medicineId] = ((prev?.$1 ?? 0) + free, prev == null || b.expiryDate.compareTo(prev.$2) < 0 ? b.expiryDate : prev.$2);
     }
     return m;
   }

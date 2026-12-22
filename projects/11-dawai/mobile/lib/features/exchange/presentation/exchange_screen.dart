@@ -4,11 +4,13 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
 import '../../../core/util/money.dart';
 import '../../../core/widgets/chips.dart';
 import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../data/exchange_models.dart';
 
 final boardProvider = FutureProvider.autoDispose<List<Offer>>((ref) => ref.read(exchangeRepositoryProvider).offers());
@@ -28,13 +30,24 @@ class ExchangeScreen extends ConsumerWidget {
         appBar: AppBar(
           title: Text(t.tabExchange),
           bottom: TabBar(
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white70,
-            indicatorColor: AppTokens.accent,
-            tabs: [Tab(text: t.board), Tab(text: t.myOffers), Tab(text: t.requests)],
+            labelColor: context.ui.ink,
+            unselectedLabelColor: context.ui.mute,
+            indicatorColor: context.ui.link,
+            dividerColor: context.ui.line,
+            tabs: [
+              Tab(text: t.board),
+              Tab(text: t.myOffers),
+              Tab(text: t.requests),
+            ],
           ),
         ),
-        body: TabBarView(children: [_Board(provider: boardProvider), _Board(provider: myOffersProvider), const _Transfers()]),
+        body: TabBarView(
+          children: [
+            _Board(provider: boardProvider),
+            _Board(provider: myOffersProvider),
+            const _Transfers(),
+          ],
+        ),
       ),
     );
   }
@@ -52,7 +65,12 @@ class _Board extends ConsumerWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(t.requestTransfer),
-        content: TextField(key: const Key('requestQty'), controller: c, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: t.quantityPacks, helperText: t.maxN(o.quantity))),
+        content: TextField(
+          key: const Key('requestQty'),
+          controller: c,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(labelText: t.quantityPacks, helperText: t.maxN(o.quantity)),
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: Text(t.cancel)),
           FilledButton(onPressed: () => Navigator.pop(context, int.tryParse(normalizeDigits(c.text))), child: Text(t.send)),
@@ -90,41 +108,61 @@ class _Board extends ConsumerWidget {
         child: ListView.separated(
           padding: const EdgeInsets.all(16),
           itemCount: value.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 8),
+          separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (context, i) {
             final o = value[i];
-            return Card(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(o.medicine, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-                    Text('${o.pharmacy}${o.district == null ? '' : ' · ${o.district}'}${o.distanceKm == null ? '' : ' · ${t.km(o.distanceKm!.toStringAsFixed(1))}'}'),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text('${t.batch} ${o.batchNo}'),
-                        if (o.expiryDate.isNotEmpty) ExpiryChip(o.expiryDate),
-                        Text(t.packsN(o.quantity), style: const TextStyle(fontWeight: FontWeight.w700)),
-                        MoneyText(o.priceMinor),
-                        Text(o.reason == 'near_expiry' ? t.reasonNearExpiry : t.reasonSurplus, style: const TextStyle(color: AppTokens.muted)),
-                        if (o.mine && (o.pendingRequests ?? 0) > 0) Badge(label: Text('${o.pendingRequests}'), child: const Icon(Icons.inbox_rounded)),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: o.mine
-                          ? OutlinedButton(onPressed: o.status == 'closed' ? null : () => _close(context, ref, o), child: Text(t.closeOffer))
-                          : FilledButton(key: Key('request-${o.id}'), onPressed: () => _request(context, ref, o), child: Text(t.requestTransfer)),
-                    ),
-                  ],
+            final c = context.ui;
+            final waiting = o.pendingRequests ?? 0;
+            return Sheet(
+              children: [
+                SheetRow(
+                  title: dose(o.medicine),
+                  facts: joinFacts('، ', [o.pharmacy, o.district, if (o.distanceKm != null) t.km(o.distanceKm!.toStringAsFixed(1))]),
+                  below: o.expiryDate.isEmpty ? null : LifeLine(o.expiryDate),
                 ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                MoneyText(o.priceMinor, style: UiType.amount.copyWith(color: c.ink)),
+                                const SizedBox(width: 10),
+                                Flexible(
+                                  child: Text(t.packsN(o.quantity), style: TextStyle(fontSize: 15, color: c.text)),
+                                ),
+                              ],
+                            ),
+                            Text(
+                              joinFacts('، ', [
+                                o.reason == 'near_expiry' ? t.reasonNearExpiry : t.reasonSurplus,
+                                '${t.batch} ${ltr(o.batchNo)}',
+                              ]),
+                              style: UiType.label.copyWith(color: c.mute),
+                            ),
+                            if (o.mine && waiting > 0) StateWord('${t.requests}: $waiting', c.link),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      o.mine
+                          ? OutlinedButton(
+                              onPressed: o.status == 'closed' ? null : () => _close(context, ref, o),
+                              child: Text(t.closeOffer),
+                            )
+                          : FilledButton(
+                              key: Key('request-${o.id}'),
+                              onPressed: () => _request(context, ref, o),
+                              child: Text(t.requestTransfer),
+                            ),
+                    ],
+                  ),
+                ),
+              ],
             );
           },
         ),
@@ -166,41 +204,51 @@ class _Transfers extends ConsumerWidget {
         child: ListView.separated(
           padding: const EdgeInsets.all(16),
           itemCount: value.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 8),
+          separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (context, i) {
             final tr = value[i];
-            return Card(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(tr.outgoing ? Icons.north_east_rounded : Icons.south_west_rounded, color: tr.outgoing ? AppTokens.warning : AppTokens.info),
-                        const SizedBox(width: 8),
-                        Expanded(child: Text(tr.medicine, style: const TextStyle(fontWeight: FontWeight.w700))),
-                        Chip(label: Text(t.transferStatus(tr.status))),
-                      ],
-                    ),
-                    Text(tr.outgoing ? t.toPharmacy(tr.toPharmacy) : t.fromPharmacy(tr.fromPharmacy)),
-                    Text('${t.batch} ${tr.batchNo} · ${t.packsN(tr.quantity)}'),
-                    if (tr.expiryDate.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: ExpiryChip(tr.expiryDate)),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        for (final a in tr.actions)
-                          a == 'reject' || a == 'cancel'
-                              ? OutlinedButton(key: Key('$a-${tr.id}'), onPressed: () => _act(context, ref, tr, a), child: Text(label(a)))
-                              : FilledButton(key: Key('$a-${tr.id}'), onPressed: () => _act(context, ref, tr, a), child: Text(label(a))),
-                        if (tr.otherPhone != null)
-                          IconButton(tooltip: t.call, onPressed: () => launchUrl(Uri(scheme: 'tel', path: tr.otherPhone)), icon: const Icon(Icons.call_rounded)),
-                      ],
-                    ),
-                  ],
+            final c = context.ui;
+            return Sheet(
+              children: [
+                SheetRow(
+                  title: dose(tr.medicine),
+                  facts: joinFacts('، ', [
+                    tr.outgoing ? t.toPharmacy(tr.toPharmacy) : t.fromPharmacy(tr.fromPharmacy),
+                    t.packsN(tr.quantity),
+                    '${t.batch} ${ltr(tr.batchNo)}',
+                  ]),
+                  below: tr.expiryDate.isEmpty ? null : LifeLine(tr.expiryDate),
+                  trailing: StateWord(t.transferStatus(tr.status), switch (tr.status) {
+                    'received' => c.good,
+                    'rejected' || 'cancelled' => c.bad,
+                    'accepted' || 'shipped' => c.link,
+                    _ => c.edge,
+                  }),
                 ),
-              ),
+                if (tr.actions.isNotEmpty || tr.otherPhone != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                    child: Row(
+                      children: [
+                        for (final a in tr.actions) ...[
+                          Expanded(
+                            child: a == 'reject' || a == 'cancel'
+                                ? OutlinedButton(key: Key('$a-${tr.id}'), onPressed: () => _act(context, ref, tr, a), child: Text(label(a)))
+                                : FilledButton(key: Key('$a-${tr.id}'), onPressed: () => _act(context, ref, tr, a), child: Text(label(a))),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                        if (tr.actions.isEmpty) const Spacer(),
+                        if (tr.otherPhone != null)
+                          IconButton(
+                            tooltip: t.call,
+                            onPressed: () => launchUrl(Uri(scheme: 'tel', path: tr.otherPhone)),
+                            icon: Icon(Icons.call_rounded, color: c.link),
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
             );
           },
         ),

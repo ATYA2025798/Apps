@@ -32,9 +32,9 @@ return [
     'notes' => [
         'auto_expire' => 'Automatic write-off: expired',
         'batch_expired' => 'Cancelled because the batch expired',
-        'expired_batch_line' => 'Dispensed offline from an expired batch (:batch) — not taken from stock',
-        'transfer_to' => 'Exchange — request #:id',
-        'transfer_from' => 'Exchange — request #:id',
+        'expired_batch_line' => 'Dispensed offline from an expired batch (:batch), not taken from stock',
+        'transfer_to' => 'Exchange, request #:id',
+        'transfer_from' => 'Exchange, request #:id',
     ],
     'notifications' => [
         'available_title' => 'Your medicine is available now',

@@ -62,8 +62,7 @@ import 'app_localizations_en.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -71,8 +70,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -83,17 +81,13 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    ...GlobalMaterialLocalizations.delegates,
+  ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('ar'),
-    Locale('en'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('ar'), Locale('en')];
 
   /// No description provided for @appName.
   ///
@@ -152,7 +146,7 @@ abstract class AppLocalizations {
   /// No description provided for @alternativesHint.
   ///
   /// In ar, this message translates to:
-  /// **'نفس المادة الفعالة ونفس التركيز — استشر الصيدلي قبل الاستبدال'**
+  /// **'نفس المادة الفعالة ونفس التركيز. استشر الصيدلي قبل الاستبدال.'**
   String get alternativesHint;
 
   /// No description provided for @anywhere.
@@ -218,7 +212,7 @@ abstract class AppLocalizations {
   /// No description provided for @batchesCount.
   ///
   /// In ar, this message translates to:
-  /// **'{n} دفعة'**
+  /// **'{n, plural, =1{تشغيلة واحدة} =2{تشغيلتان} few{{n} تشغيلات} other{{n} تشغيلة}}'**
   String batchesCount(int n);
 
   /// No description provided for @board.
@@ -296,7 +290,7 @@ abstract class AppLocalizations {
   /// No description provided for @conflictNotice.
   ///
   /// In ar, this message translates to:
-  /// **'قُبلت مع تعارض مخزون — يراجعه صاحب الصيدلية'**
+  /// **'قُبلت مع تعارض في المخزون، ويراجعها صاحب الصيدلية'**
   String get conflictNotice;
 
   /// No description provided for @createAccount.
@@ -356,13 +350,13 @@ abstract class AppLocalizations {
   /// No description provided for @expiredAgo.
   ///
   /// In ar, this message translates to:
-  /// **'منتهٍ منذ {n} يوم'**
+  /// **'{n, plural, =1{انتهى أمس} =2{انتهى منذ يومين} few{انتهى منذ {n} أيام} other{انتهى منذ {n} يوماً}}'**
   String expiredAgo(int n);
 
   /// No description provided for @expiresIn.
   ///
   /// In ar, this message translates to:
-  /// **'بعد {n} يوم'**
+  /// **'{n, plural, =0{ينتهي اليوم} =1{ينتهي غداً} =2{بعد يومين} few{بعد {n} أيام} other{بعد {n} يوماً}}'**
   String expiresIn(int n);
 
   /// No description provided for @expiryDate.
@@ -374,7 +368,7 @@ abstract class AppLocalizations {
   /// No description provided for @fefoNote.
   ///
   /// In ar, this message translates to:
-  /// **'يُصرف تلقائياً من الأقرب انتهاءً (FEFO)'**
+  /// **'يُصرف أولاً ما ينتهي أولاً، تلقائياً.'**
   String get fefoNote;
 
   /// No description provided for @forPatients.
@@ -422,7 +416,7 @@ abstract class AppLocalizations {
   /// No description provided for @inPharmacies.
   ///
   /// In ar, this message translates to:
-  /// **'في {n} صيدلية'**
+  /// **'{n, plural, =1{في صيدلية واحدة} =2{في صيدليتين} few{في {n} صيدليات} other{في {n} صيدلية}}'**
   String inPharmacies(int n);
 
   /// No description provided for @inStockN.
@@ -632,7 +626,7 @@ abstract class AppLocalizations {
   /// No description provided for @offlineBanner.
   ///
   /// In ar, this message translates to:
-  /// **'أنت غير متصل — الصرف يُحفظ على الجهاز ويُرسل لاحقاً'**
+  /// **'أنت غير متصل. الصرف يُحفظ على الجهاز ويُرسل لاحقاً.'**
   String get offlineBanner;
 
   /// No description provided for @otherForm.
@@ -644,7 +638,7 @@ abstract class AppLocalizations {
   /// No description provided for @packsN.
   ///
   /// In ar, this message translates to:
-  /// **'{n} عبوة'**
+  /// **'{n, plural, =1{عبوة واحدة} =2{عبوتان} few{{n} عبوات} other{{n} عبوة}}'**
   String packsN(int n);
 
   /// No description provided for @password.
@@ -752,7 +746,7 @@ abstract class AppLocalizations {
   /// No description provided for @queueEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'كل شيء مُرسل ✓'**
+  /// **'كل العمليات مُرسلة'**
   String get queueEmpty;
 
   /// No description provided for @reason.
@@ -1042,10 +1036,75 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حساب مدير الشبكة يعمل من لوحة الإدارة على الويب.'**
   String get adminUseDashboard;
+
+  /// No description provided for @cartHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على الدواء أو امسح علبته، وينزل في الشريط.'**
+  String get cartHint;
+
+  /// No description provided for @packHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل جيب أسبوع، وحجم الكبسولة بقيمة ما ينتهي فيه.'**
+  String get packHint;
+
+  /// No description provided for @valueAtRiskShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة ما سينتهي'**
+  String get valueAtRiskShort;
+
+  /// No description provided for @before30.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنتهي خلال 30 يوماً'**
+  String get before30;
+
+  /// No description provided for @expiredHeld.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتهية وما زالت على الرف'**
+  String get expiredHeld;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار كلمة المرور'**
+  String get showPassword;
+
+  /// No description provided for @settings.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get settings;
+
+  /// No description provided for @availableN.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} في المخزون'**
+  String availableN(int n);
+
+  /// No description provided for @reservedN.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} محجوزة'**
+  String reservedN(int n);
+
+  /// No description provided for @pharmaciesHaving.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيدليات فيها الدواء'**
+  String get pharmaciesHaving;
+
+  /// No description provided for @neverSynced.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تتم بعد'**
+  String get neverSynced;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -1054,8 +1113,7 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['ar', 'en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['ar', 'en'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

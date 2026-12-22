@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
@@ -28,11 +31,23 @@ class StudentScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final profile = ref.watch(studentProfileProvider(studentId)).value?.data['data'] as Json?;
+    // The teacher calls the parent, the parent calls the center.
+    final contact = profile?[canRecord ? 'parent' : 'circle'] as Json?;
+    final phone = contact?[canRecord ? 'phone' : 'center_phone'] as String?;
     return DefaultTabController(
       length: 4,
       child: Scaffold(
         appBar: AppBar(
           title: Text(profile?['name'] as String? ?? name ?? t.student),
+          actions: [
+            if (phone != null)
+              IconButton(
+                key: const ValueKey('call'),
+                tooltip: canRecord ? t.callParent : t.callCenter,
+                onPressed: () => launchUrl(Uri(scheme: 'tel', path: phone)),
+                icon: const Icon(Icons.call_rounded),
+              ),
+          ],
           bottom: TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.start,
@@ -164,6 +179,8 @@ class _HistoryTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final local = ref.watch(_localRecitationsProvider(studentId)).value ?? const [];
+    final meta = ref.watch(quranMetaProvider).value;
+    final lang = Localizations.localeOf(context).languageCode;
     return CachedView(
       value: ref.watch(studentRecitationsProvider(studentId)),
       onRetry: () => ref.invalidate(studentRecitationsProvider(studentId)),
@@ -179,8 +196,8 @@ class _HistoryTab extends ConsumerWidget {
                 children: [
                   for (final o in local)
                     SheetRow(
-                      title: t.localRecitation,
-                      facts: o.status == 'error' ? (o.lastError ?? t.statusRejected) : t.statusPending,
+                      title: meta?.rangeLabel(jsonDecode(o.payload) as Json, lang) ?? t.localRecitation,
+                      facts: joinFacts('، ', [t.localRecitation, o.status == 'error' ? (o.lastError ?? t.statusRejected) : t.statusPending]),
                       trailing: Icon(
                         o.status == 'error' ? Icons.error_outline_rounded : Icons.cloud_upload_outlined,
                         color: o.status == 'error' ? context.ui.bad : context.ui.mute,

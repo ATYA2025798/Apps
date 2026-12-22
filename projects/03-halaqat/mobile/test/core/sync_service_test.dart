@@ -108,6 +108,72 @@ void main() {
     expect(row.lastError, 'تاريخ غير صالح');
   });
 
+  test('a mark changed while its batch is on the way is sent again, not taken as done', () async {
+    await repo.markAttendance(11, 'absent');
+    final sent = <String>[];
+    when(() => api.post('/teacher/attendance/batch', data: any(named: 'data'))).thenAnswer((inv) async {
+      final item = ((inv.namedArguments[#data] as Map)['items'] as List).single as Map;
+      sent.add(item['status'] as String);
+      if (sent.length == 1) await repo.markAttendance(11, 'present'); // the child walks in right then
+      return answer(inv, (_) => 'ok');
+    });
+    await sync.run();
+    expect(sent, ['absent', 'present']);
+  });
+
+  test('a record saved while a sync is running goes up at once', () async {
+    await repo.recordRecitation(studentId: 11, type: 'new', fromSurah: 1, fromAyah: 1, toSurah: 1, toAyah: 7, grade: 5);
+    when(() => api.post('/teacher/attendance/batch', data: any(named: 'data'))).thenAnswer((inv) async => answer(inv, (_) => 'ok'));
+    when(() => api.post('/teacher/recitations/batch', data: any(named: 'data'))).thenAnswer((inv) async {
+      await repo.markAttendance(12, 'absent');
+      await sync.run();
+      return answer(inv, (_) => 'created');
+    });
+    await sync.run();
+    expect(await db.watchPendingCount().first, 0);
+  });
+
+  test('an expired session or a disabled account never turns the queue into refused records', () async {
+    await repo.markAttendance(11, 'absent');
+    for (final e in [
+      ApiException(ApiErrorKind.unauthorized, statusCode: 401),
+      ApiException(ApiErrorKind.forbidden, statusCode: 403),
+      ApiException(ApiErrorKind.unknown, statusCode: 200), // the login page of a Wi-Fi network
+    ]) {
+      when(() => api.post(any(), data: any(named: 'data'))).thenThrow(e);
+      expect(await sync.run(), SyncState.error);
+      expect((await db.select(db.outbox).get()).single.status, 'pending');
+    }
+  });
+
+  test('a record the server did not answer for waits for the next run instead of looping', () async {
+    await repo.markAttendance(11, 'present');
+    await repo.markAttendance(12, 'present');
+    var calls = 0;
+    when(() => api.post('/teacher/attendance/batch', data: any(named: 'data'))).thenAnswer((inv) async {
+      if (++calls > 3) fail('sent again and again');
+      final all = answer(inv, (_) => 'ok');
+      return {'results': (all['results'] as List).take(calls == 1 ? 1 : 0).toList()};
+    });
+    expect(await sync.run(), SyncState.error);
+    expect(calls, 1);
+    expect(await db.pendingCount(), 1);
+  });
+
+  test('one bad record does not take the good ones down with it', () async {
+    await repo.markAttendance(11, 'present');
+    await repo.markAttendance(12, 'present');
+    await repo.markAttendance(13, 'present');
+    when(() => api.post('/teacher/attendance/batch', data: any(named: 'data'))).thenAnswer((inv) async {
+      final items = ((inv.namedArguments[#data] as Map)['items'] as List).cast<Map<String, dynamic>>();
+      if (items.any((i) => i['student_id'] == 12)) throw ApiException(ApiErrorKind.validation, statusCode: 422, message: 'خطأ');
+      return answer(inv, (_) => 'ok');
+    });
+    await sync.run();
+    final rows = await db.select(db.outbox).get();
+    expect({for (final r in rows) r.studentId: r.status}, {11: 'done', 12: 'error', 13: 'done'});
+  });
+
   test('re-marking the same student before sync rewrites the pending row (one mark per day)', () async {
     await repo.markAttendance(11, 'present');
     await repo.markAttendance(11, 'late');

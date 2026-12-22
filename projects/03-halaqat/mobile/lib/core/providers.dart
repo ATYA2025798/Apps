@@ -60,7 +60,7 @@ final apiClientProvider = Provider<ApiClient>((ref) {
 });
 
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => AuthRepository(ref.read(apiClientProvider), ref.read(secureStoreProvider), ref.read(prefsProvider)),
+  (ref) => AuthRepository(ref.read(apiClientProvider), ref.read(secureStoreProvider), ref.read(prefsProvider), ref.read(dbProvider)),
 );
 
 sealed class AuthState {
@@ -105,6 +105,7 @@ class AuthNotifier extends Notifier<AuthState> {
 
   Future<void> login(String phone, String password) async {
     state = SignedIn(await ref.read(authRepositoryProvider).login(phone, password));
+    unawaited(ref.read(syncNowProvider)()); // records kept for him since the last time go up now
   }
 
   Future<void> logout() async {
@@ -163,6 +164,7 @@ final syncServiceProvider = Provider<SyncService>(
 /// Runs a sync and tells listeners that server data may have changed. Overridden with a no-op in widget tests.
 final syncNowProvider = Provider<Future<SyncState> Function()>((ref) {
   return () async {
+    if (ref.read(authProvider) is! SignedIn) return SyncState.idle;
     final s = await ref.read(syncServiceProvider).run();
     ref.read(dataVersionProvider.notifier).bump();
     return s;
@@ -177,6 +179,12 @@ final autoSyncProvider = Provider<void>((ref) {
   final timer = Timer.periodic(const Duration(minutes: 2), (_) => unawaited(ref.read(syncNowProvider)()));
   ref.onDispose(timer.cancel);
   unawaited(ref.read(syncNowProvider)());
+});
+
+/// Coming back to the app after hours or days: send what waits and load fresh numbers (new day, new alerts).
+final resumeProvider = Provider<void>((ref) {
+  final listener = AppLifecycleListener(onResume: () => unawaited(ref.read(syncNowProvider)()));
+  ref.onDispose(listener.dispose);
 });
 
 /// Screens show an explicit "retry" button (and fall back to cached data), so failed loads are not

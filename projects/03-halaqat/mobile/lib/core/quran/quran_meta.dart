@@ -106,6 +106,10 @@ class QuranMeta {
   int juzOfPage(int page) => pages[page - 1].juz;
 
   /// "البقرة 142" — first ayah printed on the page.
+  /// "البقرة 1 – البقرة 141" for a recitation still on the phone (the outbox payload).
+  String rangeLabel(Map<String, dynamic> p, String lang) =>
+      '${surah(p['from_surah'] as int).name(lang)} ${p['from_ayah']} – ${surah(p['to_surah'] as int).name(lang)} ${p['to_ayah']}';
+
   String pageLabel(int page, String lang) {
     final p = pages[page - 1];
     return '${surah(p.firstSurah).name(lang)} ${p.firstAyah}';

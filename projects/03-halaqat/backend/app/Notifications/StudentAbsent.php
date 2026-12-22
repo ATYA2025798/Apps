@@ -28,7 +28,10 @@ class StudentAbsent extends Notification
             'student_name' => $student->name,
             'date' => $this->attendance->date->toDateString(),
             'circle' => $this->attendance->circle?->name,
-            'title' => __('halaqat.absence.title', ['name' => $student->name], 'ar'),
+            // Uploaded late from an offline phone: "today" would be wrong.
+            'title' => $this->attendance->date->isSameDay(today('Asia/Gaza'))
+                ? __('halaqat.absence.title', ['name' => $student->name], 'ar')
+                : __('halaqat.absence.title_past', ['name' => $student->name, 'date' => $this->attendance->date->toDateString()], 'ar'),
             'body' => __('halaqat.absence.body', ['name' => $student->name, 'date' => $this->attendance->date->toDateString(), 'circle' => Circle::phraseAr($this->attendance->circle)], 'ar'),
         ];
     }

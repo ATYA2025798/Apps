@@ -20,7 +20,7 @@ class TeacherRepository {
 
   Future<CircleData> circle() async {
     final r = await api.get('circle', '/teacher/circle');
-    return CircleData.fromJson(r.data, stale: r.stale);
+    return CircleData.fromJson(r.data, stale: r.stale, today: r.stale ? localDate() : null);
   }
 
   /// One mark per student per day: re-marking before sync rewrites the pending row; after sync a new row is

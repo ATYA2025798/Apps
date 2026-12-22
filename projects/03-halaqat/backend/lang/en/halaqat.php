@@ -15,7 +15,11 @@ return [
     ],
     'absence' => [
         'title' => ':name was absent today',
+        'title_past' => ':name was absent on :date',
+        'corrected_title' => 'Attendance corrected: :name',
+        'corrected_body' => ':name was marked absent on :date by mistake. Correct status: :status.',
+        'corrected_status' => ['present' => 'present', 'late' => 'came late', 'excused' => 'excused absence'],
         'body' => ':name was absent from :circle on :date.',
-        'whatsapp' => 'Assalamu alaikum. :name was absent from :circle today (:date). Please follow up.',
+        'whatsapp' => 'Assalamu alaikum. :name was absent from :circle on :date. Please follow up.',
     ],
 ];

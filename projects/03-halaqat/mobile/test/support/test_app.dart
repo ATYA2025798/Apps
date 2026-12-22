@@ -46,8 +46,8 @@ String compactMap({Set<int> memorized = const {}, Set<int> due = const {}, Set<i
   return '-';
 }).join();
 
-Map<String, dynamic> circleJson({String? today}) => {
-  'date': '2026-12-17',
+Map<String, dynamic> circleJson({String? today, String date = '2026-12-17'}) => {
+  'date': date,
   'circles': [
     {
       'id': 1,
@@ -88,6 +88,7 @@ Future<AppDatabase> pumpHalaqat(
   MockApi? api,
   String locale = 'ar',
   bool online = true,
+  bool realSync = false,
   Future<void> Function(AppDatabase db)? seed,
 }) async {
   SharedPreferences.setMockInitialValues({'locale': locale});
@@ -108,7 +109,7 @@ Future<AppDatabase> pumpHalaqat(
         quranMetaProvider.overrideWith((ref) async => meta),
         connectivityProvider.overrideWith((ref) => Stream.value(online)),
         autoSyncProvider.overrideWithValue(null),
-        syncNowProvider.overrideWithValue(() async => SyncState.idle),
+        if (!realSync) syncNowProvider.overrideWithValue(() async => SyncState.idle),
       ],
       child: const HalaqatApp(),
     ),

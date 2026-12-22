@@ -13,6 +13,7 @@ import '../../../core/widgets/grade_marks.dart' show knownGreen, weakRed;
 import '../../../core/widgets/one_line_label.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/surfaces.dart';
+import '../../auth/data/auth_repository.dart' show normalizeDigits;
 
 /// Record a recitation: type, surah/ayah range (quick picker), covered pages, grade, mistakes.
 /// Saved to the outbox first, so it works without internet.
@@ -300,12 +301,30 @@ class _RangeRow extends StatelessWidget {
           ),
           SizedBox(
             width: 52,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('$ayah', key: ValueKey('$keyPrefix-ayah'), style: Theme.of(context).textTheme.titleMedium),
-                Text(t.ayahOf(surah.ayahCount), style: Theme.of(context).textTheme.labelSmall),
-              ],
+            // Typing the number: reaching ayah 141 with the plus button alone takes 140 taps.
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () async {
+                final v = await showDialog<int>(
+                  context: context,
+                  builder: (_) => _AyahDialog(surah: surah.name(lang), max: surah.ayahCount),
+                );
+                if (v != null) onAyah(v);
+              },
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '$ayah',
+                    key: ValueKey('$keyPrefix-ayah'),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      decoration: TextDecoration.underline,
+                      decorationColor: context.ui.link,
+                    ),
+                  ),
+                  Text(t.ayahOf(surah.ayahCount), style: Theme.of(context).textTheme.labelSmall),
+                ],
+              ),
             ),
           ),
           IconButton(
@@ -316,6 +335,56 @@ class _RangeRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _AyahDialog extends StatefulWidget {
+  const _AyahDialog({required this.surah, required this.max});
+
+  final String surah;
+  final int max;
+
+  @override
+  State<_AyahDialog> createState() => _AyahDialogState();
+}
+
+class _AyahDialogState extends State<_AyahDialog> {
+  final _c = TextEditingController();
+  bool _wrong = false;
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final v = int.tryParse(normalizeDigits(_c.text));
+    if (v == null || v < 1 || v > widget.max) {
+      setState(() => _wrong = true);
+      return;
+    }
+    Navigator.pop(context, v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(widget.surah),
+      content: TextField(
+        key: const ValueKey('ayah-number'),
+        controller: _c,
+        autofocus: true,
+        keyboardType: TextInputType.number,
+        decoration: InputDecoration(labelText: t.ayahNumber(widget.max), errorText: _wrong ? t.ayahNumberWrong(widget.max) : null),
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(t.cancel)),
+        FilledButton(key: const ValueKey('ayah-ok'), onPressed: _submit, child: Text(t.confirm)),
+      ],
     );
   }
 }

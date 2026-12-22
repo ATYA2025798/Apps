@@ -12,5 +12,6 @@ final circleProvider = FutureProvider.autoDispose<CircleData>(retry: noAutoRetry
 
 /// Today's marks made on this device (pending or synced): studentId → outbox row.
 final todayMarksProvider = StreamProvider.autoDispose<Map<int, OutboxData>>((ref) {
+  ref.watch(dataVersionProvider); // the date below must follow the calendar when the app stays open overnight
   return ref.read(dbProvider).watchAttendance(localDate()).map((rows) => {for (final r in rows) r.studentId: r});
 });

@@ -52,7 +52,9 @@ class NotificationsScreen extends ConsumerWidget {
                   children: [
                     for (final n in rows)
                       SheetRow(
-                        leading: Icon(Icons.event_busy_rounded, color: n['read_at'] != null ? context.ui.mute : context.ui.bad),
+                        leading: (n['data'] as Json)['kind'] == 'absence_corrected'
+                            ? Icon(Icons.event_available_rounded, color: n['read_at'] != null ? context.ui.mute : context.ui.good)
+                            : Icon(Icons.event_busy_rounded, color: n['read_at'] != null ? context.ui.mute : context.ui.bad),
                         title: (n['data'] as Json)['title'] as String? ?? '',
                         facts: (n['data'] as Json)['body'] as String?,
                         // A dot on the far edge: not read yet. Tapping the row marks it as read.

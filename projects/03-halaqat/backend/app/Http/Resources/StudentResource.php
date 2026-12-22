@@ -22,6 +22,7 @@ class StudentResource extends JsonResource
             'circle' => $this->whenLoaded('circle', fn () => $this->circle ? [
                 'id' => $this->circle->id, 'name' => $this->circle->name,
                 'teacher' => $this->circle->teacher?->name, 'center' => $this->circle->center?->name,
+                'center_phone' => $this->circle->center?->phone,
             ] : null),
             'parent' => $this->whenLoaded('parent', fn () => $this->parent ? ['name' => $this->parent->name, 'phone' => $this->parent->phone] : null),
             'plan' => $this->whenLoaded('plan', fn () => $this->plan ? [

@@ -84,7 +84,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => _RoleShell(shell: shell, destinations: _parentTabs(context)),
+        builder: (context, state, shell) => Consumer(
+          builder: (context, ref, _) => _RoleShell(
+            shell: shell,
+            destinations: _parentTabs(context, ref.watch(notificationsProvider).value?.data['unread'] as int? ?? 0),
+          ),
+        ),
         branches: [
           StatefulShellBranch(
             routes: [
@@ -121,11 +126,14 @@ List<NavigationDestination> _teacherTabs(BuildContext context) {
   ];
 }
 
-List<NavigationDestination> _parentTabs(BuildContext context) {
+List<NavigationDestination> _parentTabs(BuildContext context, int unread) {
   final t = AppLocalizations.of(context);
   return [
     NavigationDestination(icon: const Icon(Icons.family_restroom_rounded), label: t.myChildren),
-    NavigationDestination(icon: const Icon(Icons.notifications_rounded), label: t.notifications),
+    NavigationDestination(
+      icon: Badge(isLabelVisible: unread > 0, label: Text('$unread'), child: const Icon(Icons.notifications_rounded)),
+      label: t.notifications,
+    ),
     NavigationDestination(icon: const Icon(Icons.person_rounded), label: t.profile),
   ];
 }

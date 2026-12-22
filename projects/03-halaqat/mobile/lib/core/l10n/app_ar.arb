@@ -9,7 +9,33 @@
   "requiredField": "هذا الحقل مطلوب",
   "invalidPhone": "رقم جوال غير صالح",
   "logout": "تسجيل الخروج",
-  "logoutConfirm": "يوجد حضور أو تسميع لم يُرفع بعد وسيبقى على الجهاز. هل تريد الخروج؟",
+  "logoutUnsent": "لم يُرفع بعد من الحضور والتسميع: {count}. إن خرجت يبقى محفوظاً على هذا الجهاز، ولا يُرفع إلا عندما تدخل بحسابك مرة أخرى.",
+  "@logoutUnsent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stay": "البقاء",
+  "callParent": "اتصال بولي الأمر",
+  "callCenter": "اتصال بالمركز",
+  "ayahNumber": "رقم الآية (من 1 إلى {count})",
+  "@ayahNumber": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ayahNumberWrong": "اكتب رقماً من 1 إلى {count}",
+  "@ayahNumberWrong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "profile": "حسابي",
   "settings": "الإعدادات",
   "language": "اللغة",

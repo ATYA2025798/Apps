@@ -37,8 +37,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Sign out';
 
   @override
-  String get logoutConfirm =>
-      'Some attendance or recitations are not uploaded yet and will stay on this device. Sign out?';
+  String logoutUnsent(int count) {
+    return 'Attendance and recitations not uploaded yet: $count. If you sign out they stay on this phone and are only uploaded when you sign in with your account again.';
+  }
+
+  @override
+  String get stay => 'Stay';
+
+  @override
+  String get callParent => 'Call the parent';
+
+  @override
+  String get callCenter => 'Call the center';
+
+  @override
+  String ayahNumber(int count) {
+    return 'Ayah number (1 to $count)';
+  }
+
+  @override
+  String ayahNumberWrong(int count) {
+    return 'Enter a number from 1 to $count';
+  }
 
   @override
   String get profile => 'Profile';

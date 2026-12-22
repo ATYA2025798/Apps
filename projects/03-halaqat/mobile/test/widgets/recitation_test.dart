@@ -68,6 +68,27 @@ void main() {
     expect(find.text('من 286'), findsWidgets);
   });
 
+  testWidgets('types an ayah number instead of tapping plus 140 times', (tester) async {
+    await pumpRecitation(tester);
+    await tester.tap(find.byKey(const ValueKey('from-surah')));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField).first, 'البقرة');
+    await settle(tester);
+    await tester.tap(find.text('البقرة').last);
+    await settle(tester);
+
+    await tester.tap(find.byKey(const ValueKey('to-ayah')));
+    await settle(tester);
+    await tester.enterText(find.byKey(const ValueKey('ayah-number')), '٣٠٠');
+    await tester.tap(find.byKey(const ValueKey('ayah-ok')));
+    await settle(tester);
+    expect(find.text('اكتب رقماً من 1 إلى 286'), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('ayah-number')), '١٤١');
+    await tester.tap(find.byKey(const ValueKey('ayah-ok')));
+    await settle(tester);
+    expect(find.text('يشمل الصفحات 2–21 (20 صفحة)'), findsOneWidget);
+  });
+
   testWidgets('saves a graded recitation with mistakes into the outbox', (tester) async {
     final db = await pumpRecitation(tester);
     await tester.tap(find.byKey(const ValueKey('star-4')));

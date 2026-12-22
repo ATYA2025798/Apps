@@ -37,6 +37,12 @@ it('forbids another child\'s data', function () {
     $this->getJson("/api/v1/students/{$this->s['other']->id}/recitations")->assertForbidden();
 });
 
+it('gives the parent the center phone to call about the child', function () {
+    $this->s['center']->update(['phone' => '082800000']);
+    $this->getJson("/api/v1/students/{$this->s['student']->id}")->assertOk()
+        ->assertJsonPath('data.circle.center_phone', '082800000');
+});
+
 it('lets the parent view the own child\'s map and history', function () {
     $this->getJson("/api/v1/students/{$this->s['student']->id}/mushaf-map")->assertOk();
     $this->getJson("/api/v1/students/{$this->s['student']->id}/attendance")->assertOk();

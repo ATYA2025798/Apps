@@ -149,11 +149,41 @@ abstract class AppLocalizations {
   /// **'تسجيل الخروج'**
   String get logout;
 
-  /// No description provided for @logoutConfirm.
+  /// No description provided for @logoutUnsent.
   ///
   /// In ar, this message translates to:
-  /// **'يوجد حضور أو تسميع لم يُرفع بعد وسيبقى على الجهاز. هل تريد الخروج؟'**
-  String get logoutConfirm;
+  /// **'لم يُرفع بعد من الحضور والتسميع: {count}. إن خرجت يبقى محفوظاً على هذا الجهاز، ولا يُرفع إلا عندما تدخل بحسابك مرة أخرى.'**
+  String logoutUnsent(int count);
+
+  /// No description provided for @stay.
+  ///
+  /// In ar, this message translates to:
+  /// **'البقاء'**
+  String get stay;
+
+  /// No description provided for @callParent.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصال بولي الأمر'**
+  String get callParent;
+
+  /// No description provided for @callCenter.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصال بالمركز'**
+  String get callCenter;
+
+  /// No description provided for @ayahNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الآية (من 1 إلى {count})'**
+  String ayahNumber(int count);
+
+  /// No description provided for @ayahNumberWrong.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رقماً من 1 إلى {count}'**
+  String ayahNumberWrong(int count);
 
   /// No description provided for @profile.
   ///

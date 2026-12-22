@@ -36,6 +36,29 @@ it('stores the notification so the parent app can read it', function () {
     expect($n->data)->toMatchArray(['kind' => 'absence', 'student_id' => $this->s['student']->id, 'date' => '2026-12-17']);
 });
 
+it('tells the parent when an absence marked by mistake is corrected, and again if the child is absent after all', function () {
+    $a = app(RecordAttendance::class);
+    $day = today('Asia/Gaza');
+    $a->handle($this->s['student'], AttendanceStatus::Absent, $day, $this->s['teacher']);
+    $a->handle($this->s['student'], AttendanceStatus::Late, $day, $this->s['teacher']);
+    $a->handle($this->s['student'], AttendanceStatus::Late, $day, $this->s['teacher']);
+
+    $n = $this->s['parent']->notifications()->get();
+    expect($n)->toHaveCount(2)
+        ->and($n->firstWhere('data.kind', 'absence_corrected')->data['body'])->toContain($this->s['student']->name)->toContain('متأخر');
+
+    $a->handle($this->s['student'], AttendanceStatus::Absent, $day, $this->s['teacher']);
+    expect($this->s['parent']->notifications()->count())->toBe(3);
+});
+
+it('does not say "today" when an absence of an earlier day is uploaded late', function () {
+    $day = today('Asia/Gaza')->subDays(2);
+    $r = app(RecordAttendance::class)->handle($this->s['student'], AttendanceStatus::Absent, $day, $this->s['teacher']);
+
+    expect($this->s['parent']->notifications()->sole()->data['title'])->not->toContain('اليوم')->toContain($day->toDateString())
+        ->and(urldecode($r['whatsapp_url']))->not->toContain('اليوم');
+});
+
 it('does not notify for present/late/excused or students without a parent', function () {
     Notification::fake();
     $a = app(RecordAttendance::class);

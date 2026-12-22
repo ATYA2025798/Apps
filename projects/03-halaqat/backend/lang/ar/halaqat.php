@@ -15,7 +15,11 @@ return [
     ],
     'absence' => [
         'title' => 'غياب :name اليوم',
+        'title_past' => 'غياب :name يوم :date',
+        'corrected_title' => 'تصحيح حضور :name',
+        'corrected_body' => 'سُجّل غياب :name بتاريخ :date بالخطأ، والصحيح: :status.',
+        'corrected_status' => ['present' => 'حاضر', 'late' => 'حضر متأخراً', 'excused' => 'غياب بعذر'],
         'body' => 'نود إعلامكم بغياب :name عن :circle بتاريخ :date.',
-        'whatsapp' => 'السلام عليكم ورحمة الله، نود إعلامكم بغياب الطالب/ة :name عن :circle اليوم :date. نرجو المتابعة، وجزاكم الله خيراً.',
+        'whatsapp' => 'السلام عليكم ورحمة الله، نود إعلامكم بغياب الطالب/ة :name عن :circle بتاريخ :date. نرجو المتابعة، وجزاكم الله خيراً.',
     ],
 ];

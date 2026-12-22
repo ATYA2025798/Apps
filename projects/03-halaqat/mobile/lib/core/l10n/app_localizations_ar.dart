@@ -37,8 +37,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get logout => 'تسجيل الخروج';
 
   @override
-  String get logoutConfirm =>
-      'يوجد حضور أو تسميع لم يُرفع بعد وسيبقى على الجهاز. هل تريد الخروج؟';
+  String logoutUnsent(int count) {
+    return 'لم يُرفع بعد من الحضور والتسميع: $count. إن خرجت يبقى محفوظاً على هذا الجهاز، ولا يُرفع إلا عندما تدخل بحسابك مرة أخرى.';
+  }
+
+  @override
+  String get stay => 'البقاء';
+
+  @override
+  String get callParent => 'اتصال بولي الأمر';
+
+  @override
+  String get callCenter => 'اتصال بالمركز';
+
+  @override
+  String ayahNumber(int count) {
+    return 'رقم الآية (من 1 إلى $count)';
+  }
+
+  @override
+  String ayahNumberWrong(int count) {
+    return 'اكتب رقماً من 1 إلى $count';
+  }
 
   @override
   String get profile => 'حسابي';

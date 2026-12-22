@@ -4,11 +4,16 @@ import '../../../core/network/cached_api.dart';
 class CircleData {
   const CircleData({required this.date, required this.circles, this.stale = false});
 
-  factory CircleData.fromJson(Json j, {bool stale = false}) => CircleData(
-    date: j['date'] as String,
-    circles: [for (final c in (j['circles'] as List).cast<Json>()) CircleInfo.fromJson(c)],
-    stale: stale,
-  );
+  /// [today] is given for a saved copy: attendance marks of an earlier day are not today's.
+  factory CircleData.fromJson(Json j, {bool stale = false, String? today}) {
+    final date = j['date'] as String;
+    final marks = today == null || today == date;
+    return CircleData(
+      date: today ?? date,
+      circles: [for (final c in (j['circles'] as List).cast<Json>()) CircleInfo.fromJson(c, marks: marks)],
+      stale: stale,
+    );
+  }
 
   final String date;
   final List<CircleInfo> circles;
@@ -20,13 +25,13 @@ class CircleData {
 class CircleInfo {
   const CircleInfo({required this.id, required this.name, required this.students, this.center, this.startsAt, this.endsAt});
 
-  factory CircleInfo.fromJson(Json j) => CircleInfo(
+  factory CircleInfo.fromJson(Json j, {bool marks = true}) => CircleInfo(
     id: j['id'] as int,
     name: j['name'] as String,
     center: j['center'] as String?,
     startsAt: j['starts_at'] as String?,
     endsAt: j['ends_at'] as String?,
-    students: [for (final s in (j['students'] as List).cast<Json>()) CircleStudent.fromJson(s)],
+    students: [for (final s in (j['students'] as List).cast<Json>()) CircleStudent.fromJson(s, marks: marks)],
   );
 
   final int id;
@@ -51,14 +56,14 @@ class CircleStudent {
     this.lastDate,
   });
 
-  factory CircleStudent.fromJson(Json j) {
+  factory CircleStudent.fromJson(Json j, {bool marks = true}) {
     final last = j['last_recitation'] as Json?;
     final pages = (j['pages'] as Json?) ?? const {};
     return CircleStudent(
       id: j['id'] as int,
       name: j['name'] as String,
       levelLabel: j['level_label'] as String? ?? '',
-      todayAttendance: j['today_attendance'] as String?,
+      todayAttendance: marks ? j['today_attendance'] as String? : null,
       lastRangeLabel: last?['range_label'] as String?,
       lastGrade: last?['grade'] as int?,
       lastDate: last?['recited_on'] as String?,

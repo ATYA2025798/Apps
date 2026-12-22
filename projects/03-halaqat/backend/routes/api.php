@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Guardian;
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\PushDeviceController;
 use App\Http\Controllers\Api\QuranController;
 use App\Http\Controllers\Api\StudentController;
 use App\Http\Controllers\Api\Teacher;
@@ -42,6 +43,7 @@ Route::prefix('v1')->group(function () {
             Route::get('children/{student}/summary', [Guardian\ChildrenController::class, 'summary']);
         });
 
+        Route::post('push-devices', [PushDeviceController::class, 'store']);
         Route::get('notifications', [NotificationController::class, 'index']);
         Route::post('notifications/{id}/read', [NotificationController::class, 'read']);
         Route::post('notifications/read-all', [NotificationController::class, 'readAll']);

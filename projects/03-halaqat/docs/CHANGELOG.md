@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Phone notifications while the app is closed (Firebase Cloud Messaging): off until the owner adds the Firebase files, see `docs/PUSH.ar.md`. New endpoint `POST push-devices`, command `push:test`, queued sending with retries.
 - Mobile: attendance buttons («حاضر/متأخر/غائب/معذور») and recitation-type segments no longer wrap onto two lines on 360dp phones (icon moved into a shrink-to-fit one-line label, tighter padding, no selected check icon on the type picker). Widget test added.
 
 ## 1.0.0 — 2026-12-17

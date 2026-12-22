@@ -2,20 +2,9 @@
 
 namespace App\Notifications;
 
-use App\Models\Attendance;
-use Illuminate\Notifications\Notification;
-
 /** Follows a wrong absence alert: the child did come (or is excused). */
-class StudentAbsenceCorrected extends Notification
+class StudentAbsenceCorrected extends AttendanceAlert
 {
-    public function __construct(public Attendance $attendance) {}
-
-    /** @return list<string> */
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
-
     /** @return array<string, mixed> */
     public function toArray(object $notifiable): array
     {

@@ -7,8 +7,8 @@
 4. First admin: `php artisan tinker` → create a user with role `admin` (or run `RolesSeeder` then create via tinker). Do **not** run the demo seeder in production.
 5. `php artisan filament:assets && php artisan optimize && php artisan storage:link`
 6. Nginx root → `backend/public`; HTTPS with Let's Encrypt (certbot).
-7. Scheduler (needed for `halaqat:refresh-due`): cron `* * * * * cd /path/backend && php artisan schedule:run >> /dev/null 2>&1`
-8. Queue: notifications are sent synchronously (database channel); a worker is only needed if you later add queued channels (`php artisan queue:work` under Supervisor).
+7. Scheduler (needed for `halaqat:refresh-due` and phone notifications): cron `* * * * * cd /path/backend && php artisan schedule:run >> /dev/null 2>&1`
+8. Queue: phone notifications are queued (four tries). The scheduler above empties the queue every minute, so no separate worker is needed; for no delay run `php artisan queue:work` under Supervisor. Firebase setup: `docs/PUSH.ar.md`, check with `php artisan push:test {phone}`.
 9. Backups: nightly `mysqldump` of the database (it holds all recitation history) + keep 14 copies off-server.
 
 ## Shared hosting

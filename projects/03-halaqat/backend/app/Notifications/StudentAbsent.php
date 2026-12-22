@@ -2,21 +2,11 @@
 
 namespace App\Notifications;
 
-use App\Models\Attendance;
 use App\Models\Circle;
-use Illuminate\Notifications\Notification;
 
-/** In-app notification for the parent (database channel, read by the parent app). */
-class StudentAbsent extends Notification
+/** The child did not come. */
+class StudentAbsent extends AttendanceAlert
 {
-    public function __construct(public Attendance $attendance) {}
-
-    /** @return list<string> */
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
-
     /** @return array<string, mixed> */
     public function toArray(object $notifiable): array
     {

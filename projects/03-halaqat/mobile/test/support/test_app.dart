@@ -10,6 +10,7 @@ import 'package:halaqat/core/db/app_database.dart';
 import 'package:halaqat/core/network/api_client.dart';
 import 'package:halaqat/core/network/api_exception.dart';
 import 'package:halaqat/core/providers.dart';
+import 'package:halaqat/core/push/push_service.dart';
 import 'package:halaqat/core/quran/quran_meta.dart';
 import 'package:halaqat/core/storage/prefs.dart';
 import 'package:halaqat/core/sync/sync_service.dart';
@@ -17,6 +18,8 @@ import 'package:halaqat/features/auth/data/app_user.dart';
 import 'package:halaqat/features/auth/data/auth_repository.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fake_push.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -89,6 +92,7 @@ Future<AppDatabase> pumpHalaqat(
   String locale = 'ar',
   bool online = true,
   bool realSync = false,
+  FakePush? push,
   Future<void> Function(AppDatabase db)? seed,
 }) async {
   SharedPreferences.setMockInitialValues({'locale': locale});
@@ -106,6 +110,7 @@ Future<AppDatabase> pumpHalaqat(
         dbProvider.overrideWithValue(db),
         authRepositoryProvider.overrideWithValue(auth),
         apiClientProvider.overrideWithValue(api ?? MockApi()),
+        pushServiceProvider.overrideWithValue(push ?? FakePush()),
         quranMetaProvider.overrideWith((ref) async => meta),
         connectivityProvider.overrideWith((ref) => Stream.value(online)),
         autoSyncProvider.overrideWithValue(null),

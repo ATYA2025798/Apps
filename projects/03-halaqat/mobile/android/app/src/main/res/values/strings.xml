@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_urgent">غياب الأبناء</string>
+    <string name="channel_urgent_about">تنبيه عند غياب ابنك أو تصحيح الغياب</string>
+    <string name="channel_updates">أخبار الحلقة</string>
+    <string name="channel_updates_about">أخبار أخرى من الحلقة</string>
+</resources>

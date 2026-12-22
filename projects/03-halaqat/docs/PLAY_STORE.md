@@ -22,7 +22,8 @@ Halaqat helps Quran memorization teachers and parents. Teachers mark attendance 
 |---|---|
 | Collects personal info | Yes: name, phone number (account); children's names and education records entered by the center |
 | Location / contacts / photos / audio | No |
-| Shared with third parties | No |
+| Device or other IDs | Yes: Firebase installation ID, for notifications only |
+| Shared with third parties | No. Absence notifications (with the child's name) pass through Google Firebase as a service provider |
 | Encrypted in transit | Yes (HTTPS required in production) |
 | Users can request deletion | Yes, through the center |
 | Ads | No |

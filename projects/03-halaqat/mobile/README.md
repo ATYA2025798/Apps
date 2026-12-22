@@ -15,6 +15,8 @@ lib/features/  auth · teacher (الحلقة، التسميع، طابور ال�
 assets/data/   quran-metadata.json (Tanzil, CC BY 3.0) + ATTRIBUTION.md
 ```
 
+إشعار الغياب والتطبيق مغلق (`lib/core/push`) يعمل بعد إضافة حساب Firebase: `../docs/PUSH.ar.md`. بدونه يُبنى التطبيق ويعمل كالمعتاد.
+
 ## الاختبارات
 `flutter test` → 30 اختباراً (QuranMeta، SyncService والـoutbox، تدفق الدخول، شاشة الحلقة والحضور، نموذج التسميع، خريطة 604 صفحة، تدفق ولي الأمر).
 لقطات golden اختيارية: `flutter test test_screenshots --update-goldens` (ليست ضمن التشغيل العادي).

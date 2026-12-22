@@ -97,6 +97,12 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(Student::class, 'parent_id');
     }
 
+    /** Phones that ring for this person. @return HasMany<PushDevice, $this> */
+    public function pushDevices(): HasMany
+    {
+        return $this->hasMany(PushDevice::class);
+    }
+
     /** Users a dashboard user may manage: admin → all; center manager → own center staff + parents of its students. */
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {

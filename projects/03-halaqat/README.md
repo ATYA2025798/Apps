@@ -98,7 +98,7 @@ cd mobile && flutter test          # 30 اختباراً
 
 ## خارطة الطريق
 - تسجيل صوتي اختياري لمقاطع التسميع الضعيفة (مضغوط، يُرفع عند توفر الشبكة).
-- إشعارات Push عبر Firebase (الواجهة جاهزة: إشعارات قاعدة البيانات).
+- تشغيل إشعارات الجوال: الكود جاهز وينتظر حساب Firebase (`docs/PUSH.ar.md`).
 - لوحة شرف ونجوم تحفيزية للطلاب.
 - تطبيق للطالب نفسه لمراجعة ورده.
 - استيراد الطلاب من Excel.
@@ -146,7 +146,7 @@ See the commands above. Demo logins (password `password`): admin 0590000001, cen
 `php artisan test` → 120 tests (450 assertions) · `flutter test` → 30 tests.
 
 ### Roadmap
-Optional audio clips for weak passages · Firebase push · honor board · student app · Excel import.
+Optional audio clips for weak passages · Firebase push (built, waits for the owner's account: `docs/PUSH.ar.md`) · honor board · student app · Excel import.
 
 ### Attribution
 Surah/page data: Tanzil Quran Metadata (CC BY 3.0) via quran-meta (MIT); no Quran text is included. Fonts: Amiri, IBM Plex Sans Arabic (SIL OFL 1.1). License: MIT.

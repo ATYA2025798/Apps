@@ -60,4 +60,4 @@ erDiagram
 - API: `role:teacher` / `role:parent` middleware + `StudentPolicy::view` on every student endpoint (403 otherwise).
 
 ## Decisions
-See `docs/ANALYSIS.md` → "قرارات النطاق" (users as parents, partial pages count, derived review_due, DB notifications instead of Firebase, Tanzil via quran-meta, no audio).
+See `docs/ANALYSIS.md` → "قرارات النطاق" (users as parents, partial pages count, derived review_due, DB notifications plus optional Firebase push, Tanzil via quran-meta, no audio).

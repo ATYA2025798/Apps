@@ -40,6 +40,12 @@ class Assessment extends Model
         ];
     }
 
+    /** Safety priority: the home is not fit to live in, yet a family lives there. */
+    public function isUnsafeOccupied(): bool
+    {
+        return $this->status !== AssessmentStatus::Rejected && ! $this->habitable && $this->occupied;
+    }
+
     /** @return BelongsTo<HousingUnit, $this> */
     public function unit(): BelongsTo
     {

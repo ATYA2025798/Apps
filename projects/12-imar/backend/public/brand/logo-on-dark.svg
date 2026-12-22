@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 366 128" height="128"><g transform="translate(213.6 0)"><g stroke-linejoin="round">
   <!-- tile -->
-  <rect x="4" y="4" width="120" height="120" rx="30" fill="#9A3412"/>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="#B4441C"/>
   <!-- sloped roof (sand) -->
   <path d="M22 60 L64 24 L106 60" fill="none" stroke="#FBBF24" stroke-width="11" stroke-linecap="round"/>
   <!-- stacked bricks forming the house, staggered like a real wall, with a doorway -->

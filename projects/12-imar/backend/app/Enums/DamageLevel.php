@@ -25,7 +25,7 @@ enum DamageLevel: string implements HasColor, HasLabelContract
     {
         return match ($this) {
             self::Total => 'rose',
-            self::Severe => 'danger',
+            self::Severe => 'orange',
             self::Partial => 'warning',
             self::Minor => 'lime',
             self::None => 'success',

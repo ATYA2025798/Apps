@@ -62,7 +62,7 @@ class PartnerResource extends Resource
             ->columns([
                 TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->weight('bold'),
                 TextColumn::make('type')->label(__('admin.fields.partner_type'))->badge(),
-                TextColumn::make('contact_name')->label(__('admin.fields.contact_name'))->description(fn (Partner $p) => $p->contact_phone)->placeholder('—'),
+                TextColumn::make('contact_name')->label(__('admin.fields.contact_name'))->description(fn (Partner $p) => $p->contact_phone)->placeholder('-'),
                 TextColumn::make('cases_count')->label(__('admin.fields.cases_count'))->sortable(),
                 TextColumn::make('allocations_sum_amount')->label(__('admin.fields.allocated_total'))->formatStateUsing(fn ($state) => Money::format((int) $state))->sortable(),
             ])

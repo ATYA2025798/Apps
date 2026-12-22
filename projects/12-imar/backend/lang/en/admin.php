@@ -1,6 +1,15 @@
 <?php
 
 return [
+    'stage' => ['login' => 'From the survey to the key, one file for every home'],
+    'yes' => 'Yes', 'no' => 'No', 'million' => 'million', 'metres' => ':n m',
+    'stuff' => ['waiting' => 'Not started', 'building' => 'Being built', 'done' => 'Handed over'],
+    'model' => [
+        'title' => '{0} No family lives in an unsafe home right now|{1} One family lives in an unsafe home right now|[2,*] :count families live in unsafe homes right now',
+        'people' => ':count people in all.',
+        'open' => 'Open the list', 'key_lit' => 'Family in an unsafe home', 'done' => ':n of :of handed over',
+        'homes' => '{0} no unsafe occupied homes|{1} one unsafe occupied home|[2,*] :count unsafe occupied homes',
+    ],
     'nav' => ['field' => 'Field survey', 'cases' => 'Cases & funding', 'reports' => 'Map & reports', 'setup' => 'Setup'],
     'resources' => [
         'area' => ['one' => 'Area', 'many' => 'Areas'],
@@ -52,10 +61,11 @@ return [
         'no_photos' => 'No photos yet.',
         'photo_uploading' => 'Uploading… :pct%',
         'return_note' => 'The engineer sees it in the app under "Returned to me". The current version is kept as is.',
-        'snapshot' => 'Damage: :damage · cost: :cost · :items items · :photos photos',
+        'snapshot' => 'Damage :damage, cost :cost, items :items, photos :photos',
         'merge' => 'Choose the correct unit. The other one is archived with its case and its open flags are closed.',
         'archived' => 'archived',
-        'allocation' => 'Estimate :estimate · funded so far :funded',
+        'allocation' => 'Estimate :estimate, funded so far :funded', 'allocated_on' => ':amount on :date', 'accuracy' => '(within :m m)',
+        'compare' => 'Bold: the value is the same in both units.',
         'issue_code' => 'A new code is generated and shown once, to hand to the owner on paper or by message. The previous code stops working.',
         'code_issued' => 'Access code issued',
         'code_not_issued' => 'No code issued yet',
@@ -74,28 +84,29 @@ return [
         'approved' => 'Assessment approved; the case is now verified.', 'returned' => 'Returned to the engineer.', 'rejected' => 'Assessment rejected.',
         'merged' => 'Units merged.', 'dismissed' => 'Flag resolved: not a duplicate.', 'stage_moved' => 'Case moved to the next stage.',
         'saved' => 'Saved.', 'allocated' => 'Allocation recorded.', 'code_issued' => 'Access code for :file',
-        'code_body' => 'Code: :code — give it to the owner now, it will not be shown again.',
+        'code_body' => 'Code: :code. Give it to the owner now, it will not be shown again.',
     ],
     'board' => [
-        'title' => 'Stage board', 'all_areas' => 'All areas', 'empty' => 'No cases', 'more' => '+ :n more',
+        'title' => 'Stage board', 'all_areas' => 'All areas', 'empty' => 'No cases', 'more' => 'The other :n', 'damage' => 'Damage: :level',
         'hint' => 'A case moves only to the next stage, according to your role.',
     ],
     'map' => [
-        'title' => 'Damage map', 'all_stages' => 'All stages', 'buildings' => 'buildings', 'units' => 'units', 'unsafe' => 'has an unsafe occupied unit',
+        'title' => 'Damage map', 'all_stages' => 'All stages', 'buildings' => 'buildings', 'units' => 'units', 'unsafe' => 'A family lives in an unsafe home here', 'no_damage' => 'Damage not surveyed',
         'open' => 'Open building',
     ],
     'reports' => [
         'title' => 'Reports', 'by_area' => 'By area', 'by_partner' => 'By partner', 'people' => 'People', 'delivered' => 'Handed over',
         'total' => 'Total', 'export' => 'Export cases (CSV)', 'export_help' => 'De-identified: no ID numbers and no phone numbers.',
-        'all_partners' => 'All partners', 'download_csv' => 'Download CSV',
+        'no_partners' => 'No partners yet.', 'all_partners' => 'All partners', 'download_csv' => 'Download CSV',
     ],
     'widgets' => [
-        'units' => 'Surveyed units', 'units_desc' => 'Total :total · severe :severe · partial :partial',
-        'unsafe_occupied' => 'Unsafe & occupied', 'unsafe_occupied_desc' => 'Families living in unsafe units — safety priority',
-        'cost' => 'Estimated cost', 'cost_desc' => 'Funded :funded (:pct%)',
+        'units' => 'Surveyed units', 'people_in' => ':count people live there',
+        'unsafe_occupied' => 'Family in an unsafe home',
+        'cost' => 'Estimated cost', 'cost_desc' => 'for all cases',
+        'funded' => 'Funded', 'funded_desc' => ':pct% of the cost',
         'awaiting_review' => 'Awaiting review', 'awaiting_review_desc' => 'Submitted from the field',
         'open_flags' => 'Open duplicate flags', 'open_flags_desc' => 'Block approval until resolved',
-        'people' => 'People in surveyed units', 'people_desc' => 'Total household members',
-        'cases_by_stage' => 'Cases by stage', 'units_by_damage' => 'Units by damage level', 'review_queue' => 'Needs attention: oldest assessments awaiting review',
+        'cases_by_stage' => 'Cases by stage', 'units_by_damage' => 'Units by damage level', 'cases_total' => ':n cases',
+        'review_queue' => 'Waiting for a reviewer',
     ],
 ];

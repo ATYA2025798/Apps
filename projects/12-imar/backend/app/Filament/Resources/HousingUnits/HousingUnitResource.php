@@ -12,6 +12,7 @@ use App\Filament\Resources\Cases\CaseFileResource;
 use App\Filament\Resources\HousingUnits\Pages\EditHousingUnit;
 use App\Filament\Resources\HousingUnits\Pages\ListHousingUnits;
 use App\Filament\Resources\HousingUnits\Pages\ViewHousingUnit;
+use App\Filament\Support\Fmt;
 use App\Models\Area;
 use App\Models\DuplicateFlag;
 use App\Models\HousingUnit;
@@ -30,7 +31,6 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -67,13 +67,13 @@ class HousingUnitResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make(__('admin.sections.unit'))->columns(3)->schema([
+            Section::make(__('admin.sections.unit'))->columnSpanFull()->columns(3)->schema([
                 TextInput::make('floor')->label(__('admin.fields.floor'))->integer()->required()->minValue(-3)->maxValue(80),
                 TextInput::make('unit_number')->label(__('admin.fields.unit_number'))->required()->maxLength(20),
                 TextInput::make('area_m2')->label(__('admin.fields.area_m2'))->numeric()->minValue(0)->required(),
                 TextInput::make('rooms')->label(__('admin.fields.rooms'))->integer()->minValue(0),
             ]),
-            Section::make(__('admin.sections.household'))->columns(3)->schema([
+            Section::make(__('admin.sections.household'))->columnSpanFull()->columns(3)->schema([
                 TextInput::make('owner_name')->label(__('admin.fields.owner_name'))->required()->maxLength(255),
                 TextInput::make('owner_phone')->label(__('admin.fields.owner_phone'))->tel()->regex(Phone::ANY_REGEX)->extraInputAttributes(['dir' => 'ltr']),
                 TextInput::make('household_size')->label(__('admin.fields.household_size'))->integer()->minValue(1)->required(),
@@ -96,11 +96,11 @@ class HousingUnitResource extends Resource
                 TextColumn::make('owner_name')->label(__('admin.fields.owner_name'))->searchable()
                     ->description(fn (HousingUnit $u) => $staff ? $u->owner_phone : null),
                 TextColumn::make('household_size')->label(__('admin.fields.household_size'))->sortable(),
-                TextColumn::make('vulnerabilities')->label(__('admin.fields.vulnerabilities'))->badge()->color('warning')
+                TextColumn::make('vulnerabilities')->label(__('admin.fields.vulnerabilities'))->badge()->color('gray')
                     ->formatStateUsing(fn ($state) => Vulnerability::tryFrom((string) $state)?->label() ?? $state)->limitList(2)->toggleable(),
                 TextColumn::make('latestAssessment.damage_level')->label(__('admin.fields.damage_level'))->badge(),
-                IconColumn::make('latestAssessment.occupied')->label(__('admin.fields.occupied'))->boolean()->toggleable(),
-                TextColumn::make('case.stage')->label(__('admin.fields.stage'))->badge()->placeholder('—'),
+                TextColumn::make('safety')->label(__('admin.fields.safety'))->state(fn (HousingUnit $u) => Fmt::lit((bool) $u->latestAssessment?->isUnsafeOccupied()))->html()->toggleable(),
+                TextColumn::make('case.stage')->label(__('admin.fields.stage'))->badge()->placeholder('-'),
             ])
             ->filters([
                 SelectFilter::make('area')->label(__('admin.fields.area'))
@@ -124,7 +124,7 @@ class HousingUnitResource extends Resource
         $personal = fn (HousingUnit $u) => auth()->user()->can('viewPersonalData', $u);
 
         return $schema->components([
-            Grid::make(['default' => 1, 'lg' => 3])->schema([
+            Grid::make(['default' => 1, 'lg' => 3])->columnSpanFull()->schema([
                 Section::make(__('admin.sections.unit'))->columnSpan(['lg' => 2])->columns(3)->schema([
                     TextEntry::make('building.code')->label(__('admin.fields.building'))->weight('bold')
                         ->url(fn (HousingUnit $u) => BuildingResource::getUrl('view', ['record' => $u->building_id])),
@@ -135,18 +135,18 @@ class HousingUnitResource extends Resource
                     TextEntry::make('rooms')->label(__('admin.fields.rooms')),
                 ]),
                 Section::make(__('admin.sections.case'))->columnSpan(1)->schema([
-                    TextEntry::make('case.file_number')->label(__('admin.fields.file_number'))->weight('bold')->placeholder('—')
+                    TextEntry::make('case.file_number')->label(__('admin.fields.file_number'))->weight('bold')->placeholder('-')
                         ->url(fn (HousingUnit $u) => $u->case ? CaseFileResource::getUrl('view', ['record' => $u->case]) : null),
-                    TextEntry::make('case.stage')->label(__('admin.fields.stage'))->badge()->placeholder('—'),
-                    TextEntry::make('merged_into_id')->label(__('admin.fields.merged_into'))->placeholder('—')->visible(fn (HousingUnit $u) => $u->merged_into_id !== null),
+                    TextEntry::make('case.stage')->label(__('admin.fields.stage'))->badge()->placeholder('-'),
+                    TextEntry::make('merged_into_id')->label(__('admin.fields.merged_into'))->placeholder('-')->visible(fn (HousingUnit $u) => $u->merged_into_id !== null),
                 ]),
                 Section::make(__('admin.sections.household'))->columnSpan(['lg' => 3])->columns(3)->schema([
                     TextEntry::make('owner_name')->label(__('admin.fields.owner_name')),
                     TextEntry::make('owner_national_id')->label(__('admin.fields.owner_national_id'))
-                        ->state(fn (HousingUnit $u) => OwnerId::mask($u->owner_national_id))->visible($personal)->extraAttributes(['dir' => 'ltr']),
-                    TextEntry::make('owner_phone')->label(__('admin.fields.owner_phone'))->placeholder('—')->visible($personal)->extraAttributes(['dir' => 'ltr']),
+                        ->state(fn (HousingUnit $u) => Fmt::ltr(OwnerId::mask($u->owner_national_id)))->visible($personal),
+                    TextEntry::make('owner_phone')->label(__('admin.fields.owner_phone'))->placeholder('-')->visible($personal)->formatStateUsing(fn (string $state) => Fmt::ltr($state)),
                     TextEntry::make('household_size')->label(__('admin.fields.household_size')),
-                    TextEntry::make('vulnerabilities')->label(__('admin.fields.vulnerabilities'))->badge()->color('warning')->placeholder('—')
+                    TextEntry::make('vulnerabilities')->label(__('admin.fields.vulnerabilities'))->badge()->color('gray')->placeholder('-')
                         ->formatStateUsing(fn ($state) => Vulnerability::tryFrom((string) $state)?->label() ?? $state)->columnSpan(2),
                 ]),
                 Section::make(__('admin.sections.assessments'))->columnSpan(['lg' => 3])->schema([

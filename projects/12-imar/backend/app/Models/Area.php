@@ -23,7 +23,7 @@ class Area extends Model
 
     public function label(): string
     {
-        return $this->governorate.' — '.$this->name;
+        return $this->governorate.'، '.$this->name;
     }
 
     /** @return HasMany<Building, $this> */

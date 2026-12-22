@@ -113,9 +113,9 @@ class UserResource extends Resource
                 TextColumn::make('roles.name')->label(__('admin.fields.roles'))->badge()
                     ->formatStateUsing(fn (string $state) => Role::tryFrom($state)?->label() ?? $state)
                     ->color(fn (string $state) => Role::tryFrom($state)?->color() ?? 'gray'),
-                TextColumn::make('areas.name')->label(__('admin.fields.areas'))->badge()->color('gray')->limitList(3)->placeholder('—'),
-                TextColumn::make('partner.name')->label(__('admin.fields.partner'))->placeholder('—')->toggleable(),
-                IconColumn::make('is_active')->label(__('admin.fields.is_active'))->boolean(),
+                TextColumn::make('areas.name')->label(__('admin.fields.areas'))->badge()->color('gray')->limitList(3)->placeholder('-'),
+                TextColumn::make('partner.name')->label(__('admin.fields.partner'))->placeholder('-')->toggleable(),
+                IconColumn::make('is_active')->label(__('admin.fields.is_active'))->state(fn (User $u) => $u->is_active ?: null)->icon(Heroicon::Check)->color('gray'),
             ])
             ->filters([
                 SelectFilter::make('role')->label(__('admin.fields.roles'))->options(fn () => static::assignableRoles())

@@ -30,7 +30,7 @@ final class AssessmentActions
 
     public static function return(): Action
     {
-        return Action::make('return')->label(__('admin.actions.return_to_engineer'))->icon(Heroicon::OutlinedArrowUturnLeft)->color('warning')
+        return Action::make('return')->label(__('admin.actions.return_to_engineer'))->icon(Heroicon::OutlinedArrowUturnLeft)->color('gray')
             ->visible(fn (Assessment $record) => self::can($record))
             ->schema([Textarea::make('note')->label(__('admin.fields.review_note'))->helperText(__('admin.help.return_note'))->required()->rows(3)])
             ->action(fn (Assessment $record, array $data) => RunsActions::run(

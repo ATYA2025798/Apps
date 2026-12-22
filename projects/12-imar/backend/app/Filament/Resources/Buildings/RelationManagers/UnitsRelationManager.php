@@ -32,7 +32,7 @@ class UnitsRelationManager extends RelationManager
                 TextColumn::make('household_size')->label(__('admin.fields.household_size')),
                 TextColumn::make('latestAssessment.damage_level')->label(__('admin.fields.damage_level'))->badge(),
                 TextColumn::make('latestAssessment.status')->label(__('admin.fields.assessment_status'))->badge(),
-                TextColumn::make('case.stage')->label(__('admin.fields.stage'))->badge()->placeholder('—'),
+                TextColumn::make('case.stage')->label(__('admin.fields.stage'))->badge()->placeholder('-'),
             ])
             ->recordActions([ViewAction::make()->url(fn (HousingUnit $r) => HousingUnitResource::getUrl('view', ['record' => $r]))]);
     }

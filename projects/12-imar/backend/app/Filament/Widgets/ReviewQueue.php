@@ -4,6 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Enums\AssessmentStatus;
 use App\Filament\Resources\Assessments\AssessmentResource;
+use App\Filament\Support\Fmt;
 use App\Models\Assessment;
 use App\Support\Clock;
 use Filament\Actions\ViewAction;
@@ -14,7 +15,7 @@ use Filament\Widgets\TableWidget;
 /** "Needs attention": the oldest assessments waiting for review (unsafe-occupied first). */
 class ReviewQueue extends TableWidget
 {
-    protected static ?int $sort = 4;
+    protected static ?int $sort = 5;
 
     protected int|string|array $columnSpan = 'full';
 
@@ -37,8 +38,8 @@ class ReviewQueue extends TableWidget
                 TextColumn::make('unit.owner_name')->label(__('admin.fields.owner_name'))->description(fn (Assessment $a) => $a->unit?->label()),
                 TextColumn::make('unit.building.area.name')->label(__('admin.fields.area')),
                 TextColumn::make('damage_level')->label(__('admin.fields.damage_level'))->badge(),
-                TextColumn::make('occupied')->label(__('admin.fields.safety'))->badge()
-                    ->state(fn (Assessment $a) => ! $a->habitable && $a->occupied ? __('admin.widgets.unsafe_occupied') : null)->color('danger')->placeholder('—'),
+                TextColumn::make('occupied')->label(__('admin.fields.safety'))
+                    ->state(fn (Assessment $a) => Fmt::lit($a->isUnsafeOccupied()))->html(),
                 TextColumn::make('engineer.name')->label(__('admin.fields.engineer')),
                 TextColumn::make('submitted_at')->label(__('admin.fields.waiting_since'))->since(Clock::TZ),
             ])

@@ -27,13 +27,9 @@ enum CaseStage: string implements HasColor, HasIcon, HasLabelContract
     public function color(): string
     {
         return match ($this) {
-            self::Surveyed => 'gray',
-            self::Verified => 'info',
-            self::Approved => 'violet',
-            self::Funded => 'teal',
-            self::InProgress => 'warning',
-            self::HandedOver => 'success',
-            self::Closed => 'stone',
+            self::Surveyed, self::Verified, self::Approved, self::Funded => 'gray',
+            self::InProgress => 'stone',
+            self::HandedOver, self::Closed => 'primary',
         };
     }
 
@@ -50,17 +46,13 @@ enum CaseStage: string implements HasColor, HasIcon, HasLabelContract
         };
     }
 
-    /** Brand hex (brand/tokens.json → color.stage). */
-    public function hex(): string
+    /** What the home is made of in the model and the charts (docs/DESIGN.md): on paper, being built, or handed over. */
+    public function stuff(): string
     {
         return match ($this) {
-            self::Surveyed => '#57534E',
-            self::Verified => '#1D4ED8',
-            self::Approved => '#6D28D9',
-            self::Funded => '#0F766E',
-            self::InProgress => '#B45309',
-            self::HandedOver => '#15803D',
-            self::Closed => '#44403C',
+            self::InProgress => 'building',
+            self::HandedOver, self::Closed => 'done',
+            default => 'waiting',
         };
     }
 

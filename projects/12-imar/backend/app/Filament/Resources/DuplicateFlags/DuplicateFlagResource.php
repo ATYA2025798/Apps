@@ -73,8 +73,8 @@ class DuplicateFlagResource extends Resource
             ->schema([
                 Radio::make('keep')->label(__('admin.fields.keep_unit'))->required()
                     ->options(fn (DuplicateFlag $record) => [
-                        $record->unit_a_id => 'A — '.$record->unitA->label().' — '.$record->unitA->owner_name,
-                        $record->unit_b_id => 'B — '.$record->unitB->label().' — '.$record->unitB->owner_name,
+                        $record->unit_a_id => __('admin.fields.unit_a').': '.$record->unitA->label().'، '.$record->unitA->owner_name,
+                        $record->unit_b_id => __('admin.fields.unit_b').': '.$record->unitB->label().'، '.$record->unitB->owner_name,
                     ]),
                 Textarea::make('note')->label(__('admin.fields.resolution_note'))->rows(2),
             ])
@@ -103,7 +103,7 @@ class DuplicateFlagResource extends Resource
                 TextColumn::make('unitB.owner_name')->label(__('admin.fields.unit_b'))
                     ->description(fn (DuplicateFlag $f) => $f->unitB?->label()),
                 TextColumn::make('reason')->label(__('admin.fields.reason'))->badge(),
-                TextColumn::make('distance_m')->label(__('admin.fields.distance'))->formatStateUsing(fn ($state) => $state !== null ? number_format((float) $state, 1).' م' : '—'),
+                TextColumn::make('distance_m')->label(__('admin.fields.distance'))->formatStateUsing(fn ($state) => $state !== null ? __('admin.metres', ['n' => number_format((float) $state, 1)]) : '-'),
                 TextColumn::make('status')->label(__('admin.fields.status'))->badge(),
                 TextColumn::make('created_at')->label(__('admin.fields.created_at'))->since(Clock::TZ)->sortable(),
             ])
@@ -117,12 +117,12 @@ class DuplicateFlagResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make(__('admin.sections.flag'))->columns(4)->schema([
+            Section::make(__('admin.sections.flag'))->columnSpanFull()->columns(4)->schema([
                 TextEntry::make('reason')->label(__('admin.fields.reason'))->badge(),
-                TextEntry::make('distance_m')->label(__('admin.fields.distance'))->formatStateUsing(fn ($state) => $state !== null ? number_format((float) $state, 1).' م' : '—'),
+                TextEntry::make('distance_m')->label(__('admin.fields.distance'))->formatStateUsing(fn ($state) => $state !== null ? __('admin.metres', ['n' => number_format((float) $state, 1)]) : '-'),
                 TextEntry::make('status')->label(__('admin.fields.status'))->badge(),
-                TextEntry::make('resolver.name')->label(__('admin.fields.resolved_by'))->placeholder('—'),
-                TextEntry::make('resolution_note')->label(__('admin.fields.resolution_note'))->placeholder('—')->columnSpanFull(),
+                TextEntry::make('resolver.name')->label(__('admin.fields.resolved_by'))->placeholder('-'),
+                TextEntry::make('resolution_note')->label(__('admin.fields.resolution_note'))->placeholder('-')->columnSpanFull(),
             ]),
             ViewEntry::make('compare')->hiddenLabel()->view('filament.duplicates.compare')->columnSpanFull(),
         ]);

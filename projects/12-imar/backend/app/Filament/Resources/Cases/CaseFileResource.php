@@ -17,6 +17,7 @@ use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\RepeatableEntry;
+use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
@@ -27,6 +28,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 
 class CaseFileResource extends Resource
 {
@@ -72,7 +74,7 @@ class CaseFileResource extends Resource
                 TextColumn::make('stage')->label(__('admin.fields.stage'))->badge(),
                 TextColumn::make('estimated_cost')->label(__('admin.fields.estimated_cost'))->sortable()->formatStateUsing(fn ($state) => Money::format((int) $state)),
                 TextColumn::make('funded_amount')->label(__('admin.fields.funded_amount'))->sortable()->formatStateUsing(fn ($state) => Money::format((int) $state))->toggleable(),
-                TextColumn::make('partner.name')->label(__('admin.fields.partner'))->placeholder('—')->toggleable(),
+                TextColumn::make('partner.name')->label(__('admin.fields.partner'))->placeholder('-')->toggleable(),
                 TextColumn::make('stage_changed_at')->label(__('admin.fields.stage_changed_at'))->since(Clock::TZ)->sortable()->toggleable(),
             ])
             ->filters([
@@ -92,7 +94,7 @@ class CaseFileResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         return $schema->components([
-            Grid::make(['default' => 1, 'lg' => 3])->schema([
+            Grid::make(['default' => 1, 'lg' => 3])->columnSpanFull()->schema([
                 Section::make(__('admin.sections.case'))->columnSpan(['lg' => 2])->columns(3)->schema([
                     TextEntry::make('file_number')->label(__('admin.fields.file_number'))->weight('bold')->copyable()->size('lg'),
                     TextEntry::make('stage')->label(__('admin.fields.stage'))->badge(),
@@ -102,7 +104,7 @@ class CaseFileResource extends Resource
                     TextEntry::make('unit.building.area.name')->label(__('admin.fields.area'))->state(fn (CaseFile $c) => $c->unit?->building?->area?->label()),
                     TextEntry::make('unit.owner_name')->label(__('admin.fields.owner_name')),
                     TextEntry::make('unit.household_size')->label(__('admin.fields.household_size')),
-                    TextEntry::make('partner.name')->label(__('admin.fields.partner'))->placeholder('—'),
+                    TextEntry::make('partner.name')->label(__('admin.fields.partner'))->placeholder('-'),
                     TextEntry::make('owner_access')->label(__('admin.fields.owner_access'))
                         ->state(fn (CaseFile $c) => $c->owner_access_code ? __('admin.help.code_issued') : __('admin.help.code_not_issued')),
                 ]),
@@ -110,23 +112,28 @@ class CaseFileResource extends Resource
                     TextEntry::make('estimated_cost')->label(__('admin.fields.estimated_cost'))->formatStateUsing(fn ($state) => Money::format((int) $state))->weight('bold'),
                     TextEntry::make('funded_amount')->label(__('admin.fields.funded_amount'))->formatStateUsing(fn ($state) => Money::format((int) $state)),
                     TextEntry::make('gap')->label(__('admin.fields.funding_gap'))->state(fn (CaseFile $c) => Money::format(max(0, $c->estimated_cost - $c->funded_amount)))
-                        ->color(fn (CaseFile $c) => $c->estimated_cost > $c->funded_amount ? 'danger' : 'success'),
+                        ->color(fn (CaseFile $c) => $c->estimated_cost > $c->funded_amount ? 'danger' : 'gray'),
                 ]),
                 Section::make(__('admin.sections.stage_path'))->columnSpan(['lg' => 3])->schema([
-                    TextEntry::make('path')->hiddenLabel()->html()->state(fn (CaseFile $c) => view('filament.cases.stage-path', ['case' => $c])->render()),
+                    TextEntry::make('path')->hiddenLabel()->html()->state(fn (CaseFile $c) => new HtmlString(view('filament.cases.stage-path', ['case' => $c])->render())),
                 ]),
                 Section::make(__('admin.sections.timeline'))->columnSpan(['lg' => 2])->schema([
-                    RepeatableEntry::make('events')->hiddenLabel()->columns(4)->schema([
+                    RepeatableEntry::make('events')->hiddenLabel()->table([
+                        TableColumn::make(__('admin.fields.date')),
+                        TableColumn::make(__('admin.fields.stage')),
+                        TableColumn::make(__('admin.fields.by')),
+                        TableColumn::make(__('admin.fields.note')),
+                    ])->schema([
                         TextEntry::make('at')->label(__('admin.fields.date'))->dateTime('Y-m-d H:i', Clock::TZ),
                         TextEntry::make('to_stage')->label(__('admin.fields.stage'))->badge(),
-                        TextEntry::make('user.name')->label(__('admin.fields.by'))->placeholder('—'),
-                        TextEntry::make('note')->label(__('admin.fields.note'))->placeholder('—'),
+                        TextEntry::make('user.name')->label(__('admin.fields.by'))->placeholder('-'),
+                        TextEntry::make('note')->label(__('admin.fields.note'))->placeholder('-'),
                     ]),
                 ]),
                 Section::make(__('admin.sections.allocations'))->columnSpan(1)->schema([
                     RepeatableEntry::make('allocations')->hiddenLabel()->schema([
                         TextEntry::make('partner.name')->hiddenLabel()->weight('bold'),
-                        TextEntry::make('amount')->hiddenLabel()->formatStateUsing(fn ($state, $record) => Money::format((int) $state).' · '.$record->allocated_on->format('Y-m-d')),
+                        TextEntry::make('amount')->hiddenLabel()->formatStateUsing(fn ($state, $record) => __('admin.help.allocated_on', ['amount' => Money::format((int) $state), 'date' => $record->allocated_on->format('Y-m-d')])),
                     ])->placeholder(__('admin.help.no_allocations')),
                 ]),
                 Section::make(__('admin.sections.appeals'))->columnSpan(['lg' => 3])->collapsible()->schema([
@@ -134,7 +141,7 @@ class CaseFileResource extends Resource
                         TextEntry::make('created_at')->label(__('admin.fields.date'))->dateTime('Y-m-d', Clock::TZ),
                         TextEntry::make('status')->label(__('admin.fields.status'))->badge(),
                         TextEntry::make('text')->label(__('admin.fields.appeal_text'))->columnSpan(2),
-                        TextEntry::make('response')->label(__('admin.fields.response'))->placeholder('—')->columnSpanFull(),
+                        TextEntry::make('response')->label(__('admin.fields.response'))->placeholder('-')->columnSpanFull(),
                     ])->placeholder(__('admin.help.no_appeals')),
                 ]),
             ]),

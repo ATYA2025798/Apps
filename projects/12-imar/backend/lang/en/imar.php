@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'unit_short' => 'F:floor / U:number',
+    'unit_short' => 'floor :floor, unit :number',
     'errors' => [
         'invalid_credentials' => 'Wrong phone number or password.',
         'inactive_account' => 'This account is not enabled for the field app.',

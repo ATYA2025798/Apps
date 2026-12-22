@@ -85,7 +85,7 @@ class AppealResource extends Resource
                 TextColumn::make('text')->label(__('admin.fields.appeal_text'))->wrap()->limit(120),
                 TextColumn::make('photos')->label(__('admin.fields.photos'))->state(fn (Appeal $a) => count($a->photos ?? []))->toggleable(),
                 TextColumn::make('status')->label(__('admin.fields.status'))->badge(),
-                TextColumn::make('response')->label(__('admin.fields.response'))->wrap()->limit(80)->placeholder('—')->toggleable(),
+                TextColumn::make('response')->label(__('admin.fields.response'))->wrap()->limit(80)->placeholder('-')->toggleable(),
                 TextColumn::make('created_at')->label(__('admin.fields.created_at'))->since(Clock::TZ)->sortable(),
             ])
             ->filters([SelectFilter::make('status')->label(__('admin.fields.status'))->options(AppealStatus::class)->default(AppealStatus::Open->value)])

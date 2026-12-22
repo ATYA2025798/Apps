@@ -65,7 +65,7 @@ class AreaResource extends Resource
             Select::make('users')->label(__('admin.fields.assigned_staff'))->relationship('users', 'name',
                 fn (Builder $query) => $query->role([Role::Engineer->value, Role::Reviewer->value]))
                 ->multiple()->preload()->searchable()->columnSpanFull()
-                ->getOptionLabelFromRecordUsing(fn (User $u) => $u->name.' — '.Role::tryFrom((string) $u->getRoleNames()->first())?->label()),
+                ->getOptionLabelFromRecordUsing(fn (User $u) => $u->name.' ('.Role::tryFrom((string) $u->getRoleNames()->first())?->label().')'),
         ])->columns(3);
     }
 
@@ -98,9 +98,9 @@ class AreaResource extends Resource
                 TextColumn::make('governorate')->label(__('admin.fields.governorate'))->searchable()->sortable(),
                 TextColumn::make('name')->label(__('admin.fields.neighbourhood'))->searchable(),
                 TextColumn::make('buildings_count')->label(__('admin.fields.buildings_count'))->sortable(),
-                TextColumn::make('engineers')->label(__('admin.fields.engineers'))->badge()->color('success')
+                TextColumn::make('engineers')->label(__('admin.fields.engineers'))->listWithLineBreaks()->limitList(2)
                     ->state(fn (Area $a) => $a->users->filter(fn (User $u) => $u->hasRole(Role::Engineer->value))->pluck('name')->all()),
-                TextColumn::make('reviewers')->label(__('admin.fields.reviewers'))->badge()->color('info')
+                TextColumn::make('reviewers')->label(__('admin.fields.reviewers'))->listWithLineBreaks()->limitList(2)
                     ->state(fn (Area $a) => $a->users->filter(fn (User $u) => $u->hasRole(Role::Reviewer->value))->pluck('name')->all()),
             ])
             ->filters([

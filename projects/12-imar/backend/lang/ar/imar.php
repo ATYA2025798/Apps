@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'unit_short' => 'ط:floor / و:number',
+    'unit_short' => 'طابق :floor، وحدة :number',
     'errors' => [
         'invalid_credentials' => 'رقم الجوال أو كلمة المرور غير صحيحة.',
         'inactive_account' => 'هذا الحساب غير مفعّل لتطبيق الحصر.',

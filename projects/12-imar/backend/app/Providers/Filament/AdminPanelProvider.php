@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Auth\Login;
+use App\Filament\Pages\Dashboard;
 use App\Filament\Support\LocalAvatarProvider;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
@@ -10,10 +11,10 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -37,20 +38,24 @@ class AdminPanelProvider extends PanelProvider
             ->favicon(asset('favicon.svg'))
             ->darkMode(true)
             ->defaultAvatarProvider(LocalAvatarProvider::class)
-            ->font('Tajawal', url: asset('fonts/fonts.css'), provider: LocalFontProvider::class)
+            // The theme file imports the font faces and carries the panel styles (docs/DESIGN.md).
+            ->font('Tajawal', url: asset('ui/theme.css').'?v='.filemtime(public_path('ui/theme.css')), provider: LocalFontProvider::class)
+            ->renderHook(PanelsRenderHook::SIMPLE_LAYOUT_START, fn () => view('filament.hooks.login-scene'))
+            ->sidebarWidth('16.25rem')
+            ->maxContentWidth('full')
             ->colors([
                 // brand/tokens.json — terracotta primary; damage levels and stages have their own tones.
-                'primary' => Color::hex('#9A3412'),
-                'warning' => Color::hex('#B45309'),
-                'danger' => Color::hex('#B91C1C'),
-                'success' => Color::hex('#15803D'),
-                'info' => Color::hex('#1D4ED8'),
-                'violet' => Color::hex('#6D28D9'),
-                'teal' => Color::hex('#0F766E'),
-                'rose' => Color::hex('#7F1D1D'),
-                'lime' => Color::hex('#4D7C0F'),
-                'orange' => Color::hex('#C2410C'),
-                'stone' => Color::hex('#44403C'),
+                'primary' => array_replace(Color::hex('#9a3412'), [500 => '#b4441c', 600 => '#9a3412', 700 => '#7a280d']),
+                'warning' => array_replace(Color::hex('#B45309'), [600 => '#B45309']),
+                'danger' => array_replace(Color::hex('#B91C1C'), [600 => '#B91C1C']),
+                'success' => array_replace(Color::hex('#15803D'), [600 => '#15803D']),
+                'info' => array_replace(Color::hex('#1D4ED8'), [600 => '#1D4ED8']),
+                'violet' => array_replace(Color::hex('#6D28D9'), [600 => '#6D28D9']),
+                'teal' => array_replace(Color::hex('#0F766E'), [600 => '#0F766E']),
+                'rose' => array_replace(Color::hex('#7F1D1D'), [600 => '#7F1D1D']),
+                'lime' => array_replace(Color::hex('#4D7C0F'), [600 => '#4D7C0F']),
+                'orange' => array_replace(Color::hex('#C2410C'), [600 => '#C2410C']),
+                'stone' => array_replace(Color::hex('#44403C'), [600 => '#44403C']),
                 'gray' => Color::Stone,
             ])
             ->navigationGroups([

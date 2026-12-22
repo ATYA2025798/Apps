@@ -1,77 +1,95 @@
 @php
     $u = $case->unit;
     $a = $u?->latestAssessment;
-    $m = fn ($v) => \App\Support\Money::format((int) $v);
+    $ltr = fn ($v) => "\u{202A}{$v}\u{202C}";
+    $m = fn ($v) => $ltr(\App\Support\Money::format((int) $v));
+    $day = fn ($d) => $d ? $ltr($d->copy()->setTimezone('Asia/Gaza')->format('Y-m-d')) : '-';
+    $reached = $case->events->sortBy('at')->keyBy(fn ($e) => $e->to_stage->value);
+    $stuff = ['waiting' => '#A8A29E', 'building' => '#6B635F', 'done' => '#9A3412'];
 @endphp
 <html dir="rtl" lang="ar">
 <head>
 <meta charset="utf-8">
 <style>
-    body { font-family: tajawal; font-size: 10.5pt; color: #1C1917; }
-    h1 { color: #9A3412; font-size: 18pt; margin: 0; }
-    h2 { color: #9A3412; font-size: 12pt; border-bottom: 1.5px solid #FBBF24; padding-bottom: 2px; margin: 14px 0 6px; }
+    body { font-family: tajawal; font-size: 10.5pt; color: #231A17; }
     table { width: 100%; border-collapse: collapse; }
-    td, th { padding: 4px 6px; vertical-align: top; }
-    .kv td { border-bottom: 0.5px solid #E7E5E4; }
-    .kv td.k { color: #57534E; width: 28%; }
-    .grid th { background: #F5F0EB; text-align: right; font-weight: bold; }
-    .grid td, .grid th { border: 0.5px solid #D6D3D1; }
-    .muted { color: #57534E; font-size: 9pt; }
-    .badge { background: #9A3412; color: #fff; padding: 1px 6px; }
+    td, th { padding: 5px 0; vertical-align: top; text-align: right; }
+    h1 { font-size: 19pt; margin: 0; }
+    h2 { font-size: 12pt; margin: 18px 0 4px; }
+    .mute { color: #6B635F; }
+    .small { font-size: 9pt; }
+    .kv td { border-top: 0.5px solid #DAD8D6; }
+    .kv td.k { color: #6B635F; width: 17%; }
+    .kv td.v { width: 33%; }
+    .grid th { color: #6B635F; font-weight: normal; font-size: 9pt; border-bottom: 1px solid #231A17; }
+    .grid td { border-bottom: 0.5px solid #DAD8D6; padding-left: 10px; }
+    .sum td { border-bottom: 0; font-weight: bold; font-size: 12pt; }
+    .road td { font-size: 9pt; padding: 0 0 0 4px; width: 14.28%; }
 </style>
 </head>
 <body>
 <table>
     <tr>
-        <td style="width:70%"><h1>إعمار — ملف وحدة سكنية</h1>
-            <div class="muted">{{ $u?->building?->area?->label() }} · طُبع {{ now('Asia/Gaza')->format('Y-m-d H:i') }}</div></td>
-        <td style="text-align:left"><b style="font-size:14pt">{{ $case->file_number }}</b><br><span class="badge">{{ $case->stage->label() }}</span></td>
+        <td style="width: 64%"><h1>{{ $u?->owner_name }}</h1><span class="mute">{{ $u?->building?->area?->label() }}</span></td>
+        <td style="text-align: left"><b style="font-size: 14pt">{{ $ltr($case->file_number) }}</b><br><span class="mute small">إعمار، ملف وحدة سكنية<br>طُبع في {{ $day(now()) }}</span></td>
+    </tr>
+</table>
+
+<table class="road" style="margin-top: 12px">
+    <tr>
+        @foreach (\App\Enums\CaseStage::cases() as $s)
+            <td><table><tr><td style="height: 7px; padding: 0; font-size: 2pt; background: {{ $s->position() <= $case->stage->position() ? $stuff[$s->stuff()] : '#E9E8E6' }}">&nbsp;</td></tr></table></td>
+        @endforeach
+    </tr>
+    <tr>
+        @foreach (\App\Enums\CaseStage::cases() as $s)
+            <td style="padding-top: 4px">@if ($s === $case->stage)<b>{{ $s->label() }}</b>@else<span class="mute">{{ $s->label() }}</span>@endif
+                @if ($s->position() <= $case->stage->position() && $reached->has($s->value))<br><span class="mute">{{ $day($reached[$s->value]->at) }}</span>@endif</td>
+        @endforeach
     </tr>
 </table>
 
 <h2>الوحدة والأسرة</h2>
 <table class="kv">
-    <tr><td class="k">المبنى</td><td>{{ $u?->building?->code }} — {{ $u?->building?->landmark }}</td><td class="k">الموقع</td><td dir="ltr">{{ number_format($u?->building?->lat ?? 0, 6) }}, {{ number_format($u?->building?->lng ?? 0, 6) }}</td></tr>
-    <tr><td class="k">الطابق / الوحدة</td><td>{{ $u?->floor }} / {{ $u?->unit_number }}</td><td class="k">المساحة</td><td>{{ $u?->area_m2 }} م² · {{ $u?->rooms }} غرف</td></tr>
-    <tr><td class="k">المالك</td><td>{{ $u?->owner_name }}</td><td class="k">عدد الأفراد</td><td>{{ $u?->household_size }}</td></tr>
+    <tr><td class="k">المبنى</td><td class="v">{{ $ltr($u?->building?->code) }}@if ($u?->building?->landmark)، {{ $u->building->landmark }}@endif</td><td class="k">الموقع</td><td class="v">{{ $ltr(number_format($u?->building?->lat ?? 0, 6).', '.number_format($u?->building?->lng ?? 0, 6)) }}</td></tr>
+    <tr><td class="k">الطابق والوحدة</td><td class="v">طابق {{ $u?->floor }}، وحدة {{ $u?->unit_number }}</td><td class="k">المساحة</td><td class="v">{{ $u?->area_m2 }} م²@if ($u?->rooms)، عدد الغرف {{ $u->rooms }}@endif</td></tr>
+    <tr><td class="k">عدد الأفراد</td><td class="v">{{ $u?->household_size }}</td><td class="k">فئات هشة</td><td class="v">{{ collect($u?->vulnerabilities ?? [])->map(fn ($v) => \App\Enums\Vulnerability::tryFrom($v)?->label())->filter()->join('، ') ?: '-' }}</td></tr>
     @if ($showPersonal)
-        <tr><td class="k">رقم الهوية</td><td dir="ltr">{{ \App\Support\OwnerId::mask($u?->owner_national_id) }}</td><td class="k">الجوال</td><td dir="ltr">{{ $u?->owner_phone ?? '—' }}</td></tr>
+        <tr><td class="k">رقم الهوية</td><td class="v">{{ $ltr(\App\Support\OwnerId::mask($u?->owner_national_id)) }}</td><td class="k">الجوال</td><td class="v">{{ $u?->owner_phone ? $ltr($u->owner_phone) : '-' }}</td></tr>
     @endif
-    <tr><td class="k">فئات هشة</td><td colspan="3">{{ collect($u?->vulnerabilities ?? [])->map(fn ($v) => \App\Enums\Vulnerability::tryFrom($v)?->label())->filter()->join('، ') ?: '—' }}</td></tr>
 </table>
 
 @if ($a)
 <h2>الحصر الميداني</h2>
 <table class="kv">
-    <tr><td class="k">درجة الضرر</td><td><b>{{ $a->damage_level->label() }}</b></td><td class="k">حالة الاستمارة</td><td>{{ $a->status->label() }} (إصدار {{ $a->version }})</td></tr>
-    <tr><td class="k">صالحة للسكن</td><td>{{ $a->habitable ? 'نعم' : 'لا' }}</td><td class="k">مأهولة حالياً</td><td>{{ $a->occupied ? 'نعم' : 'لا' }}</td></tr>
-    <tr><td class="k">المهندس</td><td>{{ $a->engineer?->name }}</td><td class="k">تاريخ الحصر</td><td>{{ $a->captured_at?->setTimezone('Asia/Gaza')->format('Y-m-d') }} · {{ $a->photos->whereNotNull('completed_at')->count() }} صور</td></tr>
-    <tr><td class="k">ملاحظات</td><td colspan="3">{{ $a->notes ?? '—' }}</td></tr>
+    <tr><td class="k">درجة الضرر</td><td class="v"><b>{{ $a->damage_level->label() }}</b></td><td class="k">حالة الاستمارة</td><td class="v">{{ $a->status->label() }}، إصدار {{ $a->version }}</td></tr>
+    <tr><td class="k">صالحة للسكن</td><td class="v">{{ $a->habitable ? 'نعم' : 'لا' }}</td><td class="k">مأهولة حالياً</td><td class="v">{{ $a->occupied ? 'نعم' : 'لا' }}@if ($a->isUnsafeOccupied()) <b>(أسرة في بيت غير آمن)</b>@endif</td></tr>
+    <tr><td class="k">المهندس</td><td class="v">{{ $a->engineer?->name }}</td><td class="k">تاريخ الحصر</td><td class="v">{{ $day($a->captured_at) }}، عدد الصور {{ $a->photos->whereNotNull('completed_at')->count() }}</td></tr>
+    @if ($a->notes)<tr><td class="k">ملاحظات</td><td colspan="3">{{ $a->notes }}</td></tr>@endif
 </table>
 
-<h2>جدول الكميات والتكلفة التقديرية</h2>
+<h2>الكميات والتكلفة التقديرية</h2>
 <table class="grid">
-    <tr><th>الرمز</th><th>البند</th><th>الكمية</th><th>سعر الوحدة</th><th>المجموع</th></tr>
+    <tr><th style="width: 12%">الرمز</th><th>البند</th><th style="width: 16%">الكمية</th><th style="width: 17%">سعر الوحدة</th><th style="width: 17%">المجموع</th></tr>
     @foreach ($a->items as $i)
-        <tr><td>{{ $i->boqItem->code }}</td><td>{{ $i->boqItem->description_ar }}</td><td>{{ rtrim(rtrim(number_format($i->quantity, 2), '0'), '.') }} {{ $i->boqItem->unit->label() }}</td>
-            <td dir="ltr">{{ $m($i->unit_price) }}</td><td dir="ltr">{{ $m($i->total) }}</td></tr>
+        <tr><td>{{ $ltr($i->boqItem->code) }}</td><td>{{ $i->boqItem->description_ar }}</td><td>{{ rtrim(rtrim(number_format($i->quantity, 2), '0'), '.') }} {{ $i->boqItem->unit->label() }}</td><td>{{ $m($i->unit_price) }}</td><td>{{ $m($i->total) }}</td></tr>
     @endforeach
-    <tr><td colspan="4"><b>الإجمالي التقديري</b></td><td dir="ltr"><b>{{ $m($a->estimated_cost) }}</b></td></tr>
+    <tr class="sum"><td colspan="4">الإجمالي التقديري</td><td>{{ $m($a->estimated_cost) }}</td></tr>
 </table>
 @endif
 
 <h2>التمويل</h2>
 <table class="kv">
-    <tr><td class="k">الجهة الشريكة</td><td>{{ $case->partner?->name ?? '—' }}</td><td class="k">المموَّل</td><td dir="ltr">{{ $m($case->funded_amount) }} / {{ $m($case->estimated_cost) }}</td></tr>
+    <tr><td class="k">الجهة الشريكة</td><td class="v">{{ $case->partner?->name ?? '-' }}</td><td class="k">المموَّل</td><td class="v">{{ $m($case->funded_amount) }} من {{ $m($case->estimated_cost) }}</td></tr>
 </table>
 
 <h2>السجل الزمني</h2>
 <table class="grid">
-    <tr><th>التاريخ</th><th>المرحلة</th><th>بواسطة</th><th>ملاحظة</th></tr>
+    <tr><th style="width: 16%">التاريخ</th><th style="width: 18%">المرحلة</th><th style="width: 30%">بواسطة</th><th>ملاحظة</th></tr>
     @foreach ($case->events as $e)
-        <tr><td>{{ $e->at->setTimezone('Asia/Gaza')->format('Y-m-d') }}</td><td>{{ $e->to_stage->label() }}</td><td>{{ $e->user?->name ?? '—' }}</td><td>{{ $e->note ?? '' }}</td></tr>
+        <tr><td>{{ $day($e->at) }}</td><td>{{ $e->to_stage->label() }}</td><td>{{ $e->user?->name ?? '-' }}</td><td>{{ $e->note ?? '' }}</td></tr>
     @endforeach
 </table>
-<p class="muted">جميع البيانات في هذا الملف سرية وتخص صاحب الوحدة والجهات المخولة فقط.</p>
+<p class="mute small">جميع البيانات في هذا الملف سرية وتخص صاحب الوحدة والجهات المخولة فقط.</p>
 </body>
 </html>

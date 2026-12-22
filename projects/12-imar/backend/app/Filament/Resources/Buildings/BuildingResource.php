@@ -74,10 +74,10 @@ class BuildingResource extends Resource
             ->columns([
                 TextColumn::make('code')->label(__('admin.fields.code'))->searchable()->sortable()->weight('bold'),
                 TextColumn::make('area.name')->label(__('admin.fields.area'))->description(fn (Building $b) => $b->area?->governorate),
-                TextColumn::make('landmark')->label(__('admin.fields.landmark'))->searchable()->limit(40)->placeholder('—'),
+                TextColumn::make('landmark')->label(__('admin.fields.landmark'))->searchable()->limit(40)->placeholder('-'),
                 TextColumn::make('floors_count')->label(__('admin.fields.floors_count'))->sortable(),
                 TextColumn::make('units_count')->label(__('admin.fields.units_count'))->sortable(),
-                TextColumn::make('structural_damage')->label(__('admin.fields.structural_damage'))->badge()->placeholder('—'),
+                TextColumn::make('structural_damage')->label(__('admin.fields.structural_damage'))->badge()->placeholder('-'),
                 TextColumn::make('created_at')->label(__('admin.fields.created_at'))->dateTime('Y-m-d', Clock::TZ)->sortable()->toggleable(),
             ])
             ->filters([
@@ -92,18 +92,18 @@ class BuildingResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make(__('admin.sections.building'))->columns(3)->schema([
+            Section::make(__('admin.sections.building'))->columnSpanFull()->columns(3)->schema([
                 TextEntry::make('code')->label(__('admin.fields.code'))->weight('bold')->copyable(),
                 TextEntry::make('area.name')->label(__('admin.fields.area'))->formatStateUsing(fn ($state, Building $b) => $b->area->label()),
                 TextEntry::make('type')->label(__('admin.fields.building_type'))->badge(),
-                TextEntry::make('landmark')->label(__('admin.fields.landmark'))->placeholder('—'),
+                TextEntry::make('landmark')->label(__('admin.fields.landmark'))->placeholder('-'),
                 TextEntry::make('floors_count')->label(__('admin.fields.floors_count')),
-                TextEntry::make('structural_damage')->label(__('admin.fields.structural_damage'))->badge()->placeholder('—'),
+                TextEntry::make('structural_damage')->label(__('admin.fields.structural_damage'))->badge()->placeholder('-'),
                 TextEntry::make('location')->label(__('admin.fields.location'))
                     ->state(fn (Building $b) => number_format($b->lat, 6).', '.number_format($b->lng, 6))
                     ->url(fn (Building $b) => 'https://www.openstreetmap.org/?mlat='.$b->lat.'&mlon='.$b->lng.'#map=19/'.$b->lat.'/'.$b->lng, true)
                     ->extraAttributes(['dir' => 'ltr']),
-                TextEntry::make('creator.name')->label(__('admin.fields.created_by'))->placeholder('—'),
+                TextEntry::make('creator.name')->label(__('admin.fields.created_by'))->placeholder('-'),
                 TextEntry::make('created_at')->label(__('admin.fields.created_at'))->dateTime('Y-m-d H:i', Clock::TZ),
             ]),
         ]);

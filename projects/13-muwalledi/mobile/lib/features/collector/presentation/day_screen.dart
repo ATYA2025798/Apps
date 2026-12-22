@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -19,11 +21,23 @@ DateTime _today() {
 
 final todayPaymentsProvider = StreamProvider<List<LocalPayment>>((ref) => ref.watch(dbProvider).watchPayments(_today().toUtc()));
 
-/// What the server counts for today (when online) — helps spot payments made on another device.
-final serverSessionProvider = FutureProvider<int?>((ref) async {
+/// What the server counts for today, and the settlement if the day is already closed. Asked again whenever the queue
+/// changes, so it never shows the figure from before the last sync.
+typedef ServerDay = ({int cash, int? handed, int difference, bool confirmed, Set<String> reversed});
+
+final serverSessionProvider = FutureProvider<ServerDay?>((ref) async {
+  ref.watch(pendingCountProvider.select((p) => p.value));
   try {
     final res = await ref.read(apiClientProvider).get('/collector/session');
-    return (res['data'] as Map)['collected_cash_minor'] as int?;
+    final data = (res['data'] as Map).cast<String, dynamic>();
+    final closed = (data['session'] as Map?)?.cast<String, dynamic>();
+    return (
+      cash: data['collected_cash_minor'] as int? ?? 0,
+      handed: closed?['handed_over_minor'] as int?,
+      difference: closed?['difference_minor'] as int? ?? 0,
+      confirmed: closed?['confirmed'] as bool? ?? false,
+      reversed: {...((data['reversed_receipts'] as List?) ?? const []).cast<String>()},
+    );
   } catch (_) {
     return null;
   }
@@ -51,11 +65,15 @@ class _DayScreenState extends ConsumerState<DayScreen> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final payments = ref.watch(todayPaymentsProvider).value ?? const [];
-    final cash = payments.where((p) => p.method == 'cash').toList();
-    final cashSum = cash.fold<int>(0, (a, p) => a + p.amountMinor);
     final server = ref.watch(serverSessionProvider).value;
+    bool reversed(LocalPayment p) => server?.reversed.contains(p.receiptNo) ?? false;
+    final cash = payments.where((p) => p.method == 'cash' && !reversed(p)).toList();
+    final cashSum = cash.fold<int>(0, (a, p) => a + p.amountMinor);
     final handed = Money.parse(_handed.text);
-    final diff = handed == null ? null : handed - cashSum;
+    // The pocket holds what the server knows (any device) plus what this phone has not sent yet.
+    final waiting = cash.where((p) => p.receiptNo == null).fold<int>(0, (a, p) => a + p.amountMinor);
+    final expected = server == null ? cashSum : server.cash + waiting;
+    final diff = handed == null ? null : handed - expected;
 
     final c = context.mw;
 
@@ -65,11 +83,12 @@ class _DayScreenState extends ConsumerState<DayScreen> {
         children: [
           FilledButton(
             key: const Key('closeDay'),
-            onPressed: handed == null || _busy
+            onPressed: handed == null || _busy || (server?.confirmed ?? false)
                 ? null
                 : () async {
                     setState(() => _busy = true);
                     await ref.read(collectorRepositoryProvider).closeDay(_today(), handed);
+                    unawaited(ref.read(syncNowProvider)());
                     if (!context.mounted) return;
                     setState(() => _busy = false);
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.dayClosed)));
@@ -101,8 +120,16 @@ class _DayScreenState extends ConsumerState<DayScreen> {
                             style: MwType.figure.copyWith(color: c.ink),
                           ),
                           Text(t.paymentsToday(cash.length), style: TextStyle(color: c.mute, fontSize: 14)),
-                          if (server != null && server != cashSum)
-                            Text(t.serverCash(Money.format(server)), style: TextStyle(color: c.warn)),
+                          if (expected != cashSum) Text(t.serverCash(Money.format(expected)), style: TextStyle(color: c.warn)),
+                          if (server?.handed != null) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              t.dayClosedState(Money.format(server!.handed!), t.difference(Money.format(server.difference))),
+                              key: const Key('dayClosedState'),
+                              style: TextStyle(color: server.difference < 0 ? c.bad : c.good, fontWeight: FontWeight.w600),
+                            ),
+                            if (server.confirmed) Text(t.dayConfirmed, style: TextStyle(color: c.mute)),
+                          ],
                           const SizedBox(height: 20),
                           TextField(
                             key: const Key('handedOver'),
@@ -141,12 +168,15 @@ class _DayScreenState extends ConsumerState<DayScreen> {
                               t.methodName(p.method),
                               DateFormat('HH:mm').format(p.paidAt.toLocal()),
                               p.receiptNo,
+                              if (reversed(p)) t.reversedByOwner,
                             ]),
                           ),
                           trailing: Text(
                             Money.format(p.amountMinor),
                             textDirection: TextDirection.ltr,
-                            style: MwType.amount.copyWith(color: c.ink),
+                            style: reversed(p)
+                                ? MwType.amount.copyWith(color: c.mute, decoration: TextDecoration.lineThrough)
+                                : MwType.amount.copyWith(color: c.ink),
                           ),
                         ),
                     ],

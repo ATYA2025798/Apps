@@ -19,7 +19,7 @@ enum SyncState { idle, running, offline, error }
 ///  4. service-order completions (POST /collector/service-orders/{id}/done, idempotent);
 ///  5. day close (POST /collector/sessions/close, idempotent by client_uuid);
 ///  6. route changes since the last cursor, then my pending orders.
-/// A network/5xx failure stops the run (items stay pending and are retried); a 4xx refusal marks only that item rejected.
+/// A network/5xx failure or an expired session stops the run (items stay pending and are retried); a 4xx refusal marks only that item rejected.
 class SyncService {
   SyncService({required this.db, required this.api, required this.prefs});
 
@@ -65,7 +65,7 @@ class SyncService {
           },
         );
       } on ApiException catch (e) {
-        if (e.isRetryable) {
+        if (e.keepsQueued) {
           await db.bumpAttempts([for (final o in chunk) o.clientUuid], e.message ?? e.kind.name);
           rethrow;
         }
@@ -165,7 +165,7 @@ class SyncService {
       await send();
       await db.markOutbox(o.clientUuid, status: 'done');
     } on ApiException catch (e) {
-      if (e.isRetryable) {
+      if (e.keepsQueued) {
         await db.bumpAttempts([o.clientUuid], e.message ?? e.kind.name);
         rethrow;
       }

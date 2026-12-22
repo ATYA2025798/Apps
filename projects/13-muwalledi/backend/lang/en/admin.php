@@ -65,6 +65,8 @@ return [
         'photo_pending' => 'Photo pending', 'removed' => 'Removed', 'reviewed' => 'Reviewed', 'shared' => 'Shared by all sources', 'unassigned' => 'Unassigned',
     ],
     'actions' => [
+        'cancel_order' => 'Cancel order', 'reverse_yes' => 'Yes, cancel the payment', 'back' => 'Back', 'reverse_payment' => 'Cancel payment',
+        'approve_reconnect' => 'Approve reconnection',
         'add_reading' => 'Add reading', 'adjustment' => 'Balance adjustment', 'approve_disconnect' => 'Approve disconnection', 'cancel' => 'Cancel', 'close' => 'Close',
         'close_period' => 'Close period', 'confirm' => 'Confirm', 'create_login' => 'Create app login', 'issue' => 'Issue bills',
         'mark_done' => 'Mark done', 'mark_reviewed' => 'Mark reviewed', 'more' => 'More', 'receipt_pdf' => 'PDF receipt', 'record_payment' => 'Record payment',
@@ -79,6 +81,9 @@ return [
     ],
     'days' => ['all' => 'Every day', 6 => 'Saturday', 0 => 'Sunday', 1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday'],
     'messages' => [
+        'reversed' => 'Cancelled: :reason', 'reverse_heading' => 'Cancel receipt :receipt for :amount',
+        'reverse_body' => 'The amount goes back on the subscriber\'s balance, and the bills and the collector\'s settlement of that day are recalculated. The receipt stays in the records, marked as cancelled.',
+        'reverse_done' => 'Payment cancelled and the balance updated.',
         'close_period_desc' => 'After closing, no more bills can be issued in this period.',
         'confirm_session' => 'The difference in this settlement is :diff. After confirmation the collector cannot change it.',
         'issue_desc' => 'One bill per active subscriber (metered ones need a reading in the period). You can re-run it later for late readings.',
@@ -94,6 +99,7 @@ return [
         'saved' => 'Saved',
     ],
     'widgets' => [
+        'reconnect_n' => 'Cut off but paid, waiting to be reconnected (:n)', 'reconnect_desc' => 'Their balance is settled. Approve the reconnection and the collector gets the order.',
         'anomalies' => 'Abnormal readings to review', 'anomalies_desc' => 'Consumption above 3× the average, or zero for an active subscriber — check the photo.',
         'billing_chart' => 'Billed vs collected per period', 'collected_week' => 'Collected this week', 'collection_rate' => 'Collection rate (last period)',
         'cost_vs_sale' => 'Cost per kWh / sale price', 'cost_vs_sale_desc' => 'Last 4 weeks · cap :cap',

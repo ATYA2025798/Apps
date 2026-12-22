@@ -83,7 +83,7 @@ class MeterReadingResource extends Resource
                 SelectFilter::make('collector_id')->label(__('admin.fields.collector'))->relationship('collector', 'name'),
             ])
             ->recordActions([
-                Action::make('photo')->label(__('admin.actions.view_photo'))->icon(Heroicon::OutlinedPhoto)->color('gray')
+                Action::make('photo')->label(__('admin.actions.view_photo'))->icon(Heroicon::OutlinedPhoto)->color('gray')->iconButton()->tooltip(__('admin.actions.view_photo'))
                     ->visible(fn (MeterReading $r) => $r->photo_path !== null)
                     ->modalSubmitAction(false)->modalCancelActionLabel(__('admin.actions.close'))
                     ->schema(fn (MeterReading $r) => [
@@ -92,7 +92,7 @@ class MeterReadingResource extends Resource
                             'value' => $r->value, 'consumption' => $r->consumption ?? '-', 'flag' => $r->flag->label(),
                         ])),
                     ]),
-                self::reviewAction(),
+                self::reviewAction()->iconButton()->tooltip(__('admin.actions.mark_reviewed')),
             ])
             ->toolbarActions([
                 BulkAction::make('review')->label(__('admin.actions.mark_reviewed'))->icon(Heroicon::OutlinedCheckBadge)

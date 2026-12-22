@@ -2,7 +2,10 @@
 <html><head><meta charset="utf-8">@include('pdf._style')</head><body>
 @include('pdf._head', ['title' => __('muwalledi.receipt.title').' — '.$payment->receipt_no])
 <table>
-    <tr><td class="k">{{ __('admin.fields.receipt_no') }}</td><td class="ltr">{{ $payment->receipt_no }}</td></tr>
+    @if ($payment->reversed_at)
+<tr><td class="k">{{ __('admin.fields.status') }}</td><td><b>{{ __('admin.messages.reversed', ['reason' => $payment->reversal_reason]) }}</b></td></tr>
+@endif
+<tr><td class="k">{{ __('admin.fields.receipt_no') }}</td><td class="ltr">{{ $payment->receipt_no }}</td></tr>
     <tr><td class="k">{{ __('admin.fields.subscriber') }}</td><td>{{ $s->name }} ({{ $s->account_no }})</td></tr>
     <tr><td class="k">{{ __('admin.fields.line') }}</td><td>{{ $s->line?->name }}</td></tr>
     <tr><td class="k">{{ __('admin.fields.paid_at') }}</td><td class="ltr">{{ $payment->paid_at->setTimezone(config('muwalledi.display_timezone'))->format('Y-m-d H:i') }}</td></tr>

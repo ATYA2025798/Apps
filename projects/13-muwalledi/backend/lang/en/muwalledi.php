@@ -2,6 +2,8 @@
 
 return [
     'errors' => [
+        'reversal_reason' => 'Write why the payment is cancelled.',
+        'already_reversed' => 'This payment is already cancelled.',
         'invalid_credentials' => 'Wrong phone number or password.',
         'inactive_account' => 'This account is disabled or has no role. Contact the generator owner.',
         'uuid_conflict' => 'This client_uuid is already used for another subscriber.',
@@ -30,6 +32,7 @@ return [
         'item_failed' => 'This item could not be saved.',
     ],
     'ledger' => [
+        'reversal' => 'Cancelled receipt :receipt: :reason',
         'bill' => 'Bill :number',
         'payment' => 'Payment — receipt :receipt',
         'reconnect_fee' => 'Reconnection fee',
@@ -38,6 +41,7 @@ return [
     'disconnect' => [
         'reason_balance' => 'Debit balance :amount',
         'reason_overdue' => 'Bill overdue since :date',
+        'cancelled_paid' => 'Cancelled automatically: the subscriber paid the full balance before the cut.',
     ],
     'meter_final_reading' => 'Final reading before meter replacement',
     'receipt' => [

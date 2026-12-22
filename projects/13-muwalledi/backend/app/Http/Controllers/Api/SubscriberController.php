@@ -24,7 +24,7 @@ class SubscriberController extends Controller
         $s = $this->mine($request);
         $last = $s->bills()->with('period')->join('billing_periods', 'billing_periods.id', '=', 'bills.billing_period_id')
             ->orderByDesc('billing_periods.ends_on')->select('bills.*')->first();
-        $lastPayment = $s->payments()->latest('paid_at')->first();
+        $lastPayment = $s->payments()->valid()->latest('paid_at')->first();
 
         return response()->json(['data' => [
             'id' => $s->id,

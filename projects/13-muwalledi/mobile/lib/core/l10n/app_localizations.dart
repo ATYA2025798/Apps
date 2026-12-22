@@ -62,8 +62,7 @@ import 'app_localizations_en.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -71,8 +70,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -83,17 +81,13 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    ...GlobalMaterialLocalizations.delegates,
+  ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('ar'),
-    Locale('en'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('ar'), Locale('en')];
 
   /// No description provided for @appName.
   ///
@@ -142,6 +136,84 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'انتهت الجلسة، سجّل الدخول مرة أخرى'**
   String get sessionExpired;
+
+  /// No description provided for @payTooMuch.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ أكبر من الرصيد'**
+  String get payTooMuch;
+
+  /// No description provided for @payTooMuchBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد {balance} والمبلغ {amount}. الزيادة {extra} تُحفظ رصيداً للمشترك. هل استلمت هذا المبلغ فعلاً؟'**
+  String payTooMuchBody(String balance, String amount, String extra);
+
+  /// No description provided for @payTooMuchYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم، استلمته'**
+  String get payTooMuchYes;
+
+  /// No description provided for @payTooMuchEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعدّل المبلغ'**
+  String get payTooMuchEdit;
+
+  /// No description provided for @unsentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك ما لم يُرسل بعد'**
+  String get unsentTitle;
+
+  /// No description provided for @unsentBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} من القراءات والدفعات محفوظة على هذا الجهاز فقط. إن خرجت الآن تُحذف نهائياً. اتصل بالإنترنت وزامن أولاً.'**
+  String unsentBody(int n);
+
+  /// No description provided for @stay.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبقى وأزامن'**
+  String get stay;
+
+  /// No description provided for @logoutAnyway.
+  ///
+  /// In ar, this message translates to:
+  /// **'خروج وحذفها'**
+  String get logoutAnyway;
+
+  /// No description provided for @otherUserUnsent.
+  ///
+  /// In ar, this message translates to:
+  /// **'على هذا الجهاز {n} غير مرسلة باسم {name}. يجب أن يدخل {name} ويزامن أولاً.'**
+  String otherUserUnsent(int n, String name);
+
+  /// No description provided for @dayClosedState.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُغلق اليوم: سلّمت {handed}، {diff}'**
+  String dayClosedState(String handed, String diff);
+
+  /// No description provided for @dayConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتمد المحاسب هذه التسوية'**
+  String get dayConfirmed;
+
+  /// No description provided for @reversedByOwner.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغاة من الإدارة'**
+  String get reversedByOwner;
+
+  /// No description provided for @balanceNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الآن'**
+  String get balanceNow;
 
   /// No description provided for @logout.
   ///
@@ -549,12 +621,7 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'مرحباً {name}\nاستلمنا دفعتكم {amount} — اشتراك {account}.\n{receipt}\n— مولّدي'**
-  String whatsappReceipt(
-    String account,
-    String amount,
-    String name,
-    String receipt,
-  );
+  String whatsappReceipt(String account, String amount, String name, String receipt);
 
   /// No description provided for @done.
   ///
@@ -1043,8 +1110,7 @@ abstract class AppLocalizations {
   String get bandOff;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -1053,8 +1119,7 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['ar', 'en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['ar', 'en'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

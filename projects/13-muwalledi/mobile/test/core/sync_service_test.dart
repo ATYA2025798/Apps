@@ -131,6 +131,15 @@ void main() {
     expect(p.balanceAfterMinor, 9000);
   });
 
+  test('an expired session refuses nothing: the queue waits for the next sign-in', () async {
+    final sub = (await db.subscriberById(1))!;
+    await repo.recordReading(subscriber: sub, value: 1300, photoPath: photo.path);
+    when(() => api.post('/collector/readings/batch', data: any(named: 'data')))
+        .thenThrow(ApiException(ApiErrorKind.unauthorized, statusCode: 401));
+
+    expect(await sync.run(), SyncState.error);
+    expect((await db.select(db.outbox).get()).map((o) => o.status), everyElement('pending'));
+  });
   test('resending a duplicate is treated as done (server idempotency)', () async {
     final sub = (await db.subscriberById(1))!;
     final uuid = await repo.recordPayment(subscriber: sub, amountMinor: 100, method: 'wallet', reference: 'TRX1');

@@ -34,7 +34,7 @@ class DashboardKpis
 
     public function collectedThisWeek(): int
     {
-        return (int) Payment::query()->where('paid_at', '>=', $this->weekStart()->utc())->sum('amount_minor');
+        return (int) Payment::query()->valid()->where('paid_at', '>=', $this->weekStart()->utc())->sum('amount_minor');
     }
 
     /** Paid ÷ billed for the latest issued/closed period, in percent (null when nothing billed). */

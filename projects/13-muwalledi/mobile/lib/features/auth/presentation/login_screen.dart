@@ -40,6 +40,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
     try {
       await ref.read(authProvider.notifier).login(_phone.text, _password.text);
+    } on OtherUserUnsentException catch (e) {
+      setState(() => _error = t.otherUserUnsent(e.count, e.name));
     } catch (e) {
       setState(() => _error = errorMessage(t, e));
     } finally {

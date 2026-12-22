@@ -24,9 +24,9 @@ class AllocatePayments
                 ->orderBy('billing_periods.ends_on')->orderBy('bills.id')
                 ->select('bills.*')->lockForUpdate()->get();
             $payments = Payment::query()->where('subscriber_id', $subscriber->id)
-                ->orderBy('paid_at')->orderBy('id')->get(['id', 'amount_minor']);
+                ->valid()->orderBy('paid_at')->orderBy('id')->get(['id', 'amount_minor']);
 
-            PaymentAllocation::query()->whereIn('payment_id', $payments->pluck('id'))->delete();
+            PaymentAllocation::query()->whereIn('payment_id', Payment::query()->where('subscriber_id', $subscriber->id)->select('id'))->delete();
 
             $paid = array_fill_keys($bills->pluck('id')->all(), 0);
             $i = 0;

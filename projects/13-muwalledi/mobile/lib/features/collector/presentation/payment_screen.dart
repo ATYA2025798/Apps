@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,10 +36,30 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     super.dispose();
   }
 
+  /// A slipped zero is the costliest mistake at the door: anything above the balance needs a second look.
+  Future<bool> _confirmExtra(int amount, int balance) async {
+    final owed = balance > 0 ? balance : 0;
+    if (amount <= owed) return true;
+    final t = AppLocalizations.of(context);
+    return await showDialog<bool>(
+          context: context,
+          builder: (c) => AlertDialog(
+            title: Text(t.payTooMuch),
+            content: Text(t.payTooMuchBody(Money.format(owed), Money.format(amount), Money.format(amount - owed))),
+            actions: [
+              TextButton(key: const Key('payExtraYes'), onPressed: () => Navigator.pop(c, true), child: Text(t.payTooMuchYes)),
+              FilledButton(key: const Key('payExtraEdit'), onPressed: () => Navigator.pop(c, false), child: Text(t.payTooMuchEdit)),
+            ],
+          ),
+        ) ??
+        false;
+  }
+
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
-    final sub = ref.read(subscriberProvider(widget.subscriberId)).value?.$1;
-    if (sub == null) return;
+    final row = ref.read(subscriberProvider(widget.subscriberId)).value;
+    final sub = row?.$1;
+    if (sub == null || !await _confirmExtra(Money.parse(_amount.text)!, row!.$2) || !mounted) return;
     setState(() => _busy = true);
     final uuid = await ref
         .read(collectorRepositoryProvider)
@@ -47,6 +69,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           method: _method,
           reference: _method == 'cash' || _reference.text.trim().isEmpty ? null : _reference.text.trim(),
         );
+    unawaited(ref.read(syncNowProvider)());
     if (mounted) context.go('/c/route/receipt/$uuid');
   }
 

@@ -215,6 +215,13 @@ class AppDatabase extends _$AppDatabase {
     return (selectOnly(outbox)..addColumns([c])).map((r) => r.read(c) ?? 0).watchSingle();
   }
 
+  /// What exists on this phone only and would be lost by wiping it: everything the server has not accepted
+  /// (refused items too: a refused payment is still cash in the pocket). Photos are counted with their reading.
+  Future<int> unsentCount() async {
+    final rows = await (select(outbox)..where((o) => o.status.equals('done').not() & o.kind.equals('photo').not())).get();
+    return rows.length;
+  }
+
   Future<List<OutboxData>> pending(String kind, int limit) =>
       (select(outbox)
             ..where((o) => o.status.equals('pending') & o.kind.equals(kind))

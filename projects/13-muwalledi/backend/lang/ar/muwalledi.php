@@ -2,6 +2,8 @@
 
 return [
     'errors' => [
+        'reversal_reason' => 'اكتب سبب إلغاء الدفعة.',
+        'already_reversed' => 'هذه الدفعة ملغاة من قبل.',
         'invalid_credentials' => 'رقم الجوال أو كلمة المرور غير صحيحة.',
         'inactive_account' => 'هذا الحساب موقوف أو بلا دور. راجع صاحب المولّد.',
         'uuid_conflict' => 'معرّف السجل (client_uuid) مستخدم لمشترك آخر.',
@@ -30,6 +32,7 @@ return [
         'item_failed' => 'تعذّر حفظ هذا العنصر.',
     ],
     'ledger' => [
+        'reversal' => 'إلغاء الإيصال :receipt: :reason',
         'bill' => 'فاتورة :number',
         'payment' => 'دفعة — إيصال :receipt',
         'reconnect_fee' => 'رسوم إعادة الوصل',
@@ -38,6 +41,7 @@ return [
     'disconnect' => [
         'reason_balance' => 'رصيد مدين :amount',
         'reason_overdue' => 'فاتورة متأخرة منذ :date',
+        'cancelled_paid' => 'أُلغي تلقائياً: سدّد المشترك كامل رصيده قبل القطع.',
     ],
     'meter_final_reading' => 'القراءة الأخيرة قبل استبدال العداد',
     'receipt' => [

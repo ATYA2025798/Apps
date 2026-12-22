@@ -34,7 +34,7 @@ class AppServiceProvider extends ServiceProvider
         DateTimePicker::configureUsing(fn (DateTimePicker $input) => $input->extraInputAttributes(['lang' => 'en-GB'], merge: true));
 
         // Filament prints a "0" badge on the filter button; theme.css hides it while no filter is active.
-        Table::configureUsing(fn (Table $table) => $table->filtersTriggerAction(
+        Table::configureUsing(fn (Table $table) => $table->defaultNumberLocale('en')->filtersTriggerAction(
             fn (Action $action) => $action->extraAttributes(fn () => ['data-idle' => $table->getActiveFiltersCount() ? null : 'true'])
         ));
 

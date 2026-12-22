@@ -58,11 +58,35 @@ class CloseSession
         });
     }
 
+    /**
+     * A cash payment that reached the server after its day was settled, or was cancelled later: the stored totals follow the real cash, and a
+     * confirmed settlement goes back to the accountant, who confirmed other figures.
+     */
+    public function refreshFor(Payment $payment): void
+    {
+        if ($payment->method !== PaymentMethod::Cash || ! $payment->collector) {
+            return;
+        }
+        $day = LocalTime::localDate($payment->paid_at);
+        $session = CollectionSession::query()->where('collector_id', $payment->collector_id)->whereDate('day', $day)->lockForUpdate()->first();
+        if (! $session?->closed_at) {
+            return;
+        }
+        $totals = $this->cashTotals($payment->collector, $day);
+        $session->update([
+            'payments_count' => $totals['count'],
+            'collected_cash_minor' => $totals['sum'],
+            'difference_minor' => $session->handed_over_minor - $totals['sum'],
+            'confirmed_by' => null,
+            'confirmed_at' => null,
+        ]);
+    }
+
     /** @return array{count:int, sum:int} */
     public function cashTotals(User $collector, string $day): array
     {
         [$from, $to] = LocalTime::dayBounds($day);
-        $q = Payment::query()->where('collector_id', $collector->id)->where('method', PaymentMethod::Cash->value)
+        $q = Payment::query()->valid()->where('collector_id', $collector->id)->where('method', PaymentMethod::Cash->value)
             ->whereBetween('paid_at', [$from, $to]);
 
         return ['count' => (clone $q)->count(), 'sum' => (int) (clone $q)->sum('amount_minor')];

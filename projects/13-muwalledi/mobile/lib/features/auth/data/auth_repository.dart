@@ -12,8 +12,18 @@ final _intl = RegExp(r'^\+[1-9]\d{7,14}$');
 /// Same rule as the backend: local 05XXXXXXXX or international E.164.
 bool isValidPhone(String v) => _local.hasMatch(v) || _intl.hasMatch(v);
 
+/// Another person's unsent work is still on this phone; sending it under this login would put it in the wrong name.
+class OtherUserUnsentException implements Exception {
+  OtherUserUnsentException(this.name, this.count);
+
+  final String name;
+  final int count;
+}
+
 class AuthRepository {
-  AuthRepository(this.api, this.secure, this.prefs, {this.onLogout});
+  AuthRepository(this.api, this.secure, this.prefs, {this.onLogout, this.unsentCount});
+
+  final Future<int> Function()? unsentCount;
 
   /// Wipes the local database (route, readings, payments, outbox) so the next user starts clean.
   final Future<void> Function()? onLogout;
@@ -24,8 +34,17 @@ class AuthRepository {
 
   Future<AppUser> login(String phone, String password) async {
     final res = await api.post('/auth/login', data: {'phone': normalizeDigits(phone), 'password': password, 'device_name': 'android'});
-    await secure.saveToken(res['token'] as String);
     final user = AppUser.fromJson(res['user'] as Map<String, dynamic>);
+    // The cached user survives an expired session on purpose, together with his queue.
+    final cached = prefs.userJson;
+    final previous = cached == null ? null : AppUser.fromJson(jsonDecode(cached) as Map<String, dynamic>);
+    if (previous != null && previous.id != user.id) {
+      final unsent = await unsentCount?.call() ?? 0;
+      if (unsent > 0) throw OtherUserUnsentException(previous.name, unsent);
+      await prefs.clearSession();
+      await onLogout?.call();
+    }
+    await secure.saveToken(res['token'] as String);
     await prefs.setUserJson(jsonEncode(user.toJson()));
     return user;
   }

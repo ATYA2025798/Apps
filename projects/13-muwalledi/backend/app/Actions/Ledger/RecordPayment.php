@@ -2,6 +2,8 @@
 
 namespace App\Actions\Ledger;
 
+use App\Actions\Collection\CloseSession;
+use App\Actions\Service\CompleteServiceOrder;
 use App\Enums\Currency;
 use App\Enums\LedgerType;
 use App\Enums\PaymentMethod;
@@ -20,7 +22,7 @@ use Illuminate\Support\Facades\DB;
  */
 class RecordPayment
 {
-    public function __construct(private PostEntry $ledger, private AllocatePayments $allocate) {}
+    public function __construct(private PostEntry $ledger, private AllocatePayments $allocate, private CloseSession $sessions, private CompleteServiceOrder $orders) {}
 
     public function handle(
         Subscriber $subscriber,
@@ -76,6 +78,8 @@ class RecordPayment
 
             $this->ledger->handle($subscriber, LedgerType::Payment, -$amount, $payment, __('muwalledi.ledger.payment', ['receipt' => $payment->receipt_no]), $by->id, $paidAt);
             $this->allocate->handle($subscriber);
+            $this->sessions->refreshFor($payment);
+            $this->orders->cancelPaidDisconnects($subscriber);
 
             return $payment->refresh();
         });

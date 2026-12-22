@@ -63,6 +63,7 @@ final authRepositoryProvider = Provider<AuthRepository>(
     ref.read(secureStoreProvider),
     ref.read(prefsProvider),
     onLogout: () => ref.read(dbProvider).wipe(),
+    unsentCount: () => ref.read(dbProvider).unsentCount(),
   ),
 );
 

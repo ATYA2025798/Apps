@@ -16,12 +16,15 @@ use App\Models\MeterReading;
 use App\Models\Setting;
 use App\Models\Subscriber;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Spec §3 «الفاتورة»: one bill per active subscriber for the period —
  * metered = Σ consumption of the period's readings × the kWh tariff in force at the period end;
  * ampere = contracted amperes × ampere price; flat = flat amount.
+ * Metered subscribers cut off during the period still pay for the power used before the cut.
+ * Readings that reached the server after their period was closed are billed with the next one (see unbilledSince).
  * Metered subscribers without a reading in the period, and subscribers without a tariff, are skipped and reported.
  * Can be re-run while the period is not closed: it only bills subscribers that have no bill yet (late readings).
  *
@@ -49,7 +52,11 @@ class IssuePeriod
 
         $alreadyBilled = Bill::query()->where('billing_period_id', $period->id)->pluck('subscriber_id')->flip();
 
-        Subscriber::query()->where('status', SubscriberStatus::Active->value)
+        Subscriber::query()
+            ->where(fn ($q) => $q->where('status', SubscriberStatus::Active->value)
+                ->orWhere(fn ($w) => $w->where('status', SubscriberStatus::Disconnected->value)
+                    ->where('billing_type', BillingType::Metered->value)
+                    ->whereHas('readings', fn ($r) => $r->whereBetween('read_at', [$from, $to])->where('consumption', '>', 0))))
             ->with('activeMeter')->orderBy('id')
             ->chunkById(200, function ($subscribers) use ($period, $by, $from, $to, $cap, $dueDays, $currency, &$report, $alreadyBilled) {
                 foreach ($subscribers as $subscriber) {
@@ -67,7 +74,7 @@ class IssuePeriod
                     switch ($subscriber->billing_type) {
                         case BillingType::Metered:
                             $readings = MeterReading::query()->where('subscriber_id', $subscriber->id)
-                                ->whereBetween('read_at', [$from, $to])->orderBy('read_at')->orderBy('id')->get(['meter_id', 'value', 'consumption']);
+                                ->whereBetween('read_at', [$this->unbilledSince($subscriber, $period) ?? $from, $to])->orderBy('read_at')->orderBy('id')->get(['meter_id', 'value', 'consumption']);
                             if ($readings->isEmpty()) {
                                 $report['missing_readings'][] = $subscriber->account_no;
 
@@ -127,5 +134,28 @@ class IssuePeriod
         ]);
 
         return $report;
+    }
+
+    /**
+     * Start of the closed periods right before this one in which the subscriber got no bill: a reading synced late belongs
+     * there, and nobody can bill it any more. Null when the last period was billed, is still open, or he was never billed.
+     */
+    private function unbilledSince(Subscriber $subscriber, BillingPeriod $period): ?CarbonInterface
+    {
+        $since = null;
+        $earlier = BillingPeriod::query()->where('type', $period->type->value)->whereDate('ends_on', '<', $period->starts_on->toDateString())
+            ->withExists(['bills as billed' => fn ($q) => $q->where('subscriber_id', $subscriber->id)])
+            ->orderByDesc('ends_on')->limit(12)->get();
+        foreach ($earlier as $p) {
+            if ($p->billed) {
+                return $since;
+            }
+            if ($p->status !== PeriodStatus::Closed) {
+                return null;
+            }
+            $since = $p->startsAtUtc();
+        }
+
+        return null;
     }
 }

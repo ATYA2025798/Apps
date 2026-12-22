@@ -68,11 +68,11 @@ class ServiceOrderResource extends Resource
                 SelectFilter::make('type')->label(__('admin.fields.type'))->options(ServiceOrderType::class),
             ])
             ->recordActions([
-                Action::make('done')->label(__('admin.actions.mark_done'))->icon(Heroicon::OutlinedCheck)->color('success')
+                Action::make('done')->label(__('admin.actions.mark_done'))->icon(Heroicon::OutlinedCheck)->color('success')->iconButton()->tooltip(__('admin.actions.mark_done'))
                     ->visible(fn (ServiceOrder $r) => $r->status === ServiceOrderStatus::Pending && auth()->user()->isAdmin())
                     ->requiresConfirmation()
                     ->action(fn (ServiceOrder $r) => self::run(fn () => app(CompleteServiceOrder::class)->handle($r, auth()->user()))),
-                Action::make('cancel')->label(__('admin.actions.cancel'))->icon(Heroicon::OutlinedXMark)->color('danger')
+                Action::make('cancel')->label(__('admin.actions.cancel'))->icon(Heroicon::OutlinedXMark)->color('danger')->iconButton()->tooltip(__('admin.actions.cancel_order'))->modalHeading(__('admin.actions.cancel_order'))->modalCancelActionLabel(__('admin.actions.back'))
                     ->visible(fn (ServiceOrder $r) => $r->status === ServiceOrderStatus::Pending && auth()->user()->isAdmin())
                     ->requiresConfirmation()
                     ->action(fn (ServiceOrder $r) => self::run(fn () => app(CompleteServiceOrder::class)->cancel($r, auth()->user()))),

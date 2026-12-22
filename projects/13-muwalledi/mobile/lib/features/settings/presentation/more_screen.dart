@@ -11,6 +11,33 @@ import '../../../core/widgets/surfaces.dart';
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
 
+  /// Signing out wipes the phone, so unsent work is sent first; if that fails the collector decides knowingly.
+  Future<void> _logout(BuildContext context, WidgetRef ref, AppLocalizations t) async {
+    final db = ref.read(dbProvider);
+    if (await db.unsentCount() > 0) await ref.read(syncNowProvider)();
+    final unsent = await db.unsentCount();
+    if (unsent > 0) {
+      if (!context.mounted) return;
+      final leave = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text(t.unsentTitle),
+          content: Text(t.unsentBody(unsent)),
+          actions: [
+            TextButton(
+              key: const Key('logoutAnyway'),
+              onPressed: () => Navigator.pop(c, true),
+              child: Text(t.logoutAnyway, style: TextStyle(color: c.mw.bad)),
+            ),
+            FilledButton(key: const Key('stay'), onPressed: () => Navigator.pop(c, false), child: Text(t.stay)),
+          ],
+        ),
+      );
+      if (leave != true) return;
+    }
+    await ref.read(authProvider.notifier).logout();
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
@@ -81,7 +108,7 @@ class MoreScreen extends ConsumerWidget {
               ListTile(
                 key: const Key('logout'),
                 title: Text(t.logout, style: TextStyle(color: c.bad)),
-                onTap: () => ref.read(authProvider.notifier).logout(),
+                onTap: () => _logout(context, ref, t),
               ),
             ],
           ),

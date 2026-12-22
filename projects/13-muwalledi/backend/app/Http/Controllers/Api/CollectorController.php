@@ -19,6 +19,7 @@ use App\Http\Resources\ServiceOrderResource;
 use App\Models\CollectionSession;
 use App\Models\Line;
 use App\Models\MeterReading;
+use App\Models\Payment;
 use App\Models\ServiceOrder;
 use App\Models\Subscriber;
 use App\Models\User;
@@ -204,6 +205,9 @@ class CollectorController extends Controller
             'day' => $day,
             'payments_count' => $totals['count'],
             'collected_cash_minor' => $totals['sum'],
+            // Cancelled by the owner: the phone still lists them and must stop counting them.
+            'reversed_receipts' => Payment::query()->where('collector_id', $request->user()->id)->whereNotNull('reversed_at')
+                ->whereBetween('paid_at', LocalTime::dayBounds($day))->pluck('receipt_no'),
             'session' => $session ? new CollectionSessionResource($session) : null,
         ]]);
     }

@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/app_database.dart';
@@ -8,7 +11,9 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/util/bidi.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/surfaces.dart';
+import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/sync_widgets.dart';
+import 'subscriber_screen.dart';
 
 final ordersProvider = StreamProvider<List<Order>>((ref) => ref.watch(dbProvider).watchOrders());
 
@@ -62,6 +67,8 @@ class _OrderCard extends ConsumerWidget {
     final t = AppLocalizations.of(context);
     final disconnect = order.type == 'disconnect';
     final c = context.mw;
+    // Today's balance on this phone: the reason was written when the order was made, and he may have paid since.
+    final row = ref.watch(subscriberProvider(order.subscriberId)).value;
     return Sheet(
       divided: false,
       children: [
@@ -88,7 +95,23 @@ class _OrderCard extends ConsumerWidget {
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(order.reason!, textDirection: directionOf(order.reason!)),
                 ),
-              const SizedBox(height: 14),
+              if (row != null)
+                InkWell(
+                  key: Key('order-sub-${order.id}'),
+                  onTap: () => context.go('/c/route/sub/${order.subscriberId}'),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Row(
+                      children: [
+                        Text(t.balanceNow, style: TextStyle(color: c.mute)),
+                        const SizedBox(width: 8),
+                        Expanded(child: BalanceText(row.$2)),
+                        Icon(Icons.arrow_forward_ios_rounded, size: 16, color: c.mute),
+                      ],
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 8),
               if (order.doneLocally)
                 StateWord(t.doneWaitingSync, c.warn)
               else
@@ -121,6 +144,7 @@ class _OrderCard extends ConsumerWidget {
     );
     if (ok == true) {
       await ref.read(collectorRepositoryProvider).completeOrder(order, notes: notes.text.trim().isEmpty ? null : notes.text.trim());
+      unawaited(ref.read(syncNowProvider)());
     }
     notes.dispose();
   }

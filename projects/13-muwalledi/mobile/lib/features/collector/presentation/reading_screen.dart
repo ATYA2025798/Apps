@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -69,6 +70,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
           .read(collectorRepositoryProvider)
           .recordReading(subscriber: sub, value: int.parse(normalizeDigits(_value.text)), photoPath: _photo!);
       if (!mounted) return;
+      unawaited(ref.read(syncNowProvider)());
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.readingSaved)));
       context.go('/c/route/sub/${sub.id}');
     } on ReadingRuleException catch (e) {

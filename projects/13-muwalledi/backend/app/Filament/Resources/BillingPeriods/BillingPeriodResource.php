@@ -79,19 +79,19 @@ class BillingPeriodResource extends Resource
             ->modifyQueryUsing(fn ($query) => $query->withCount('bills')->withSum('bills', 'amount_minor')->withSum('bills', 'paid_minor'))
             ->columns([
                 TextColumn::make('type')->label(__('admin.fields.period_type')),
-                TextColumn::make('starts_on')->label(__('admin.fields.starts_on'))->date('Y-m-d')->sortable(),
-                TextColumn::make('ends_on')->label(__('admin.fields.ends_on'))->date('Y-m-d'),
+                TextColumn::make('starts_on')->label(__('admin.fields.starts_on').' / '.__('admin.fields.ends_on'))->date('Y-m-d')->sortable()
+                    ->description(fn (BillingPeriod $p) => $p->ends_on->format('Y-m-d')),
                 TextColumn::make('status')->label(__('admin.fields.status'))->badge(),
                 TextColumn::make('bills_count')->label(__('admin.resources.bill.many')),
                 TextColumn::make('bills_sum_amount_minor')->label(__('admin.fields.amount'))->formatStateUsing(fn ($state) => Fmt::money((int) $state)),
                 TextColumn::make('collection')->label(__('admin.fields.collection_rate'))
                     ->state(fn (BillingPeriod $p) => $p->bills_sum_amount_minor ? round($p->bills_sum_paid_minor * 100 / $p->bills_sum_amount_minor).'%' : '-'),
-                TextColumn::make('issue_report')->label(__('admin.fields.issue_report'))->wrap()
+                TextColumn::make('issue_report')->label(__('admin.fields.issue_report'))->wrap()->extraCellAttributes(['style' => 'min-width: 14rem'])
                     ->state(fn (BillingPeriod $p) => $p->issue_report ? self::reportText($p->issue_report) : '-'),
             ])
             ->recordActions([
                 self::issueAction(),
-                Action::make('close')->label(__('admin.actions.close_period'))->icon(Heroicon::OutlinedLockClosed)->color('gray')
+                Action::make('close')->label(__('admin.actions.close_period'))->icon(Heroicon::OutlinedLockClosed)->color('gray')->iconButton()->tooltip(__('admin.actions.close_period'))
                     ->visible(fn (BillingPeriod $p) => $p->status === PeriodStatus::Issued && auth()->user()->can('update', $p))
                     ->requiresConfirmation()->modalDescription(__('admin.messages.close_period_desc'))
                     ->action(fn (BillingPeriod $p) => $p->update(['status' => PeriodStatus::Closed, 'closed_at' => now()])),

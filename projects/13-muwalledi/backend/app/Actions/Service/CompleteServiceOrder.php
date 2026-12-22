@@ -9,6 +9,7 @@ use App\Enums\ServiceOrderType;
 use App\Enums\SubscriberStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\ServiceOrder;
+use App\Models\Subscriber;
 use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
@@ -47,6 +48,22 @@ class CompleteServiceOrder
 
             return $order->refresh();
         });
+    }
+
+    /** He paid everything before the collector arrived: a cut that was ordered while he owed money is no longer due. */
+    public function cancelPaidDisconnects(Subscriber $subscriber): void
+    {
+        if ($subscriber->balance() > 0) {
+            return;
+        }
+        $pending = $subscriber->serviceOrders()->where('type', ServiceOrderType::Disconnect->value)
+            ->where('status', ServiceOrderStatus::Pending->value)->get();
+        foreach ($pending as $order) {
+            $owedThen = (int) $subscriber->ledgerEntries()->where('created_at', '<=', $order->created_at)->sum('amount_minor');
+            if ($owedThen > 0) {
+                $order->update(['status' => ServiceOrderStatus::Cancelled, 'notes' => __('muwalledi.disconnect.cancelled_paid')]);
+            }
+        }
     }
 
     public function cancel(ServiceOrder $order, User $admin): ServiceOrder

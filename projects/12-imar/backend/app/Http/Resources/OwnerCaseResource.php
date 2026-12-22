@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\AssessmentStatus;
 use App\Enums\CaseStage;
 use App\Models\CaseFile;
 use Illuminate\Http\Request;
@@ -24,7 +25,8 @@ class OwnerCaseResource extends JsonResource
             'file_number' => $this->file_number,
             'stage' => $this->stage->value,
             'stage_label' => $this->stage->label(),
-            'stage_help' => __('imar.owner.stage_help.'.$this->stage->value),
+            'stage_help' => $this->stage === CaseStage::Surveyed && $unit?->latestAssessment?->status === AssessmentStatus::Rejected
+                ? __('imar.owner.resurvey') : __('imar.owner.stage_help.'.$this->stage->value),
             'stages' => array_map(fn (CaseStage $s) => [
                 'key' => $s->value,
                 'label' => $s->label(),
@@ -45,7 +47,7 @@ class OwnerCaseResource extends JsonResource
                 'from' => $e->from_stage?->value,
                 'to' => $e->to_stage->value,
                 'label' => $e->to_stage->label(),
-                'note' => $e->note,
+                'note' => $e->to_stage->ownerReadsNote() ? $e->note : null,
                 'at' => $e->at->toIso8601String(),
             ])->values(),
             'appeals' => $this->appeals->map(fn ($a) => [

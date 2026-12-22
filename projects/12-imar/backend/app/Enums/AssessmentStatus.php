@@ -49,4 +49,10 @@ enum AssessmentStatus: string implements HasColor, HasIcon, HasLabelContract
     {
         return $this === self::Submitted;
     }
+
+    /** Also a returned one: its engineer may never send it again, and it holds the home until it is closed. */
+    public function isRejectable(): bool
+    {
+        return $this === self::Submitted || $this === self::Returned;
+    }
 }

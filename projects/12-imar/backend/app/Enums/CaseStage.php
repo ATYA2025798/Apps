@@ -66,4 +66,10 @@ enum CaseStage: string implements HasColor, HasIcon, HasLabelContract
     {
         return self::cases()[$this->position() + 1] ?? null;
     }
+
+    /** The review note is internal and the funding note carries the partner's amount: the owner does not read those two. */
+    public function ownerReadsNote(): bool
+    {
+        return ! in_array($this, [self::Surveyed, self::Verified, self::Funded], true);
+    }
 }

@@ -28,6 +28,11 @@ return [
         'case_has_other_partner' => 'The file is assigned to another partner.',
         'assign_partner_stage' => 'Assign a partner to an approved file before any allocation.',
         'merge_keep_invalid' => 'Choose one of the two units to keep.',
+        'merge_drop_funded' => 'File :file has funding or works under way. Keep its home and archive the other one, or settle it with the programme manager.',
+        'merge_drop_appeal' => 'File :file has an unanswered appeal. Answer it first, then merge.',
+        'unit_merged' => 'This home was archived as a duplicate of another one. No need to send it again; ask the reviewer if it is a different home.',
+        'unit_number_taken' => 'Another home in this building has the same floor and number.',
+        'owner_file_merged' => 'Your file was merged into file :file because both are for the same home. Visit the programme office for the new access code.',
         'flag_not_open' => 'This flag is already resolved.',
         'too_many_photos' => 'At most :max photos per assessment.',
         'chunk_too_large' => 'The chunk exceeds the announced photo size.',
@@ -43,6 +48,7 @@ return [
         'auto_closed_by_merge' => 'Closed automatically after merging flag #:id',
     ],
     'owner' => [
+        'resurvey' => 'The last survey was not accepted. An engineer will visit to survey the home again.',
         'stage_help' => [
             'surveyed' => 'The damage to your unit has been surveyed in the field.',
             'verified' => 'A quality reviewer checked the survey data and photos.',

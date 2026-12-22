@@ -12,11 +12,13 @@ use App\Models\CaseFile;
 use App\Models\Partner;
 use App\Support\Money;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Icons\Heroicon;
 
 /** Case actions shared by the table, the view page and the cases board. */
@@ -29,7 +31,8 @@ final class CaseActions
             ->icon(Heroicon::OutlinedArrowLeftCircle)->color('primary')
             ->visible(fn (CaseFile $record) => ($next = $record->stage->next()) && $next !== CaseStage::Funded
                 && AdvanceCase::mayMove($record, $next, auth()->user()))
-            ->schema([Textarea::make('note')->label(__('admin.fields.note'))->rows(2)])
+            ->schema([Textarea::make('note')->label(__('admin.fields.note'))->rows(2)
+                ->helperText(fn (CaseFile $record) => $record->stage->next()?->ownerReadsNote() ? __('admin.help.stage_note') : null)])
             ->action(fn (CaseFile $record, array $data) => RunsActions::run(
                 fn () => app(AdvanceCase::class)->handle($record, $record->stage->next(), auth()->user(), $data['note'] ?? null),
                 __('admin.notify.stage_moved')));
@@ -61,10 +64,13 @@ final class CaseActions
                         ? Partner::query()->when($record->partner_id, fn ($q) => $q->whereKey($record->partner_id))->orderBy('name')->pluck('name', 'id')
                         : Partner::query()->whereKey(auth()->user()->partner_id)->pluck('name', 'id'))
                     ->default($record->partner_id ?? (auth()->user()->isPartner() ? auth()->user()->partner_id : null)),
-                TextInput::make('amount')->label(__('admin.fields.amount'))->numeric()->minValue(1)->required()->prefix(Money::symbol())
+                TextInput::make('amount')->label(__('admin.fields.amount'))->numeric()->minValue(1)->required()->live(onBlur: true)->prefix(Money::symbol())
                     ->default(Money::toMajor(max(0, $record->estimated_cost - $record->funded_amount)))
                     ->helperText(__('admin.help.allocation', ['estimate' => Money::format($record->estimated_cost), 'funded' => Money::format($record->funded_amount)])),
                 DatePicker::make('allocated_on')->label(__('admin.fields.date'))->default(now('Asia/Gaza')->toDateString())->required(),
+                Checkbox::make('over_estimate')->label(fn (Get $get) => __('admin.help.over_estimate', [
+                    'total' => Money::format($record->funded_amount + Money::toMinor($get('amount'))), 'estimate' => Money::format($record->estimated_cost),
+                ]))->visible(fn (Get $get) => $record->funded_amount + Money::toMinor($get('amount')) > $record->estimated_cost)->accepted()->dehydrated(false),
             ])
             ->action(fn (CaseFile $record, array $data) => RunsActions::run(
                 fn () => app(AllocateFunds::class)->handle($record, Partner::query()->findOrFail($data['partner_id']), Money::toMinor($data['amount']), auth()->user(), $data['allocated_on']),

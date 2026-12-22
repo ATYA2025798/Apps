@@ -14,6 +14,8 @@ use App\Models\DuplicateFlag;
 use App\Models\HousingUnit;
 use App\Models\User;
 use App\Support\Money;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -67,7 +69,7 @@ final class SubmitAssessment
                 'gps_lat' => $data['gps']['lat'] ?? null,
                 'gps_lng' => $data['gps']['lng'] ?? null,
                 'gps_accuracy' => $data['gps']['accuracy'] ?? null,
-                'captured_at' => $data['captured_at'] ?? now(),
+                'captured_at' => $this->capturedAt($data['captured_at'] ?? null),
                 'status' => AssessmentStatus::Submitted,
                 'submitted_at' => now(),
                 'estimated_cost' => $calc['total'],
@@ -105,12 +107,20 @@ final class SubmitAssessment
             throw new BusinessRuleException(__('imar.errors.area_not_assigned'), 'unit.building_id');
         }
 
+        $this->refuseArchived($u, $building, $existing);
+
         $unit = $existing?->unit
             ?? (! empty($u['client_uuid']) ? HousingUnit::query()->firstWhere('client_uuid', $u['client_uuid']) : null)
             ?? HousingUnit::query()->where('building_id', $building->id)->where('floor', $u['floor'])->where('unit_number', $u['unit_number'])->first()
             ?? new HousingUnit(['client_uuid' => $u['client_uuid'] ?? null]);
         if ($unit->exists && $unit->building_id !== $building->id) {
             throw new BusinessRuleException(__('imar.errors.unit_building_mismatch'), 'unit.building_id');
+        }
+
+        $taken = HousingUnit::query()->where('building_id', $building->id)->where('floor', $u['floor'])->where('unit_number', $u['unit_number'])
+            ->when($unit->exists, fn ($q) => $q->whereKeyNot($unit->id))->exists();
+        if ($taken) {
+            throw new BusinessRuleException(__('imar.errors.unit_number_taken'), 'unit.unit_number');
         }
 
         $fields = ['floor', 'unit_number', 'area_m2', 'rooms', 'owner_name', 'owner_phone', 'household_size', 'vulnerabilities'];
@@ -121,6 +131,26 @@ final class SubmitAssessment
         $unit->save();
 
         return $unit;
+    }
+
+    /** The home was archived as a duplicate: say so for this item instead of failing on the unique keys. */
+    private function refuseArchived(array $u, Building $building, ?Assessment $existing): void
+    {
+        $archived = HousingUnit::onlyTrashed()->where(fn ($q) => $q
+            ->when($existing, fn ($w) => $w->orWhere('id', $existing->housing_unit_id))
+            ->when($u['client_uuid'] ?? null, fn ($w, $uuid) => $w->orWhere('client_uuid', $uuid))
+            ->orWhere(fn ($w) => $w->where('building_id', $building->id)->where('floor', $u['floor'])->where('unit_number', $u['unit_number'])));
+        if ($archived->exists()) {
+            throw new BusinessRuleException(__('imar.errors.unit_merged'), 'unit');
+        }
+    }
+
+    /** A phone clock that runs ahead must not cost the engineer the visit: the future becomes now. */
+    private function capturedAt(?string $at): CarbonInterface
+    {
+        $t = $at ? Date::parse($at)->utc() : now();
+
+        return $t->isFuture() ? now() : $t;
     }
 
     /** @return list<DuplicateFlag> */

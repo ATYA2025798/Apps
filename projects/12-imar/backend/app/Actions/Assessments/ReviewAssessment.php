@@ -64,7 +64,7 @@ final class ReviewAssessment
 
     public function reject(Assessment $assessment, User $reviewer, string $note): Assessment
     {
-        $this->guard($assessment, $reviewer);
+        $this->guard($assessment, $reviewer, $assessment->status->isRejectable());
         if (trim($note) === '') {
             throw new BusinessRuleException(__('imar.errors.note_required'), 'review_note');
         }
@@ -75,12 +75,12 @@ final class ReviewAssessment
         return $assessment->refresh();
     }
 
-    private function guard(Assessment $assessment, User $reviewer): void
+    private function guard(Assessment $assessment, User $reviewer, ?bool $open = null): void
     {
         if (! $reviewer->can('review', $assessment)) {
             throw new BusinessRuleException(__('imar.errors.forbidden'), 'status');
         }
-        if (! $assessment->status->isReviewable()) {
+        if (! ($open ?? $assessment->status->isReviewable())) {
             throw new BusinessRuleException(__('imar.errors.not_reviewable'), 'status');
         }
     }

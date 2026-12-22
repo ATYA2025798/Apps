@@ -83,7 +83,7 @@ class AssessmentController extends Controller
             'gps.lat' => ['required_with:gps', 'numeric', 'between:-90,90'],
             'gps.lng' => ['required_with:gps', 'numeric', 'between:-180,180'],
             'gps.accuracy' => ['nullable', 'numeric', 'min:0', 'max:100000'],
-            'captured_at' => ['nullable', 'date', 'before_or_equal:'.now()->addMinutes(10)->toIso8601String()],
+            'captured_at' => ['nullable', 'date'], // a clock that runs ahead is corrected on arrival
             'unit' => ['required', 'array'],
             'unit.client_uuid' => ['nullable', 'uuid'],
             'unit.building_id' => ['required_without:unit.building_client_uuid', 'nullable', 'integer'],

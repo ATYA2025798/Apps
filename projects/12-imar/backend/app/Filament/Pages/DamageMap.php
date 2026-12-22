@@ -83,7 +83,7 @@ class DamageMap extends Page
                 'units' => $b->units->count(),
                 'color' => $worst?->hex() ?? '#78716C',
                 'damage' => $worst?->label() ?? __('admin.map.no_damage'),
-                'unsafe' => $b->units->contains(fn ($u) => $u->latestAssessment && ! $u->latestAssessment->habitable && $u->latestAssessment->occupied),
+                'unsafe' => $b->units->contains(fn ($u) => (bool) $u->latestAssessment?->isUnsafeOccupied()),
                 'url' => BuildingResource::getUrl('view', ['record' => $b->id]),
             ];
         }

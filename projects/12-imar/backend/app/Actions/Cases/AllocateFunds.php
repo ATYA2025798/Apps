@@ -8,6 +8,7 @@ use App\Models\Allocation;
 use App\Models\CaseFile;
 use App\Models\Partner;
 use App\Models\User;
+use App\Support\Clock;
 use App\Support\Money;
 use Illuminate\Support\Facades\DB;
 
@@ -25,22 +26,25 @@ final class AllocateFunds
         if ($amount <= 0) {
             throw new BusinessRuleException(__('imar.errors.amount_positive'), 'amount');
         }
-        if ($case->stage->position() < CaseStage::Approved->position() || $case->stage === CaseStage::Closed) {
-            throw new BusinessRuleException(__('imar.errors.allocation_stage'), 'case_id');
-        }
-        $isAdmin = $user->isAdmin();
-        $isOwnPartner = $user->isPartner() && $user->partner_id === $partner->id && $case->partner_id === $partner->id;
-        if (! $isAdmin && ! $isOwnPartner) {
-            throw new BusinessRuleException(__('imar.errors.forbidden'), 'partner_id');
-        }
-        if ($case->partner_id !== null && $case->partner_id !== $partner->id) {
-            throw new BusinessRuleException(__('imar.errors.case_has_other_partner'), 'partner_id');
-        }
 
         return DB::transaction(function () use ($case, $partner, $amount, $user, $date) {
+            // Fresh and locked: two allocations at the same moment must both count.
+            $case = CaseFile::query()->lockForUpdate()->findOrFail($case->id);
+            if ($case->stage->position() < CaseStage::Approved->position() || $case->stage === CaseStage::Closed) {
+                throw new BusinessRuleException(__('imar.errors.allocation_stage'), 'case_id');
+            }
+            $isAdmin = $user->isAdmin();
+            $isOwnPartner = $user->isPartner() && $user->partner_id === $partner->id && $case->partner_id === $partner->id;
+            if (! $isAdmin && ! $isOwnPartner) {
+                throw new BusinessRuleException(__('imar.errors.forbidden'), 'partner_id');
+            }
+            if ($case->partner_id !== null && $case->partner_id !== $partner->id) {
+                throw new BusinessRuleException(__('imar.errors.case_has_other_partner'), 'partner_id');
+            }
+
             $allocation = Allocation::query()->create([
                 'partner_id' => $partner->id, 'case_id' => $case->id, 'amount' => $amount, 'currency' => Money::currency(),
-                'allocated_on' => $date ?? now()->toDateString(), 'created_by' => $user->id,
+                'allocated_on' => $date ?? Clock::today(), 'created_by' => $user->id,
             ]);
             $case->update(['partner_id' => $partner->id, 'funded_amount' => $case->funded_amount + $amount]);
             if ($case->stage === CaseStage::Approved) {

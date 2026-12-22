@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\HousingUnits;
 
+use App\Enums\AssessmentStatus;
 use App\Enums\DamageLevel;
 use App\Enums\Vulnerability;
 use App\Filament\Concerns\LocalizedResource;
@@ -29,6 +30,7 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -36,6 +38,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Validation\Rules\Unique;
 
 class HousingUnitResource extends Resource
 {
@@ -69,7 +72,10 @@ class HousingUnitResource extends Resource
         return $schema->components([
             Section::make(__('admin.sections.unit'))->columnSpanFull()->columns(3)->schema([
                 TextInput::make('floor')->label(__('admin.fields.floor'))->integer()->required()->minValue(-3)->maxValue(80),
-                TextInput::make('unit_number')->label(__('admin.fields.unit_number'))->required()->maxLength(20),
+                TextInput::make('unit_number')->label(__('admin.fields.unit_number'))->required()->maxLength(20)
+                    ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule, Get $get, HousingUnit $record) => $rule
+                        ->where('building_id', $record->building_id)->where('floor', $get('floor')))
+                    ->validationMessages(['unique' => __('imar.errors.unit_number_taken')]),
                 TextInput::make('area_m2')->label(__('admin.fields.area_m2'))->numeric()->minValue(0)->required(),
                 TextInput::make('rooms')->label(__('admin.fields.rooms'))->integer()->minValue(0),
             ]),
@@ -111,7 +117,8 @@ class HousingUnitResource extends Resource
                 SelectFilter::make('vulnerability')->label(__('admin.fields.vulnerabilities'))->options(Vulnerability::class)
                     ->query(fn (Builder $query, array $data) => $data['value'] ? $query->whereJsonContains('vulnerabilities', $data['value']) : $query),
                 Filter::make('unsafe_occupied')->label(__('admin.filters.unsafe_occupied'))
-                    ->query(fn (Builder $query) => $query->whereHas('latestAssessment', fn ($a) => $a->where('habitable', false)->where('occupied', true))),
+                    ->query(fn (Builder $query) => $query->whereHas('latestAssessment', fn ($a) => $a->where('habitable', false)->where('occupied', true)
+                        ->where('status', '!=', AssessmentStatus::Rejected->value))),
                 Filter::make('flagged')->label(__('admin.filters.flagged'))
                     ->query(fn (Builder $query) => $query->where(fn ($w) => $w->whereIn('id', DuplicateFlag::query()->open()->select('unit_a_id'))
                         ->orWhereIn('id', DuplicateFlag::query()->open()->select('unit_b_id')))),
@@ -144,7 +151,8 @@ class HousingUnitResource extends Resource
                     TextEntry::make('owner_name')->label(__('admin.fields.owner_name')),
                     TextEntry::make('owner_national_id')->label(__('admin.fields.owner_national_id'))
                         ->state(fn (HousingUnit $u) => Fmt::ltr(OwnerId::mask($u->owner_national_id)))->visible($personal),
-                    TextEntry::make('owner_phone')->label(__('admin.fields.owner_phone'))->placeholder('-')->visible($personal)->formatStateUsing(fn (string $state) => Fmt::ltr($state)),
+                    TextEntry::make('owner_phone')->label(__('admin.fields.owner_phone'))->placeholder('-')->visible($personal)->formatStateUsing(fn (string $state) => Fmt::ltr($state))
+                        ->url(fn (HousingUnit $u) => $u->owner_phone ? 'tel:'.$u->owner_phone : null),
                     TextEntry::make('household_size')->label(__('admin.fields.household_size')),
                     TextEntry::make('vulnerabilities')->label(__('admin.fields.vulnerabilities'))->badge()->color('gray')->placeholder('-')
                         ->formatStateUsing(fn ($state) => Vulnerability::tryFrom((string) $state)?->label() ?? $state)->columnSpan(2),

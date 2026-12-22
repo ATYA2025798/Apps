@@ -22,9 +22,15 @@ class OwnerController extends Controller
             'access_code' => ['required', 'string', 'max:12'],
             'device_name' => ['nullable', 'string', 'max:100'],
         ]);
-        $case = CaseFile::query()->where('file_number', strtoupper(trim($data['file_number'])))->first();
+        $case = CaseFile::withTrashed()->where('file_number', strtoupper(trim($data['file_number'])))->first();
         if (! $case || ! $case->owner_access_code || ! Hash::check(trim($data['access_code']), $case->owner_access_code)) {
             throw ValidationException::withMessages(['file_number' => [__('imar.errors.owner_invalid')]]);
+        }
+        if ($case->trashed()) {
+            $kept = CaseFile::query()->firstWhere('housing_unit_id', $case->unit?->merged_into_id);
+            throw ValidationException::withMessages(['file_number' => [
+                $kept ? __('imar.errors.owner_file_merged', ['file' => $kept->file_number]) : __('imar.errors.owner_invalid'),
+            ]]);
         }
         $token = $case->createToken($data['device_name'] ?? 'owner', ['owner']);
 

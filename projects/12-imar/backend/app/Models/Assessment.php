@@ -85,7 +85,7 @@ class Assessment extends Model
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
         return match (true) {
-            $user->isAdmin() => $query,
+            $user->isAdmin() => $query->whereHas('unit'), // not the homes archived by a merge
             $user->isPartner() => $query->whereHas('unit.case', fn ($c) => $c->where('partner_id', $user->partner_id)),
             $user->isEngineer() && ! $user->isReviewer() => $query->where('engineer_id', $user->id)
                 ->whereHas('unit.building', fn ($b) => $b->whereIn('area_id', $user->areaIds())),

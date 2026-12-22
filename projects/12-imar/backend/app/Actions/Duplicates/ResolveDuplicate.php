@@ -2,8 +2,11 @@
 
 namespace App\Actions\Duplicates;
 
+use App\Enums\AppealStatus;
+use App\Enums\CaseStage;
 use App\Enums\DuplicateStatus;
 use App\Exceptions\BusinessRuleException;
+use App\Models\CaseFile;
 use App\Models\DuplicateFlag;
 use App\Models\HousingUnit;
 use App\Models\User;
@@ -35,6 +38,7 @@ final class ResolveDuplicate
         return DB::transaction(function () use ($flag, $keepUnitId, $user, $note) {
             $dropId = $flag->otherUnitId($keepUnitId);
             $drop = HousingUnit::query()->with('case')->findOrFail($dropId);
+            $this->guardArchive($drop->case);
             $drop->update(['merged_into_id' => $keepUnitId]);
             $drop->case?->delete();
             $drop->delete();
@@ -46,6 +50,20 @@ final class ResolveDuplicate
 
             return $flag->refresh();
         });
+    }
+
+    /** Money, works or an unanswered appeal must not disappear with the archived file. */
+    private function guardArchive(?CaseFile $case): void
+    {
+        if (! $case) {
+            return;
+        }
+        if ($case->funded_amount > 0 || $case->stage->position() > CaseStage::Approved->position()) {
+            throw new BusinessRuleException(__('imar.errors.merge_drop_funded', ['file' => $case->file_number]), 'keep_unit_id');
+        }
+        if ($case->appeals()->where('status', AppealStatus::Open->value)->exists()) {
+            throw new BusinessRuleException(__('imar.errors.merge_drop_appeal', ['file' => $case->file_number]), 'keep_unit_id');
+        }
     }
 
     private function guard(DuplicateFlag $flag, User $user): void

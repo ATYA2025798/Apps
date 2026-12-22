@@ -8,6 +8,7 @@ use App\Filament\Concerns\ScopesToUser;
 use App\Filament\Resources\Cases\Pages\ListCaseFiles;
 use App\Filament\Resources\Cases\Pages\ViewCaseFile;
 use App\Filament\Resources\HousingUnits\HousingUnitResource;
+use App\Models\Appeal;
 use App\Models\Area;
 use App\Models\CaseFile;
 use App\Models\Partner;
@@ -142,6 +143,8 @@ class CaseFileResource extends Resource
                         TextEntry::make('status')->label(__('admin.fields.status'))->badge(),
                         TextEntry::make('text')->label(__('admin.fields.appeal_text'))->columnSpan(2),
                         TextEntry::make('response')->label(__('admin.fields.response'))->placeholder('-')->columnSpanFull(),
+                        TextEntry::make('photos')->label(__('admin.fields.photos'))->html()->columnSpanFull()->visible(fn (Appeal $record) => (bool) $record->photos)
+                            ->state(fn (Appeal $record) => new HtmlString(view('filament.appeals.photos', ['appeal' => $record])->render())),
                     ])->placeholder(__('admin.help.no_appeals')),
                 ]),
             ]),

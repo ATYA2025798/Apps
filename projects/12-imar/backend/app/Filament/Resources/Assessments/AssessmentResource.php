@@ -97,7 +97,7 @@ class AssessmentResource extends Resource
                     ->options(fn () => Area::query()->visibleTo(auth()->user())->orderBy('code')->get()->mapWithKeys(fn (Area $a) => [$a->id => $a->label()]))
                     ->query(fn (Builder $query, array $data) => $data['value'] ? $query->whereHas('unit.building', fn ($b) => $b->where('area_id', $data['value'])) : $query),
                 Filter::make('unsafe_occupied')->label(__('admin.filters.unsafe_occupied'))
-                    ->query(fn (Builder $query) => $query->where('habitable', false)->where('occupied', true)),
+                    ->query(fn (Builder $query) => $query->where('habitable', false)->where('occupied', true)->where('status', '!=', AssessmentStatus::Rejected->value)),
             ])
             ->recordActions([
                 ViewAction::make()->label(__('admin.actions.review')),

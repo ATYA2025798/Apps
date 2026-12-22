@@ -63,6 +63,7 @@ class AppealResource extends Resource
         return Action::make('respond')->label(__('admin.actions.respond'))->icon(Heroicon::OutlinedChatBubbleBottomCenterText)->color('primary')
             ->visible(fn (Appeal $record) => $record->status === AppealStatus::Open && auth()->user()->can('respond', $record))
             ->modalDescription(fn (Appeal $record) => $record->text)
+            ->modalContent(fn (Appeal $record) => $record->photos ? view('filament.appeals.photos', ['appeal' => $record]) : null)
             ->schema([
                 Radio::make('decision')->label(__('admin.fields.decision'))->required()->inline()
                     ->options([AppealStatus::Accepted->value => AppealStatus::Accepted->label(), AppealStatus::Rejected->value => AppealStatus::Rejected->label()]),

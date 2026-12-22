@@ -25,7 +25,9 @@ final class TrackingView
             'device_type' => $ticket->device->type->label(),
             'status' => ['value' => $ticket->status->value, 'label' => $ticket->status->label(), 'color' => $ticket->status->hex(), 'step' => $ticket->status->step()],
             'received_at' => $ticket->created_at?->toIso8601String(),
-            'due_at' => $ticket->status->isOpen() ? $ticket->due_at?->toIso8601String() : null,
+            'due_at' => $ticket->status->isOpen() && ! $ticket->status->awaitsPickup() ? $ticket->due_at?->toIso8601String() : null,
+            'late' => $ticket->isOverdue(),
+            'collect_unrepaired' => $ticket->status->goesBackUnrepaired(),
             'under_warranty' => $ticket->warranty_claim_of !== null,
             'timeline' => $ticket->events->where('is_public', true)->map(fn (TicketEvent $e) => [
                 'status' => $e->status->value, 'label' => $e->status->label(), 'note' => $e->note, 'at' => $e->created_at?->toIso8601String(),

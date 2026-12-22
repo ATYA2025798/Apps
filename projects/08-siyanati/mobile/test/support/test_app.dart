@@ -51,6 +51,7 @@ Map<String, dynamic> ticketJson({
   ],
   List<Map<String, dynamic>> parts = const [],
   Map<String, dynamic>? quote,
+  String? whatsappUrl,
 }) => {
   'id': id,
   'number': number,
@@ -101,6 +102,7 @@ Map<String, dynamic> ticketJson({
     },
   ],
   'invoice': null,
+  'whatsapp_url': whatsappUrl,
   'tracking_url': 'http://localhost:8000/s/abcdefghijklmnopqrstuvwxyz012345',
 };
 

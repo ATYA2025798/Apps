@@ -238,7 +238,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reviseQuote => 'تعديل عرض السعر';
 
   @override
-  String get quoteSent => 'أُرسل العرض للزبون';
+  String get quoteSent => 'حُفظ العرض';
 
   @override
   String get quote => 'عرض السعر';

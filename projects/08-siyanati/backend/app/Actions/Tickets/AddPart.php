@@ -2,6 +2,7 @@
 
 namespace App\Actions\Tickets;
 
+use App\Actions\Billing\IssueInvoice;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Part;
 use App\Models\Ticket;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\DB;
  */
 class AddPart
 {
+    public function __construct(private readonly IssueInvoice $invoices) {}
+
     /** @return array{line: TicketPart, created: bool} */
     public function handle(Ticket $ticket, int $partId, int $quantity, ?User $by, ?string $clientUuid = null): array
     {
@@ -27,9 +30,6 @@ class AddPart
         }
         if (! $ticket->status->isOpen()) {
             throw new BusinessRuleException(__('siyanati.errors.ticket_closed'), 'status');
-        }
-        if ($ticket->invoice?->paid_at) {
-            throw new BusinessRuleException(__('siyanati.errors.invoice_locked'), 'status');
         }
         if ($quantity < 1 || $quantity > 20) {
             throw new BusinessRuleException(__('validation.between.numeric', ['attribute' => 'quantity', 'min' => 1, 'max' => 20]), 'quantity');
@@ -46,6 +46,7 @@ class AddPart
                 'part_id' => $part->id, 'quantity' => $quantity, 'unit_price' => $part->sell_price,
                 'unit_cost' => $part->cost_price, 'added_by' => $by?->id, 'client_uuid' => $clientUuid,
             ]);
+            $this->invoices->sync($ticket);
             $ticket->touch();
 
             return ['line' => $line, 'created' => true];
@@ -56,12 +57,13 @@ class AddPart
     public function remove(TicketPart $line): void
     {
         $ticket = $line->ticket;
-        if (! $ticket->status->isOpen() || $ticket->invoice?->paid_at) {
-            throw new BusinessRuleException(__('siyanati.errors.invoice_locked'), 'status');
+        if (! $ticket->status->isOpen()) {
+            throw new BusinessRuleException(__('siyanati.errors.ticket_closed'), 'status');
         }
         DB::transaction(function () use ($line, $ticket) {
             Part::withTrashed()->whereKey($line->part_id)->increment('quantity', $line->quantity);
             $line->delete();
+            $this->invoices->sync($ticket);
             $ticket->touch();
         });
     }

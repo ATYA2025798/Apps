@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Enums\CheckResult;
+use App\Messaging\CustomerMessages;
 use App\Models\Ticket;
 use App\Models\TicketEvent;
 use App\Models\TicketPart;
@@ -95,6 +96,8 @@ class TicketResource extends JsonResource
             ])->values(),
             'invoice' => $this->invoice ? ['total' => $this->invoice->total, 'remaining' => $this->invoice->remaining, 'paid' => $this->invoice->isPaid()] : null,
             'tracking_url' => $this->trackingUrl(),
+            // ready-made customer message for the current status; stays available after the first snackbar is gone
+            'whatsapp_url' => app(CustomerMessages::class)->linkFor($this->resource),
         ];
     }
 }

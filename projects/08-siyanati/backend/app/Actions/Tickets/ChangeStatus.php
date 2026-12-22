@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\DB;
  *  - a technician may move only his own tickets and never to approved / rejected / delivered;
  *  - waiting_approval needs a quote that was sent to the customer;
  *  - approved / rejected_by_customer close the pending quote (customer on the tracking page, or staff by phone);
+ *  - back to diagnosing reopens the invoice (the price will change); ready → repairing clears the ready time;
  *  - delivered needs an invoice paid in full; on delivery the lock code is wiped and the warranty starts.
  */
 class ChangeStatus
@@ -60,6 +61,13 @@ class ChangeStatus
                 default => null,
             };
 
+            if ($from === TicketStatus::Ready && $to === TicketStatus::Repairing) {
+                $changes['ready_at'] = null;   // it was not ready after all
+            }
+            if ($to === TicketStatus::Diagnosing) {
+                // a new price is coming: what was paid stays counted, the invoice can be revised again
+                $ticket->invoice()->update(['paid_at' => null]);
+            }
             $ticket->update($changes);
             $ticket->events()->create([
                 'from_status' => $from, 'status' => $to, 'note' => $note ? trim($note) : null,

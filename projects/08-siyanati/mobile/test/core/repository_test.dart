@@ -1,11 +1,14 @@
 import 'dart:convert';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:siyanati/core/network/api_exception.dart';
 import 'package:siyanati/core/network/cached_api.dart';
 import 'package:siyanati/core/storage/prefs.dart';
+import 'package:siyanati/core/storage/secure_store.dart';
+import 'package:siyanati/features/auth/data/auth_repository.dart';
 import 'package:siyanati/features/tickets/data/ticket_repository.dart';
 
 import '../support/test_app.dart';
@@ -52,6 +55,25 @@ void main() {
     await repo.addPart(11, 5, 2, clientUuid: 'fixed-uuid');
     final sent = verify(() => api.postIdempotent('/tickets/11/parts', data: captureAny(named: 'data'))).captured.single as Map;
     expect(sent, {'part_id': 5, 'quantity': 2, 'client_uuid': 'fixed-uuid'});
+  });
+
+  test('another technician on the same phone never sees the saved tickets of the first', () async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final auth = AuthRepository(api, SecureStore(), prefs);
+    Map<String, dynamic> session(int id) => {
+      'token': 't$id',
+      'user': {'id': id, 'name': 'فني', 'phone': '059000000$id', 'role': 'technician'},
+    };
+    when(() => api.post('/auth/login', data: any(named: 'data'))).thenAnswer((_) async => session(3));
+    await auth.login('0590000003', 'x');
+    await prefs.cache('tickets:open', '{}');
+    await auth.login('0590000003', 'x'); // same person after an expired session: keeps his copy
+    expect(prefs.cached('tickets:open'), isNotNull);
+
+    when(() => api.post('/auth/login', data: any(named: 'data'))).thenAnswer((_) async => session(4));
+    await auth.login('0590000004', 'x');
+    expect(prefs.cached('tickets:open'), isNull);
+    expect(prefs.userJson, contains('0590000004'));
   });
 
   test('omits empty notes from status changes', () async {

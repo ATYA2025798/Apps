@@ -506,7 +506,7 @@ abstract class AppLocalizations {
   /// No description provided for @quoteSent.
   ///
   /// In ar, this message translates to:
-  /// **'أُرسل العرض للزبون'**
+  /// **'حُفظ العرض'**
   String get quoteSent;
 
   /// No description provided for @quote.

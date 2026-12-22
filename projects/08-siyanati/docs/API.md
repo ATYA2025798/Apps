@@ -15,7 +15,7 @@
 | POST | `/api/v1/auth/logout` | Revoke the current token |
 | GET | `/api/v1/me` | Signed-in user (`role`) |
 | GET | `/api/v1/tech/tickets` | My tickets by priority; `scope=open\|all`, `status`, `updated_since`, `per_page` |
-| GET | `/api/v1/tickets/{id}` | Detail: inspection, accessories, `allowed_next` (moves I may make), photos (signed URLs), parts, latest quote, timeline, invoice summary, tracking URL |
+| GET | `/api/v1/tickets/{id}` | Detail: inspection, accessories, `allowed_next` (moves I may make), photos (signed URLs), parts, latest quote, timeline, invoice summary, tracking URL, `whatsapp_url` (ready message while waiting for the customer: approval or pickup, else null) |
 | GET | `/api/v1/tickets/by-token/{token}` | Open a ticket from the receipt QR (token from `/s/{token}`) |
 | POST | `/api/v1/tickets/{id}/status` | `{status, note?, is_public?}` — state machine; returns `{data, whatsapp_url}` |
 | POST | `/api/v1/tickets/{id}/quote` | `{items:[{description, qty, unit_price}], note?}` → waiting_approval; returns `{data, whatsapp_url}` |

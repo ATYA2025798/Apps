@@ -180,7 +180,7 @@ class IntakeWizard extends Page
         if ($get('device_id') && ($d = Device::query()->find($get('device_id')))) {
             [$imei, $serial] = [$d->imei, $d->serial];
         }
-        $w = app(FindActiveWarranty::class)->handle($imei, $serial);
+        $w = app(FindActiveWarranty::class)->handle($imei, $serial, filled($get('device_id')) ? (int) $get('device_id') : null);
 
         return $w ? __('admin.wizard.warranty_alert', ['number' => $w->ticket?->number, 'date' => Clock::show($w->ends_at, 'Y-m-d')]) : null;
     }

@@ -34,6 +34,7 @@ class ViewTicket extends ViewRecord
             ActionGroup::make([
                 TicketActions::recordDecision(),
                 TicketActions::addPart(),
+                TicketActions::removePart(),
                 TicketActions::addPhoto(),
                 TicketActions::whatsapp(),
                 TicketActions::receipt(),

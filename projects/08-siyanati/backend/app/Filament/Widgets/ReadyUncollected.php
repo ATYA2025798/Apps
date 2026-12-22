@@ -26,7 +26,7 @@ class ReadyUncollected extends TableWidget
     {
         return $table
             ->heading(__('admin.widgets.ready_list', ['days' => config('siyanati.ready_uncollected_days')]))
-            ->query(fn () => app(ShopStats::class)->readyUncollectedQuery()->with(['customer', 'device'])->orderBy('ready_at'))
+            ->query(fn () => app(ShopStats::class)->readyUncollectedQuery()->with(['customer', 'device', 'events'])->orderByRaw('COALESCE(ready_at, updated_at)'))
             ->paginated([5, 10])
             ->defaultPaginationPageOption(5)
             ->columns([
@@ -34,7 +34,7 @@ class ReadyUncollected extends TableWidget
                     ->url(fn (Ticket $record) => TicketResource::getUrl('view', ['record' => $record])),
                 TextColumn::make('customer.name')->label(__('admin.fields.customer'))->description(fn (Ticket $record) => $record->customer?->phone),
                 TextColumn::make('device.model')->label(__('admin.fields.device'))->formatStateUsing(fn (Ticket $record) => $record->device?->title()),
-                TextColumn::make('waiting')->label(__('admin.widgets.days_waiting'))->state(fn (Ticket $record) => (int) $record->ready_at->diffInDays(now()))
+                TextColumn::make('waiting')->label(__('admin.widgets.days_waiting'))->state(fn (Ticket $record) => (int) now()->diffInDays($record->pickupSince(), true))
                     ->formatStateUsing(fn (int $state) => trans_choice('admin.widgets.days', $state))->color('warning')->weight('semibold'),
             ])
             ->recordActions([TicketActions::whatsapp()]);

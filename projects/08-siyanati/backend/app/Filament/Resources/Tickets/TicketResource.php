@@ -2,13 +2,16 @@
 
 namespace App\Filament\Resources\Tickets;
 
+use App\Enums\LockType;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
 use App\Filament\Concerns\LocalizedResource;
 use App\Filament\Concerns\ScopesToUser;
+use App\Filament\Pages\IntakeWizard;
 use App\Filament\Resources\Tickets\Pages\EditTicket;
 use App\Filament\Resources\Tickets\Pages\ListTickets;
 use App\Filament\Resources\Tickets\Pages\ViewTicket;
+use App\Filament\Support\MoneyInput;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Support\Clock;
@@ -17,8 +20,10 @@ use BackedEnum;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\ViewEntry;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -77,6 +82,16 @@ class TicketResource extends Resource
             DateTimePicker::make('due_at')->label(__('admin.fields.due_at'))->seconds(false)->timezone(Clock::TZ),
             Textarea::make('problem')->label(__('admin.fields.problem'))->required()->maxLength(2000)->columnSpanFull(),
             Textarea::make('intake_notes')->label(__('admin.fields.intake_notes'))->maxLength(1000)->columnSpanFull(),
+            // Typed wrong at intake, or the customer gave the code later by phone. The current code is never shown here.
+            Select::make('lock_type')->label(__('admin.fields.lock_type'))->options(LockType::class)->required()->live(),
+            TextInput::make('lock_code')->label(__('admin.fields.new_lock_code'))->password()->revealable()->maxLength(64)
+                ->extraInputAttributes(['dir' => 'ltr', 'autocomplete' => 'off'])->helperText(__('admin.fields.keep_lock_code'))
+                ->visible(fn (Get $get) => IntakeWizard::hasLock($get('lock_type')))
+                ->required(fn (Get $get, Ticket $record) => IntakeWizard::hasLock($get('lock_type')) && ! $record->hasLockCode())
+                ->dehydrated(fn (?string $state) => filled($state)),
+            MoneyInput::make('estimate'),
+            // Money already taken: only the owner corrects it, and the change is written on the timeline.
+            MoneyInput::make('deposit')->visible(fn () => auth()->user()->isOwner()),
         ])->columns(3);
     }
 
@@ -112,7 +127,7 @@ class TicketResource extends Resource
                 TernaryFilter::make('warranty')->label(__('admin.fields.under_warranty'))
                     ->queries(true: fn (Builder $query) => $query->whereNotNull('warranty_claim_of'), false: fn (Builder $query) => $query->whereNull('warranty_claim_of')),
                 Filter::make('overdue')->label(__('admin.kanban.overdue'))->query(fn (Builder $query) => $query->open()
-                    ->where('status', '!=', TicketStatus::Ready->value)->where('due_at', '<', now())),
+                    ->whereNotIn('status', TicketStatus::pickupValues())->where('due_at', '<', now())),
             ])
             ->recordActions([]);
     }

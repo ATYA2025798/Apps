@@ -231,7 +231,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviseQuote => 'Revise quote';
 
   @override
-  String get quoteSent => 'Quote sent to the customer';
+  String get quoteSent => 'Quote saved';
 
   @override
   String get quote => 'Quote';

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,11 +17,38 @@ import 'ticket_providers.dart';
 import 'widgets.dart';
 
 /// Spec §6 "تذاكري حسب الأولوية": the technician's own mat, then the tickets, most urgent first.
-class MyTicketsScreen extends ConsumerWidget {
+class MyTicketsScreen extends ConsumerStatefulWidget {
   const MyTicketsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MyTicketsScreen> createState() => _MyTicketsScreenState();
+}
+
+/// The phone lies on the bench all day: a new ticket or a customer's "yes" must show up without a pull.
+class _MyTicketsScreenState extends ConsumerState<MyTicketsScreen> {
+  late final Timer _every = Timer.periodic(const Duration(minutes: 1), (_) => _reload());
+  late final AppLifecycleListener _life = AppLifecycleListener(onResume: _reload);
+
+  @override
+  void initState() {
+    super.initState();
+    _every;
+    _life;
+  }
+
+  void _reload() {
+    if (mounted) ref.invalidate(myTicketsProvider);
+  }
+
+  @override
+  void dispose() {
+    _every.cancel();
+    _life.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final value = ref.watch(myTicketsProvider);
     final openOnly = ref.watch(openOnlyProvider);

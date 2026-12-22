@@ -164,6 +164,29 @@ void main() {
     expect(q['model'], 'Galaxy A14');
   });
 
+  testWidgets('keeps the customer message on the ticket while he must answer', (tester) async {
+    await pumpSiyanati(tester, auth: MockAuthRepository(), restoredUser: techUser, api: api);
+    await tapKey(tester, 'ticket-11');
+    expect(find.byKey(const Key('tellCustomer')), findsNothing);
+
+    when(() => api.get('/tickets/11', query: any(named: 'query'))).thenAnswer(
+      (_) async => {'data': ticketJson(status: 'waiting_approval', whatsappUrl: 'https://wa.me/970590000000?text=x')},
+    );
+    await tester.fling(find.byType(ListView).last, const Offset(0, 500), 1000);
+    await settle(tester);
+    expect(find.byKey(const Key('tellCustomer')), findsOneWidget);
+  });
+
+  testWidgets('the open list refreshes by itself: a new ticket shows up without a pull', (tester) async {
+    await pumpSiyanati(tester, auth: MockAuthRepository(), restoredUser: techUser, api: api);
+    expect(find.text('S-2026-00099'), findsNothing);
+    when(() => api.get('/tech/tickets', query: any(named: 'query')))
+        .thenAnswer((_) async => listJson([ticketJson(id: 99, number: 'S-2026-00099')]));
+    await tester.pump(const Duration(minutes: 1));
+    await settle(tester);
+    expect(find.text('S-2026-00099'), findsOneWidget);
+  });
+
   testWidgets('renders at 1.3× text scale without overflow', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);

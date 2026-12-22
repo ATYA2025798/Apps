@@ -267,6 +267,7 @@ class TicketDetail {
     this.currency = 'ILS',
     this.quote,
     this.trackingUrl,
+    this.whatsappUrl,
   });
 
   factory TicketDetail.fromJson(Json j) => TicketDetail(
@@ -283,6 +284,7 @@ class TicketDetail {
     quote: j['quote'] is Json ? Quote.fromJson(j['quote'] as Json) : null,
     events: (j['events'] as List? ?? const []).map((e) => TicketEvent.fromJson(e as Json)).toList(),
     trackingUrl: j['tracking_url'] as String?,
+    whatsappUrl: j['whatsapp_url'] as String?,
   );
 
   final TicketSummary summary;
@@ -298,6 +300,9 @@ class TicketDetail {
   final Quote? quote;
   final List<TicketEvent> events;
   final String? trackingUrl;
+
+  /// Ready message while the customer must act (approve, or come and collect).
+  final String? whatsappUrl;
 
   int get partsTotal => parts.fold(0, (s, p) => s + p.total);
 

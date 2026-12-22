@@ -9,12 +9,12 @@ $allowed = [
     'waiting_approval' => ['approved', 'rejected_by_customer'],
     'approved' => ['waiting_parts', 'repairing'],
     'waiting_parts' => ['repairing', 'cannot_repair'],
-    'repairing' => ['testing', 'waiting_parts', 'cannot_repair'],
+    'repairing' => ['testing', 'waiting_parts', 'diagnosing', 'cannot_repair'],   // second fault → new quote
     'testing' => ['ready', 'repairing'],
-    'ready' => ['delivered'],
+    'ready' => ['delivered', 'repairing'],   // tried at the counter: not fixed
     'delivered' => [],
-    'rejected_by_customer' => ['delivered'],
-    'cannot_repair' => ['delivered'],
+    'rejected_by_customer' => ['delivered', 'diagnosing'],
+    'cannot_repair' => ['delivered', 'diagnosing'],
 ];
 
 it('allows exactly the transitions of the spec', function () use ($allowed) {
@@ -33,7 +33,7 @@ it('refuses every transition that is not listed', function () use ($allowed) {
             }
         }
     }
-    expect($refused)->toBe(121 - 18);
+    expect($refused)->toBe(121 - 22);
 });
 
 it('never lets a technician approve, reject or hand over', function () {
@@ -46,10 +46,10 @@ it('never lets a technician approve, reject or hand over', function () {
         ->and(S::Testing->technicianMayMoveTo(S::Ready))->toBeTrue();
 });
 
-it('treats only delivered as closed and offers WhatsApp at waiting_approval and ready', function () {
+it('treats only delivered as closed and offers WhatsApp whenever the customer must act', function () {
     expect(S::Delivered->isOpen())->toBeFalse()
         ->and(S::open())->toHaveCount(10)
-        ->and(collect(S::cases())->filter->notifiesCustomer()->map->value->values()->all())->toBe(['waiting_approval', 'ready']);
+        ->and(collect(S::cases())->filter->notifiesCustomer()->map->value->values()->all())->toBe(['waiting_approval', 'ready', 'rejected_by_customer', 'cannot_repair']);
 });
 
 it('maps every status to a tracking step and a brand colour', function () {

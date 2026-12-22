@@ -148,7 +148,13 @@ class Ticket extends Model
 
     public function isOverdue(): bool
     {
-        return $this->status->isOpen() && $this->status !== TicketStatus::Ready && $this->due_at !== null && $this->due_at->isPast();
+        return $this->status->isOpen() && ! $this->status->awaitsPickup() && $this->due_at !== null && $this->due_at->isPast();
+    }
+
+    /** Since when the finished (or unrepaired) device has been waiting for its owner. */
+    public function pickupSince(): ?\DateTimeInterface
+    {
+        return $this->status === TicketStatus::Ready ? $this->ready_at : $this->events->last(fn (TicketEvent $e) => $e->from_status !== $e->status)?->created_at;
     }
 
     public function scopeOpen(Builder $q): Builder

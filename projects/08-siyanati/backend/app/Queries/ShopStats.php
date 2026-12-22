@@ -12,6 +12,7 @@ use App\Models\TicketPart;
 use App\Models\User;
 use App\Support\Clock;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -35,7 +36,7 @@ final class ShopStats
 
     public function overdueCount(): int
     {
-        return Ticket::query()->open()->whereNotIn('status', [TicketStatus::Ready->value, TicketStatus::RejectedByCustomer->value, TicketStatus::CannotRepair->value])
+        return Ticket::query()->open()->whereNotIn('status', TicketStatus::pickupValues())
             ->where('due_at', '<', now())->count();
     }
 
@@ -44,7 +45,12 @@ final class ShopStats
     {
         $days ??= (int) config('siyanati.ready_uncollected_days');
 
-        return Ticket::query()->where('status', TicketStatus::Ready->value)->where('ready_at', '<', now()->subDays($days));
+        $limit = now()->subDays($days);
+
+        return Ticket::query()->where(fn (Builder $q) => $q
+            ->where(fn (Builder $w) => $w->where('status', TicketStatus::Ready->value)->where('ready_at', '<', $limit))
+            ->orWhere(fn (Builder $w) => $w->whereIn('status', [TicketStatus::RejectedByCustomer->value, TicketStatus::CannotRepair->value])
+                ->whereDoesntHave('events', fn (Builder $e) => $e->where('created_at', '>=', $limit)->whereColumn('from_status', '!=', 'status'))));
     }
 
     public function waitingApprovalCount(): int

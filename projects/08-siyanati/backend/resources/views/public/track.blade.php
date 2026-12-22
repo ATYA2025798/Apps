@@ -34,6 +34,8 @@
             @if ($t['due_at'] && ! $ready)<div><dt>{{ __('siyanati.track.due_at') }}</dt><dd class="ltr">{{ $d($t['due_at']) }}</dd></div>@endif
         </dl>
     </section>
+    @if ($t['late'])<p class="warn">{{ __('siyanati.track.late') }} <a class="ltr" href="tel:{{ $t['shop']['phone'] }}">{{ $t['shop']['phone'] }}</a></p>@endif
+    @if ($t['collect_unrepaired'])<p class="warn">{{ __('siyanati.track.collect_unrepaired', ['hours' => $t['shop']['hours']]) }}</p>@endif
     @if ($t['under_warranty'])<p class="ok">{{ __('siyanati.track.under_warranty') }}</p>@endif
 
     @if ($t['quote'])

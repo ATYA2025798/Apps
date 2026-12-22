@@ -255,6 +255,27 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
     );
   }
 
+  Widget _tellCustomer(BuildContext context, String url) {
+    final t = AppLocalizations.of(context);
+    return Sheet(
+      children: [
+        SheetPad(
+          Row(
+            children: [
+              Expanded(child: Text(t.whatsappReady, style: UiType.row.copyWith(fontSize: 15, color: context.ui.ink))),
+              const SizedBox(width: 12),
+              OutlinedButton(
+                key: const Key('tellCustomer'),
+                onPressed: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+                child: Text(t.openWhatsapp),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   List<Widget> _sections(BuildContext context, TicketDetail d) {
     final t = AppLocalizations.of(context);
     final c = context.ui;
@@ -293,6 +314,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
             ),
         ],
       ),
+      if (d.whatsappUrl case final url?) _tellCustomer(context, url),
       if (s.hasLockCode) _lock(context, d),
       if (d.quote case final q?)
         Sheet(

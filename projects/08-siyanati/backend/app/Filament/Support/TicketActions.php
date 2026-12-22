@@ -15,6 +15,7 @@ use App\Exceptions\BusinessRuleException;
 use App\Messaging\CustomerMessages;
 use App\Models\Part;
 use App\Models\Ticket;
+use App\Models\TicketPart;
 use App\Models\User;
 use App\Support\Money;
 use Filament\Actions\Action;
@@ -43,7 +44,7 @@ final class TicketActions
     public static function all(): array
     {
         return [
-            self::changeStatus(), self::sendQuote(), self::recordDecision(), self::addPart(), self::addPhoto(),
+            self::changeStatus(), self::sendQuote(), self::recordDecision(), self::addPart(), self::removePart(), self::addPhoto(),
             self::invoice(), self::deliver(), self::whatsapp(), self::receipt(), self::revealLock(),
         ];
     }
@@ -120,7 +121,7 @@ final class TicketActions
     public static function addPart(): Action
     {
         return Action::make('addPart')->label(__('admin.actions.add_part'))->icon(Heroicon::OutlinedCpuChip)->color('gray')
-            ->visible(fn (Ticket $record) => $record->status->isOpen() && ! $record->invoice?->paid_at)
+            ->visible(fn (Ticket $record) => $record->status->isOpen())
             ->authorize(fn (Ticket $record) => auth()->user()->can('work', $record))
             ->schema(fn (Ticket $record) => [
                 Select::make('part_id')->label(__('admin.fields.part'))->required()->searchable()
@@ -131,6 +132,22 @@ final class TicketActions
             ->action(fn (Ticket $record, array $data) => self::run(function () use ($record, $data) {
                 app(AddPart::class)->handle($record, (int) $data['part_id'], (int) $data['quantity'], auth()->user());
                 Notification::make()->success()->title(__('admin.actions.part_added'))->send();
+            }));
+    }
+
+    /** Wrong part or not used after all: back to stock, off the bill. */
+    public static function removePart(): Action
+    {
+        return Action::make('removePart')->label(__('admin.actions.remove_part'))->icon(Heroicon::OutlinedArrowUturnLeft)->color('gray')
+            ->visible(fn (Ticket $record) => $record->status->isOpen() && $record->parts()->exists())
+            ->authorize(fn (Ticket $record) => auth()->user()->can('work', $record))
+            ->schema(fn (Ticket $record) => [
+                Select::make('line_id')->label(__('admin.fields.part'))->required()->options($record->parts()->with('part')->get()
+                    ->mapWithKeys(fn (TicketPart $l) => [$l->id => $l->part?->name.' × '.$l->quantity.'، '.Money::format($l->lineTotal())])->all()),
+            ])
+            ->action(fn (Ticket $record, array $data) => self::run(function () use ($record, $data) {
+                app(AddPart::class)->remove($record->parts()->findOrFail($data['line_id']));
+                Notification::make()->success()->title(__('admin.actions.part_removed'))->send();
             }));
     }
 
@@ -166,7 +183,7 @@ final class TicketActions
     public static function invoice(): Action
     {
         return Action::make('invoice')->label(__('admin.actions.invoice'))->icon(Heroicon::OutlinedReceiptPercent)->color('success')
-            ->visible(fn (Ticket $record) => $record->status->isOpen() && ! $record->invoice?->isPaid())
+            ->visible(fn (Ticket $record) => $record->status->isOpen() && (! $record->invoice?->isPaid() || $record->status->goesBackUnrepaired()))
             ->authorize(fn (Ticket $record) => auth()->user()->can('bill', $record))
             ->fillForm(fn (Ticket $record) => [
                 'labor' => $record->invoice?->labor ?? self::suggestedLabor($record),
@@ -175,19 +192,21 @@ final class TicketActions
                 'payment_method' => $record->invoice?->payment_method?->value ?? PaymentMethod::Cash->value,
             ])
             ->schema(fn (Ticket $record) => [
-                MoneyInput::make('labor')->required(),
+                MoneyInput::make('labor')->required()->live(onBlur: true)->helperText(fn (Get $get) => self::aboveApproved($record, self::totalOf($record, $get))),
                 // Read-only figures are rendered from the record itself (not as disabled inputs bound to modal
                 // state, which showed up empty in the browser).
                 TextEntry::make('parts_info')->label(__('admin.fields.parts_total'))->state(Money::format($record->partsTotal())),
-                MoneyInput::make('discount'),
+                MoneyInput::make('discount')->live(onBlur: true),
                 TextEntry::make('deposit_info')->label(__('admin.fields.deposit'))->state(Money::format($record->deposit)),
                 TextEntry::make('paid_info')->label(__('admin.fields.paid_before'))->state(Money::format((int) $record->invoice?->amount_paid))->visible((int) $record->invoice?->amount_paid > 0),
                 // remaining after this payment = total − deposit − paid before − paid now
-                MoneyInput::make('amount_paid')->helperText(fn (Get $get) => __('admin.fields.remaining').': '.Money::format(max(0,
-                    Money::toMinor($get('labor')) + $record->partsTotal() - Money::toMinor($get('discount')) - $record->deposit
-                    - (int) $record->invoice?->amount_paid - Money::toMinor($get('amount_paid'))))
-                    .(($refund = $record->deposit - max(0, Money::toMinor($get('labor')) + $record->partsTotal() - Money::toMinor($get('discount')))) > 0
-                        ? '، '.__('admin.fields.refund_deposit', ['amount' => Money::format($refund)]) : ''))->live(onBlur: true),
+                MoneyInput::make('amount_paid')->helperText(function (Get $get) use ($record) {
+                    $before = $record->deposit + (int) $record->invoice?->amount_paid;
+                    $total = self::totalOf($record, $get);
+                    $text = __('admin.fields.remaining').': '.Money::format(max(0, $total - $before - Money::toMinor($get('amount_paid'))));
+
+                    return $before > $total ? $text.'، '.__('admin.fields.refund_customer', ['amount' => Money::format($before - $total)]) : $text;
+                })->live(onBlur: true),
                 Select::make('payment_method')->label(__('admin.fields.payment_method'))->options(PaymentMethod::class),
             ])->modalWidth('lg')
             ->action(fn (Ticket $record, array $data) => self::run(function () use ($record, $data) {
@@ -198,11 +217,25 @@ final class TicketActions
             }));
     }
 
-    /** Labor from the approved quote (non-part lines), else 0. */
+    private static function totalOf(Ticket $ticket, Get $get): int
+    {
+        return max(0, Money::toMinor($get('labor')) + $ticket->partsTotal() - Money::toMinor($get('discount')));
+    }
+
+    /** The bill is higher than the price the customer said yes to: say it before he does. */
+    public static function aboveApproved(Ticket $ticket, int $total): ?string
+    {
+        $approved = $ticket->quotes()->where('status', 'approved')->latest('id')->value('total');
+
+        return $approved !== null && $total > $approved
+            ? __('admin.fields.above_approved', ['approved' => Money::format((int) $approved), 'total' => Money::format($total)]) : null;
+    }
+
+    /** Labor from the approved quote (non-part lines), else 0. A device going back unrepaired owes nothing by default. */
     public static function suggestedLabor(Ticket $ticket): int
     {
         $quote = $ticket->quotes()->where('status', 'approved')->latest('id')->first();
-        if (! $quote) {
+        if (! $quote || $ticket->status->goesBackUnrepaired()) {
             return 0;
         }
         $total = $quote->total;
@@ -215,6 +248,8 @@ final class TicketActions
         return Action::make('deliver')->label(__('admin.actions.deliver'))->icon(Heroicon::OutlinedHandRaised)->color('success')
             ->visible(fn (Ticket $record) => $record->status->canMoveTo(TicketStatus::Delivered))
             ->authorize(fn (Ticket $record) => auth()->user()->can('bill', $record))
+            ->modalDescription(fn (Ticket $record) => $record->status->goesBackUnrepaired() && ($kept = (int) $record->invoice?->collected()) > 0
+                ? __('admin.actions.deliver_kept', ['amount' => Money::format($kept)]) : null)
             ->schema(fn (Ticket $record) => $record->status === TicketStatus::Ready ? [
                 TextInput::make('warranty_days')->label(__('admin.fields.warranty_days'))->numeric()->minValue(0)->maxValue(365)
                     ->default(config('siyanati.warranty.days'))->required(),

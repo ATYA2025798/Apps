@@ -12,6 +12,8 @@ use Filament\Support\Contracts\HasLabel as HasLabelContract;
  *
  * received → diagnosing → waiting_approval → approved → (waiting_parts ⇄) repairing → testing → ready → delivered
  * side exits: rejected_by_customer (quote rejected), cannot_repair — both end with the device handed back (delivered).
+ * ways back while the device is still in the shop: rejected / cannot repair / repairing → diagnosing (a new quote is needed:
+ * lower price, second fault, pressed by mistake) and ready → repairing (the customer tried it at the counter: not fixed).
  */
 enum TicketStatus: string implements HasColor, HasLabelContract
 {
@@ -43,10 +45,10 @@ enum TicketStatus: string implements HasColor, HasLabelContract
             self::WaitingApproval => [self::Approved, self::RejectedByCustomer],
             self::Approved => [self::WaitingParts, self::Repairing],
             self::WaitingParts => [self::Repairing, self::CannotRepair],
-            self::Repairing => [self::Testing, self::WaitingParts, self::CannotRepair],
+            self::Repairing => [self::Testing, self::WaitingParts, self::Diagnosing, self::CannotRepair],
             self::Testing => [self::Ready, self::Repairing],
-            self::Ready => [self::Delivered],
-            self::RejectedByCustomer, self::CannotRepair => [self::Delivered],
+            self::Ready => [self::Delivered, self::Repairing],
+            self::RejectedByCustomer, self::CannotRepair => [self::Delivered, self::Diagnosing],
             self::Delivered => [],
         };
     }
@@ -71,7 +73,24 @@ enum TicketStatus: string implements HasColor, HasLabelContract
     /** Statuses after which a WhatsApp message with the tracking link is offered (spec §3). */
     public function notifiesCustomer(): bool
     {
-        return in_array($this, [self::WaitingApproval, self::Ready], true);
+        return $this === self::WaitingApproval || $this->awaitsPickup();
+    }
+
+    /** The work is over and the device only waits for its owner: never "late", and the customer must be told to come. */
+    public function awaitsPickup(): bool
+    {
+        return $this === self::Ready || $this->goesBackUnrepaired();
+    }
+
+    public function goesBackUnrepaired(): bool
+    {
+        return in_array($this, [self::RejectedByCustomer, self::CannotRepair], true);
+    }
+
+    /** @return list<string> */
+    public static function pickupValues(): array
+    {
+        return [self::Ready->value, self::RejectedByCustomer->value, self::CannotRepair->value];
     }
 
     /** @return list<self> */

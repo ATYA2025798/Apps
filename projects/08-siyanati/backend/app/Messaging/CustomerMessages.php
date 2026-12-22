@@ -27,6 +27,10 @@ class CustomerMessages
                 'name' => $ticket->customer->name, 'device' => $device, 'number' => $ticket->number,
                 'link' => $link, 'shop' => $shop, 'hours' => config('siyanati.shop.hours'),
             ], 'ar'),
+            TicketStatus::RejectedByCustomer, TicketStatus::CannotRepair => __('siyanati.wa.returned', [
+                'name' => $ticket->customer->name, 'device' => $device, 'number' => $ticket->number,
+                'link' => $link, 'shop' => $shop, 'hours' => config('siyanati.shop.hours'),
+            ], 'ar'),
             default => __('siyanati.wa.status', [
                 'name' => $ticket->customer->name, 'device' => $device, 'number' => $ticket->number,
                 'status' => $ticket->status->label('ar'), 'link' => $link, 'shop' => $shop,

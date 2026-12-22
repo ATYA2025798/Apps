@@ -49,10 +49,19 @@ class CreateTicket
             throw new BusinessRuleException(__('siyanati.errors.not_a_technician'), 'technician_id');
         }
 
+        if ((int) ($data['estimate'] ?? 0) > 0 && (int) ($data['deposit'] ?? 0) > (int) $data['estimate']) {
+            throw new BusinessRuleException(__('siyanati.errors.deposit_too_big'), 'deposit');
+        }
+
         return DB::transaction(function () use ($data, $by, $lockType, $lockCode) {
             $customer = $this->customer($data);
             $device = $this->device($customer, $data);
-            $warranty = $this->warranties->handle($device->imei, $device->serial);
+            // Same device already here (double tap, two receptionists): one job, one receipt.
+            if ($open = $device->tickets()->open()->first()) {
+                throw new BusinessRuleException(__('siyanati.errors.device_in_shop', ['number' => $open->number]), 'device_id');
+            }
+
+            $warranty = $this->warranties->handle($device->imei, $device->serial, $device->id);
 
             $ticket = Ticket::query()->create([
                 'number' => Counter::ticketNumber(),

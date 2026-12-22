@@ -35,6 +35,7 @@ it('restarts numbering every year (shop time)', function () {
 
 it('reuses the customer by phone and the device by IMEI', function () {
     $a = intake(['customer_phone' => '0599000111']);
+    $a->update(['status' => TicketStatus::Delivered]);   // he took it home, and comes back
     $b = intake(['customer_phone' => '0599000111', 'customer_name' => 'اسم مختلف', 'imei' => '35 6789-012345678']);
 
     expect(Customer::count())->toBe(1)->and(Device::count())->toBe(1)

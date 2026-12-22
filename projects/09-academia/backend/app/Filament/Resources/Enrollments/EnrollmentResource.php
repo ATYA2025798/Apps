@@ -59,7 +59,7 @@ class EnrollmentResource extends Resource
     {
         return $schema->components([
             Select::make('student_id')->label(__('admin.fields.student'))->required()->searchable()
-                ->getSearchResultsUsing(fn (string $search) => Student::query()->where('name', 'like', "%{$search}%")->orWhere('phone', 'like', "%{$search}%")->limit(30)->get()->mapWithKeys(fn ($s) => [$s->id => $s->name.' — '.$s->phone]))
+                ->getSearchResultsUsing(fn (string $search) => Student::query()->where('name', 'like', "%{$search}%")->orWhere('phone', 'like', "%{$search}%")->limit(30)->get()->mapWithKeys(fn ($s) => [$s->id => $s->name.'، '.$s->phone]))
                 ->getOptionLabelUsing(fn ($value) => Student::find($value)?->name),
             Select::make('group_id')->label(__('admin.fields.group'))->required()->searchable()->live()
                 ->options(fn () => Group::query()->whereIn('status', [GroupStatus::Open->value, GroupStatus::Running->value])->with('course')->get()->mapWithKeys(fn ($g) => [$g->id => $g->label()])),
@@ -104,7 +104,7 @@ class EnrollmentResource extends Resource
                 SelectFilter::make('group_id')->label(__('admin.fields.group'))->options(fn () => Group::query()->orderByDesc('start_date')->pluck('code', 'id'))->searchable(),
             ])
             ->recordActions([
-                Action::make('issue')->label(__('admin.actions.issue'))->icon(Heroicon::OutlinedTrophy)->color('warning')
+                Action::make('issue')->label(__('admin.actions.issue'))->icon(Heroicon::OutlinedTrophy)
                     ->visible(fn (Enrollment $e) => $e->status !== EnrollmentStatus::Dropped && ! $e->activeCertificate()->exists())
                     ->authorize(fn () => auth()->user()->isOffice())
                     ->modalDescription(fn (Enrollment $e) => ($r = EnrollmentProgress::for($e)->eligibility()->reasonLabels()) ? __('admin.fields.blockers').': '.implode('، ', $r) : null)

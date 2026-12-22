@@ -63,11 +63,21 @@ final routerProvider = Provider<GoRouter>((ref) {
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => _RoleShell(shell: shell, destinations: _studentTabs(context)),
         branches: [
-          StatefulShellBranch(routes: [GoRoute(path: '/student', builder: (_, _) => const HomeScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/student/schedule', builder: (_, _) => const ScheduleScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/student/courses', builder: (_, _) => const CoursesScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/student/payments', builder: (_, _) => const PaymentsScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/student/certificates', builder: (_, _) => const CertificatesScreen())]),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/student', builder: (_, _) => const HomeScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/student/schedule', builder: (_, _) => const ScheduleScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/student/courses', builder: (_, _) => const CoursesScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/student/payments', builder: (_, _) => const PaymentsScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/student/certificates', builder: (_, _) => const CertificatesScreen())],
+          ),
         ],
       ),
       GoRoute(
@@ -78,8 +88,14 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: 'groups/:id',
             builder: (_, s) => GroupScreen(group: s.extra! as GroupInfo),
             routes: [
-              GoRoute(path: 'sessions/:sid', builder: (_, s) => SessionScreen(sessionId: int.parse(s.pathParameters['sid']!))),
-              GoRoute(path: 'sessions/:sid/qr', builder: (_, s) => QrScreen(sessionId: int.parse(s.pathParameters['sid']!))),
+              GoRoute(
+                path: 'sessions/:sid',
+                builder: (_, s) => SessionScreen(sessionId: int.parse(s.pathParameters['sid']!)),
+              ),
+              GoRoute(
+                path: 'sessions/:sid/qr',
+                builder: (_, s) => QrScreen(sessionId: int.parse(s.pathParameters['sid']!)),
+              ),
             ],
           ),
         ],

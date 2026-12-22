@@ -28,5 +28,12 @@ class AppUser {
     return UserRole.unknown;
   }
 
-  Map<String, dynamic> toJson() => {'id': id, 'name': name, 'phone': phone, 'roles': roles, 'student_id': studentId, 'trainer_id': trainerId};
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'phone': phone,
+    'roles': roles,
+    'student_id': studentId,
+    'trainer_id': trainerId,
+  };
 }

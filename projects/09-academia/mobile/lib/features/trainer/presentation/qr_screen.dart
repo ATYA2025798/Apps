@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,7 +7,8 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/academy_scene.dart';
 import '../../../core/widgets/state_views.dart';
 import '../data/trainer_models.dart';
 
@@ -74,48 +76,101 @@ class _QrScreenState extends ConsumerState<QrScreen> {
     final f = _frame;
     final now = ref.read(clockProvider)();
     return Scaffold(
-      backgroundColor: AppTokens.surfaceDark,
-      appBar: AppBar(backgroundColor: AppTokens.surfaceDark, foregroundColor: AppTokens.onSurfaceDark, title: Text(t.showQr)),
+      backgroundColor: UiColors.night,
+      appBar: AppBar(
+        backgroundColor: UiColors.night,
+        foregroundColor: Colors.white,
+        title: Text(t.showQr, style: const TextStyle(color: Colors.white)),
+        shape: const Border(),
+      ),
       body: f == null
-          ? (_error != null ? ErrorView(error: _error!, onRetry: _fetch) : const Center(child: CircularProgressIndicator()))
+          ? (_error != null
+                ? Theme(
+                    data: AppTheme.dark(),
+                    child: ErrorView(error: _error!, onRetry: _fetch),
+                  )
+                : const Center(child: CircularProgressIndicator(color: Colors.white)))
           : LayoutBuilder(
               builder: (context, c) {
-                final size = (c.biggest.shortestSide - 48).clamp(160.0, 640.0);
+                final size = (c.biggest.shortestSide - 40).clamp(160.0, 640.0);
                 return Center(
                   child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppTokens.radiusLG)),
-                          child: QrImageView(
-                            key: ValueKey(f.payload),
-                            data: f.payload,
-                            size: size - 32,
-                            eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: AppTokens.onSurface),
-                            dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: AppTokens.onSurface),
-                            semanticsLabel: t.showQr,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: SizedBox(
+                      width: size,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // The board turns over when the code is renewed.
+                          AnimatedSwitcher(
+                            duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 520),
+                            layoutBuilder: (now, before) => Stack(alignment: Alignment.center, children: [...before, ?now]),
+                            transitionBuilder: (child, a) => AnimatedBuilder(
+                              animation: a,
+                              child: child,
+                              builder: (_, child) => Visibility(
+                                visible: a.value > .5,
+                                maintainState: true,
+                                child: Transform(
+                                  alignment: Alignment.center,
+                                  transform: Matrix4.identity()
+                                    ..setEntry(3, 2, .0009)
+                                    ..rotateY((1 - Curves.easeInOut.transform(a.value)) * math.pi),
+                                  child: child,
+                                ),
+                              ),
+                            ),
+                            child: Container(
+                              key: ValueKey(f.payload),
+                              padding: const EdgeInsets.all(18),
+                              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppTheme.card)),
+                              child: QrImageView(
+                                data: f.payload,
+                                size: size - 36,
+                                padding: EdgeInsets.zero,
+                                eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: Color(0xFF16143A)),
+                                dataModuleStyle: const QrDataModuleStyle(
+                                  dataModuleShape: QrDataModuleShape.square,
+                                  color: Color(0xFF16143A),
+                                ),
+                                semanticsLabel: t.showQr,
+                              ),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 12),
-                        SizedBox(
-                          width: size,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(99),
-                            child: LinearProgressIndicator(value: _rotation!.progress(now), minHeight: 8, color: AppTokens.accent, backgroundColor: Colors.white12),
+                          const SizedBox(height: 14),
+                          LinearProgressIndicator(
+                            value: _rotation!.progress(now),
+                            minHeight: 5,
+                            color: UiColors.nightText,
+                            backgroundColor: UiColors.nightLine,
                           ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(t.qrRefreshIn(_rotation!.secondsLeft(now)), key: const Key('qrCountdown'), style: const TextStyle(color: AppTokens.onSurfaceDark)),
-                        const SizedBox(height: 16),
-                        Text(
-                          t.presentCount(f.presentCount, f.enrolledCount),
-                          key: const Key('qrPresent'),
-                          style: const TextStyle(color: AppTokens.accent, fontSize: 28, fontWeight: FontWeight.w700),
-                        ),
-                        if (_error != null) Text(errorMessage(t, _error!), style: const TextStyle(color: AppTokens.danger)),
-                      ],
+                          const SizedBox(height: 6),
+                          Text(
+                            t.qrRefreshIn(_rotation!.secondsLeft(now)),
+                            key: const Key('qrCountdown'),
+                            style: const TextStyle(fontSize: 14, color: UiColors.nightText, fontFeatures: UiType.digits),
+                          ),
+                          const SizedBox(height: 20),
+                          Text(
+                            t.presentCount(f.presentCount, f.enrolledCount),
+                            key: const Key('qrPresent'),
+                            style: UiType.figure.copyWith(color: UiColors.here),
+                          ),
+                          const SizedBox(height: 10),
+                          SeatStrip(
+                            filled: f.presentCount,
+                            held: f.enrolledCount,
+                            size: (size / (f.enrolledCount * 1.25)).clamp(9, 20),
+                            onNight: true,
+                          ),
+                          if (_error != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 16),
+                              child: Text(errorMessage(t, _error!), style: const TextStyle(color: Color(0xFFF58B82))),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 );

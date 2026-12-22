@@ -3,6 +3,7 @@
 use App\Actions\Groups\GenerateSessions;
 use App\Filament\Pages\AttendanceLive;
 use App\Filament\Pages\Auth\Login;
+use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Gradebook;
 use App\Filament\Pages\SessionAttendance;
 use App\Filament\Pages\WeeklyCalendar;
@@ -16,7 +17,6 @@ use App\Models\Group;
 use App\Models\Student;
 use App\Models\Trainer;
 use Filament\Actions\Testing\TestAction;
-use Filament\Pages\Dashboard;
 use Livewire\Livewire;
 
 beforeEach(fn () => $this->a = academy());
@@ -40,6 +40,7 @@ it('renders every dashboard page and widget for the admin', function (string $pa
     Resources\Installments\Pages\ManageInstallments::class,
     Resources\Certificates\Pages\ManageCertificates::class,
     Resources\RegistrationRequests\Pages\ManageRegistrationRequests::class,
+    Widgets\TodayHalls::class,
     Widgets\AcademyStats::class,
     Widgets\AttendanceByGroupChart::class,
     Widgets\StartingSoonGroups::class,

@@ -1,15 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/academy_scene.dart';
 import '../../../core/widgets/async_list.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/status_colors.dart';
 import '../../academy/data/models.dart';
 
-/// Spec §6 home: the next session + a big "scan attendance" button.
+/// The hall of the student's next session with their own seat in it, and the scan button under the thumb.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -18,20 +21,12 @@ class HomeScreen extends ConsumerWidget {
     final t = AppLocalizations.of(context);
     final auth = ref.watch(authProvider);
     final name = auth is SignedIn ? auth.user.name.split(' ').first : '';
-    final schedule = ref.watch(scheduleProvider);
     final payments = ref.watch(installmentsProvider).value;
     final now = ref.read(clockProvider)();
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(t.hello(name)),
-        actions: [
-          IconButton(tooltip: t.catalog, icon: const Icon(Icons.travel_explore_rounded), onPressed: () => context.push('/catalog')),
-          IconButton(tooltip: t.profile, icon: const Icon(Icons.person_rounded), onPressed: () => context.push('/profile')),
-        ],
-      ),
       body: StaleAsyncView<List<Session>>(
-        value: schedule,
+        value: ref.watch(scheduleProvider),
         onRefresh: () async {
           ref.invalidate(scheduleProvider);
           ref.invalidate(installmentsProvider);
@@ -39,49 +34,60 @@ class HomeScreen extends ConsumerWidget {
         },
         builder: (sessions) {
           final next = nextSessionFor(sessions, now);
+          final came = next?.myStatus == 'present' || next?.myStatus == 'late';
           final due = payments == null ? const <String, int>{} : unpaidTotals(payments.$1);
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.zero,
             children: [
-              Text(t.nextSession, style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
-              if (next == null)
-                Card(child: Padding(padding: const EdgeInsets.all(20), child: Text(t.noUpcoming)))
-              else
-                _NextSessionCard(session: next, isToday: _sameDay(next.startsAt.toLocal(), now)),
-              const SizedBox(height: 20),
-              SizedBox(
-                height: 120,
-                child: FilledButton.icon(
-                  key: const Key('scanButton'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppTokens.accent,
-                    foregroundColor: AppTokens.onAccent,
-                    textStyle: const TextStyle(fontFamily: AppTokens.fontFamily, fontSize: 22, fontWeight: FontWeight.w700),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTokens.radiusLG)),
-                  ),
-                  onPressed: () => context.push('/student/scan'),
-                  icon: const Icon(Icons.qr_code_scanner_rounded, size: 40),
-                  label: Text(t.scanAttendance),
+              Stage(
+                title: t.hello(name),
+                note: next == null ? t.noUpcoming : (came ? t.seatTaken : t.seatWaiting),
+                scene: HallScene.student(present: came, open: next?.isOpen ?? false),
+                sceneHeight: 250,
+                actions: [
+                  IconButton(tooltip: t.catalog, icon: const Icon(Icons.menu_book_rounded), onPressed: () => context.push('/catalog')),
+                  IconButton(tooltip: t.profile, icon: const Icon(Icons.person_rounded), onPressed: () => context.push('/profile')),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (next != null) _NextSession(session: next, isToday: _sameDay(next.startsAt.toLocal(), now)),
+                    if (due.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      Sheet(
+                        children: [
+                          SheetRow(
+                            title: t.totalDue,
+                            trailing: Text(
+                              due.entries.map((e) => formatMoney(e.value, e.key)).join(' + '),
+                              textDirection: TextDirection.ltr,
+                              style: UiType.amount.copyWith(color: context.ui.ink),
+                            ),
+                            onTap: () => context.go('/student/payments'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              const SizedBox(height: 8),
-              Text(t.scanHint, textAlign: TextAlign.center, style: const TextStyle(color: AppTokens.muted)),
-              if (due.isNotEmpty) ...[
-                const SizedBox(height: 20),
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.payments_rounded, color: AppTokens.warning),
-                    title: Text(t.totalDue),
-                    subtitle: Text(due.entries.map((e) => formatMoney(e.value, e.key)).join(' + '), textDirection: TextDirection.ltr, textAlign: TextAlign.start),
-                    trailing: const Icon(Icons.chevron_left_rounded),
-                    onTap: () => context.go('/student/payments'),
-                  ),
-                ),
-              ],
             ],
           );
         },
+      ),
+      bottomNavigationBar: ActionDock(
+        children: [
+          FilledButton.icon(
+            key: const Key('scanButton'),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(60)),
+            onPressed: () => context.push('/student/scan'),
+            icon: const Icon(Icons.qr_code_scanner_rounded, size: 26),
+            label: Text(t.scanAttendance),
+          ),
+        ],
       ),
     );
   }
@@ -100,8 +106,8 @@ Session? nextSessionFor(List<Session> sessions, DateTime now) {
   return null;
 }
 
-class _NextSessionCard extends StatelessWidget {
-  const _NextSessionCard({required this.session, required this.isToday});
+class _NextSession extends StatelessWidget {
+  const _NextSession({required this.session, required this.isToday});
 
   final Session session;
   final bool isToday;
@@ -110,37 +116,48 @@ class _NextSessionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final s = session;
-    return Card(
+    final c = context.ui;
+    final day = DateFormat.MMMEd(Localizations.localeOf(context).languageCode).format(DateTime.parse(s.date));
+    return Sheet(
       key: const Key('nextSession'),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                if (isToday) ...[StatusChip(label: t.today, color: AppTokens.accent), const SizedBox(width: 8)],
-                StatusChip(label: s.myStatusLabel ?? s.statusLabel, color: s.myStatus != null ? attendanceColor(s.myStatus) : sessionColor(s.status)),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(s.courseTitle ?? '', style: Theme.of(context).textTheme.titleMedium),
-            if (s.topic != null) Text(s.topic!, style: const TextStyle(color: AppTokens.muted)),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                const Icon(Icons.schedule_rounded, size: 18),
-                const SizedBox(width: 6),
-                Text('${s.date}  ${s.startTime}–${s.endTime}', textDirection: TextDirection.ltr),
-              ],
-            ),
-            if (s.room != null)
-              Row(children: [const Icon(Icons.meeting_room_rounded, size: 18), const SizedBox(width: 6), Text('${t.room}: ${s.room}')]),
-            if (s.trainer != null)
-              Row(children: [const Icon(Icons.person_rounded, size: 18), const SizedBox(width: 6), Text('${t.trainer}: ${s.trainer}')]),
-          ],
-        ),
+      title: t.nextSession,
+      trailing: StateWord(
+        s.myStatusLabel ?? s.statusLabel,
+        s.myStatus != null ? attendanceColor(context, s.myStatus) : sessionColor(context, s.status),
       ),
+      divided: false,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(isToday ? t.today : day, style: UiType.figure.copyWith(fontSize: 22, color: c.ink)),
+              const SizedBox(width: 10),
+              Text(
+                '${s.startTime}–${s.endTime}',
+                textDirection: TextDirection.ltr,
+                style: UiType.figure.copyWith(fontSize: 22, color: c.ink),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(s.courseTitle ?? '', style: UiType.row.copyWith(color: c.ink)),
+              if (s.topic != null) Text(s.topic!, style: UiType.label.copyWith(color: c.mute)),
+            ],
+          ),
+        ),
+        const Divider(),
+        if (s.room != null) Fact(t.room, s.room!),
+        if (s.room != null && s.trainer != null) const Divider(),
+        if (s.trainer != null) Fact(t.trainer, s.trainer!),
+      ],
     );
   }
 }

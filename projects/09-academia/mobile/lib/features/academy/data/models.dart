@@ -306,6 +306,9 @@ class Certificate {
   final String pdfUrl;
   final double? attendancePct;
   final double? gradePct;
+
+  /// The secret part of the public link; the tiles on the paper are laid out from it.
+  String get token => Uri.parse(verifyUrl).pathSegments.lastOrNull ?? serial;
 }
 
 class Course {

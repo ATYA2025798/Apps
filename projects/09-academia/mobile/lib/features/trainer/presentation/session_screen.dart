@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
-import '../../../core/widgets/async_list.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
+import '../../../core/widgets/academy_scene.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/status_colors.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../academy/data/models.dart';
 import '../data/trainer_models.dart';
 
@@ -58,75 +60,92 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final value = ref.watch(sessionRosterProvider(widget.sessionId));
+    final c = context.ui;
+    final session = value.value?.$1;
     return Scaffold(
-      appBar: AppBar(title: Text(value.value == null ? '' : t.sessionN(value.value!.$1.number))),
+      appBar: session == null ? AppBar() : null,
       body: switch (value) {
         AsyncData(value: (final session, final roster)) => RefreshIndicator(
           onRefresh: () async => ref.invalidate(sessionRosterProvider(widget.sessionId)),
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.zero,
             children: [
               _Header(session: session, roster: roster),
-              const SizedBox(height: 12),
-              if (session.isScheduled)
-                FilledButton.icon(
-                  key: const Key('openSession'),
-                  onPressed: _busy ? null : () => _run(() async {
-                    await ref.read(trainerRepositoryProvider).open(widget.sessionId);
-                    return null;
-                  }),
-                  icon: const Icon(Icons.play_arrow_rounded),
-                  label: Text(t.openSession),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Sheet(
+                  title: t.manualAttendance,
+                  children: [
+                    for (final r in roster)
+                      SheetRow(
+                        key: Key('roster-${r.studentId}'),
+                        title: r.name,
+                        facts: r.method == null ? null : (r.methodLabel ?? attendanceMethodLabel(t, r.method!)),
+                        trailing: session.isScheduled
+                            ? null
+                            : PopupMenuButton<String>(
+                                key: Key('mark-${r.studentId}'),
+                                enabled: !_busy,
+                                onSelected: (st) => _run(() async {
+                                  await ref.read(trainerRepositoryProvider).mark(widget.sessionId, r.studentId, st);
+                                  return null;
+                                }),
+                                itemBuilder: (_) => [
+                                  for (final st in const ['present', 'late', 'absent', 'excused'])
+                                    PopupMenuItem(value: st, child: Text(_label(t, st))),
+                                ],
+                                child: Container(
+                                  constraints: const BoxConstraints(minHeight: 44),
+                                  padding: const EdgeInsetsDirectional.only(start: 12, end: 6),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(color: c.line),
+                                    borderRadius: BorderRadius.circular(AppTheme.control),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      StateWord(r.statusLabel ?? t.notRecorded, attendanceColor(context, r.status)),
+                                      Icon(Icons.arrow_drop_down_rounded, color: c.mute),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                      ),
+                  ],
                 ),
-              if (session.isOpen) ...[
-                FilledButton.icon(
-                  key: const Key('showQr'),
-                  style: FilledButton.styleFrom(backgroundColor: AppTokens.accent, foregroundColor: AppTokens.onAccent, minimumSize: const Size.fromHeight(64)),
-                  onPressed: () => context.push('/trainer/groups/${session.groupId}/sessions/${session.id}/qr'),
-                  icon: const Icon(Icons.qr_code_2_rounded, size: 32),
-                  label: Text(t.showQr),
-                ),
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  key: const Key('closeSession'),
-                  onPressed: _busy ? null : _close,
-                  icon: const Icon(Icons.stop_rounded),
-                  label: Text(t.closeSession),
-                ),
-              ],
-              const SizedBox(height: 16),
-              Text(t.manualAttendance, style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
-              for (final r in roster)
-                Card(
-                  margin: const EdgeInsets.only(bottom: 6),
-                  child: ListTile(
-                    key: Key('roster-${r.studentId}'),
-                    title: Text(r.name),
-                    subtitle: r.method == null ? null : Text(r.methodLabel ?? attendanceMethodLabel(t, r.method!), style: const TextStyle(color: AppTokens.muted)),
-                    trailing: session.isScheduled
-                        ? null
-                        : PopupMenuButton<String>(
-                            key: Key('mark-${r.studentId}'),
-                            enabled: !_busy,
-                            onSelected: (st) => _run(() async {
-                              await ref.read(trainerRepositoryProvider).mark(widget.sessionId, r.studentId, st);
-                              return null;
-                            }),
-                            itemBuilder: (_) => [
-                              for (final st in const ['present', 'late', 'absent', 'excused'])
-                                PopupMenuItem(value: st, child: Text(_label(t, st))),
-                            ],
-                            child: StatusChip(label: r.statusLabel ?? t.notRecorded, color: attendanceColor(r.status)),
-                          ),
-                  ),
-                ),
+              ),
             ],
           ),
         ),
         AsyncError(:final error) => ErrorView(error: error, onRetry: () => ref.invalidate(sessionRosterProvider(widget.sessionId))),
         _ => const LoadingList(),
       },
+      bottomNavigationBar: session == null || !(session.isScheduled || session.isOpen)
+          ? null
+          : ActionDock(
+              children: [
+                if (session.isScheduled)
+                  FilledButton(
+                    key: const Key('openSession'),
+                    onPressed: _busy
+                        ? null
+                        : () => _run(() async {
+                            await ref.read(trainerRepositoryProvider).open(widget.sessionId);
+                            return null;
+                          }),
+                    child: Text(t.openSession),
+                  )
+                else ...[
+                  FilledButton.icon(
+                    key: const Key('showQr'),
+                    onPressed: () => context.push('/trainer/groups/${session.groupId}/sessions/${session.id}/qr'),
+                    icon: const Icon(Icons.qr_code_2_rounded, size: 24),
+                    label: Text(t.showQr),
+                  ),
+                  OutlinedButton(key: const Key('closeSession'), onPressed: _busy ? null : _close, child: Text(t.closeSession)),
+                ],
+              ],
+            ),
     );
   }
 }
@@ -147,30 +166,32 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final present = roster.where((r) => r.status == 'present' || r.status == 'late').length;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
+    final here = {
+      for (final (i, r) in roster.indexed)
+        if (r.status == 'present' || r.status == 'late') i,
+    };
+    return Stage(
+      back: true,
+      title: session.courseTitle ?? t.sessionN(session.number),
+      note: joinFacts('، ', [t.sessionN(session.number), session.date.replaceAll('-', '/'), '${session.startTime}–${session.endTime}']),
+      scene: HallScene(seats: roster.length, here: here, open: session.isOpen),
+      sceneHeight: 230,
+      footer: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
           children: [
+            Text(
+              '${here.length}',
+              key: const Key('presentCount'),
+              style: UiType.figure.copyWith(color: here.isEmpty ? Colors.white : UiColors.here),
+            ),
+            const SizedBox(width: 8),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(session.courseTitle ?? '', style: Theme.of(context).textTheme.titleMedium),
-                  Text('${session.date}  ${session.startTime}–${session.endTime}', textDirection: TextDirection.ltr),
-                  if (session.topic != null) Text(session.topic!, style: const TextStyle(color: AppTokens.muted)),
-                  const SizedBox(height: 6),
-                  StatusChip(label: session.statusLabel, color: sessionColor(session.status)),
-                ],
-              ),
+              child: Text(t.presentOf(roster.length), style: const TextStyle(fontSize: 15, color: Colors.white)),
             ),
-            Column(
-              children: [
-                Text('$present', key: const Key('presentCount'), style: Theme.of(context).textTheme.displaySmall?.copyWith(color: AppTokens.primary)),
-                Text(t.presentCount(present, roster.length), style: const TextStyle(fontSize: 12)),
-              ],
-            ),
+            StateWord(session.statusLabel, session.isOpen ? const Color(0xFF5FCB98) : UiColors.nightText, onNight: true),
           ],
         ),
       ),

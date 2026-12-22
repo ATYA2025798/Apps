@@ -54,7 +54,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorGeneric => 'Something went wrong.';
 
   @override
-  String get staleData => 'Saved copy — offline';
+  String get staleData => 'Saved copy, offline';
 
   @override
   String get offline => 'You are offline';
@@ -291,7 +291,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get share => 'Share';
 
   @override
-  String get downloadPdf => 'PDF';
+  String get downloadPdf => 'PDF file';
 
   @override
   String get serial => 'Serial';
@@ -303,7 +303,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shareText(Object course, Object serial, Object url) {
-    return 'My certificate for \"$course\" — no. $serial. Verify: $url';
+    return 'My certificate for \"$course\", no. $serial. Verify: $url';
   }
 
   @override
@@ -407,5 +407,45 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String nextSessionOn(Object date) {
     return 'Next: $date';
+  }
+
+  @override
+  String get showPassword => 'Show or hide the password';
+
+  @override
+  String get roleStudent => 'Student';
+
+  @override
+  String get seatWaiting =>
+      'The white seat is yours. Scan the hall code when you arrive.';
+
+  @override
+  String get seatTaken => 'You are in your seat, attendance recorded.';
+
+  @override
+  String get beforeCertificate => 'Before the certificate';
+
+  @override
+  String get certificateEdge =>
+      'The tiles on the edge belong to your certificate alone.';
+
+  @override
+  String get issued => 'Issued';
+
+  @override
+  String get price => 'Price';
+
+  @override
+  String get length => 'Length';
+
+  @override
+  String get nextGroup => 'Next group';
+
+  @override
+  String get registerInterest => 'Register your interest';
+
+  @override
+  String presentOf(Object total) {
+    return 'present of $total';
   }
 }

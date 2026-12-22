@@ -74,5 +74,5 @@ it('E2E: the hall screen subtitle has no dangling separator when the session has
     $s = app(OpenSession::class)->handle($this->a['today'], $this->a['trainerUser']);
     $s->update(['topic' => null]);
     $this->actingAs($this->a['trainerUser']);
-    $this->get('/live/'.$s->id)->assertOk()->assertSee('G-TEST-01 · قاعة 1</div>', false);
+    $this->get('/live/'.$s->id)->assertOk()->assertSee('G-TEST-01، قاعة 1</div>', false);
 });

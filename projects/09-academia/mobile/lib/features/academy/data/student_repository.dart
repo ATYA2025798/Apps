@@ -35,7 +35,8 @@ class StudentRepository {
     return ((r.data['data'] as List).map((e) => Certificate.fromJson(e as Json)).toList(), r.stale);
   }
 
-  Future<ScanResult> scan(String payload) async => ScanResult.fromJson(await api.post('/attendance/scan', data: {'payload': payload.trim()}));
+  Future<ScanResult> scan(String payload) async =>
+      ScanResult.fromJson(await api.post('/attendance/scan', data: {'payload': payload.trim()}));
 
   /// The certificate PDF (needs the bearer token, so it is downloaded rather than opened in a browser).
   Future<Uint8List> certificatePdf(int id) async {

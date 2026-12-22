@@ -22,7 +22,7 @@ enum PaymentPlan: string implements HasColor, HasLabelContract
     {
         return match ($this) {
             self::Full => 'primary',
-            self::Installments => 'warning',
+            self::Installments => 'gray',
         };
     }
 }

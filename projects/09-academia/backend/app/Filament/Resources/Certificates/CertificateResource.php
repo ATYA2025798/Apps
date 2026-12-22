@@ -45,7 +45,7 @@ class CertificateResource extends Resource
 
     public static function bulkIssueHeaderAction(): Action
     {
-        return Action::make('bulkIssue')->label(__('admin.actions.bulk_issue'))->icon(Heroicon::OutlinedTrophy)->color('warning')
+        return Action::make('bulkIssue')->label(__('admin.actions.bulk_issue'))->icon(Heroicon::OutlinedTrophy)
             ->authorize(fn () => auth()->user()->isOffice())
             ->schema([
                 Select::make('group_id')->label(__('admin.fields.group'))->required()->searchable()

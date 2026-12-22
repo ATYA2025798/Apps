@@ -6,33 +6,33 @@ use App\Enums\GroupStatus;
 use App\Filament\Resources\Groups\GroupResource;
 use App\Models\Group;
 use App\Support\Clock;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Table;
-use Filament\Widgets\TableWidget;
+use Filament\Widgets\Widget;
 
-class StartingSoonGroups extends TableWidget
+/** Groups that open for registration and start next, with the seats that are still free. */
+class StartingSoonGroups extends Widget
 {
-    protected static ?int $sort = 3;
+    protected static ?int $sort = 5;
+
+    protected string $view = 'filament.widgets.starting-soon';
+
+    protected int|string|array $columnSpan = ['default' => 1, 'xl' => 4];
 
     public static function canView(): bool
     {
         return (bool) auth()->user()?->isOffice();
     }
 
-    public function table(Table $table): Table
+    protected function getViewData(): array
     {
-        return $table
-            ->heading(__('admin.widgets.starting_soon'))
-            ->query(Group::query()->where('status', GroupStatus::Open->value)->whereDate('start_date', '>=', Clock::today())
-                ->with(['course', 'trainer'])->withCount('attendingEnrollments')->orderBy('start_date'))
-            ->columns([
-                TextColumn::make('code')->label(__('admin.fields.code')),
-                TextColumn::make('course.title')->label(__('admin.fields.course'))->wrap(),
-                TextColumn::make('trainer.name')->label(__('admin.fields.trainer')),
-                TextColumn::make('start_date')->label(__('admin.fields.start_date'))->date('Y-m-d')->description(fn (Group $g) => $g->start_date->diffForHumans()),
-                TextColumn::make('attending_enrollments_count')->label(__('admin.fields.seats'))->state(fn (Group $g) => $g->attending_enrollments_count.' / '.$g->capacity),
-            ])
-            ->recordUrl(fn (Group $g) => GroupResource::getUrl('view', ['record' => $g]))
-            ->paginated(false);
+        return [
+            'rows' => Group::query()->where('status', GroupStatus::Open->value)->whereDate('start_date', '>=', Clock::today())
+                ->with(['course', 'trainer'])->withCount('attendingEnrollments')->orderBy('start_date')->limit(5)->get()
+                ->map(fn (Group $g) => [
+                    'group' => $g,
+                    'taken' => (int) $g->attending_enrollments_count,
+                    'days' => (int) Clock::now()->startOfDay()->diffInDays($g->start_date->shiftTimezone(Clock::TZ), true),
+                    'url' => GroupResource::getUrl('view', ['record' => $g]),
+                ]),
+        ];
     }
 }

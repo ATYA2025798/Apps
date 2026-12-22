@@ -1,52 +1,50 @@
 <x-filament-panels::page>
-    @include('filament.partials.styles')
-    <x-filament::section>
-        <label class="ac-muted">{{ __('admin.gradebook.pick_group') }}</label>
-        <x-filament::input.wrapper style="max-width:36rem; margin-top:.25rem">
-            <x-filament::input.select wire:model.live="group">
-                <option value="">—</option>
+    <div class="ac-tools">
+        <label for="ac-group">{{ __('admin.gradebook.pick_group') }}</label>
+        <x-filament::input.wrapper>
+            <x-filament::input.select id="ac-group" wire:model.live="group">
+                <option value="">{{ __('admin.gradebook.choose') }}</option>
                 @foreach ($options as $id => $label)<option value="{{ $id }}">{{ $label }}</option>@endforeach
             </x-filament::input.select>
         </x-filament::input.wrapper>
-    </x-filament::section>
+    </div>
 
     @if ($g)
-        @if ($g->assessments->isEmpty())
-            <x-filament::section><div class="ac-muted">{{ __('admin.gradebook.no_assessments') }}</div></x-filament::section>
-        @else
-            <x-filament::section>
-                <x-slot name="heading">{{ $g->course->title }} — {{ __('admin.fields.min_grade_pct') }}: {{ $g->course->min_grade_pct }}%</x-slot>
+        <section class="ui-card">
+            <header class="ui-card-head">
+                <h2>{{ $g->course->title }}</h2>
+                <p>{{ __('admin.gradebook.pass_mark', ['n' => $g->course->min_grade_pct]) }}</p>
+            </header>
+            @if ($g->assessments->isEmpty())
+                <p class="ac-empty">{{ __('admin.gradebook.no_assessments') }} <a class="ui-link" href="{{ \App\Filament\Resources\Groups\GroupResource::getUrl('view', ['record' => $g]) }}">{{ __('admin.gradebook.open_group') }}</a></p>
+            @else
                 <div class="ac-scroll">
-                    <table class="ac-table">
+                    <table class="ac-table ac-marks">
                         <thead><tr>
                             <th>{{ __('admin.fields.student') }}</th>
                             @foreach ($g->assessments as $a)
-                                <th class="c">{{ $a->title }}<div class="ac-muted">{{ __('admin.fields.weight') }} {{ $a->weight }} · /{{ $a->max_score }}</div></th>
+                                <th>{{ $a->title }}<small>{{ __('admin.gradebook.column', ['max' => $a->max_score, 'weight' => $a->weight]) }}</small></th>
                             @endforeach
-                            <th class="c">{{ __('admin.fields.final') }}</th>
+                            <th>{{ __('admin.fields.final') }}</th>
                         </tr></thead>
                         <tbody>
                         @foreach ($rows as $row)
                             <tr wire:key="g-{{ $row['id'] }}">
-                                <td><b>{{ $row['name'] }}</b></td>
+                                <td>{{ $row['name'] }}</td>
                                 @foreach ($g->assessments as $a)
-                                    <td class="c">
-                                        <input type="number" min="0" max="{{ $a->max_score }}" step="0.5" dir="ltr" class="ac-input" @disabled(! $editable)
-                                            wire:model.blur="scores.{{ $a->id }}:{{ $row['id'] }}" />
-                                    </td>
+                                    <td><input type="number" min="0" max="{{ $a->max_score }}" step="0.5" dir="ltr" aria-label="{{ $a->title }}، {{ $row['name'] }}" @disabled(! $editable)
+                                        wire:model.blur="scores.{{ $a->id }}:{{ $row['id'] }}" /></td>
                                 @endforeach
-                                <td class="c {{ $row['final'] !== null && $row['final'] < $g->course->min_grade_pct ? 'ac-bad' : 'ac-ok' }}">
-                                    {{ $row['final'] !== null ? $row['final'].'%' : '—' }}
-                                </td>
+                                <td class="ac-final" @if ($row['final'] !== null && $row['final'] < $g->course->min_grade_pct) data-low @endif>{{ $row['final'] !== null ? $row['final'].'%' : '—' }}</td>
                             </tr>
                         @endforeach
                         </tbody>
                     </table>
                 </div>
                 @if ($editable)
-                    <div class="ac-actions"><x-filament::button wire:click="save" icon="heroicon-o-check">{{ __('admin.actions.save_grades') }}</x-filament::button></div>
+                    <footer class="ac-foot"><x-filament::button wire:click="save">{{ __('admin.actions.save_grades') }}</x-filament::button></footer>
                 @endif
-            </x-filament::section>
-        @endif
+            @endif
+        </section>
     @endif
 </x-filament-panels::page>

@@ -106,6 +106,6 @@ void main() {
     await tapKey(tester, 'group-7');
     await tester.tap(find.text('الطلاب'));
     await settle(tester);
-    expect(find.text('الحضور 88% · الدرجة 82%'), findsOneWidget);
+    expect(find.text('الحضور 88%، الدرجة 82%'), findsOneWidget);
   });
 }

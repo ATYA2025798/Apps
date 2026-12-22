@@ -3,9 +3,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
+import '../data/app_user.dart';
 
-/// Profile + settings (language, theme, password) + logout.
+/// Profile, settings (language, theme), about, sign out.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -16,64 +20,103 @@ class ProfileScreen extends ConsumerWidget {
     final user = auth is SignedIn ? auth.user : null;
     final locale = ref.watch(localeProvider);
     final theme = ref.watch(themeModeProvider);
+    final c = context.ui;
 
     return Scaffold(
       appBar: AppBar(title: Text(t.profile)),
       body: ListView(
+        padding: const EdgeInsets.all(16),
         children: [
           if (user != null)
-            ListTile(
-              leading: CircleAvatar(radius: 26, child: Text(user.name.characters.first)),
-              title: Text(user.name),
-              subtitle: Text(user.phone, textDirection: TextDirection.ltr, textAlign: TextAlign.start),
-            ),
-          const Divider(),
-          ListTile(title: Text(t.settings, style: Theme.of(context).textTheme.titleMedium)),
-          ListTile(
-            leading: const Icon(Icons.language_rounded),
-            title: Text(t.language),
-            trailing: SegmentedButton<String>(
-              segments: [
-                ButtonSegment(value: 'ar', label: Text(t.arabic)),
-                ButtonSegment(value: 'en', label: Text(t.english)),
+            Sheet(
+              children: [
+                SheetRow(
+                  title: user.name,
+                  facts: joinFacts('، ', [user.role == UserRole.trainer ? t.trainer : t.roleStudent, ltr(user.phone)]),
+                ),
               ],
-              selected: {locale.languageCode},
-              onSelectionChanged: (s) => ref.read(localeProvider.notifier).set(Locale(s.first)),
             ),
+          const SizedBox(height: 16),
+          Sheet(
+            title: t.settings,
+            children: [
+              _Choice(
+                label: t.language,
+                child: SegmentedButton<String>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(value: 'ar', label: Text(t.arabic)),
+                    ButtonSegment(value: 'en', label: Text(t.english)),
+                  ],
+                  selected: {locale.languageCode},
+                  onSelectionChanged: (s) => ref.read(localeProvider.notifier).set(Locale(s.first)),
+                ),
+              ),
+              _Choice(
+                label: t.theme,
+                child: SegmentedButton<ThemeMode>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(value: ThemeMode.system, label: Text(t.themeSystem)),
+                    ButtonSegment(value: ThemeMode.light, label: Text(t.themeLight)),
+                    ButtonSegment(value: ThemeMode.dark, label: Text(t.themeDark)),
+                  ],
+                  selected: {theme},
+                  onSelectionChanged: (s) => ref.read(themeModeProvider.notifier).set(s.first),
+                ),
+              ),
+            ],
           ),
-          ListTile(
-            leading: const Icon(Icons.dark_mode_rounded),
-            title: Text(t.theme),
-            subtitle: DropdownButton<ThemeMode>(
-              value: theme,
-              isExpanded: true,
-              underline: const SizedBox.shrink(),
-              items: [
-                DropdownMenuItem(value: ThemeMode.system, child: Text(t.themeSystem)),
-                DropdownMenuItem(value: ThemeMode.light, child: Text(t.themeLight)),
-                DropdownMenuItem(value: ThemeMode.dark, child: Text(t.themeDark)),
-              ],
-              onChanged: (m) => ref.read(themeModeProvider.notifier).set(m ?? ThemeMode.system),
-            ),
+          const SizedBox(height: 16),
+          Sheet(
+            title: t.about,
+            divided: false,
+            children: [
+              for (final s in [t.attribution])
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                  child: Text(s, style: TextStyle(fontSize: 14, height: 1.65, color: c.text)),
+                ),
+            ],
           ),
-          ListTile(
+          const SizedBox(height: 16),
+          OutlinedButton(
             key: const Key('changePassword'),
-            leading: const Icon(Icons.password_rounded),
-            title: Text(t.changePassword),
-            onTap: () => showDialog<void>(context: context, builder: (_) => const ChangePasswordDialog()),
+            onPressed: () => showDialog<void>(context: context, builder: (_) => const ChangePasswordDialog()),
+            child: Text(t.changePassword),
           ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.logout_rounded, color: Colors.red),
-            title: Text(t.logout, style: const TextStyle(color: Colors.red)),
-            onTap: () => ref.read(authProvider.notifier).logout(),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            key: const Key('logout'),
+            style: OutlinedButton.styleFrom(foregroundColor: c.bad),
+            icon: const Icon(Icons.logout_rounded, size: 20),
+            label: Text(t.logout),
+            onPressed: () => ref.read(authProvider.notifier).logout(),
           ),
-          const Divider(),
-          ListTile(leading: const Icon(Icons.info_outline_rounded), title: Text(t.about), subtitle: Text(t.attribution), isThreeLine: true),
         ],
       ),
     );
   }
+}
+
+class _Choice extends StatelessWidget {
+  const _Choice({required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(label, style: TextStyle(fontSize: 14, color: context.ui.mute)),
+        const SizedBox(height: 8),
+        child,
+      ],
+    ),
+  );
 }
 
 class ChangePasswordDialog extends ConsumerStatefulWidget {
@@ -125,7 +168,7 @@ class _ChangePasswordDialogState extends ConsumerState<ChangePasswordDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            if (_error != null) ErrorBox(_error!),
             TextFormField(
               controller: _current,
               obscureText: true,

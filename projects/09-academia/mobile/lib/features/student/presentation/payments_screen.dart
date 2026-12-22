@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
 import '../../../core/widgets/async_list.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/status_colors.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../academy/data/models.dart';
 
 class PaymentsScreen extends ConsumerWidget {
@@ -16,6 +18,7 @@ class PaymentsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
+    final c = context.ui;
     return Scaffold(
       appBar: AppBar(title: Text(t.payments)),
       body: StaleAsyncView<List<Installment>>(
@@ -25,46 +28,66 @@ class PaymentsScreen extends ConsumerWidget {
           await ref.read(installmentsProvider.future);
         },
         builder: (items) {
-          if (items.isEmpty) return ListView(children: [EmptyView(icon: Icons.receipt_long_rounded, message: t.noInstallments)]);
+          if (items.isEmpty) {
+            return ListView(
+              children: [EmptyView(icon: Icons.receipt_long_rounded, message: t.noInstallments)],
+            );
+          }
           final due = unpaidTotals(items);
+          final courses = <String, List<Installment>>{};
+          for (final i in items) {
+            courses.putIfAbsent(i.courseTitle ?? '', () => []).add(i);
+          }
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
               if (due.isNotEmpty)
-                Card(
-                  color: AppTokens.warning.withValues(alpha: .08),
-                  child: ListTile(
-                    key: const Key('totalDue'),
-                    leading: const Icon(Icons.account_balance_wallet_rounded, color: AppTokens.warning),
-                    title: Text(t.totalDue),
-                    subtitle: Text(due.entries.map((e) => formatMoney(e.value, e.key)).join(' + '), textDirection: TextDirection.ltr, textAlign: TextAlign.start),
-                  ),
-                ),
-              const SizedBox(height: 12),
-              for (final i in items)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Card(
-                    child: ListTile(
-                      title: Text('${i.courseTitle ?? ''} — ${t.installmentN(i.sequence)}'),
-                      subtitle: Text(
-                        i.isPaid
-                            ? [t.paidOn(DateFormat('yyyy/MM/dd').format(i.paidAt!.toLocal())), if (i.receiptNo != null) t.receipt(i.receiptNo!)].join(' · ')
-                            : t.dueOn(i.dueDate),
-                        style: const TextStyle(color: AppTokens.muted),
-                      ),
-                      trailing: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(i.amountLabel, textDirection: TextDirection.ltr, style: const TextStyle(fontWeight: FontWeight.w700)),
-                          const SizedBox(height: 4),
-                          StatusChip(label: i.stateLabel, color: installmentColor(i.state)),
-                        ],
-                      ),
-                    ),
+                  key: const Key('totalDue'),
+                  padding: const EdgeInsets.fromLTRB(4, 4, 4, 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(t.totalDue, style: TextStyle(fontSize: 14, color: c.mute)),
+                      for (final e in due.entries)
+                        Text(
+                          formatMoney(e.value, e.key),
+                          textDirection: TextDirection.ltr,
+                          style: UiType.figure.copyWith(color: c.ink),
+                        ),
+                    ],
                   ),
                 ),
+              for (final e in courses.entries) ...[
+                Sheet(
+                  title: e.key,
+                  children: [
+                    for (final i in e.value)
+                      SheetRow(
+                        title: t.installmentN(i.sequence),
+                        facts: i.isPaid
+                            ? joinFacts('، ', [
+                                t.paidOn(DateFormat('yyyy/MM/dd').format(i.paidAt!.toLocal())),
+                                if (i.receiptNo != null) t.receipt(i.receiptNo!),
+                              ])
+                            : t.dueOn(i.dueDate.replaceAll('-', '/')),
+                        trailing: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              i.amountLabel,
+                              textDirection: TextDirection.ltr,
+                              style: UiType.amount.copyWith(color: c.ink),
+                            ),
+                            StateWord(i.stateLabel, installmentColor(context, i.state)),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+              ],
             ],
           );
         },

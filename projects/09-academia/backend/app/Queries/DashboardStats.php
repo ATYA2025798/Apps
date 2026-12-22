@@ -60,7 +60,7 @@ class DashboardStats
         return ['total' => (clone $q)->count(), 'open' => (clone $q)->where('status', SessionStatus::Open->value)->count()];
     }
 
-    /** Attendance % per running group (held sessions only). @return Collection<int, array{label:string, pct:float}> */
+    /** Attendance % per running group (held sessions only). @return Collection<int, array{id:int, label:string, title:string, pct:float, min:int, held:int, all:int}> */
     public function attendanceByGroup(): Collection
     {
         return Group::query()->where('status', GroupStatus::Running->value)->with('course')->orderBy('code')->get()->map(function (Group $g) {
@@ -68,7 +68,10 @@ class DashboardStats
             $possible = Attendance::query()->whereIn('group_session_id', $held)->count();
             $attended = Attendance::query()->whereIn('group_session_id', $held)->whereIn('status', ['present', 'late'])->count();
 
-            return ['label' => $g->code, 'title' => $g->course->title, 'pct' => AttendanceRate::percent($attended, $possible)];
+            return [
+                'id' => $g->id, 'label' => $g->code, 'title' => $g->course->title, 'pct' => AttendanceRate::percent($attended, $possible),
+                'min' => (int) $g->course->min_attendance_pct, 'held' => $held->count(), 'all' => $g->sessions()->where('status', '!=', SessionStatus::Cancelled->value)->count(),
+            ];
         });
     }
 }

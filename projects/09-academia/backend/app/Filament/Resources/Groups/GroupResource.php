@@ -104,13 +104,13 @@ class GroupResource extends Resource
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['course', 'trainer', 'room'])->withCount('attendingEnrollments'))
             ->columns([
                 TextColumn::make('code')->label(__('admin.fields.code'))->searchable()->sortable(),
-                TextColumn::make('course.title')->label(__('admin.fields.course'))->searchable()->wrap(),
-                TextColumn::make('trainer.name')->label(__('admin.fields.trainer')),
-                TextColumn::make('room.name')->label(__('admin.fields.room'))->toggleable(),
+                TextColumn::make('course.title')->label(__('admin.fields.course'))->searchable()->wrap()->extraCellAttributes(['style' => 'min-width: 13rem']),
+                TextColumn::make('trainer.name')->label(__('admin.fields.trainer'))->description(fn (Group $g) => $g->room?->name),
+                TextColumn::make('room.name')->label(__('admin.fields.room'))->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('start_date')->label(__('admin.fields.start_date'))->date('Y-m-d')->sortable(),
-                TextColumn::make('end_date')->label(__('admin.fields.end_date'))->date('Y-m-d')->sortable()->toggleable(),
+                TextColumn::make('end_date')->label(__('admin.fields.end_date'))->date('Y-m-d')->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('days')->label(__('admin.fields.days'))
-                    ->state(fn (Group $g) => collect($g->days)->map(fn ($d) => mb_substr(__('admin.weekdays.'.$d), 0, 3))->implode('، ').' · '.substr((string) $g->start_time, 0, 5)),
+                    ->state(fn (Group $g) => collect($g->days)->map(fn ($d) => __('admin.weekdays.'.$d))->implode('، '))->description(fn (Group $g) => substr((string) $g->start_time, 0, 5)),
                 TextColumn::make('attending_enrollments_count')->label(__('admin.fields.seats'))->state(fn (Group $g) => $g->attending_enrollments_count.' / '.$g->capacity),
                 TextColumn::make('status')->label(__('admin.fields.status'))->badge(),
             ])
@@ -135,7 +135,7 @@ class GroupResource extends Resource
 
     public static function bulkIssueAction(): Action
     {
-        return Action::make('bulkIssue')->label(__('admin.actions.bulk_issue'))->icon(Heroicon::OutlinedTrophy)->color('warning')
+        return Action::make('bulkIssue')->label(__('admin.actions.bulk_issue'))->icon(Heroicon::OutlinedTrophy)->color('gray')
             ->authorize(fn (Group $record) => auth()->user()->can('issueCertificates', $record))
             ->requiresConfirmation()
             ->action(function (Group $record) {

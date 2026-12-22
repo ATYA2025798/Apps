@@ -2,46 +2,28 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Resources\Groups\GroupResource;
 use App\Queries\DashboardStats;
-use Filament\Widgets\ChartWidget;
+use Filament\Widgets\Widget;
 
-class AttendanceByGroupChart extends ChartWidget
+/** Attendance of every running group against the minimum its own course asks for before it gives a certificate. */
+class AttendanceByGroupChart extends Widget
 {
     protected static ?int $sort = 2;
 
-    protected ?string $maxHeight = '280px';
+    protected string $view = 'filament.widgets.attendance-by-group';
+
+    protected int|string|array $columnSpan = ['default' => 1, 'xl' => 8];
 
     public static function canView(): bool
     {
         return (bool) auth()->user()?->isOffice();
     }
 
-    public function getHeading(): string
+    protected function getViewData(): array
     {
-        return __('admin.widgets.attendance_by_group');
-    }
-
-    protected function getData(): array
-    {
-        $rows = (new DashboardStats)->attendanceByGroup();
-
         return [
-            'datasets' => [[
-                'label' => __('admin.widgets.attendance'),
-                'data' => $rows->pluck('pct')->all(),
-                'backgroundColor' => $rows->map(fn ($r) => $r['pct'] >= 75 ? '#3730A3' : '#F59E0B')->all(),
-            ]],
-            'labels' => $rows->map(fn ($r) => $r['label'])->all(),
+            'rows' => (new DashboardStats)->attendanceByGroup()->map(fn (array $r) => $r + ['url' => GroupResource::getUrl('view', ['record' => $r['id']])]),
         ];
-    }
-
-    protected function getOptions(): array
-    {
-        return ['scales' => ['y' => ['min' => 0, 'max' => 100]], 'plugins' => ['legend' => ['display' => false]]];
-    }
-
-    protected function getType(): string
-    {
-        return 'bar';
     }
 }

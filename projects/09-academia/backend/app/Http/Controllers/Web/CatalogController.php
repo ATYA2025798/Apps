@@ -20,6 +20,7 @@ class CatalogController extends Controller
     {
         $courses = Course::query()->published()
             ->withCount(['groups as open_groups_count' => fn ($q) => $q->where('status', GroupStatus::Open->value)])
+            ->with(['groups' => fn ($q) => $q->where('status', GroupStatus::Open->value)->orderBy('start_date')])
             ->when($request->filled('category'), fn ($q) => $q->where('category', $request->string('category')))
             ->orderByDesc('open_groups_count')->orderBy('title')->get();
 

@@ -1,27 +1,32 @@
 <x-filament-panels::page>
-    @include('filament.partials.styles')
-    <div class="ac-toolbar">
-        <x-filament::button color="gray" wire:click="$set('offset', {{ $offset - 1 }})" icon="heroicon-o-chevron-right">{{ __('admin.calendar.prev') }}</x-filament::button>
-        <x-filament::button color="gray" wire:click="$set('offset', 0)">{{ __('admin.calendar.this_week') }}</x-filament::button>
-        <x-filament::button color="gray" wire:click="$set('offset', {{ $offset + 1 }})" icon="heroicon-o-chevron-left" icon-position="after">{{ __('admin.calendar.next') }}</x-filament::button>
-        <span class="ac-muted" dir="ltr">{{ $start->format('Y-m-d') }} → {{ $end->format('Y-m-d') }}</span>
+    <div class="ac-tools">
+        <x-filament::button color="gray" wire:click="$set('offset', {{ $offset - 1 }})">{{ __('admin.calendar.prev') }}</x-filament::button>
+        <x-filament::button color="gray" wire:click="$set('offset', 0)" :disabled="$offset === 0">{{ __('admin.calendar.this_week') }}</x-filament::button>
+        <x-filament::button color="gray" wire:click="$set('offset', {{ $offset + 1 }})">{{ __('admin.calendar.next') }}</x-filament::button>
+        <p>{{ __('admin.calendar.range', ['from' => $start->format('j/n'), 'to' => $end->format('j/n/Y')]) }}</p>
     </div>
-    <div class="ac-week">
+    <div class="ui-card ac-week" style="--hours: {{ $to - $from }}">
+        <div class="ac-hours" aria-hidden="true">@for ($h = $from; $h < $to; $h++)<span>{{ sprintf('%02d:00', $h) }}</span>@endfor</div>
         @foreach ($days as $day)
-            @php($list = $sessions[$day->toDateString()] ?? collect())
-            <div class="ac-day {{ $day->toDateString() === $today ? 'today' : '' }}">
-                <h4>{{ __('admin.weekdays.'.$day->isoWeekday()) }} <span class="ac-muted" dir="ltr">{{ $day->format('m/d') }}</span></h4>
-                @forelse ($list as $s)
-                    <a href="{{ \App\Filament\Resources\Groups\GroupResource::getUrl('view', ['record' => $s->group_id]) }}" class="ac-slot"
-                       style="border-inline-start-color: {{ ['#3730A3', '#F59E0B', '#15803D', '#0369A1', '#B45309', '#7C3AED'][$s->group_id % 6] }}">
-                        <b dir="ltr" style="text-align:start">{{ substr($s->start_time, 0, 5) }}–{{ substr($s->end_time, 0, 5) }}</b>
-                        <span>{{ $s->group->course->title }}</span>
-                        <div class="ac-muted">{{ $s->group->room?->name }} · {{ $s->group->trainer->name }} · {{ $s->status->label() }}</div>
-                    </a>
-                @empty
-                    <div class="ac-muted">{{ __('admin.calendar.empty') }}</div>
-                @endforelse
-            </div>
+            <section class="ac-day" @if ($day['today']) data-today @endif>
+                <h2>{{ $day['name'] }} <small>{{ $day['date'] }}</small></h2>
+                <div class="ac-track">
+                    @if ($day['now'] !== null)<hr style="top: {{ $day['now'] }}%">@endif
+                    @forelse ($day['slots'] as $slot)
+                        @php($s = $slot['session'])
+                        <a href="{{ \App\Filament\Resources\Groups\GroupResource::getUrl('view', ['record' => $s->group_id]) }}" data-status="{{ $s->status->value === 'scheduled' && $s->date->toDateString() < \App\Support\Clock::today() ? 'missed' : $s->status->value }}"
+                           style="top: {{ $slot['top'] }}%; height: {{ $slot['height'] }}%; inset-inline-start: {{ $slot['lane'] * 100 / $slot['lanes'] }}%; inline-size: {{ 100 / $slot['lanes'] }}%"
+                           title="{{ collect([$s->group->course->title, $s->group->room?->name, $s->group->trainer->name, $s->status->label()])->filter()->implode('، ') }}">
+                            <bdi dir="ltr">{{ substr($s->start_time, 0, 5) }}–{{ substr($s->end_time, 0, 5) }}</bdi>
+                            <strong>{{ $s->group->course->title }}</strong>
+                            <span>{{ $s->group->room?->name }}</span>
+                        </a>
+                    @empty
+                        <p>{{ __('admin.calendar.empty') }}</p>
+                    @endforelse
+                </div>
+            </section>
         @endforeach
     </div>
+    <p class="ac-legend"><span data-status="closed">{{ __('admin.calendar.held') }}</span><span data-status="open">{{ __('admin.calendar.open') }}</span><span data-status="scheduled">{{ __('admin.calendar.ahead') }}</span><span data-status="missed">{{ __('admin.calendar.missed') }}</span></p>
 </x-filament-panels::page>

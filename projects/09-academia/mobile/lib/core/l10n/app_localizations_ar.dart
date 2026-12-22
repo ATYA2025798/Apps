@@ -54,7 +54,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorGeneric => 'حدث خطأ غير متوقع.';
 
   @override
-  String get staleData => 'نسخة محفوظة — لا يوجد اتصال';
+  String get staleData => 'نسخة محفوظة، لا يوجد اتصال';
 
   @override
   String get offline => 'أنت غير متصل';
@@ -291,7 +291,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get share => 'مشاركة';
 
   @override
-  String get downloadPdf => 'PDF';
+  String get downloadPdf => 'ملف PDF';
 
   @override
   String get serial => 'الرقم التسلسلي';
@@ -303,7 +303,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String shareText(Object course, Object serial, Object url) {
-    return 'شهادتي في «$course» — رقم $serial. تحقق منها: $url';
+    return 'شهادتي في «$course»، رقم $serial. تحقق منها: $url';
   }
 
   @override
@@ -406,5 +406,43 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String nextSessionOn(Object date) {
     return 'القادمة: $date';
+  }
+
+  @override
+  String get showPassword => 'إظهار كلمة المرور أو إخفاؤها';
+
+  @override
+  String get roleStudent => 'طالب';
+
+  @override
+  String get seatWaiting => 'المقعد الأبيض مقعدك. امسح رمز القاعة عندما تصل.';
+
+  @override
+  String get seatTaken => 'أنت في مقعدك، حضورك مسجّل.';
+
+  @override
+  String get beforeCertificate => 'قبل إصدار الشهادة';
+
+  @override
+  String get certificateEdge => 'مربعات الحافة تخص شهادتك وحدها.';
+
+  @override
+  String get issued => 'تاريخ الإصدار';
+
+  @override
+  String get price => 'السعر';
+
+  @override
+  String get length => 'المدة';
+
+  @override
+  String get nextGroup => 'المجموعة القادمة';
+
+  @override
+  String get registerInterest => 'سجّل اهتمامك';
+
+  @override
+  String presentOf(Object total) {
+    return 'حاضر من $total';
   }
 }

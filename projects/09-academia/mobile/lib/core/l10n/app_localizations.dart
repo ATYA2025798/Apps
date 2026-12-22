@@ -182,7 +182,7 @@ abstract class AppLocalizations {
   /// No description provided for @staleData.
   ///
   /// In ar, this message translates to:
-  /// **'نسخة محفوظة — لا يوجد اتصال'**
+  /// **'نسخة محفوظة، لا يوجد اتصال'**
   String get staleData;
 
   /// No description provided for @offline.
@@ -620,7 +620,7 @@ abstract class AppLocalizations {
   /// No description provided for @downloadPdf.
   ///
   /// In ar, this message translates to:
-  /// **'PDF'**
+  /// **'ملف PDF'**
   String get downloadPdf;
 
   /// No description provided for @serial.
@@ -638,7 +638,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareText.
   ///
   /// In ar, this message translates to:
-  /// **'شهادتي في «{course}» — رقم {serial}. تحقق منها: {url}'**
+  /// **'شهادتي في «{course}»، رقم {serial}. تحقق منها: {url}'**
   String shareText(Object course, Object serial, Object url);
 
   /// No description provided for @noCatalog.
@@ -808,6 +808,78 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'القادمة: {date}'**
   String nextSessionOn(Object date);
+
+  /// No description provided for @showPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار كلمة المرور أو إخفاؤها'**
+  String get showPassword;
+
+  /// No description provided for @roleStudent.
+  ///
+  /// In ar, this message translates to:
+  /// **'طالب'**
+  String get roleStudent;
+
+  /// No description provided for @seatWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقعد الأبيض مقعدك. امسح رمز القاعة عندما تصل.'**
+  String get seatWaiting;
+
+  /// No description provided for @seatTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت في مقعدك، حضورك مسجّل.'**
+  String get seatTaken;
+
+  /// No description provided for @beforeCertificate.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل إصدار الشهادة'**
+  String get beforeCertificate;
+
+  /// No description provided for @certificateEdge.
+  ///
+  /// In ar, this message translates to:
+  /// **'مربعات الحافة تخص شهادتك وحدها.'**
+  String get certificateEdge;
+
+  /// No description provided for @issued.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الإصدار'**
+  String get issued;
+
+  /// No description provided for @price.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر'**
+  String get price;
+
+  /// No description provided for @length.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدة'**
+  String get length;
+
+  /// No description provided for @nextGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموعة القادمة'**
+  String get nextGroup;
+
+  /// No description provided for @registerInterest.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل اهتمامك'**
+  String get registerInterest;
+
+  /// No description provided for @presentOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاضر من {total}'**
+  String presentOf(Object total);
 }
 
 class _AppLocalizationsDelegate

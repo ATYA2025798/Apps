@@ -22,9 +22,14 @@ class SessionAttendance extends Page
 
     public function getTitle(): string
     {
+        return $this->record()->group->course->title;
+    }
+
+    public function getSubheading(): string
+    {
         $s = $this->record();
 
-        return __('admin.actions.attendance').' — '.$s->group->code.' · '.$s->date->format('Y-m-d');
+        return __('admin.live.roster_of', ['code' => $s->group->code, 'date' => $s->date->format('j/n/Y')]);
     }
 
     public static function canAccess(): bool

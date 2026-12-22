@@ -116,7 +116,7 @@ void main() {
     // pull to refresh: the network call fails, the saved copy is shown with a note
     await tester.fling(find.text('2026-12-21'), const Offset(0, 500), 1000);
     await settle(tester, 30);
-    expect(find.text('نسخة محفوظة — لا يوجد اتصال'), findsOneWidget);
+    expect(find.text('نسخة محفوظة، لا يوجد اتصال'), findsOneWidget);
     expect(find.text('2026-12-21'), findsOneWidget);
   });
 }

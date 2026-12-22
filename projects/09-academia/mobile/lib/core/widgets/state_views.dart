@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../network/api_exception.dart';
+import '../theme/app_theme.dart';
+import 'surfaces.dart';
 
-/// Loading skeleton: a few grey cards, cheaper than spinners on slow devices.
+/// Quiet rows in one sheet: the shape of the list that is coming, cheaper than spinners on slow devices.
 class LoadingList extends StatelessWidget {
   const LoadingList({super.key, this.count = 4});
 
@@ -11,15 +13,23 @@ class LoadingList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme.onSurface.withValues(alpha: .06);
-    return ListView.separated(
+    Widget bar(double w) => Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Container(width: w, height: 12, color: context.ui.lineSoft),
+    );
+    return ListView(
       padding: const EdgeInsets.all(16),
-      itemCount: count,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (_, _) => Container(
-        height: 84,
-        decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(20)),
-      ),
+      children: [
+        Sheet(
+          children: [
+            for (var i = 0; i < count; i++)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+                child: Column(children: [bar(150), const SizedBox(height: 10), bar(220)]),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -38,9 +48,13 @@ class EmptyView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 56, color: Theme.of(context).colorScheme.primary.withValues(alpha: .6)),
+          Icon(icon, size: 36, color: context.ui.mute),
           const SizedBox(height: 12),
-          Text(message, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 16, height: 1.6, color: context.ui.text),
+          ),
           if (action != null) ...[const SizedBox(height: 16), action!],
         ],
       ),
@@ -92,4 +106,17 @@ class AsyncBody<T> extends StatelessWidget {
     if (value.data == null) return const LoadingList();
     return data(value.data as T);
   }
+}
+
+/// A refused step, above the form it belongs to.
+class ErrorBox extends StatelessWidget {
+  const ErrorBox(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 16),
+    child: Notice(message, icon: Icons.error_outline_rounded, color: context.ui.bad),
+  );
 }

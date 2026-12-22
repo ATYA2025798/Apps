@@ -1,36 +1,42 @@
 <x-filament-panels::page>
-    @include('filament.partials.styles')
-    <div wire:poll.10s class="ac-grid">
+    <div wire:poll.10s class="ac-sessions">
         @forelse ($sessions as $s)
-            <x-filament::section wire:key="s-{{ $s->id }}">
-                <x-slot name="heading">{{ $s->group->course->title }}</x-slot>
-                <x-slot name="description">{{ $s->group->code }} · {{ substr($s->start_time, 0, 5) }}–{{ substr($s->end_time, 0, 5) }} · {{ $s->group->room?->name }}</x-slot>
-                <div class="ac-row">
-                    <div>
-                        <x-filament::badge :color="$s->status->color()">{{ $s->status->label() }}</x-filament::badge>
-                        <div class="ac-muted" style="margin-top:.5rem">{{ $s->group->trainer->name }} · {{ $s->topic }}</div>
-                    </div>
-                    <div>
-                        <div class="ac-big">{{ $s->present_count }}</div>
-                        <div class="ac-muted">{{ __('admin.live.present') }}</div>
-                    </div>
+            @php($status = $s->status->value)
+            <article class="ui-card ac-session" data-status="{{ $status }}" wire:key="s-{{ $s->id }}">
+                <p class="ac-time"><bdi dir="ltr">{{ substr($s->start_time, 0, 5) }}</bdi><small><bdi dir="ltr">{{ substr($s->end_time, 0, 5) }}</bdi></small></p>
+                <div>
+                    <h2>{{ $s->group->course->title }}</h2>
+                    <p>{{ collect([$s->group->room?->name, $s->group->trainer->name, $s->topic])->filter()->implode('، ') }}</p>
                 </div>
-                <div class="ac-actions">
+                <div class="ac-arrived">
+                    @if ($status === 'scheduled')
+                        <p>{{ __('admin.live.waiting', ['n' => $s->group->attending_enrollments_count]) }}</p>
+                    @elseif ($status !== 'cancelled')
+                        <p><b>{{ $s->present_count }}</b> {{ __('admin.live.of_enrolled', ['n' => $s->group->attending_enrollments_count]) }}</p>
+                    @endif
+                    @include('filament.partials.seats', ['filled' => $s->present_count, 'all' => $s->group->attending_enrollments_count])
+                </div>
+                <div class="ac-do">
+                    @if ($status !== 'scheduled')<span class="ac-state">{{ $s->status->label() }}</span>@endif
                     @can('run', $s)
-                        @if ($s->status->value === 'scheduled')
-                            <x-filament::button wire:click="open({{ $s->id }})" icon="heroicon-o-play" color="success">{{ __('admin.actions.open') }}</x-filament::button>
-                        @elseif ($s->status->value === 'open')
+                        @if ($status === 'scheduled')
+                            <x-filament::button wire:click="open({{ $s->id }})">{{ __('admin.actions.open') }}</x-filament::button>
+                        @elseif ($status === 'open')
                             <x-filament::button tag="a" :href="route('live.show', $s)" target="_blank" icon="heroicon-o-qr-code">{{ __('admin.live.fullscreen') }}</x-filament::button>
-                            <x-filament::button wire:click="close({{ $s->id }})" wire:confirm="{{ __('admin.actions.close') }}؟" icon="heroicon-o-stop" color="danger" outlined>{{ __('admin.actions.close') }}</x-filament::button>
                         @endif
                     @endcan
-                    @if (in_array($s->status->value, ['open', 'closed']))
-                        <x-filament::button tag="a" :href="\App\Filament\Pages\SessionAttendance::getUrl(['session' => $s->id])" color="gray" icon="heroicon-o-clipboard-document-check">{{ __('admin.actions.attendance') }}</x-filament::button>
+                    @if (in_array($status, ['open', 'closed']))
+                        <x-filament::button tag="a" :href="\App\Filament\Pages\SessionAttendance::getUrl(['session' => $s->id])" color="gray">{{ __('admin.live.roster') }}</x-filament::button>
                     @endif
+                    @can('run', $s)
+                        @if ($status === 'open')
+                            <x-filament::button wire:click="close({{ $s->id }})" wire:confirm="{{ __('admin.live.close_confirm') }}" color="gray">{{ __('admin.actions.close') }}</x-filament::button>
+                        @endif
+                    @endcan
                 </div>
-            </x-filament::section>
+            </article>
         @empty
-            <x-filament::section><div class="ac-muted">{{ __('admin.live.no_sessions') }}</div></x-filament::section>
+            <div class="ui-card ac-empty">{{ __('admin.live.no_sessions') }} <a class="ui-link" href="{{ \App\Filament\Pages\WeeklyCalendar::getUrl() }}">{{ __('admin.live.see_week') }}</a></div>
         @endforelse
     </div>
 </x-filament-panels::page>

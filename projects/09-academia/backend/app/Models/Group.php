@@ -93,7 +93,7 @@ class Group extends Model
 
     public function label(): string
     {
-        return $this->code.' — '.($this->course->title ?? '');
+        return trim(($this->course->title ?? '').'، '.$this->code, '، ');
     }
 
     /** Groups taught by the given user's trainer profile. @param Builder<Group> $query */

@@ -14,7 +14,7 @@
   "errorUnauthorized": "انتهت الجلسة. سجّل الدخول من جديد.",
   "errorForbidden": "هذا الحساب لا يملك صلاحية لهذه الشاشة.",
   "errorGeneric": "حدث خطأ غير متوقع.",
-  "staleData": "نسخة محفوظة — لا يوجد اتصال",
+  "staleData": "نسخة محفوظة، لا يوجد اتصال",
   "offline": "أنت غير متصل",
   "profile": "حسابي",
   "settings": "الإعدادات",
@@ -123,7 +123,7 @@
   "valid": "صالحة",
   "verify": "صفحة التحقق",
   "share": "مشاركة",
-  "downloadPdf": "PDF",
+  "downloadPdf": "ملف PDF",
   "serial": "الرقم التسلسلي",
   "issuedOn": "صدرت {date}",
   "@issuedOn": {
@@ -131,7 +131,7 @@
       "date": {}
     }
   },
-  "shareText": "شهادتي في «{course}» — رقم {serial}. تحقق منها: {url}",
+  "shareText": "شهادتي في «{course}»، رقم {serial}. تحقق منها: {url}",
   "@shareText": {
     "placeholders": {
       "course": {},
@@ -213,5 +213,18 @@
     "placeholders": {
       "date": {}
     }
-  }
+  },
+  "showPassword": "إظهار كلمة المرور أو إخفاؤها",
+  "roleStudent": "طالب",
+  "seatWaiting": "المقعد الأبيض مقعدك. امسح رمز القاعة عندما تصل.",
+  "seatTaken": "أنت في مقعدك، حضورك مسجّل.",
+  "beforeCertificate": "قبل إصدار الشهادة",
+  "certificateEdge": "مربعات الحافة تخص شهادتك وحدها.",
+  "issued": "تاريخ الإصدار",
+  "price": "السعر",
+  "length": "المدة",
+  "nextGroup": "المجموعة القادمة",
+  "registerInterest": "سجّل اهتمامك",
+  "presentOf": "حاضر من {total}",
+  "@presentOf": {"placeholders": {"total": {}}}
 }

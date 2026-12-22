@@ -50,7 +50,7 @@ class TrainerResource extends Resource
             Toggle::make('is_active')->label(__('admin.fields.is_active'))->default(true),
             Textarea::make('bio')->label(__('admin.fields.bio'))->maxLength(1000)->columnSpanFull(),
             Select::make('members')->label(__('admin.fields.members'))->relationship('members', 'name')->multiple()->searchable()
-                ->getOptionLabelFromRecordUsing(fn ($record) => $record->membership_no.' — '.$record->name)->columnSpanFull(),
+                ->getOptionLabelFromRecordUsing(fn ($record) => $record->name.' ('.$record->membership_no.')')->columnSpanFull(),
         ]);
     }
 
@@ -59,7 +59,7 @@ class TrainerResource extends Resource
         return $table
             ->modifyQueryUsing(fn ($query) => $query->with('user')->withCount('members'))
             ->columns([
-                TextColumn::make('user.name')->label(__('admin.fields.name'))->searchable(),
+                TextColumn::make('user.name')->label(__('admin.fields.name'))->searchable()->extraAttributes(['class' => 'ui-name']),
                 TextColumn::make('user.phone')->label(__('admin.fields.phone')),
                 TextColumn::make('specialty')->label(__('admin.fields.specialty')),
                 TextColumn::make('members_count')->label(__('admin.fields.members_count')),

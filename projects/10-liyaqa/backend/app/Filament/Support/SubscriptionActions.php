@@ -41,7 +41,7 @@ final class SubscriptionActions
             ->modalDescription(fn ($record) => __('admin.messages.next_start', ['date' => SubscribeMember::nextStartDate($resolve($record))]))
             ->schema([
                 Select::make('plan_id')->label(__('admin.fields.plan'))->required()->live()
-                    ->options(fn () => Plan::query()->where('is_active', true)->get()->mapWithKeys(fn (Plan $p) => [$p->id => $p->name.' — '.$p->currency->format($p->price_minor)])),
+                    ->options(fn () => Plan::query()->where('is_active', true)->get()->mapWithKeys(fn (Plan $p) => [$p->id => $p->name.'، '.Fmt::money($p->price_minor, $p->currency)])),
                 TextInput::make('discount')->label(__('admin.fields.discount'))->numeric()->minValue(0)->default(0)
                     ->suffix(fn (Get $get) => Plan::find($get('plan_id'))?->currency->value),
                 TextInput::make('pay_now')->label(__('admin.fields.pay_now'))->numeric()->minValue(0)

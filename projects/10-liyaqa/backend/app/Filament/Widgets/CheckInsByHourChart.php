@@ -2,41 +2,26 @@
 
 namespace App\Filament\Widgets;
 
+use App\Queries\DoorDay;
 use App\Queries\GymStats;
-use Filament\Widgets\ChartWidget;
+use Filament\Widgets\Widget;
 
-class CheckInsByHourChart extends ChartWidget
+/** Today at the door as a rack: one peg an hour, one plate for every visit. */
+class CheckInsByHourChart extends Widget
 {
-    protected static ?int $sort = 2;
+    protected static ?int $sort = 1;
 
-    protected ?string $maxHeight = '260px';
+    protected static bool $isLazy = false;
 
-    protected int|string|array $columnSpan = 'full';
+    protected string $view = 'filament.widgets.door-day';
 
-    protected ?string $pollingInterval = '60s';
+    protected int|string|array $columnSpan = ['default' => 1, 'xl' => 9];
 
-    public function getHeading(): string
+    protected function getViewData(): array
     {
-        return __('admin.widgets.checkins_by_hour');
-    }
+        $hours = DoorDay::hours();
+        $now = collect($hours)->firstWhere('now', true);
 
-    protected function getData(): array
-    {
-        $hours = array_slice(GymStats::checkInsByHour(), 5, 19, true); // 05:00 → 23:00
-
-        return [
-            'datasets' => [[
-                'label' => __('admin.widgets.visits'),
-                'data' => array_values($hours),
-                'backgroundColor' => '#15803D',
-                'borderRadius' => 3,
-            ]],
-            'labels' => array_map(fn ($h) => sprintf('%02d', $h), array_keys($hours)),
-        ];
-    }
-
-    protected function getType(): string
-    {
-        return 'bar';
+        return ['hours' => $hours, 'now' => $now, 'usual' => (int) round($now['usual'] ?? 0)] + GymStats::checkInsOn();
     }
 }

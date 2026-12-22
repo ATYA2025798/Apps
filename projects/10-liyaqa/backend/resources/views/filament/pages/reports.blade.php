@@ -1,67 +1,61 @@
 <x-filament-panels::page>
-    <style>
-        .rp-card { border-radius:.8rem; background:var(--color-white, #fff); box-shadow:0 1px 3px rgba(0,0,0,.08); padding:1rem; overflow-x:auto; }
-        .dark .rp-card { background:rgb(255 255 255 / .04); }
-        .rp-card h2 { font-weight:700; font-size:1.05rem; margin:0 0 .25rem; }
-        .rp-card p.d { font-size:.8rem; opacity:.7; margin:0 0 .5rem; }
-        .rp-t { width:100%; border-collapse:collapse; font-size:.85rem; font-variant-numeric:tabular-nums; }
-        .rp-t th, .rp-t td { padding:.4rem .5rem; border-bottom:1px solid rgb(100 116 139 / .18); text-align:start; white-space:nowrap; }
-        .rp-t th { font-weight:600; opacity:.8; }
-        .rp-t tfoot td { font-weight:700; }
-        .rp-bar { height:.65rem; border-radius:99px; background:#15803D; min-width:2px; }
-        .rp-sel { display:flex; gap:.5rem; align-items:center; font-size:.9rem; }
-    </style>
-    @php($fmt = fn ($minor) => number_format($minor / 100))
-
-    <div class="rp-sel">
-        <label for="rp-months">{{ __('admin.reports.months') }}</label>
-        <select id="rp-months" wire:model.live="months" class="fi-input" style="width:auto; border-radius:.5rem; padding:.2rem 1.6rem .2rem .5rem;">
-            @foreach ([3, 6, 12] as $n)<option value="{{ $n }}">{{ $n }}</option>@endforeach
-        </select>
+    @php($fmt = fn (int $minor) => number_format($minor / 100))
+    <div class="lq-tools">
+        <div class="lq-pick" role="group" aria-label="{{ __('admin.reports.months') }}">
+            @foreach ([3, 6, 12] as $n)
+                <button type="button" aria-pressed="{{ (int) $this->months === $n ? 'true' : 'false' }}" wire:click="$set('months', {{ $n }})">{{ trans_choice('admin.reports.last', $n) }}</button>
+            @endforeach
+        </div>
     </div>
 
-    <section class="rp-card">
-        <h2>{{ __('admin.reports.revenue_by_plan') }}</h2>
-        <table class="rp-t">
-            <thead><tr><th>{{ __('admin.fields.plan') }}</th>@foreach ($revenue['months'] as $m)<th dir="ltr">{{ $m }}</th>@endforeach<th>{{ __('admin.reports.total') }}</th></tr></thead>
-            <tbody>
-                @forelse ($revenue['rows'] as $plan => $row)
-                    <tr><td>{{ $plan }}</td>@foreach ($row as $v)<td>{{ $fmt($v) }}</td>@endforeach<td><b>{{ $fmt(array_sum($row)) }}</b></td></tr>
-                @empty
-                    <tr><td colspan="{{ count($revenue['months']) + 2 }}">—</td></tr>
-                @endforelse
-            </tbody>
-            <tfoot><tr><td>{{ __('admin.reports.total') }}</td>@foreach ($revenue['totals'] as $v)<td>{{ $fmt($v) }}</td>@endforeach<td>{{ $fmt(array_sum($revenue['totals'])) }}</td></tr></tfoot>
-        </table>
+    <section class="ui-card" style="height: auto">
+        <header class="ui-card-head"><h2>{{ __('admin.reports.revenue_by_plan') }}</h2></header>
+        <div class="lq-scroll">
+            <table class="lq-table">
+                <thead><tr><th>{{ __('admin.fields.plan') }}</th>@foreach ($revenue['months'] as $m)<th><bdi dir="ltr">{{ $m }}</bdi></th>@endforeach<th>{{ __('admin.reports.total') }}</th></tr></thead>
+                <tbody>
+                    @forelse ($revenue['rows'] as $plan => $row)
+                        <tr><td>{{ $plan }}</td>@foreach ($row as $v)<td @if (! $v) data-nil @endif>{{ $fmt($v) }}</td>@endforeach<td>{{ $fmt(array_sum($row)) }}</td></tr>
+                    @empty
+                        <tr><td colspan="{{ count($revenue['months']) + 2 }}">{{ __('admin.widgets.empty') }}</td></tr>
+                    @endforelse
+                </tbody>
+                <tfoot><tr><td>{{ __('admin.reports.total') }}</td>@foreach ($revenue['totals'] as $v)<td>{{ $fmt($v) }}</td>@endforeach<td>{{ $fmt(array_sum($revenue['totals'])) }}</td></tr></tfoot>
+            </table>
+        </div>
     </section>
 
-    <div style="display:grid; gap:1rem; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));">
-        <section class="rp-card">
-            <h2>{{ __('admin.reports.renewal_rate') }}</h2>
-            <p class="d">{{ __('admin.reports.renewal_desc') }}</p>
-            <table class="rp-t">
-                <thead><tr><th>{{ __('admin.reports.month') }}</th><th>{{ __('admin.reports.ended') }}</th><th>{{ __('admin.reports.renewed') }}</th><th>{{ __('admin.reports.rate') }}</th></tr></thead>
-                <tbody>
-                    @foreach ($renewal as $m => $r)
-                        <tr><td dir="ltr" style="text-align:end">{{ $m }}</td><td>{{ $r['ended'] }}</td><td>{{ $r['renewed'] }}</td><td>{{ $r['rate'] === null ? '—' : $r['rate'].'%' }}</td></tr>
-                    @endforeach
-                </tbody>
-            </table>
+    <div class="lq-two">
+        <section class="ui-card">
+            <header class="ui-card-head"><h2>{{ __('admin.reports.renewal_rate') }}</h2></header>
+            <ul class="lq-renew">
+                @foreach ($renewal as $m => $r)
+                    <li>
+                        <bdi dir="ltr">{{ $m }}</bdi>
+                        <i aria-hidden="true"><u style="inline-size: {{ $r['rate'] ?? 0 }}%"></u></i>
+                        <b>{{ $r['rate'] === null ? '' : round($r['rate']).'%' }}</b>
+                        <small>{{ $r['ended'] ? __('admin.reports.renewed_of', ['renewed' => $r['renewed'], 'ended' => $r['ended']]) : __('admin.reports.none_ended') }}</small>
+                    </li>
+                @endforeach
+            </ul>
+            <p class="lq-empty">{{ __('admin.reports.renewal_desc') }}</p>
         </section>
 
-        <section class="rp-card">
-            <h2>{{ __('admin.reports.peak_hours') }}</h2>
+        <section class="ui-card">
             @php($max = max(1, max(array_column($peak, 'visits'))))
-            <table class="rp-t">
-                <thead><tr><th>{{ __('admin.reports.hour') }}</th><th>{{ __('admin.reports.visits') }}</th><th>{{ __('admin.reports.avg_per_day') }}</th><th style="width:45%"></th></tr></thead>
-                <tbody>
-                    @foreach ($peak as $h => $p)
-                        @continue($p['visits'] === 0)
-                        <tr><td dir="ltr" style="text-align:end">{{ sprintf('%02d:00', $h) }}</td><td>{{ $p['visits'] }}</td><td>{{ $p['avg'] }}</td>
-                            <td><div class="rp-bar" style="width: {{ round($p['visits'] * 100 / $max) }}%"></div></td></tr>
+            @php($busy = array_filter($peak, fn (array $p) => $p['visits'] > 0))
+            <header class="ui-card-head"><h2>{{ __('admin.reports.peak_hours') }}</h2><p>{{ __('admin.reports.peak_unit') }}</p></header>
+            @if ($busy)
+                <div class="lq-peak">
+                    @foreach (range(min(array_keys($busy)), max(array_keys($busy))) as $h)
+                        <div @if ($peak[$h]['visits'] === $max) data-top @endif title="{{ __('admin.reports.peak_hour', ['h' => sprintf('%02d:00', $h), 'n' => $peak[$h]['visits']]) }}">
+                            <b>{{ $peak[$h]['avg'] }}</b><i style="height: {{ round($peak[$h]['visits'] * 72 / $max, 1) }}%"></i>{{ $h }}
+                        </div>
                     @endforeach
-                </tbody>
-            </table>
+                </div>
+            @else
+                <p class="lq-empty">{{ __('admin.widgets.empty') }}</p>
+            @endif
         </section>
     </div>
 </x-filament-panels::page>

@@ -1,13 +1,10 @@
 @include('pdf._style')
 <style>
     @page { margin: 8mm; }
-    table.cards { border-collapse: separate; border-spacing: 4mm; width: 100%; }
-    td.card { width: 50%; height: 60mm; border: 1.5px solid #15803D; border-radius: 4mm; padding: 3mm 4mm; vertical-align: top; background: #F7FEE7; }
-    .gym { color: #15803D; font-weight: bold; font-size: 12pt; }
-    .name { font-size: 13pt; font-weight: bold; margin-top: 2mm; }
-    .meta { color: #4B5563; font-size: 9.5pt; line-height: 1.5; }
-    .no { font-size: 15pt; font-weight: bold; color: #111827; direction: ltr; }
-    .note { font-size: 7.5pt; color: #4B5563; }
+    .cards { border-collapse: separate; border-spacing: 4mm; }
+    .card { width: 50%; height: 62mm; border: .3mm solid #1B2A21; }
+    .gym { background: #1B2A21; color: #FFFFFF; font-size: 12pt; font-weight: bold; padding: 2.6mm 4mm; }
+    .no { font-size: 19pt; font-weight: bold; line-height: 1.75; }
 </style>
 @foreach ($pages as $page)
     @if (! $loop->first)<pagebreak />@endif
@@ -18,24 +15,24 @@
                     @php($m = $card['member'])
                     @php($s = $card['subscription'])
                     <td class="card">
-                        <table style="width:100%; border:0;"><tr>
-                            <td style="border:0; padding:0; vertical-align:top;">
-                                <div class="gym">{{ $gym }}</div>
-                                <div class="name">{{ $m->name }}</div>
-                                <div class="meta">
-                                    رقم العضوية: <span class="no">{{ $m->membership_no }}</span><br>
-                                    القسم: {{ $m->section?->name }}<br>
-                                    @if ($s) الاشتراك حتى: <span class="ltr">{{ $s->end_date }}</span> @endif
-                                </div>
-                                <div class="note">أبرز البطاقة (أو تطبيق لياقة) عند الاستقبال · {{ $phone }}</div>
-                            </td>
-                            <td style="border:0; padding:0; width:36mm; text-align:center; vertical-align:middle;">
-                                <img src="{{ $card['qr'] }}" style="width:34mm; height:34mm;" />
-                            </td>
-                        </tr></table>
+                        <table>
+                            <tr><td class="gym" colspan="2">{{ $gym }}</td></tr>
+                            {{-- One plate of lime under the name: the card opens the door. --}}
+                            <tr><td colspan="2" style="background:#A3E635; font-size:1pt; line-height:1.4mm; height:1.4mm">&nbsp;</td></tr>
+                            <tr>
+                                <td style="padding:3mm 4mm 0 0; line-height:1.75">
+                                    <span style="font-size:13pt; font-weight:bold">{{ $m->name }}</span><br>
+                                    <span class="no">{{ $m->membership_no }}</span><br>
+                                    <span style="font-size:10pt; line-height:1.7">{{ $m->section?->name }}</span>
+                                    @if ($s)<br><span class="mute" style="font-size:9pt; line-height:1.9">الاشتراك حتى &#8234;{{ $s->end_date }}&#8236;</span>@endif
+                                    <br><span class="mute" style="font-size:7.5pt">أبرز البطاقة أو تطبيق لياقة عند الاستقبال<br>&#8234;{{ $phone }}&#8236;</span>
+                                </td>
+                                <td style="width:40mm; padding:4mm 0 0 4mm; text-align:left"><img src="{{ $card['qr'] }}" style="width:36mm; height:36mm" /></td>
+                            </tr>
+                        </table>
                     </td>
                 @endforeach
-                @if ($row->count() === 1)<td style="width:50%; border:0;"></td>@endif
+                @if ($row->count() === 1)<td style="width:50%"></td>@endif
             </tr>
         @endforeach
     </table>

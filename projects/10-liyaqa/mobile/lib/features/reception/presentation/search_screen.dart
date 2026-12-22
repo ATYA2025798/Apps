@@ -4,9 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/labels.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../data/access_rules.dart';
 import '../data/reception_repository.dart';
 import 'scan_result_card.dart';
@@ -72,29 +73,31 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 ? (_q.text.trim().length >= 2
                       ? EmptyView(icon: Icons.person_search_rounded, message: t.noResults)
                       : const SizedBox.shrink())
-                : ListView.separated(
-                    itemCount: _results.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
-                    itemBuilder: (_, i) {
-                      final m = _results[i];
-                      final subs = ReceptionRepository.subscriptionsOf(m)..sort((a, b) => b.endDate.compareTo(a.endDate));
-                      final last = subs.where((s) => s.status != 'cancelled').firstOrNull;
-                      // The mirror may still say "active" for a subscription that ended since the last sync.
-                      final status = last == null ? null : (last.endDate.compareTo(ymd(DateTime.now())) < 0 ? 'expired' : last.status);
-                      return ListTile(
-                        title: Text(m.name),
-                        subtitle: Text('${t.membershipNo(m.membershipNo)} · ${m.phone}'),
-                        leading: status == null
-                            ? null
-                            : StatusChip(label: subStatusLabel(t, status), color: subStatusColor(status)),
-                        trailing: FilledButton(
-                          key: Key('checkin-${m.id}'),
-                          style: FilledButton.styleFrom(minimumSize: const Size(48, 44), backgroundColor: AppTokens.primary),
-                          onPressed: () => _checkIn(m),
-                          child: Text(t.checkIn),
-                        ),
-                      );
-                    },
+                : ColoredBox(
+                    color: context.ui.card,
+                    child: ListView.separated(
+                      itemCount: _results.length,
+                      padding: const EdgeInsets.only(bottom: 24),
+                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      itemBuilder: (_, i) {
+                        final m = _results[i];
+                        final subs = ReceptionRepository.subscriptionsOf(m)..sort((a, b) => b.endDate.compareTo(a.endDate));
+                        final last = subs.where((s) => s.status != 'cancelled').firstOrNull;
+                        // The mirror may still say "active" for a subscription that ended since the last sync.
+                        final status = last == null ? null : (last.endDate.compareTo(ymd(DateTime.now())) < 0 ? 'expired' : last.status);
+                        return SheetRow(
+                          title: m.name,
+                          facts: joinFacts('، ', [t.membershipNo(ltr(m.membershipNo)), ltr(m.phone)]),
+                          below: status == null ? null : StateWord(subStatusLabel(t, status), subStatusColor(context, status)),
+                          trailing: FilledButton(
+                            key: Key('checkin-${m.id}'),
+                            style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
+                            onPressed: () => _checkIn(m),
+                            child: Text(t.checkIn),
+                          ),
+                        );
+                      },
+                    ),
                   ),
           ),
         ],

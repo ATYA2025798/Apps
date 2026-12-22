@@ -54,13 +54,13 @@ class CheckInResource extends Resource
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['member', 'section', 'checker']))
             ->columns([
                 TextColumn::make('checked_at')->label(__('admin.fields.checked_at'))->sortable()->formatStateUsing(fn (CheckIn $r) => Fmt::local($r->checked_at)),
-                TextColumn::make('member.name')->label(__('admin.fields.member'))->searchable()->placeholder(fn (CheckIn $r) => $r->scanned_token ? '?' : '—')
+                TextColumn::make('member.name')->label(__('admin.fields.member'))->searchable()->extraAttributes(['class' => 'ui-name'])->placeholder(__('enums.deny_reason.unknown_card'))
                     ->description(fn (CheckIn $r) => $r->member?->membership_no),
                 TextColumn::make('section.name')->label(__('admin.fields.section')),
                 TextColumn::make('result')->label(__('admin.fields.result'))->badge(),
-                TextColumn::make('reason')->label(__('admin.fields.reason'))->badge()->placeholder('—'),
+                TextColumn::make('reason')->label(__('admin.fields.reason'))->badge(),
                 IconColumn::make('counted')->label(__('admin.fields.counted'))->boolean(),
-                IconColumn::make('mismatch')->label(__('admin.fields.mismatch'))->boolean()->trueColor('warning')->falseIcon(null)
+                IconColumn::make('mismatch')->label(__('admin.fields.mismatch'))->icon(fn (bool $state) => $state ? Heroicon::OutlinedExclamationTriangle : null)->color('warning')
                     ->state(fn (CheckIn $r) => $r->client_result !== null && $r->client_result !== $r->result)->toggleable(),
                 TextColumn::make('device_id')->label(__('admin.fields.device'))->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('checker.name')->label(__('admin.fields.checked_by'))->toggleable(isToggledHiddenByDefault: true),

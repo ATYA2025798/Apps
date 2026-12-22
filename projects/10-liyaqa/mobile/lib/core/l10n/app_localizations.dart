@@ -104,7 +104,7 @@ abstract class AppLocalizations {
   /// No description provided for @tagline.
   ///
   /// In ar, this message translates to:
-  /// **'ناديك منظّم… من الباب إلى التمرين'**
+  /// **'كل زيارة وزن يُضاف.'**
   String get tagline;
 
   /// No description provided for @login.
@@ -266,19 +266,19 @@ abstract class AppLocalizations {
   /// No description provided for @unsupportedRole.
   ///
   /// In ar, this message translates to:
-  /// **'هذا الحساب لا يستخدم التطبيق — استخدم لوحة التحكم على الويب'**
+  /// **'هذا الحساب لا يستخدم التطبيق. افتح لوحة التحكم على الويب.'**
   String get unsupportedRole;
 
   /// No description provided for @offlineBanner.
   ///
   /// In ar, this message translates to:
-  /// **'غير متصل — المسح يعمل، والدخول يُحفظ على الجهاز ويُرفع تلقائياً'**
+  /// **'غير متصل. المسح يعمل، والدخول يُحفظ على الجهاز ويُرفع تلقائياً.'**
   String get offlineBanner;
 
   /// No description provided for @offlineCached.
   ///
   /// In ar, this message translates to:
-  /// **'غير متصل — تعرض آخر نسخة محفوظة'**
+  /// **'غير متصل. هذه آخر نسخة محفوظة.'**
   String get offlineCached;
 
   /// No description provided for @pendingSync.
@@ -350,7 +350,7 @@ abstract class AppLocalizations {
   /// No description provided for @daysLeft.
   ///
   /// In ar, this message translates to:
-  /// **'متبقٍ {count} يوماً'**
+  /// **'{count, plural, =0{انتهت الأيام} =1{متبقٍ يوم واحد} =2{متبقٍ يومان} few{متبقية {count} أيام} many{متبقٍ {count} يوماً} other{متبقٍ {count} يوم}}'**
   String daysLeft(int count);
 
   /// No description provided for @validUntil.
@@ -368,13 +368,13 @@ abstract class AppLocalizations {
   /// No description provided for @noSubscription.
   ///
   /// In ar, this message translates to:
-  /// **'لا يوجد اشتراك — راجع الاستقبال'**
+  /// **'لا يوجد اشتراك. راجع الاستقبال.'**
   String get noSubscription;
 
   /// No description provided for @frozenUntil.
   ///
   /// In ar, this message translates to:
-  /// **'مجمّد — الأيام تُضاف لنهاية الاشتراك'**
+  /// **'مجمّد، وأيام التجميد تُضاف إلى نهاية الاشتراك.'**
   String get frozenUntil;
 
   /// No description provided for @freezeUsed.
@@ -446,7 +446,7 @@ abstract class AppLocalizations {
   /// No description provided for @booked.
   ///
   /// In ar, this message translates to:
-  /// **'محجوز ✓'**
+  /// **'محجوز'**
   String get booked;
 
   /// No description provided for @full.
@@ -464,7 +464,7 @@ abstract class AppLocalizations {
   /// No description provided for @seatsLeft.
   ///
   /// In ar, this message translates to:
-  /// **'{count} مقعد متاح'**
+  /// **'{count, plural, =0{لا مقاعد} =1{مقعد واحد متاح} =2{مقعدان متاحان} few{{count} مقاعد متاحة} many{{count} مقعداً متاحاً} other{{count} مقعد متاح}}'**
   String seatsLeft(int count);
 
   /// No description provided for @cancelBooking.
@@ -572,7 +572,7 @@ abstract class AppLocalizations {
   /// No description provided for @noMeasurements.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد قياسات بعد — يسجلها مدربك'**
+  /// **'لا توجد قياسات بعد. يسجلها مدربك.'**
   String get noMeasurements;
 
   /// No description provided for @workoutPlan.
@@ -584,7 +584,7 @@ abstract class AppLocalizations {
   /// No description provided for @noPlan.
   ///
   /// In ar, this message translates to:
-  /// **'لا يوجد برنامج بعد — اطلبه من مدربك'**
+  /// **'لا يوجد برنامج بعد. اطلبه من مدربك.'**
   String get noPlan;
 
   /// No description provided for @setsReps.
@@ -656,7 +656,7 @@ abstract class AppLocalizations {
   /// No description provided for @noSections.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد أقسام محفوظة على الجهاز — اضغط مزامنة'**
+  /// **'لا توجد أقسام محفوظة على الجهاز. اضغط مزامنة.'**
   String get noSections;
 
   /// No description provided for @changeSection.
@@ -668,7 +668,7 @@ abstract class AppLocalizations {
   /// No description provided for @membersOnDevice.
   ///
   /// In ar, this message translates to:
-  /// **'{count} عضو على الجهاز'**
+  /// **'{count, plural, =0{لا أعضاء على الجهاز} =1{عضو واحد على الجهاز} =2{عضوان على الجهاز} few{{count} أعضاء على الجهاز} many{{count} عضواً على الجهاز} other{{count} عضو على الجهاز}}'**
   String membersOnDevice(int count);
 
   /// No description provided for @todayVisits.
@@ -692,7 +692,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeDaysLeft.
   ///
   /// In ar, this message translates to:
-  /// **'مرحباً — متبقٍ {count} يوماً'**
+  /// **'{count, plural, =0{مرحباً} =1{مرحباً، متبقٍ يوم واحد} =2{مرحباً، متبقٍ يومان} few{مرحباً، متبقية {count} أيام} many{مرحباً، متبقٍ {count} يوماً} other{مرحباً، متبقٍ {count} يوم}}'**
   String welcomeDaysLeft(int count);
 
   /// No description provided for @alreadyIn.
@@ -800,7 +800,7 @@ abstract class AppLocalizations {
   /// No description provided for @queueEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'كل عمليات الدخول مرفوعة ✓'**
+  /// **'كل عمليات الدخول مرفوعة'**
   String get queueEmpty;
 
   /// No description provided for @syncPending.
@@ -1028,7 +1028,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookedCount.
   ///
   /// In ar, this message translates to:
-  /// **'{booked}/{capacity} محجوز'**
+  /// **'محجوز {booked} من {capacity}'**
   String bookedCount(int booked, int capacity);
 
   /// No description provided for @previousDay.
@@ -1048,6 +1048,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اليوم'**
   String get today;
+
+  /// No description provided for @nOfAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} من {all}'**
+  String nOfAll(int n, int all);
+
+  /// No description provided for @freezeDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام التجميد'**
+  String get freezeDays;
+
+  /// No description provided for @visitsMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا زيارات هذا الشهر} =1{زيارة واحدة هذا الشهر} =2{زيارتان هذا الشهر} few{{count} زيارات هذا الشهر} many{{count} زيارة هذا الشهر} other{{count} زيارة هذا الشهر}}'**
+  String visitsMonth(int count);
+
+  /// No description provided for @enteredToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لم يدخل أحد اليوم بعد} =1{دخل عضو واحد اليوم} =2{دخل عضوان اليوم} few{دخل {count} أعضاء اليوم} many{دخل {count} عضواً اليوم} other{دخل {count} عضو اليوم}}'**
+  String enteredToday(int count);
+
+  /// No description provided for @refusedToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{ولم يُرفض أحد} =1{ورُفض دخول واحد} =2{ورُفض دخولان} few{ورُفضت {count} محاولات} many{ورُفضت {count} محاولة} other{ورُفضت {count} محاولة}}'**
+  String refusedToday(int count);
+
+  /// No description provided for @previousWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسبوع السابق'**
+  String get previousWeek;
+
+  /// No description provided for @nextWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسبوع التالي'**
+  String get nextWeek;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار كلمة المرور'**
+  String get showPassword;
+
+  /// No description provided for @noCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا اشتراك ساري'**
+  String get noCurrent;
+
+  /// No description provided for @measurements.
+  ///
+  /// In ar, this message translates to:
+  /// **'القياسات'**
+  String get measurements;
+
+  /// No description provided for @traineePlan.
+  ///
+  /// In ar, this message translates to:
+  /// **'برنامج التمرين'**
+  String get traineePlan;
 }
 
 class _AppLocalizationsDelegate

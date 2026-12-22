@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import 'trainer_providers.dart';
 
 /// Add a measurement: weight (required), body fat %, circumferences in cm. Validation mirrors the API.
@@ -88,26 +88,31 @@ class _MeasurementFormScreenState extends ConsumerState<MeasurementFormScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Text(_error!, style: const TextStyle(color: AppTokens.danger)),
-              ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.event_rounded),
-              title: Text(t.measuredOn),
-              subtitle: Text(ymdOf(_date), textDirection: TextDirection.ltr, textAlign: TextAlign.start),
-              onTap: () async {
-                final d = await showDatePicker(context: context, initialDate: _date, firstDate: DateTime(2020), lastDate: DateTime.now());
-                if (d != null) setState(() => _date = d);
-              },
+            if (_error != null) ErrorBox(_error!),
+            Sheet(
+              children: [
+                SheetRow(
+                  title: ymdOf(_date),
+                  facts: t.measuredOn,
+                  trailing: const Icon(Icons.event_rounded),
+                  onTap: () async {
+                    final d = await showDatePicker(
+                      context: context,
+                      initialDate: _date,
+                      firstDate: DateTime(2020),
+                      lastDate: DateTime.now(),
+                    );
+                    if (d != null) setState(() => _date = d);
+                  },
+                ),
+              ],
             ),
+            const SizedBox(height: 16),
             TextFormField(
               key: const Key('weight'),
               controller: _weight,
               keyboardType: numKb,
-              decoration: InputDecoration(labelText: '${t.weight} (kg)'),
+              decoration: InputDecoration(labelText: t.kg(t.weight)),
               validator: _range(t, 20, 350, required: true),
             ),
             const SizedBox(height: 12),

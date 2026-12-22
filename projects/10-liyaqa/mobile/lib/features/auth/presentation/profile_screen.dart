@@ -4,9 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../data/app_user.dart';
 
-/// Profile + settings (language, theme) + logout (warns when uploads are still pending).
+/// Profile, this door (reception), settings, sign out (warns when check-ins are still waiting to upload).
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -23,60 +26,64 @@ class ProfileScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(t.profile)),
       body: ListView(
+        padding: const EdgeInsets.all(16),
         children: [
           if (user != null)
-            ListTile(
-              leading: CircleAvatar(radius: 26, child: Text(user.name.characters.first)),
-              title: Text(user.name),
-              subtitle: Text(user.phone, textDirection: TextDirection.ltr, textAlign: TextAlign.start),
+            Sheet(
+              children: [SheetRow(title: user.name, facts: ltr(user.phone))],
             ),
-          if (user?.role == UserRole.reception)
-            ListTile(
-              leading: const Icon(Icons.sync_rounded),
-              title: Text(pending > 0 ? t.pendingSync(pending) : t.syncNow),
-              subtitle: Text(lastSync == null ? t.neverSynced : t.lastSync(TimeOfDay.fromDateTime(lastSync).format(context))),
-              onTap: () => ref.read(syncNowProvider)(),
-            ),
-          if (user?.role == UserRole.reception)
-            ListTile(
-              leading: const Icon(Icons.meeting_room_rounded),
-              title: Text(t.changeSection),
-              onTap: () => context.push('/reception/sections'),
-            ),
-          const Divider(),
-          ListTile(title: Text(t.settings, style: Theme.of(context).textTheme.titleMedium)),
-          ListTile(
-            leading: const Icon(Icons.language_rounded),
-            title: Text(t.language),
-            trailing: SegmentedButton<String>(
-              segments: [
-                ButtonSegment(value: 'ar', label: Text(t.arabic)),
-                ButtonSegment(value: 'en', label: Text(t.english)),
+          if (user?.role == UserRole.reception) ...[
+            const SizedBox(height: 16),
+            Sheet(
+              children: [
+                SheetRow(
+                  title: pending > 0 ? t.pendingSync(pending) : t.syncNow,
+                  facts: lastSync == null ? t.neverSynced : t.lastSync(ltr(TimeOfDay.fromDateTime(lastSync).format(context))),
+                  trailing: Icon(Icons.sync_rounded, color: context.ui.link),
+                  onTap: () => ref.read(syncNowProvider)(),
+                ),
+                SheetRow(title: t.changeSection, onTap: () => context.push('/reception/sections')),
               ],
-              selected: {locale.languageCode},
-              onSelectionChanged: (s) => ref.read(localeProvider.notifier).set(Locale(s.first)),
             ),
+          ],
+          const SizedBox(height: 16),
+          Sheet(
+            title: t.settings,
+            children: [
+              _Choice(
+                label: t.language,
+                child: SegmentedButton<String>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(value: 'ar', label: Text(t.arabic)),
+                    ButtonSegment(value: 'en', label: Text(t.english)),
+                  ],
+                  selected: {locale.languageCode},
+                  onSelectionChanged: (s) => ref.read(localeProvider.notifier).set(Locale(s.first)),
+                ),
+              ),
+              _Choice(
+                label: t.theme,
+                child: SegmentedButton<ThemeMode>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(value: ThemeMode.system, label: Text(t.themeSystem)),
+                    ButtonSegment(value: ThemeMode.light, label: Text(t.themeLight)),
+                    ButtonSegment(value: ThemeMode.dark, label: Text(t.themeDark)),
+                  ],
+                  selected: {theme},
+                  onSelectionChanged: (s) => ref.read(themeModeProvider.notifier).set(s.first),
+                ),
+              ),
+            ],
           ),
-          ListTile(
-            leading: const Icon(Icons.dark_mode_rounded),
-            title: Text(t.theme),
-            subtitle: DropdownButton<ThemeMode>(
-              value: theme,
-              isExpanded: true,
-              underline: const SizedBox.shrink(),
-              items: [
-                DropdownMenuItem(value: ThemeMode.system, child: Text(t.themeSystem)),
-                DropdownMenuItem(value: ThemeMode.light, child: Text(t.themeLight)),
-                DropdownMenuItem(value: ThemeMode.dark, child: Text(t.themeDark)),
-              ],
-              onChanged: (m) => ref.read(themeModeProvider.notifier).set(m ?? ThemeMode.system),
-            ),
-          ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.logout_rounded, color: Colors.red),
-            title: Text(t.logout, style: const TextStyle(color: Colors.red)),
-            onTap: () async {
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            key: const Key('logout'),
+            style: OutlinedButton.styleFrom(foregroundColor: context.ui.bad),
+            icon: const Icon(Icons.logout_rounded, size: 20),
+            label: Text(t.logout),
+            onPressed: () async {
               if (pending > 0) {
                 final ok = await showDialog<bool>(
                   context: context,
@@ -84,7 +91,7 @@ class ProfileScreen extends ConsumerWidget {
                     content: Text(t.logoutConfirm),
                     actions: [
                       TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t.cancel)),
-                      FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t.confirm)),
+                      FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t.logout)),
                     ],
                   ),
                 );
@@ -97,4 +104,24 @@ class ProfileScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _Choice extends StatelessWidget {
+  const _Choice({required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(label, style: TextStyle(fontSize: 14, color: context.ui.mute)),
+        const SizedBox(height: 8),
+        child,
+      ],
+    ),
+  );
 }

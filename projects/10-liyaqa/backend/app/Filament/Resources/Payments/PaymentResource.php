@@ -55,7 +55,7 @@ class PaymentResource extends Resource
             ->columns([
                 TextColumn::make('receipt_no')->label(__('admin.fields.receipt_no'))->searchable(),
                 TextColumn::make('paid_at')->label(__('admin.fields.paid_at'))->sortable()->formatStateUsing(fn (Payment $r) => Fmt::local($r->paid_at)),
-                TextColumn::make('subscription.member.name')->label(__('admin.fields.member'))->searchable(),
+                TextColumn::make('subscription.member.name')->label(__('admin.fields.member'))->searchable()->extraAttributes(['class' => 'ui-name']),
                 TextColumn::make('subscription.plan.name')->label(__('admin.fields.plan')),
                 TextColumn::make('amount_minor')->label(__('admin.fields.amount'))->formatStateUsing(fn (Payment $r) => Fmt::money($r->amount_minor, $r->currency)),
                 TextColumn::make('amount_ils_minor')->label(__('admin.fields.amount_ils'))

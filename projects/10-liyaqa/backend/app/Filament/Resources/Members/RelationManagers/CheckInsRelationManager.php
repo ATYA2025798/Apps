@@ -31,7 +31,7 @@ class CheckInsRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('checked_at')->label(__('admin.fields.checked_at'))->formatStateUsing(fn (CheckIn $r) => Fmt::local($r->checked_at)),
                 TextColumn::make('result')->label(__('admin.fields.result'))->badge(),
-                TextColumn::make('reason')->label(__('admin.fields.reason'))->badge()->placeholder('—'),
+                TextColumn::make('reason')->label(__('admin.fields.reason'))->badge(),
                 IconColumn::make('counted')->label(__('admin.fields.counted'))->boolean(),
                 TextColumn::make('section.name')->label(__('admin.fields.section')),
             ]);

@@ -21,7 +21,7 @@ class CancelSubscription
             $subscription->update([
                 'status' => SubscriptionStatus::Cancelled,
                 'cancelled_at' => now(),
-                'notes' => trim(($subscription->notes ? $subscription->notes.' · ' : '').($reason ?? '')) ?: null,
+                'notes' => trim(($subscription->notes ? $subscription->notes."\n" : '').($reason ?? '')) ?: null,
             ]);
             $subscription->bookings()->where('status', BookingStatus::Booked->value)
                 ->whereHas('session', fn ($q) => $q->where('starts_at', '>', now()))

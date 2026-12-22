@@ -13,7 +13,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appName => 'لياقة';
 
   @override
-  String get tagline => 'ناديك منظّم… من الباب إلى التمرين';
+  String get tagline => 'كل زيارة وزن يُضاف.';
 
   @override
   String get login => 'تسجيل الدخول';
@@ -96,14 +96,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get unsupportedRole =>
-      'هذا الحساب لا يستخدم التطبيق — استخدم لوحة التحكم على الويب';
+      'هذا الحساب لا يستخدم التطبيق. افتح لوحة التحكم على الويب.';
 
   @override
   String get offlineBanner =>
-      'غير متصل — المسح يعمل، والدخول يُحفظ على الجهاز ويُرفع تلقائياً';
+      'غير متصل. المسح يعمل، والدخول يُحفظ على الجهاز ويُرفع تلقائياً.';
 
   @override
-  String get offlineCached => 'غير متصل — تعرض آخر نسخة محفوظة';
+  String get offlineCached => 'غير متصل. هذه آخر نسخة محفوظة.';
 
   @override
   String pendingSync(int count) {
@@ -148,7 +148,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String daysLeft(int count) {
-    return 'متبقٍ $count يوماً';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'متبقٍ $count يوم',
+      many: 'متبقٍ $count يوماً',
+      few: 'متبقية $count أيام',
+      two: 'متبقٍ يومان',
+      one: 'متبقٍ يوم واحد',
+      zero: 'انتهت الأيام',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -162,10 +172,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get noSubscription => 'لا يوجد اشتراك — راجع الاستقبال';
+  String get noSubscription => 'لا يوجد اشتراك. راجع الاستقبال.';
 
   @override
-  String get frozenUntil => 'مجمّد — الأيام تُضاف لنهاية الاشتراك';
+  String get frozenUntil => 'مجمّد، وأيام التجميد تُضاف إلى نهاية الاشتراك.';
 
   @override
   String freezeUsed(int used, int max) {
@@ -207,7 +217,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get book => 'احجز';
 
   @override
-  String get booked => 'محجوز ✓';
+  String get booked => 'محجوز';
 
   @override
   String get full => 'مكتملة';
@@ -217,7 +227,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String seatsLeft(int count) {
-    return '$count مقعد متاح';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مقعد متاح',
+      many: '$count مقعداً متاحاً',
+      few: '$count مقاعد متاحة',
+      two: 'مقعدان متاحان',
+      one: 'مقعد واحد متاح',
+      zero: 'لا مقاعد',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -275,13 +295,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get noMeasurements => 'لا توجد قياسات بعد — يسجلها مدربك';
+  String get noMeasurements => 'لا توجد قياسات بعد. يسجلها مدربك.';
 
   @override
   String get workoutPlan => 'برنامجي';
 
   @override
-  String get noPlan => 'لا يوجد برنامج بعد — اطلبه من مدربك';
+  String get noPlan => 'لا يوجد برنامج بعد. اطلبه من مدربك.';
 
   @override
   String setsReps(int sets, String reps) {
@@ -324,14 +344,24 @@ class AppLocalizationsAr extends AppLocalizations {
       'يُقارن قسم العضو وأوقات القسم بهذا الاختيار. حمّل البيانات مرة واحدة على الأقل.';
 
   @override
-  String get noSections => 'لا توجد أقسام محفوظة على الجهاز — اضغط مزامنة';
+  String get noSections => 'لا توجد أقسام محفوظة على الجهاز. اضغط مزامنة.';
 
   @override
   String get changeSection => 'تغيير القسم';
 
   @override
   String membersOnDevice(int count) {
-    return '$count عضو على الجهاز';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عضو على الجهاز',
+      many: '$count عضواً على الجهاز',
+      few: '$count أعضاء على الجهاز',
+      two: 'عضوان على الجهاز',
+      one: 'عضو واحد على الجهاز',
+      zero: 'لا أعضاء على الجهاز',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -345,7 +375,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String welcomeDaysLeft(int count) {
-    return 'مرحباً — متبقٍ $count يوماً';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'مرحباً، متبقٍ $count يوم',
+      many: 'مرحباً، متبقٍ $count يوماً',
+      few: 'مرحباً، متبقية $count أيام',
+      two: 'مرحباً، متبقٍ يومان',
+      one: 'مرحباً، متبقٍ يوم واحد',
+      zero: 'مرحباً',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -405,7 +445,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noResults => 'لا نتائج';
 
   @override
-  String get queueEmpty => 'كل عمليات الدخول مرفوعة ✓';
+  String get queueEmpty => 'كل عمليات الدخول مرفوعة';
 
   @override
   String get syncPending => 'بانتظار الرفع';
@@ -526,7 +566,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String bookedCount(int booked, int capacity) {
-    return '$booked/$capacity محجوز';
+    return 'محجوز $booked من $capacity';
   }
 
   @override
@@ -537,4 +577,75 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get today => 'اليوم';
+
+  @override
+  String nOfAll(int n, int all) {
+    return '$n من $all';
+  }
+
+  @override
+  String get freezeDays => 'أيام التجميد';
+
+  @override
+  String visitsMonth(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count زيارة هذا الشهر',
+      many: '$count زيارة هذا الشهر',
+      few: '$count زيارات هذا الشهر',
+      two: 'زيارتان هذا الشهر',
+      one: 'زيارة واحدة هذا الشهر',
+      zero: 'لا زيارات هذا الشهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String enteredToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'دخل $count عضو اليوم',
+      many: 'دخل $count عضواً اليوم',
+      few: 'دخل $count أعضاء اليوم',
+      two: 'دخل عضوان اليوم',
+      one: 'دخل عضو واحد اليوم',
+      zero: 'لم يدخل أحد اليوم بعد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String refusedToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ورُفضت $count محاولة',
+      many: 'ورُفضت $count محاولة',
+      few: 'ورُفضت $count محاولات',
+      two: 'ورُفض دخولان',
+      one: 'ورُفض دخول واحد',
+      zero: 'ولم يُرفض أحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get previousWeek => 'الأسبوع السابق';
+
+  @override
+  String get nextWeek => 'الأسبوع التالي';
+
+  @override
+  String get showPassword => 'إظهار كلمة المرور';
+
+  @override
+  String get noCurrent => 'لا اشتراك ساري';
+
+  @override
+  String get measurements => 'القياسات';
+
+  @override
+  String get traineePlan => 'برنامج التمرين';
 }

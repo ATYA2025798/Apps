@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../providers.dart';
+import '../theme/app_theme.dart';
 import '../theme/app_tokens.dart';
 
 class OfflineBanner extends ConsumerWidget {
@@ -46,8 +47,8 @@ class SyncBadge extends ConsumerWidget {
       icon: Badge(
         isLabelVisible: pending > 0,
         label: Text('$pending'),
-        backgroundColor: AppTokens.accent,
-        textColor: AppTokens.onAccent,
+        backgroundColor: Colors.white,
+        textColor: UiColors.night,
         child: const Icon(Icons.sync_rounded),
       ),
     );

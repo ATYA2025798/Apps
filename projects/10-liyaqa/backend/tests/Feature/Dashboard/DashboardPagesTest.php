@@ -6,6 +6,7 @@ use App\Enums\Currency;
 use App\Enums\PaymentMethod;
 use App\Enums\SubscriptionStatus;
 use App\Filament\Pages;
+use App\Filament\Pages\Dashboard;
 use App\Filament\Resources;
 use App\Filament\Widgets;
 use App\Models\GymClass;
@@ -16,7 +17,6 @@ use App\Models\Section;
 use App\Models\Setting;
 use App\Models\Subscription;
 use App\Models\Trainer;
-use Filament\Pages\Dashboard;
 use Livewire\Livewire;
 
 beforeEach(function () {

@@ -30,10 +30,10 @@ class MeasurementsRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('measured_on')->label(__('admin.fields.measured_on')),
                 TextColumn::make('weight_kg')->label(__('admin.fields.weight')),
-                TextColumn::make('body_fat_pct')->label(__('admin.fields.body_fat'))->placeholder('—'),
-                TextColumn::make('circumferences')->label('cm')
-                    ->state(fn (Measurement $r) => collect($r->circumferences ?? [])->map(fn ($v, $k) => "$k $v")->implode(' · '))->placeholder('—'),
-                TextColumn::make('trainer.user.name')->label(__('admin.fields.trainer'))->placeholder('—'),
+                TextColumn::make('body_fat_pct')->label(__('admin.fields.body_fat')),
+                TextColumn::make('circumferences')->label(__('admin.actions.circ.title'))->wrap()
+                    ->state(fn (Measurement $r) => collect($r->circumferences ?? [])->map(fn ($v, $k) => __("admin.actions.circ.$k")." $v")->implode(app()->getLocale() === 'ar' ? '، ' : ', ')),
+                TextColumn::make('trainer.user.name')->label(__('admin.fields.trainer')),
             ]);
     }
 }

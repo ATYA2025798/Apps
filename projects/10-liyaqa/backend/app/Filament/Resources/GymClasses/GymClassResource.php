@@ -68,13 +68,13 @@ class GymClassResource extends Resource
             ->defaultSort('weekday')
             ->modifyQueryUsing(fn ($query) => $query->with(['trainer.user', 'section']))
             ->columns([
-                TextColumn::make('name')->label(__('admin.fields.name'))->searchable(),
+                TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->extraAttributes(['class' => 'ui-name']),
                 TextColumn::make('weekday')->label(__('admin.fields.weekday'))->formatStateUsing(fn ($state) => __('enums.weekday.'.$state))->sortable(),
                 TextColumn::make('start_time')->label(__('admin.fields.start_time')),
                 TextColumn::make('duration_minutes')->label(__('admin.fields.duration')),
                 TextColumn::make('capacity')->label(__('admin.fields.capacity')),
                 TextColumn::make('trainer.user.name')->label(__('admin.fields.trainer')),
-                TextColumn::make('section.name')->label(__('admin.fields.section'))->badge()->color('gray'),
+                TextColumn::make('section.name')->label(__('admin.fields.section')),
                 IconColumn::make('is_active')->label(__('admin.fields.is_active'))->boolean(),
             ])
             ->filters([

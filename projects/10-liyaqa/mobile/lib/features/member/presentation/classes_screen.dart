@@ -3,8 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/bar_scene.dart';
+import '../../../core/widgets/labels.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../data/member_repository.dart';
 import 'member_providers.dart';
 
@@ -18,19 +22,20 @@ class ClassesScreen extends ConsumerWidget {
     final t = AppLocalizations.of(context);
     final week = ref.watch(weekOffsetProvider);
     final value = ref.watch(classesProvider);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     return Scaffold(
       appBar: AppBar(
         title: Text(t.classes),
         actions: [
           IconButton(
-            tooltip: t.previousDay,
+            tooltip: t.previousWeek,
             onPressed: week == 0 ? null : () => ref.read(weekOffsetProvider.notifier).set(week - 1),
-            icon: const Icon(Icons.chevron_right_rounded),
+            icon: Icon(rtl ? Icons.chevron_right_rounded : Icons.chevron_left_rounded),
           ),
           IconButton(
-            tooltip: t.nextDay,
+            tooltip: t.nextWeek,
             onPressed: week >= 3 ? null : () => ref.read(weekOffsetProvider.notifier).set(week + 1),
-            icon: const Icon(Icons.chevron_left_rounded),
+            icon: Icon(rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded),
           ),
         ],
       ),
@@ -46,17 +51,14 @@ class ClassesScreen extends ConsumerWidget {
               : ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    for (final entry in _byDay(sessions).entries) ...[
+                    for (final entry in _byDay(sessions).entries)
                       Padding(
-                        padding: const EdgeInsets.only(top: 8, bottom: 6),
-                        child: Text(entry.key, style: Theme.of(context).textTheme.titleMedium),
-                      ),
-                      for (final s in entry.value)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: SessionTile(session: s),
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Sheet(
+                          title: dayTitle(context, entry.key),
+                          children: [for (final s in entry.value) SessionTile(session: s)],
                         ),
-                    ],
+                      ),
                   ],
                 ),
         ),
@@ -74,9 +76,12 @@ class ClassesScreen extends ConsumerWidget {
 }
 
 class SessionTile extends ConsumerStatefulWidget {
-  const SessionTile({super.key, required this.session});
+  const SessionTile({super.key, required this.session, this.when});
 
   final Json session;
+
+  /// The day, where the list is not split into days.
+  final String? when;
 
   @override
   ConsumerState<SessionTile> createState() => _SessionTileState();
@@ -114,28 +119,27 @@ class _SessionTileState extends ConsumerState<SessionTile> {
 
     Widget action;
     if (cancelled) {
-      action = Text(t.cancelledSession, style: const TextStyle(color: AppTokens.muted));
+      action = StateWord(t.cancelledSession, context.ui.mute);
     } else if (isBooked) {
       action = OutlinedButton(
         key: Key('cancel-${s['id']}'),
+        style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48)),
         onPressed: _busy
             ? null
             : () => _run(() async {
                 final b = await repo.cancel(mine['id'] as int);
                 return b['credit_refunded'] == true
-                    ? '${t.bookingCancelled} — ${t.creditRefunded}'
-                    : '${t.bookingCancelled} — ${t.creditNotRefunded}';
+                    ? '${t.bookingCancelled}. ${t.creditRefunded}'
+                    : '${t.bookingCancelled}. ${t.creditNotRefunded}';
               }),
         child: Text(t.cancelBooking),
       );
     } else if (left <= 0) {
-      action = Text(
-        t.full,
-        style: const TextStyle(color: AppTokens.danger, fontWeight: FontWeight.w700),
-      );
+      action = StateWord(t.full, context.ui.mute);
     } else {
       action = FilledButton(
         key: Key('book-${s['id']}'),
+        style: FilledButton.styleFrom(minimumSize: const Size(76, 48)),
         onPressed: _busy
             ? null
             : () => _run(() async {
@@ -146,45 +150,45 @@ class _SessionTileState extends ConsumerState<SessionTile> {
       );
     }
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            Container(
-              width: 64,
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: BoxDecoration(
-                color: AppTokens.primary.withValues(alpha: .1),
-                borderRadius: BorderRadius.circular(AppTokens.radiusMD),
-              ),
+    final c = context.ui;
+    final all = s['capacity'] as int? ?? left;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 58,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
               child: Text(
                 s['local_time'] as String,
-                textAlign: TextAlign.center,
                 textDirection: TextDirection.ltr,
-                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                style: UiType.amount.copyWith(color: c.ink),
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(s['class']['name'] as String, style: Theme.of(context).textTheme.titleMedium),
-                  Text(
-                    '${s['trainer'] ?? ''} · ${s['section']['name'] ?? ''}',
-                    style: const TextStyle(color: AppTokens.muted, fontSize: 13),
-                  ),
-                  Text(
-                    isBooked ? t.booked : t.seatsLeft(left),
-                    style: TextStyle(color: isBooked ? AppTokens.primary : AppTokens.muted, fontSize: 13),
-                  ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(s['class']['name'] as String, style: UiType.row.copyWith(color: c.ink)),
+                Text(
+                  joinFacts('، ', [s['trainer'] as String?, widget.when, s['section']?['name'] as String?]),
+                  style: UiType.label.copyWith(color: c.mute),
+                ),
+                if (!cancelled) ...[
+                  const SizedBox(height: 8),
+                  SeatBar(all - left, all),
+                  const SizedBox(height: 4),
+                  Text(isBooked ? t.booked : t.seatsLeft(left), style: UiType.label.copyWith(color: isBooked ? c.good : c.mute)),
                 ],
-              ),
+              ],
             ),
-            action,
-          ],
-        ),
+          ),
+          const SizedBox(width: 14),
+          action,
+        ],
       ),
     );
   }

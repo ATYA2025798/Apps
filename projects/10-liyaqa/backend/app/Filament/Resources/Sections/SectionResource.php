@@ -88,14 +88,33 @@ class SectionResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name')->label(__('admin.fields.name')),
+                TextColumn::make('name')->label(__('admin.fields.name'))->extraAttributes(['class' => 'ui-name']),
                 TextColumn::make('kind')->label(__('admin.fields.kind'))->badge(),
                 TextColumn::make('hours')->label(__('admin.fields.opening_hours'))->wrap()
-                    ->state(fn (Section $r) => collect(self::DAY_ORDER)->map(fn ($d) => __("admin.days.$d").': '.($r->hours()->describeDay($d) ?? '—'))->implode(' · ')),
+                    ->state(fn (Section $r) => self::hoursInWords($r))->listWithLineBreaks(),
                 TextColumn::make('members_count')->counts('members')->label(__('admin.resources.member.many')),
                 IconColumn::make('is_active')->label(__('admin.fields.is_active'))->boolean(),
             ])
             ->recordActions([EditAction::make()]);
+    }
+
+    /** Days with the same hours read as one line: "السبت إلى الخميس 06:00–23:00". @return list<string> */
+    private static function hoursInWords(Section $section): array
+    {
+        $runs = [];
+        foreach (self::DAY_ORDER as $day) {
+            $hours = $section->hours()->describeDay($day);
+            $last = array_key_last($runs);
+            if ($last !== null && $runs[$last]['hours'] === $hours) {
+                $runs[$last]['to'] = $day;
+            } else {
+                $runs[] = ['from' => $day, 'to' => $day, 'hours' => $hours];
+            }
+        }
+
+        return array_map(fn (array $r) => ($r['from'] === $r['to'] ? __('admin.days.'.$r['from'])
+            : __('admin.schedule.days', ['from' => __('admin.days.'.$r['from']), 'to' => __('admin.days.'.$r['to'])]))
+            .' '.($r['hours'] ?? __('admin.schedule.closed')), $runs);
     }
 
     public static function getPages(): array

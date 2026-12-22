@@ -3,8 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/bar_scene.dart';
+import '../../../core/widgets/labels.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../data/member_repository.dart';
 import 'member_providers.dart';
 
@@ -37,9 +41,6 @@ class ProgressScreen extends ConsumerWidget {
                 appBar: AppBar(
                   title: Text(t.myProgress),
                   bottom: TabBar(
-                    labelColor: AppTokens.accent,
-                    unselectedLabelColor: Colors.white70,
-                    indicatorColor: AppTokens.accent,
                     tabs: [
                       Tab(text: t.myProgress),
                       Tab(text: t.workoutPlan),
@@ -51,42 +52,43 @@ class ProgressScreen extends ConsumerWidget {
                     RefreshIndicator(
                       onRefresh: () => ref.refresh(progressProvider.future),
                       child: ListView(
-                        padding: const EdgeInsets.all(16),
+                        padding: EdgeInsets.zero,
                         children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _Stat(label: t.visitsThisMonth, value: '${visits['this_month']}'),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: _Stat(label: t.totalVisits, value: '${visits['total']}'),
-                              ),
-                            ],
+                          Stage(
+                            title: t.visitsMonth(visits['this_month'] as int),
+                            scene: BarScene(visits['this_month'] as int, load: Load.past),
+                            sceneHeight: 160,
+                            footer: StageFigure('${visits['total']}', t.totalVisits),
                           ),
-                          const SizedBox(height: 16),
-                          if (ms.isEmpty)
-                            EmptyView(icon: Icons.monitor_weight_outlined, message: t.noMeasurements)
-                          else ...[
-                            MeasurementChart(measurements: ms, title: t.weight, field: 'weight_kg', color: AppTokens.primary),
-                            const SizedBox(height: 12),
-                            if (ms.any((m) => m['body_fat_pct'] != null))
-                              MeasurementChart(measurements: ms, title: '${t.bodyFat} %', field: 'body_fat_pct', color: AppTokens.info),
-                            const SizedBox(height: 12),
-                            for (final m in ms.reversed)
-                              ListTile(
-                                dense: true,
-                                leading: const Icon(Icons.straighten_rounded),
-                                title: Text(t.kg('${m['weight_kg']}')),
-                                subtitle: Text(
-                                  [
-                                    m['measured_on'],
-                                    if (m['body_fat_pct'] != null) '${t.bodyFat} ${m['body_fat_pct']}%',
-                                    if (m['trainer'] != null) t.byTrainer(m['trainer'] as String),
-                                  ].join(' · '),
-                                ),
-                              ),
-                          ],
+                          Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: ms.isEmpty
+                                ? EmptyView(icon: Icons.monitor_weight_outlined, message: t.noMeasurements)
+                                : Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      ...measurementCharts(t, ms),
+                                      Sheet(
+                                        title: t.measurements,
+                                        children: [
+                                          for (final m in ms.reversed)
+                                            SheetRow(
+                                              title: t.kg('${m['weight_kg']}'),
+                                              facts: joinFacts('، ', [
+                                                if (m['body_fat_pct'] != null) '${t.bodyFat} ${ltr('${m['body_fat_pct']}%')}',
+                                                if (m['trainer'] != null) m['trainer'] as String,
+                                              ]),
+                                              trailing: Text(
+                                                m['measured_on'] as String,
+                                                textDirection: TextDirection.ltr,
+                                                style: UiType.label.copyWith(color: context.ui.mute),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                          ),
                         ],
                       ),
                     ),
@@ -100,41 +102,24 @@ class ProgressScreen extends ConsumerWidget {
   }
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: AppTokens.primary, fontWeight: FontWeight.w800),
-          ),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppTokens.muted, fontSize: 13),
-          ),
-        ],
-      ),
-    ),
-  );
-}
+/// Weight, then body fat when it was ever measured, each with the gap that follows it.
+List<Widget> measurementCharts(AppLocalizations t, List<Json> ms) => [
+  MeasurementChart(measurements: ms, title: t.weight, field: 'weight_kg', unit: t.kg),
+  const SizedBox(height: 16),
+  if (ms.any((m) => m['body_fat_pct'] != null)) ...[
+    MeasurementChart(measurements: ms, title: t.bodyFat, field: 'body_fat_pct', unit: (v) => ltr('$v%')),
+    const SizedBox(height: 16),
+  ],
+];
 
 /// Line chart of one numeric field over the measurements (oldest → newest). Always LTR (time runs left to right).
 class MeasurementChart extends StatelessWidget {
-  const MeasurementChart({super.key, required this.measurements, required this.title, required this.field, required this.color});
+  const MeasurementChart({super.key, required this.measurements, required this.title, required this.field, required this.unit});
 
   final List<Json> measurements;
   final String title;
   final String field;
-  final Color color;
+  final String Function(String value) unit;
 
   @override
   Widget build(BuildContext context) {
@@ -152,62 +137,79 @@ class MeasurementChart extends StatelessWidget {
     final maxY = ys.reduce((a, b) => a > b ? a : b);
     final pad = ((maxY - minY) * .2).clamp(1, 20).toDouble();
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 14, 16, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('$title  ${points.last.y}', style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 180,
-              child: Directionality(
-                textDirection: TextDirection.ltr,
-                child: LineChart(
-                  LineChartData(
-                    minY: minY - pad,
-                    maxY: maxY + pad,
-                    gridData: const FlGridData(drawVerticalLine: false),
-                    borderData: FlBorderData(show: false),
-                    titlesData: FlTitlesData(
-                      topTitles: const AxisTitles(),
-                      rightTitles: const AxisTitles(),
-                      leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 40)),
-                      bottomTitles: AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          interval: 1,
-                          getTitlesWidget: (v, meta) => v.toInt() >= 0 && v.toInt() < labels.length && v == v.roundToDouble()
-                              ? Padding(
-                                  padding: const EdgeInsets.only(top: 4),
-                                  child: Text(labels[v.toInt()], style: const TextStyle(fontSize: 10)),
-                                )
-                              : const SizedBox.shrink(),
+    final c = context.ui;
+    final tick = TextStyle(fontFamily: AppTokens.fontFamily, fontSize: 12, color: c.mute);
+    return Sheet(
+      title: title,
+      trailing: Text(unit('${points.last.y}'), style: UiType.amount.copyWith(color: c.ink)),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 16, 20, 10),
+          child: SizedBox(
+            height: 160,
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: LineChart(
+                LineChartData(
+                  minY: minY - pad,
+                  maxY: maxY + pad,
+                  gridData: FlGridData(drawVerticalLine: false, getDrawingHorizontalLine: (_) => FlLine(color: c.lineSoft, strokeWidth: 1)),
+                  borderData: FlBorderData(show: false),
+                  titlesData: FlTitlesData(
+                    topTitles: const AxisTitles(),
+                    rightTitles: const AxisTitles(),
+                    leftTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 40,
+                        minIncluded: false,
+                        maxIncluded: false,
+                        getTitlesWidget: (v, meta) => SideTitleWidget(
+                          meta: meta,
+                          child: Text(meta.formattedValue, style: tick),
                         ),
                       ),
                     ),
-                    lineBarsData: [
-                      LineChartBarData(
-                        spots: points,
-                        isCurved: true,
-                        color: color,
-                        barWidth: 3,
-                        dotData: const FlDotData(show: true),
-                        belowBarData: BarAreaData(show: true, color: color.withValues(alpha: .12)),
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 26,
+                        interval: (points.length / 5).ceilToDouble(),
+                        getTitlesWidget: (v, meta) => v >= 0 && v < labels.length && v == v.roundToDouble()
+                            ? SideTitleWidget(
+                                meta: meta,
+                                child: Text(labels[v.toInt()], style: tick),
+                              )
+                            : const SizedBox.shrink(),
                       ),
-                    ],
+                    ),
                   ),
+                  lineBarsData: [
+                    LineChartBarData(
+                      spots: points,
+                      color: c.ink,
+                      barWidth: 2.5,
+                      dotData: FlDotData(
+                        getDotPainter: (spot, _, _, i) => FlDotCirclePainter(
+                          radius: i == points.length - 1 ? 6 : 3.5,
+                          color: i == points.length - 1 ? c.action : c.ink,
+                          strokeWidth: 2,
+                          strokeColor: c.card,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }
 
+/// The plan as it is read between sets: a sheet for every day, sets and reps at the edge.
 class WorkoutPlanView extends StatelessWidget {
   const WorkoutPlanView({super.key, required this.plan, this.embedded = false});
 
@@ -219,44 +221,35 @@ class WorkoutPlanView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final days = (plan['days'] as List).cast<Map>();
-    return ListView(
-      shrinkWrap: embedded,
-      physics: embedded ? const NeverScrollableScrollPhysics() : null,
-      padding: embedded ? EdgeInsets.zero : const EdgeInsets.all(16),
+    final c = context.ui;
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(plan['title'] as String, style: Theme.of(context).textTheme.headlineSmall),
-        if (plan['trainer'] != null) Text(t.byTrainer(plan['trainer'] as String), style: const TextStyle(color: AppTokens.muted)),
+        Text(plan['title'] as String, style: Theme.of(context).textTheme.titleLarge),
+        if (plan['trainer'] != null) Text(plan['trainer'] as String, style: UiType.label.copyWith(color: c.mute)),
         if (plan['notes'] != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(plan['notes'] as String)),
-        const SizedBox(height: 12),
-        for (final d in days)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(d['name'] as String, style: Theme.of(context).textTheme.titleMedium),
-                  const SizedBox(height: 6),
-                  for (final e in (d['exercises'] as List).cast<Map>())
-                    ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.fitness_center_rounded, color: AppTokens.primary),
-                      title: Text(e['name'] as String),
-                      subtitle: Text(
-                        [
-                          if (e['sets'] != null) t.setsReps(e['sets'] as int, '${e['reps'] ?? '-'}'),
-                          if (e['rest_sec'] != null) t.restSec(e['rest_sec'] as int),
-                          if (e['notes'] != null) e['notes'],
-                        ].join(' · '),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+        for (final d in (plan['days'] as List).cast<Map>()) ...[
+          const SizedBox(height: 14),
+          Sheet(
+            title: d['name'] as String,
+            children: [
+              for (final e in (d['exercises'] as List).cast<Map>())
+                SheetRow(
+                  title: e['name'] as String,
+                  facts: joinFacts('، ', [if (e['rest_sec'] != null) t.restSec(e['rest_sec'] as int), e['notes'] as String?]),
+                  trailing: e['sets'] == null
+                      ? null
+                      : Text(
+                          t.setsReps(e['sets'] as int, '${e['reps'] ?? '-'}'),
+                          textDirection: TextDirection.ltr,
+                          style: UiType.amount.copyWith(color: c.ink),
+                        ),
+                ),
+            ],
           ),
+        ],
       ],
     );
+    return embedded ? body : SingleChildScrollView(padding: const EdgeInsets.all(16), child: body);
   }
 }

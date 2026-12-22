@@ -2,7 +2,7 @@
 
 return [
     'reminder' => "مرحباً :name 👋\nاشتراكك في :gym (:plan) ينتهي بتاريخ :date (متبقٍ :days يوم).\nجدّد الآن لتستمر في تمرينك دون انقطاع 💪\nللاستفسار: :phone",
-    'welcome' => 'مرحباً — متبقٍ :days يوماً',
+    'welcome' => 'مرحباً، متبقٍ :days يوماً',
     'errors' => [
         'invalid_credentials' => 'رقم الجوال أو كلمة المرور غير صحيحة.',
         'inactive_account' => 'هذا الحساب غير مفعّل.',

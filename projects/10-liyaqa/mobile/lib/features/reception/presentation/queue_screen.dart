@@ -3,9 +3,10 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/labels.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/sync_widgets.dart';
 import '../data/access_rules.dart';
 import 'reception_providers.dart';
@@ -34,21 +35,25 @@ class QueueScreen extends ConsumerWidget {
                     separatorBuilder: (_, _) => const Divider(height: 1),
                     itemBuilder: (_, i) {
                       final c = items[i];
-                      final (label, color, icon) = switch (c.syncStatus) {
-                        'pending' => (t.syncPending, AppTokens.warning, Icons.schedule_rounded),
-                        'error' => (t.syncError, AppTokens.danger, Icons.error_outline_rounded),
-                        _ => (t.syncMismatch, AppTokens.info, Icons.compare_arrows_rounded),
+                      final (label, color) = switch (c.syncStatus) {
+                        'pending' => (t.syncPending, context.ui.warn),
+                        'error' => (t.syncError, context.ui.bad),
+                        _ => (t.syncMismatch, context.ui.ink),
                       };
                       final server = c.serverResult == null
                           ? null
                           : t.serverSays(
                               c.serverResult == 'allowed' ? t.allowed : denyReasonLabel(t, DenyReasonApi.fromApi(c.serverReason)),
                             );
-                      return ListTile(
-                        leading: Icon(icon, color: color),
-                        title: Text(c.memberName ?? t.reasonUnknownCard),
-                        subtitle: Text([label, ?server, ?c.lastError].join(' · ')),
-                        trailing: Text(DateFormat('MM-dd HH:mm').format(c.checkedAt.toLocal()), textDirection: TextDirection.ltr),
+                      return SheetRow(
+                        title: c.memberName ?? t.reasonUnknownCard,
+                        facts: joinFacts('، ', [server, c.lastError]),
+                        below: StateWord(label, color),
+                        trailing: Text(
+                          DateFormat('d/M HH:mm', 'en').format(c.checkedAt.toLocal()),
+                          textDirection: TextDirection.ltr,
+                          style: UiType.label.copyWith(color: context.ui.mute),
+                        ),
                       );
                     },
                   ),

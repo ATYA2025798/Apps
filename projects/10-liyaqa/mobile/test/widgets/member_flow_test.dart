@@ -53,7 +53,7 @@ void main() {
     expect(find.byType(QrImageView), findsOneWidget);
     expect(find.text('متبقٍ 12 يوماً'), findsOneWidget);
     expect(find.textContaining('5 من 8'), findsOneWidget);
-    expect(find.textContaining('20.00 ILS'), findsOneWidget);
+    expect(find.textContaining('20 ₪'), findsOneWidget);
     expect(find.text('ساري'), findsOneWidget);
   });
 
@@ -73,7 +73,7 @@ void main() {
   testWidgets('shows the cached card with an offline note', (tester) async {
     when(() => repo.membership()).thenAnswer((_) async => (membership(), true));
     await pumpLiyaqa(tester, auth: MockAuthRepository(), restoredUser: memberUser, memberRepo: repo);
-    expect(find.text('غير متصل — تعرض آخر نسخة محفوظة'), findsOneWidget);
+    expect(find.text('غير متصل. هذه آخر نسخة محفوظة.'), findsOneWidget);
     expect(find.byType(QrImageView), findsOneWidget);
   });
 

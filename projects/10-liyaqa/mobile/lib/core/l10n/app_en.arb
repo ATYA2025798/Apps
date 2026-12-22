@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
   "appName": "Liyaqa",
-  "tagline": "Your gym, organised from the door to the workout",
+  "tagline": "Every visit adds a plate.",
   "login": "Log in",
   "phone": "Phone number",
   "phoneHint": "05XXXXXXXX",
@@ -28,9 +28,9 @@
   "errorNetwork": "Can't reach the server. Check your connection.",
   "errorUnauthorized": "Session expired, please log in again",
   "errorForbidden": "You don't have permission for this",
-  "unsupportedRole": "This account doesn't use the app — use the web dashboard",
-  "offlineBanner": "Offline — scanning works; check-ins are saved and uploaded automatically",
-  "offlineCached": "Offline — showing the last saved copy",
+  "unsupportedRole": "This account doesn't use the app. Open the web dashboard.",
+  "offlineBanner": "Offline. Scanning works; check-ins are saved and uploaded automatically.",
+  "offlineCached": "Offline. This is the last saved copy.",
   "pendingSync": "{count} waiting to upload",
   "syncNow": "Sync now",
   "lastSync": "Last sync: {time}",
@@ -42,11 +42,11 @@
   "myProgress": "Progress",
   "showAtDoor": "Show this code at reception",
   "membershipNo": "Membership no. {no}",
-  "daysLeft": "{count} days left",
+  "daysLeft": "{count, plural, =1{1 day left} other{{count} days left}}",
   "validUntil": "Valid until {date}",
   "startsOn": "Starts on {date}",
-  "noSubscription": "No subscription — please visit reception",
-  "frozenUntil": "Frozen — the days are added to your end date",
+  "noSubscription": "No subscription. Please visit reception.",
+  "frozenUntil": "Frozen. The days are added to your end date.",
   "freezeUsed": "Freeze: {used} of {max} days",
   "credits": "Class credits",
   "creditsLeft": "{left} of {limit}",
@@ -58,10 +58,10 @@
   "statusExpired": "Expired",
   "statusCancelled": "Cancelled",
   "book": "Book",
-  "booked": "Booked ✓",
+  "booked": "Booked",
   "full": "Full",
   "cancelledSession": "Cancelled",
-  "seatsLeft": "{count} seats left",
+  "seatsLeft": "{count, plural, =1{1 seat left} other{{count} seats left}}",
   "cancelBooking": "Cancel booking",
   "cancelBookingHint": "Cancelling at least 2 hours before returns the class credit.",
   "bookingDone": "Booked",
@@ -79,9 +79,9 @@
   "weight": "Weight",
   "bodyFat": "Body fat",
   "kg": "{value} kg",
-  "noMeasurements": "No measurements yet — your trainer records them",
+  "noMeasurements": "No measurements yet. Your trainer records them.",
   "workoutPlan": "My plan",
-  "noPlan": "No plan yet — ask your trainer",
+  "noPlan": "No plan yet. Ask your trainer.",
   "setsReps": "{sets} × {reps}",
   "restSec": "Rest {sec}s",
   "visitsThisMonth": "Visits this month",
@@ -93,13 +93,13 @@
   "queue": "Sync queue",
   "chooseSection": "Choose this door's section",
   "chooseSectionHint": "Members' section and opening hours are checked against this. Sync at least once first.",
-  "noSections": "No sections on this device — tap sync",
+  "noSections": "No sections on this device. Tap sync.",
   "changeSection": "Change section",
-  "membersOnDevice": "{count} members on this device",
+  "membersOnDevice": "{count, plural, =1{1 member on this device} other{{count} members on this device}}",
   "todayVisits": "Visits today",
   "todayDenied": "Denied",
   "recentScans": "Recent attempts",
-  "welcomeDaysLeft": "Welcome — {count} days left",
+  "welcomeDaysLeft": "{count, plural, =1{Welcome, 1 day left} other{Welcome, {count} days left}}",
   "alreadyIn": "Already in today",
   "reasonUnknownCard": "Unknown card",
   "reasonInactiveMember": "Membership suspended",
@@ -117,7 +117,7 @@
   "searchHint": "Name, phone or membership no.",
   "checkIn": "Check in",
   "noResults": "No results",
-  "queueEmpty": "Everything is uploaded ✓",
+  "queueEmpty": "Every check-in is uploaded",
   "syncPending": "Waiting",
   "syncError": "Refused by server",
   "syncMismatch": "Server decided differently",
@@ -155,8 +155,91 @@
   "noSessionsToday": "You have no sessions that day",
   "attendance": "Attendance",
   "saveAttendance": "Save attendance",
-  "bookedCount": "{booked}/{capacity} booked",
+  "bookedCount": "{booked} of {capacity} booked",
   "previousDay": "Previous day",
   "nextDay": "Next day",
-  "today": "Today"
+  "today": "Today",
+  "@daysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@welcomeDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "Welcome": {
+        "type": "int"
+      }
+    }
+  },
+  "@membersOnDevice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@seatsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@bookedCount": {
+    "placeholders": {
+      "booked": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "nOfAll": "{n} of {all}",
+  "@nOfAll": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "freezeDays": "Freeze days",
+  "visitsMonth": "{count, plural, =0{No visits this month} =1{1 visit this month} other{{count} visits this month}}",
+  "@visitsMonth": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "enteredToday": "{count, plural, =0{Nobody has come in yet} =1{1 member came in today} other{{count} members came in today}}",
+  "@enteredToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "refusedToday": "{count, plural, =0{nobody turned away} other{{count} turned away}}",
+  "@refusedToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "previousWeek": "Previous week",
+  "nextWeek": "Next week",
+  "showPassword": "Show password",
+  "noCurrent": "No current subscription",
+  "measurements": "Measurements",
+  "traineePlan": "Workout plan"
 }

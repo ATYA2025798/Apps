@@ -11,6 +11,7 @@ use App\Filament\Resources\Members\Pages\ListMembers;
 use App\Filament\Resources\Members\RelationManagers\CheckInsRelationManager;
 use App\Filament\Resources\Members\RelationManagers\MeasurementsRelationManager;
 use App\Filament\Resources\Members\RelationManagers\SubscriptionsRelationManager;
+use App\Filament\Support\LocalAvatarProvider;
 use App\Filament\Support\SubscriptionActions;
 use App\Models\Member;
 use App\Services\Pdf\MemberCardPdf;
@@ -98,14 +99,14 @@ class MemberResource extends Resource
             ->defaultSort('id', 'desc')
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['section', 'subscriptions' => fn ($s) => $s->where('status', '!=', 'cancelled')->orderByDesc('end_date')]))
             ->columns([
-                ImageColumn::make('photo_path')->label('')->disk('public')->circular()->imageSize(36),
+                ImageColumn::make('photo_path')->label('')->disk('public')->circular()->imageSize(36)->defaultImageUrl(fn (Member $r) => app(LocalAvatarProvider::class)->get($r)),
                 TextColumn::make('membership_no')->label(__('admin.fields.membership_no'))->searchable()->sortable(),
-                TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->sortable(),
+                TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->sortable()->extraAttributes(['class' => 'ui-name']),
                 TextColumn::make('phone')->label(__('admin.fields.phone'))->searchable(),
-                TextColumn::make('section.name')->label(__('admin.fields.section'))->badge()->color('gray'),
+                TextColumn::make('section.name')->label(__('admin.fields.section')),
                 TextColumn::make('sub_status')->label(__('admin.fields.status'))->badge()
                     ->state(fn (Member $r) => $r->subscriptions->first()?->status)
-                    ->placeholder('—'),
+                    ->placeholder(__('admin.no_subscription')),
                 TextColumn::make('sub_end')->label(__('admin.fields.end_date'))
                     ->state(fn (Member $r) => $r->subscriptions->first()?->end_date)
                     ->color(fn (Member $r) => ($e = $r->subscriptions->first()?->end_date) && $e < $today ? 'danger' : null),
@@ -146,7 +147,7 @@ class MemberResource extends Resource
 
     public static function reissueQr(): Action
     {
-        return Action::make('reissue')->label(__('admin.actions.reissue_qr'))->icon(Heroicon::OutlinedArrowPath)->color('warning')
+        return Action::make('reissue')->label(__('admin.actions.reissue_qr'))->icon(Heroicon::OutlinedArrowPath)->color('gray')
             ->requiresConfirmation()->modalDescription(__('admin.messages.reissue_qr_desc'))
             ->action(function (Member $record) {
                 $record->update(['qr_token' => Member::newQrToken()]);

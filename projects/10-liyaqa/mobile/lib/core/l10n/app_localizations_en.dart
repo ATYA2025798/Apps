@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Liyaqa';
 
   @override
-  String get tagline => 'Your gym, organised from the door to the workout';
+  String get tagline => 'Every visit adds a plate.';
 
   @override
   String get login => 'Log in';
@@ -96,14 +96,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unsupportedRole =>
-      'This account doesn\'t use the app — use the web dashboard';
+      'This account doesn\'t use the app. Open the web dashboard.';
 
   @override
   String get offlineBanner =>
-      'Offline — scanning works; check-ins are saved and uploaded automatically';
+      'Offline. Scanning works; check-ins are saved and uploaded automatically.';
 
   @override
-  String get offlineCached => 'Offline — showing the last saved copy';
+  String get offlineCached => 'Offline. This is the last saved copy.';
 
   @override
   String pendingSync(int count) {
@@ -148,7 +148,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String daysLeft(int count) {
-    return '$count days left';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -162,10 +168,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get noSubscription => 'No subscription — please visit reception';
+  String get noSubscription => 'No subscription. Please visit reception.';
 
   @override
-  String get frozenUntil => 'Frozen — the days are added to your end date';
+  String get frozenUntil => 'Frozen. The days are added to your end date.';
 
   @override
   String freezeUsed(int used, int max) {
@@ -207,7 +213,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get book => 'Book';
 
   @override
-  String get booked => 'Booked ✓';
+  String get booked => 'Booked';
 
   @override
   String get full => 'Full';
@@ -217,7 +223,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String seatsLeft(int count) {
-    return '$count seats left';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seats left',
+      one: '1 seat left',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -276,13 +288,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noMeasurements =>
-      'No measurements yet — your trainer records them';
+      'No measurements yet. Your trainer records them.';
 
   @override
   String get workoutPlan => 'My plan';
 
   @override
-  String get noPlan => 'No plan yet — ask your trainer';
+  String get noPlan => 'No plan yet. Ask your trainer.';
 
   @override
   String setsReps(int sets, String reps) {
@@ -325,14 +337,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Members\' section and opening hours are checked against this. Sync at least once first.';
 
   @override
-  String get noSections => 'No sections on this device — tap sync';
+  String get noSections => 'No sections on this device. Tap sync.';
 
   @override
   String get changeSection => 'Change section';
 
   @override
   String membersOnDevice(int count) {
-    return '$count members on this device';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members on this device',
+      one: '1 member on this device',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -346,7 +364,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String welcomeDaysLeft(int count) {
-    return 'Welcome — $count days left';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Welcome, $count days left',
+      one: 'Welcome, 1 day left',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -406,7 +430,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noResults => 'No results';
 
   @override
-  String get queueEmpty => 'Everything is uploaded ✓';
+  String get queueEmpty => 'Every check-in is uploaded';
 
   @override
   String get syncPending => 'Waiting';
@@ -527,7 +551,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bookedCount(int booked, int capacity) {
-    return '$booked/$capacity booked';
+    return '$booked of $capacity booked';
   }
 
   @override
@@ -538,4 +562,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get today => 'Today';
+
+  @override
+  String nOfAll(int n, int all) {
+    return '$n of $all';
+  }
+
+  @override
+  String get freezeDays => 'Freeze days';
+
+  @override
+  String visitsMonth(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count visits this month',
+      one: '1 visit this month',
+      zero: 'No visits this month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String enteredToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members came in today',
+      one: '1 member came in today',
+      zero: 'Nobody has come in yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String refusedToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count turned away',
+      zero: 'nobody turned away',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get previousWeek => 'Previous week';
+
+  @override
+  String get nextWeek => 'Next week';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get noCurrent => 'No current subscription';
+
+  @override
+  String get measurements => 'Measurements';
+
+  @override
+  String get traineePlan => 'Workout plan';
 }

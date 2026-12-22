@@ -1,8 +1,12 @@
+import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/reception/data/access_rules.dart';
 import '../l10n/app_localizations.dart';
-import '../theme/app_tokens.dart';
+import '../theme/app_theme.dart';
+import '../util/bidi.dart';
+
+export '../util/bidi.dart';
 
 /// Localised labels and colours for API enums.
 String subStatusLabel(AppLocalizations t, String? s) => switch (s) {
@@ -10,22 +14,27 @@ String subStatusLabel(AppLocalizations t, String? s) => switch (s) {
   'frozen' => t.statusFrozen,
   'expired' => t.statusExpired,
   'cancelled' => t.statusCancelled,
-  _ => '—',
+  _ => '',
 };
 
-Color subStatusColor(String? s) => switch (s) {
-  'active' => AppTokens.subActive,
-  'frozen' => AppTokens.subFrozen,
-  'expired' => AppTokens.subExpired,
-  _ => AppTokens.subCancelled,
+Color subStatusColor(BuildContext context, String? s) => switch (s) {
+  'active' => context.ui.good,
+  'frozen' => Theme.of(context).brightness == Brightness.dark ? const Color(0xFF8FB3CF) : const Color(0xFF33658A),
+  'expired' => context.ui.warn,
+  _ => context.ui.mute,
 };
 
+Color bookingStatusColor(BuildContext context, String? s) => switch (s) {
+  'attended' || 'booked' => context.ui.good,
+  'no_show' => context.ui.bad,
+  _ => context.ui.mute,
+};
 String bookingStatusLabel(AppLocalizations t, String? s) => switch (s) {
   'booked' => t.bookingStatusBooked,
   'cancelled' => t.bookingStatusCancelled,
   'attended' => t.bookingStatusAttended,
   'no_show' => t.bookingStatusNoShow,
-  _ => '—',
+  _ => '',
 };
 
 String denyReasonLabel(AppLocalizations t, DenyReason? r) => switch (r) {
@@ -41,28 +50,21 @@ String denyReasonLabel(AppLocalizations t, DenyReason? r) => switch (r) {
   null => t.allowed,
 };
 
-/// Minor units → "150.00 ILS" (JOD has 3 decimals).
+/// Minor units as "20 ₪": no empty decimals (JOD has 3).
 String money(int minor, String currency) {
   final d = currency == 'JOD' ? 1000 : 100;
-  return '${(minor / d).toStringAsFixed(currency == 'JOD' ? 3 : 2)} $currency';
-}
-
-class StatusChip extends StatelessWidget {
-  const StatusChip({super.key, required this.label, required this.color});
-
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(999)),
-    child: Text(
-      label,
-      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
-    ),
+  final n = NumberFormat.decimalPatternDigits(locale: 'en', decimalDigits: minor % d == 0 ? 0 : (d == 1000 ? 3 : 2)).format(minor / d);
+  return ltr(
+    '$n ${switch (currency) {
+      'ILS' => '₪',
+      'USD' => r'$',
+      _ => currency,
+    }}',
   );
 }
 
-/// Wraps dates / codes in an LTR isolate so "2026-12-30" is not reordered inside Arabic text.
-String ltr(String s) => '\u2066$s\u2069';
+/// "السبت 20/12" for a date like 2026-12-20.
+String dayTitle(BuildContext context, String ymd) {
+  final d = DateTime.parse(ymd);
+  return '${DateFormat.EEEE(Localizations.localeOf(context).languageCode).format(d)} ${ltr('${d.day}/${d.month}')}';
+}

@@ -9,12 +9,13 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../../core/config.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/sync_widgets.dart';
 import '../data/reception_repository.dart';
 import 'scan_result_card.dart';
 
-/// Full-screen QR camera. Each code is decided locally (works offline) and shown as a big green/red card;
+/// Full-screen QR camera. Each code is decided locally (works offline) and shown as a big lime/red card;
 /// the same code is ignored while its verdict is on screen.
 class ScannerScreen extends ConsumerStatefulWidget {
   const ScannerScreen({super.key});
@@ -62,9 +63,12 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: UiColors.night,
       appBar: AppBar(
-        title: Text(t.scan),
+        backgroundColor: UiColors.night,
+        foregroundColor: Colors.white,
+        shape: const Border(),
+        title: Text(t.scan, style: const TextStyle(color: Colors.white)),
         actions: [
           IconButton(tooltip: t.torch, onPressed: () => _controller.toggleTorch(), icon: const Icon(Icons.flashlight_on_rounded)),
           const SyncBadge(),
@@ -81,7 +85,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
                   controller: _controller,
                   onDetect: _onDetect,
                   errorBuilder: (context, error) => ColoredBox(
-                    color: Theme.of(context).colorScheme.surface,
+                    color: context.ui.ground,
                     child: EmptyView(
                       icon: Icons.no_photography_rounded,
                       message: t.cameraError,
@@ -100,7 +104,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
                       height: 240,
                       decoration: BoxDecoration(
                         border: Border.all(color: Colors.white, width: 3),
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.circular(AppTheme.card),
                       ),
                     ),
                   ),

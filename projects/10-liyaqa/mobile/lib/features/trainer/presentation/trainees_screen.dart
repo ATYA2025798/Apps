@@ -3,9 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/labels.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import 'trainer_providers.dart';
 
 class TraineesScreen extends ConsumerWidget {
@@ -27,35 +27,31 @@ class TraineesScreen extends ConsumerWidget {
                   ? ListView(
                       children: [EmptyView(icon: Icons.groups_rounded, message: t.noTrainees)],
                     )
-                  : ListView.separated(
+                  : ListView(
                       padding: const EdgeInsets.all(16),
-                      itemCount: items.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 10),
-                      itemBuilder: (_, i) {
-                        final m = items[i];
-                        final sub = (m['subscription'] as Map?)?.cast<String, dynamic>();
-                        final last = (m['last_measurement'] as Map?)?.cast<String, dynamic>();
-                        return ListTile(
-                          key: Key('trainee-${m['id']}'),
-                          tileColor: Theme.of(context).cardTheme.color,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTokens.radiusLG)),
-                          leading: CircleAvatar(
-                            backgroundColor: AppTokens.primary.withValues(alpha: .15),
-                            child: Text((m['name'] as String).characters.first),
-                          ),
-                          title: Text(m['name'] as String),
-                          subtitle: Text(
-                            last == null
-                                ? t.noMeasurementShort
-                                : '${t.kg('${last['weight_kg']}')} · ${t.lastMeasurement(ltr(last['measured_on'] as String))}',
-                          ),
-                          trailing: StatusChip(
-                            label: subStatusLabel(t, sub?['status'] as String? ?? 'expired'),
-                            color: subStatusColor(sub?['status'] as String? ?? 'expired'),
-                          ),
-                          onTap: () => context.push('/trainer/members/${m['id']}'),
-                        );
-                      },
+                      children: [
+                        Sheet(
+                          children: [
+                            for (final m in items)
+                              SheetRow(
+                                key: Key('trainee-${m['id']}'),
+                                title: m['name'] as String,
+                                facts: switch (m['last_measurement']) {
+                                  final Map last => joinFacts('، ', [
+                                    t.kg('${last['weight_kg']}'),
+                                    t.lastMeasurement(ltr(last['measured_on'] as String)),
+                                  ]),
+                                  _ => t.noMeasurementShort,
+                                },
+                                trailing: StateWord(
+                                  subStatusLabel(t, m['subscription']?['status'] as String? ?? 'expired'),
+                                  subStatusColor(context, m['subscription']?['status'] as String? ?? 'expired'),
+                                ),
+                                onTap: () => context.push('/trainer/members/${m['id']}'),
+                              ),
+                          ],
+                        ),
+                      ],
                     ),
             ),
           ),

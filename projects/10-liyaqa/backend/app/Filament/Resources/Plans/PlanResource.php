@@ -63,7 +63,7 @@ class PlanResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name')->label(__('admin.fields.name'))->searchable(),
+                TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->extraAttributes(['class' => 'ui-name']),
                 TextColumn::make('duration_days')->label(__('admin.fields.duration_days'))->sortable(),
                 TextColumn::make('price_minor')->label(__('admin.fields.price'))->formatStateUsing(fn (Plan $record) => Fmt::money($record->price_minor, $record->currency)),
                 TextColumn::make('class_limit')->label(__('admin.fields.class_limit'))->placeholder(__('admin.fields.unlimited')),

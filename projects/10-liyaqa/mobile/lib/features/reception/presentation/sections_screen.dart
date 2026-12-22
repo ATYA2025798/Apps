@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import 'reception_providers.dart';
 
 class SectionsScreen extends ConsumerWidget {
@@ -35,15 +36,17 @@ class SectionsScreen extends ConsumerWidget {
                     ),
                   )
                 : ListView(
+                    padding: const EdgeInsets.all(16),
                     children: [
-                      Padding(padding: const EdgeInsets.all(16), child: Text(t.chooseSectionHint)),
+                      Text(t.chooseSectionHint),
+                      const SizedBox(height: 16),
                       RadioGroup<int>(
                         groupValue: current,
                         onChanged: (v) async {
                           await ref.read(sectionProvider.notifier).choose(v);
                           if (context.mounted) context.pop();
                         },
-                        child: Column(
+                        child: Sheet(
                           children: [
                             for (final s in sections) RadioListTile<int>(key: Key('section-${s.id}'), value: s.id, title: Text(s.name)),
                           ],

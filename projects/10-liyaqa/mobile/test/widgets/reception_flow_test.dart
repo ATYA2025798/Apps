@@ -32,7 +32,7 @@ void main() {
         memberJson(2, name: 'سامر منتهي', start: '2020-01-01', end: '2020-02-01'),
       ],
     );
-    expect(find.text('2 عضو على الجهاز'), findsOneWidget);
+    expect(find.text('عضوان على الجهاز'), findsOneWidget);
     await tester.tap(find.text('بحث يدوي'));
     await settle(tester);
     await tester.enterText(find.byKey(const Key('searchField')), 'سام');
@@ -78,7 +78,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('مرحباً — متبقٍ 12 يوماً'), findsOneWidget);
+    expect(find.text('مرحباً، متبقٍ 12 يوماً'), findsOneWidget);
     expect(find.byKey(const Key('scanOk')), findsOneWidget);
 
     await pump(

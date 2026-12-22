@@ -2,7 +2,7 @@
 
 return [
     'reminder' => "Hi :name 👋\nYour :gym membership (:plan) ends on :date (:days days left).\nRenew now to keep training without a break 💪\nQuestions: :phone",
-    'welcome' => 'Welcome — :days days left',
+    'welcome' => 'Welcome, :days days left',
     'errors' => [
         'invalid_credentials' => 'Wrong phone number or password.',
         'inactive_account' => 'This account is disabled.',

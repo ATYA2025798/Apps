@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/labels.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import 'classes_screen.dart';
 import 'member_providers.dart';
 
@@ -20,9 +20,6 @@ class BookingsScreen extends ConsumerWidget {
         appBar: AppBar(
           title: Text(t.myBookings),
           bottom: TabBar(
-            labelColor: AppTokens.accent,
-            unselectedLabelColor: Colors.white70,
-            indicatorColor: AppTokens.accent,
             tabs: [
               Tab(text: t.upcoming),
               Tab(text: t.past),
@@ -54,32 +51,31 @@ class _List extends ConsumerWidget {
                 ? ListView(
                     children: [EmptyView(icon: Icons.event_available_rounded, message: t.noBookings)],
                   )
-                : ListView.separated(
+                : ListView(
                     padding: const EdgeInsets.all(16),
-                    itemCount: items.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (_, i) {
-                      final b = items[i];
-                      final s = (b['session'] as Map).cast<String, dynamic>();
-                      if (!past && b['status'] == 'booked') {
-                        return SessionTile(session: {...s, 'my_booking': b});
-                      }
-                      return ListTile(
-                        tileColor: Theme.of(context).cardTheme.color,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTokens.radiusLG)),
-                        title: Text(s['class']['name'] as String),
-                        subtitle: Text('${s['local_date']} · ${s['local_time']} · ${s['trainer'] ?? ''}'),
-                        trailing: StatusChip(
-                          label: bookingStatusLabel(t, b['status'] as String),
-                          color: switch (b['status']) {
-                            'attended' => AppTokens.success,
-                            'no_show' => AppTokens.danger,
-                            'booked' => AppTokens.primary,
-                            _ => AppTokens.muted,
-                          },
-                        ),
-                      );
-                    },
+                    children: [
+                      Sheet(
+                        children: [
+                          for (final b in items)
+                            if ((b['session'] as Map).cast<String, dynamic>() case final s)
+                              if (!past && b['status'] == 'booked')
+                                SessionTile(session: {...s, 'my_booking': b}, when: dayTitle(context, s['local_date'] as String))
+                              else
+                                SheetRow(
+                                  title: s['class']['name'] as String,
+                                  facts: joinFacts('، ', [
+                                    dayTitle(context, s['local_date'] as String),
+                                    ltr(s['local_time'] as String),
+                                    s['trainer'] as String?,
+                                  ]),
+                                  trailing: StateWord(
+                                    bookingStatusLabel(t, b['status'] as String?),
+                                    bookingStatusColor(context, b['status'] as String?),
+                                  ),
+                                ),
+                        ],
+                      ),
+                    ],
                   ),
           ),
         );

@@ -3,8 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/bar_scene.dart';
+import '../../../core/widgets/labels.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../data/trainer_repository.dart';
 import 'trainer_providers.dart';
 
@@ -16,14 +20,15 @@ class SessionsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final day = ref.watch(sessionDayProvider);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     return Scaffold(
       appBar: AppBar(
-        title: Text('${t.mySessions} · ${ymdOf(day)}'),
+        title: TitleWithName(t.mySessions, dayTitle(context, ymdOf(day))),
         actions: [
           IconButton(
             tooltip: t.previousDay,
             onPressed: () => ref.read(sessionDayProvider.notifier).shift(-1),
-            icon: const Icon(Icons.chevron_right_rounded),
+            icon: Icon(rtl ? Icons.chevron_right_rounded : Icons.chevron_left_rounded),
           ),
           IconButton(
             tooltip: t.today,
@@ -33,7 +38,7 @@ class SessionsScreen extends ConsumerWidget {
           IconButton(
             tooltip: t.nextDay,
             onPressed: () => ref.read(sessionDayProvider.notifier).shift(1),
-            icon: const Icon(Icons.chevron_left_rounded),
+            icon: Icon(rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded),
           ),
         ],
       ),
@@ -93,34 +98,46 @@ class _SessionCardState extends ConsumerState<_SessionCard> {
     final t = AppLocalizations.of(context);
     final s = widget.session;
     final bookings = (s['bookings'] as List).cast<Map>();
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('${s['local_time']} · ${s['class']['name']}', style: Theme.of(context).textTheme.titleMedium),
-            Text(t.bookedCount(s['booked'] as int, s['capacity'] as int), style: const TextStyle(color: AppTokens.muted)),
-            const Divider(),
-            for (final b in bookings)
-              SwitchListTile(
-                key: Key('attend-${b['id']}'),
-                contentPadding: EdgeInsets.zero,
-                value: _marks[b['id']] ?? false,
-                onChanged: (v) => setState(() => _marks[b['id'] as int] = v),
-                title: Text((b['member'] as Map)['name'] as String),
-                subtitle: Text(_marks[b['id']] == true ? t.bookingStatusAttended : t.bookingStatusNoShow),
+    final c = context.ui;
+    final booked = s['booked'] as int, all = s['capacity'] as int;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Sheet(
+        children: [
+          SheetRow(
+            title: s['class']['name'] as String,
+            below: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 4),
+                SeatBar(booked, all),
+                const SizedBox(height: 4),
+                Text(t.bookedCount(booked, all), style: UiType.label.copyWith(color: c.mute)),
+              ],
+            ),
+            trailing: Text(
+              s['local_time'] as String,
+              textDirection: TextDirection.ltr,
+              style: UiType.figure.copyWith(color: c.ink),
+            ),
+          ),
+          for (final b in bookings)
+            SwitchListTile(
+              key: Key('attend-${b['id']}'),
+              value: _marks[b['id']] ?? false,
+              onChanged: (v) => setState(() => _marks[b['id'] as int] = v),
+              title: Text((b['member'] as Map)['name'] as String, style: UiType.row.copyWith(color: c.ink)),
+              subtitle: Text(
+                _marks[b['id']] == true ? t.bookingStatusAttended : t.bookingStatusNoShow,
+                style: UiType.label.copyWith(color: _marks[b['id']] == true ? c.good : c.mute),
               ),
-            if (bookings.isNotEmpty)
-              FilledButton.icon(
-                key: Key('saveAttendance-${s['id']}'),
-                onPressed: _busy ? null : _save,
-                icon: const Icon(Icons.how_to_reg_rounded),
-                label: Text(t.saveAttendance),
-              ),
-          ],
-        ),
+            ),
+          if (bookings.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: FilledButton(key: Key('saveAttendance-${s['id']}'), onPressed: _busy ? null : _save, child: Text(t.saveAttendance)),
+            ),
+        ],
       ),
     );
   }

@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/sync_widgets.dart';
 
 final ordersProvider = StreamProvider<List<Order>>((ref) => ref.watch(dbProvider).watchOrders());
@@ -36,7 +38,7 @@ class OrdersScreen extends ConsumerWidget {
                 AsyncData(:final value) => ListView.separated(
                   padding: const EdgeInsets.all(16),
                   itemCount: value.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (_, i) => _OrderCard(order: value[i]),
                 ),
                 AsyncError(:final error) => ErrorView(error: error, onRetry: () => ref.invalidate(ordersProvider)),
@@ -59,43 +61,45 @@ class _OrderCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final disconnect = order.type == 'disconnect';
-    final color = disconnect ? AppTokens.danger : AppTokens.success;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(disconnect ? Icons.power_off_rounded : Icons.power_rounded, color: color),
-                const SizedBox(width: 8),
-                Text(
-                  t.orderType(order.type),
-                  style: TextStyle(color: color, fontWeight: FontWeight.w800),
-                ),
-                const Spacer(),
-                Text(order.accountNo),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(order.subscriberName, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-            if (order.address != null || order.lineName != null) Text([order.lineName, order.address].whereType<String>().join(' · ')),
-            if (order.reason != null) Text(order.reason!, style: const TextStyle(fontStyle: FontStyle.italic)),
-            const SizedBox(height: 10),
-            if (order.doneLocally)
-              Row(children: [const Icon(Icons.schedule_send_rounded, size: 18), const SizedBox(width: 6), Text(t.doneWaitingSync)])
-            else
-              FilledButton.icon(
-                key: Key('done-${order.id}'),
-                style: FilledButton.styleFrom(backgroundColor: color),
-                onPressed: () => _confirm(context, ref, t),
-                icon: const Icon(Icons.check_rounded),
-                label: Text(t.markDone),
+    final c = context.mw;
+    return Sheet(
+      divided: false,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(order.subscriberName, style: MwType.row.copyWith(fontSize: 17, color: c.ink)),
+                  ),
+                  const SizedBox(width: 12),
+                  StateWord(t.orderType(order.type), disconnect ? c.bad : c.good),
+                ],
               ),
-          ],
+              Text(
+                joinFacts(t.listSeparator, [order.accountNo, order.lineName, order.address]),
+                style: MwType.label.copyWith(color: c.mute),
+              ),
+              if (order.reason != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(order.reason!, textDirection: directionOf(order.reason!)),
+                ),
+              const SizedBox(height: 14),
+              if (order.doneLocally)
+                StateWord(t.doneWaitingSync, c.warn)
+              else
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(key: Key('done-${order.id}'), onPressed: () => _confirm(context, ref, t), child: Text(t.markDone)),
+                ),
+            ],
+          ),
         ),
-      ),
+      ],
     );
   }
 

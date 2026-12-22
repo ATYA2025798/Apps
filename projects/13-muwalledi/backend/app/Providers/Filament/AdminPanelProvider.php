@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Auth\Login;
+use App\Filament\Pages\Dashboard;
 use App\Filament\Support\LocalAvatarProvider;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
@@ -10,10 +11,10 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -37,7 +38,12 @@ class AdminPanelProvider extends PanelProvider
             ->favicon(asset('favicon.svg'))
             ->darkMode(true)
             ->defaultAvatarProvider(LocalAvatarProvider::class)
-            ->font('Cairo', url: asset('fonts/fonts.css'), provider: LocalFontProvider::class)
+            // The theme file carries both the font faces and the panel styles (docs/DESIGN.md).
+            ->font('IBM Plex Sans Arabic', url: asset('mw/theme.css').'?v='.filemtime(public_path('mw/theme.css')), provider: LocalFontProvider::class)
+            ->renderHook(PanelsRenderHook::TOPBAR_LOGO_AFTER, fn () => view('filament.hooks.power'))
+            ->renderHook(PanelsRenderHook::SIMPLE_LAYOUT_START, fn () => view('filament.hooks.login-scene'))
+            ->sidebarWidth('16.25rem')
+            ->maxContentWidth('full')
             // Brand navy pinned at 600 (buttons, white text 10.36:1); yellow accent used for warnings/highlights.
             ->colors([
                 'primary' => array_replace(Color::hex('#1E3A8A'), [500 => '#3252A4', 600 => '#1E3A8A', 700 => '#1E3A8A', 800 => '#0C2271']),

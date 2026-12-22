@@ -17,7 +17,14 @@ final class Fmt
         }
         $c = $currency instanceof Currency ? $currency : ($currency ? Currency::from($currency) : Setting::currency());
 
-        return $c->format($minor);
+        // A left-to-right mark keeps the minus in front of the digits inside right-to-left text.
+        return ($minor < 0 ? "\u{200E}" : '').$c->format($minor);
+    }
+
+    /** Money with an explicit sign for ledger movements and session differences. */
+    public static function signed(int $minor): string
+    {
+        return ($minor > 0 ? "\u{200E}+" : '').self::money($minor);
     }
 
     public static function local(?CarbonInterface $dt, string $format = 'Y-m-d H:i'): string

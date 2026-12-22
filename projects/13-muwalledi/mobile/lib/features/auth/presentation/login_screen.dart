@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/house_scene.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/util/money.dart';
 import '../data/auth_repository.dart';
@@ -51,75 +52,84 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final t = AppLocalizations.of(context);
     final auth = ref.watch(authProvider);
     final expired = auth is SignedOut && auth.expired;
+    final c = context.mw;
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Form(
-                key: _form,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Image.asset('assets/brand/splash-mark.png', height: 96, semanticLabel: t.appName),
-                    const SizedBox(height: 8),
-                    Text(
-                      t.appName,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.displaySmall?.copyWith(color: Theme.of(context).colorScheme.primary),
-                    ),
-                    Text(
-                      t.tagline,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: .7)),
-                    ),
-                    const SizedBox(height: 32),
-                    if (expired && _error == null) _ErrorBox(t.errorUnauthorized),
-                    if (_error != null) _ErrorBox(_error!),
-                    TextFormField(
-                      key: const Key('phone'),
-                      controller: _phone,
-                      keyboardType: TextInputType.phone,
-                      textDirection: TextDirection.ltr,
-                      textInputAction: TextInputAction.next,
-                      autofillHints: const [AutofillHints.telephoneNumber],
-                      decoration: InputDecoration(labelText: t.phone, prefixIcon: const Icon(Icons.phone_rounded)),
-                      validator: (v) {
-                        if (v == null || v.trim().isEmpty) return t.required;
-                        return isValidPhone(normalizeDigits(v)) ? null : t.invalidPhone;
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      key: const Key('password'),
-                      controller: _password,
-                      obscureText: _obscure,
-                      autofillHints: const [AutofillHints.password],
-                      onFieldSubmitted: (_) => _submit(),
-                      decoration: InputDecoration(
-                        labelText: t.password,
-                        prefixIcon: const Icon(Icons.lock_rounded),
-                        suffixIcon: IconButton(
-                          tooltip: t.password,
-                          icon: Icon(_obscure ? Icons.visibility_rounded : Icons.visibility_off_rounded),
-                          onPressed: () => setState(() => _obscure = !_obscure),
+      backgroundColor: c.card,
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Illustration only: before sign-in the app knows nothing about the visitor's line.
+            Container(
+              color: MwColors.night,
+              height: 264 + MediaQuery.paddingOf(context).top,
+              padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
+              child: const HouseScene(on: true),
+            ),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+                  child: Form(
+                    key: _form,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          t.appName,
+                          style: TextStyle(fontSize: 28, height: 1.3, fontWeight: FontWeight.w700, color: c.ink),
                         ),
-                      ),
-                      validator: (v) => (v == null || v.isEmpty) ? t.required : null,
+                        const SizedBox(height: 2),
+                        Text(t.tagline, style: TextStyle(color: c.mute)),
+                        const SizedBox(height: 24),
+                        if (expired && _error == null) _ErrorBox(t.errorUnauthorized),
+                        if (_error != null) _ErrorBox(_error!),
+                        TextFormField(
+                          key: const Key('phone'),
+                          controller: _phone,
+                          keyboardType: TextInputType.phone,
+                          textDirection: TextDirection.ltr,
+                          textInputAction: TextInputAction.next,
+                          autofillHints: const [AutofillHints.telephoneNumber],
+                          decoration: InputDecoration(labelText: t.phone),
+                          validator: (v) {
+                            if (v == null || v.trim().isEmpty) return t.required;
+                            return isValidPhone(normalizeDigits(v)) ? null : t.invalidPhone;
+                          },
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          key: const Key('password'),
+                          controller: _password,
+                          obscureText: _obscure,
+                          autofillHints: const [AutofillHints.password],
+                          onFieldSubmitted: (_) => _submit(),
+                          decoration: InputDecoration(
+                            labelText: t.password,
+                            suffixIcon: IconButton(
+                              tooltip: _obscure ? t.showPassword : t.hidePassword,
+                              icon: Icon(_obscure ? Icons.visibility_rounded : Icons.visibility_off_rounded),
+                              onPressed: () => setState(() => _obscure = !_obscure),
+                            ),
+                          ),
+                          validator: (v) => (v == null || v.isEmpty) ? t.required : null,
+                        ),
+                        const SizedBox(height: 24),
+                        FilledButton(
+                          key: const Key('loginButton'),
+                          onPressed: _busy ? null : _submit,
+                          child: _busy
+                              ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                              : Text(t.login),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 24),
-                    FilledButton(
-                      key: const Key('loginButton'),
-                      onPressed: _busy ? null : _submit,
-                      child: _busy ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2)) : Text(t.login),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -132,18 +142,24 @@ class _ErrorBox extends StatelessWidget {
   final String message;
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 16),
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(color: AppTokens.danger.withValues(alpha: .1), borderRadius: BorderRadius.circular(AppTokens.radiusMD)),
-    child: Row(
-      children: [
-        const Icon(Icons.error_outline_rounded, color: AppTokens.danger),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(message, style: const TextStyle(color: AppTokens.danger)),
+  Widget build(BuildContext context) {
+    final bad = context.mw.bad;
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(color: bad.withValues(alpha: .08), borderRadius: BorderRadius.circular(AppTheme.control)),
+        child: Row(
+          children: [
+            Icon(Icons.error_outline_rounded, color: bad),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(message, style: TextStyle(color: bad)),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }

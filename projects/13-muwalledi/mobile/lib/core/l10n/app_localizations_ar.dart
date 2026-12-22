@@ -169,7 +169,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String openBills(int n) {
-    return '$n فاتورة مفتوحة';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n فاتورة مفتوحة',
+      few: '$n فواتير مفتوحة',
+      two: 'فاتورتان مفتوحتان',
+      one: 'فاتورة واحدة مفتوحة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -195,7 +203,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get readingTitle => 'قراءة العداد';
 
   @override
-  String get readingValue => 'القراءة (كيلوواط)';
+  String get readingValue => 'القراءة (كيلوواط ساعة)';
 
   @override
   String previousValue(String v) {
@@ -204,7 +212,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String consumptionPreview(int n) {
-    return 'الاستهلاك: $n كيلوواط';
+    return 'الاستهلاك: $n كيلوواط ساعة';
   }
 
   @override
@@ -286,7 +294,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get shareWhatsapp => 'مشاركة عبر واتساب';
+  String get shareWhatsapp => 'واتساب';
 
   @override
   String get sharePdf => 'مشاركة PDF';
@@ -439,18 +447,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lastBill => 'آخر فاتورة';
 
   @override
-  String lastPayment(String amount, String date) {
-    return 'آخر دفعة: $amount — $date';
-  }
-
-  @override
   String period(String from, String to) {
     return 'الدورة $from — $to';
   }
 
   @override
   String consumptionKwh(int n) {
-    return '$n كيلوواط';
+    return '$n كيلوواط ساعة';
   }
 
   @override
@@ -526,4 +529,106 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get billPdf => 'فاتورة PDF';
+
+  @override
+  String get powerOn => 'الكهرباء واصلة';
+
+  @override
+  String get powerOff => 'الكهرباء واقفة الآن';
+
+  @override
+  String powerUntil(String t) {
+    return 'حتى $t حسب الجدول';
+  }
+
+  @override
+  String powerNext(String t) {
+    return 'تبدأ $t حسب الجدول';
+  }
+
+  @override
+  String get powerLineOff => 'اشتراكك مقطوع';
+
+  @override
+  String get payFirst => 'راجع المحصّل أو المكتب لإعادة الوصل.';
+
+  @override
+  String readProgress(int done, int all) {
+    return '$done من $all';
+  }
+
+  @override
+  String get date => 'التاريخ';
+
+  @override
+  String get tomorrow => 'غداً';
+
+  @override
+  String get subscriberNo => 'رقم الاشتراك';
+
+  @override
+  String get subscription => 'الاشتراك';
+
+  @override
+  String get state => 'الحالة';
+
+  @override
+  String get source => 'المصدر';
+
+  @override
+  String get lastPaymentTitle => 'آخر دفعة';
+
+  @override
+  String get syncProblemsNone => 'كل ما سجلته وصل';
+
+  @override
+  String get listSeparator => '، ';
+
+  @override
+  String get owes => 'عليه';
+
+  @override
+  String get inCredit => 'له';
+
+  @override
+  String get settled => 'مسدّد';
+
+  @override
+  String get showPassword => 'إظهار كلمة المرور';
+
+  @override
+  String get hidePassword => 'إخفاء كلمة المرور';
+
+  @override
+  String get receiptSent => 'وصلت الدفعة إلى الخادم';
+
+  @override
+  String get scheduleFailed => 'تعذّر تحميل جدول الكهرباء';
+
+  @override
+  String outageUntil(String t) {
+    return 'انقطاع معلن حتى $t';
+  }
+
+  @override
+  String get outageOpen => 'انقطاع معلن، وموعد العودة غير محدد';
+
+  @override
+  String bandHours(String hours) {
+    return 'ساعات التشغيل اليوم: $hours.';
+  }
+
+  @override
+  String bandSpan(String from, String to) {
+    return 'من $from إلى $to';
+  }
+
+  @override
+  String get bandNone => 'لا تشغيل اليوم.';
+
+  @override
+  String get bandOn => 'الكهرباء واصلة الآن.';
+
+  @override
+  String get bandOff => 'الكهرباء واقفة الآن.';
 }

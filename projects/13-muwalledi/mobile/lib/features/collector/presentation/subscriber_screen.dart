@@ -7,9 +7,10 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 
 final subscriberProvider = StreamProvider.family<(RouteSubscriber, int)?, int>((ref, id) {
   final db = ref.watch(dbProvider);
@@ -34,12 +35,41 @@ class SubscriberScreen extends ConsumerWidget {
     final last = ref.watch(lastKnownProvider(id)).value;
     return Scaffold(
       appBar: AppBar(title: Text(row.value?.$1.name ?? '')),
+      bottomNavigationBar: row.value == null ? null : _Actions(sub: row.value!.$1),
       body: switch (row) {
         AsyncError(:final error) => ErrorView(error: error, onRetry: () => ref.invalidate(subscriberProvider(id))),
         AsyncData(value: null) => EmptyView(icon: Icons.person_off_rounded, message: t.noResults),
         AsyncData(:final value?) => _Body(sub: value.$1, balance: value.$2, last: last),
         _ => const LoadingList(count: 2),
       },
+    );
+  }
+}
+
+class _Actions extends StatelessWidget {
+  const _Actions({required this.sub});
+
+  final RouteSubscriber sub;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final metered = sub.billingType == 'metered';
+    final canRead = metered && sub.meterId != null;
+    return ActionDock(
+      children: [
+        if (metered)
+          OutlinedButton(
+            key: const Key('takeReading'),
+            onPressed: canRead ? () => context.go('/c/route/sub/${sub.id}/reading') : null,
+            child: Text(t.takeReading, textAlign: TextAlign.center),
+          ),
+        FilledButton(
+          key: const Key('collectPayment'),
+          onPressed: () => context.go('/c/route/sub/${sub.id}/pay'),
+          child: Text(t.collectPayment, textAlign: TextAlign.center),
+        ),
+      ],
     );
   }
 }
@@ -54,77 +84,53 @@ class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final c = context.mw;
     final metered = sub.billingType == 'metered';
-    final canRead = metered && sub.meterId != null;
-    final muted = TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: .7));
+    final muted = TextStyle(color: c.mute, fontSize: 14);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(balance > 0 ? t.balance : t.credit, style: muted),
-                BalanceText(balance, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800)),
-                if (sub.openBills > 0) Text(t.openBills(sub.openBills), style: muted),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Card(
-          child: Column(
-            children: [
-              ListTile(
-                leading: const Icon(Icons.badge_rounded),
-                title: Text(sub.accountNo),
-                subtitle: Text(
-                  '${t.billingType(sub.billingType)}${sub.amperes != null ? ' · ${t.amperes(sub.amperes!)}' : ''} · ${t.status(sub.status)}',
-                ),
+        Sheet(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(balance < 0 ? t.credit : t.balance, style: muted),
+                  BalanceText(balance, style: MwType.figure, word: false),
+                  if (sub.openBills > 0) Text(t.openBills(sub.openBills), style: muted),
+                ],
               ),
-              ListTile(leading: const Icon(Icons.share_rounded), title: Text(t.line), subtitle: Text(sub.lineName)),
-              if (sub.address != null)
-                ListTile(leading: const Icon(Icons.place_rounded), title: Text(t.address), subtitle: Text(sub.address!)),
-              if (metered)
-                ListTile(
-                  leading: const Icon(Icons.speed_rounded),
-                  title: Text('${t.meter}: ${sub.meterSerial ?? '-'}'),
-                  subtitle: Text(
-                    last == null
-                        ? t.noReading
-                        : '${t.lastReading}: $last kWh${sub.lastReadAt != null ? ' · ${DateFormat('yyyy-MM-dd').format(sub.lastReadAt!.toLocal())}' : ''}',
-                  ),
-                ),
-              if (sub.phone != null)
-                ListTile(
-                  leading: const Icon(Icons.phone_rounded),
-                  title: Text(sub.phone!, textDirection: TextDirection.ltr),
-                  trailing: IconButton(
-                    tooltip: t.call,
-                    icon: const Icon(Icons.call_rounded, color: AppTokens.success),
-                    onPressed: () => launchUrl(Uri.parse('tel:${sub.phone}')),
-                  ),
-                ),
+            ),
+            if (metered) ...[
+              Fact(t.lastReading, last == null ? t.noReading : '$last kWh', ltr: last != null),
+              if (last != null && sub.lastReadAt != null)
+                Fact(t.date, DateFormat('yyyy-MM-dd').format(sub.lastReadAt!.toLocal()), ltr: true),
             ],
-          ),
+          ],
         ),
         const SizedBox(height: 16),
-        if (metered)
-          FilledButton.icon(
-            key: const Key('takeReading'),
-            onPressed: canRead ? () => context.go('/c/route/sub/${sub.id}/reading') : null,
-            icon: const Icon(Icons.photo_camera_rounded),
-            label: Text(canRead ? t.takeReading : t.noMeter),
-          ),
-        const SizedBox(height: 12),
-        FilledButton.icon(
-          key: const Key('collectPayment'),
-          style: FilledButton.styleFrom(backgroundColor: AppTokens.success),
-          onPressed: () => context.go('/c/route/sub/${sub.id}/pay'),
-          icon: const Icon(Icons.payments_rounded),
-          label: Text(t.collectPayment),
+        Sheet(
+          children: [
+            Fact(t.subscriberNo, sub.accountNo, ltr: true),
+            Fact(t.subscription, sub.amperes != null ? t.amperes(sub.amperes!) : t.billingType(sub.billingType)),
+            Fact(t.state, '', trailing: StateWord(t.status(sub.status), sub.status == 'active' ? c.good : c.bad)),
+            Fact(t.line, sub.lineName),
+            if (sub.address != null) Fact(t.address, sub.address!),
+            if (metered) Fact(t.meter, sub.meterSerial ?? t.noMeter, ltr: sub.meterSerial != null),
+            if (sub.phone != null)
+              Fact(
+                t.phone,
+                sub.phone!,
+                ltr: true,
+                trailing: IconButton(
+                  tooltip: t.call,
+                  icon: Icon(Icons.call_rounded, color: Theme.of(context).colorScheme.primary),
+                  onPressed: () => launchUrl(Uri.parse('tel:${sub.phone}')),
+                ),
+              ),
+          ],
         ),
       ],
     );

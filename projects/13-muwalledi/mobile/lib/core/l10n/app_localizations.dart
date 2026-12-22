@@ -350,7 +350,7 @@ abstract class AppLocalizations {
   /// No description provided for @openBills.
   ///
   /// In ar, this message translates to:
-  /// **'{n} فاتورة مفتوحة'**
+  /// **'{n, plural, =1{فاتورة واحدة مفتوحة} =2{فاتورتان مفتوحتان} few{{n} فواتير مفتوحة} other{{n} فاتورة مفتوحة}}'**
   String openBills(int n);
 
   /// No description provided for @pendingOrderBadge.
@@ -386,7 +386,7 @@ abstract class AppLocalizations {
   /// No description provided for @readingValue.
   ///
   /// In ar, this message translates to:
-  /// **'القراءة (كيلوواط)'**
+  /// **'القراءة (كيلوواط ساعة)'**
   String get readingValue;
 
   /// No description provided for @previousValue.
@@ -398,7 +398,7 @@ abstract class AppLocalizations {
   /// No description provided for @consumptionPreview.
   ///
   /// In ar, this message translates to:
-  /// **'الاستهلاك: {n} كيلوواط'**
+  /// **'الاستهلاك: {n} كيلوواط ساعة'**
   String consumptionPreview(int n);
 
   /// No description provided for @takePhoto.
@@ -530,7 +530,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareWhatsapp.
   ///
   /// In ar, this message translates to:
-  /// **'مشاركة عبر واتساب'**
+  /// **'واتساب'**
   String get shareWhatsapp;
 
   /// No description provided for @sharePdf.
@@ -766,12 +766,6 @@ abstract class AppLocalizations {
   /// **'آخر فاتورة'**
   String get lastBill;
 
-  /// No description provided for @lastPayment.
-  ///
-  /// In ar, this message translates to:
-  /// **'آخر دفعة: {amount} — {date}'**
-  String lastPayment(String amount, String date);
-
   /// No description provided for @period.
   ///
   /// In ar, this message translates to:
@@ -781,7 +775,7 @@ abstract class AppLocalizations {
   /// No description provided for @consumptionKwh.
   ///
   /// In ar, this message translates to:
-  /// **'{n} كيلوواط'**
+  /// **'{n} كيلوواط ساعة'**
   String consumptionKwh(int n);
 
   /// No description provided for @dueDate.
@@ -867,6 +861,186 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'فاتورة PDF'**
   String get billPdf;
+
+  /// No description provided for @powerOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكهرباء واصلة'**
+  String get powerOn;
+
+  /// No description provided for @powerOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكهرباء واقفة الآن'**
+  String get powerOff;
+
+  /// No description provided for @powerUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى {t} حسب الجدول'**
+  String powerUntil(String t);
+
+  /// No description provided for @powerNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبدأ {t} حسب الجدول'**
+  String powerNext(String t);
+
+  /// No description provided for @powerLineOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشتراكك مقطوع'**
+  String get powerLineOff;
+
+  /// No description provided for @payFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع المحصّل أو المكتب لإعادة الوصل.'**
+  String get payFirst;
+
+  /// No description provided for @readProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {all}'**
+  String readProgress(int done, int all);
+
+  /// No description provided for @date.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get date;
+
+  /// No description provided for @tomorrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'غداً'**
+  String get tomorrow;
+
+  /// No description provided for @subscriberNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الاشتراك'**
+  String get subscriberNo;
+
+  /// No description provided for @subscription.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاشتراك'**
+  String get subscription;
+
+  /// No description provided for @state.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالة'**
+  String get state;
+
+  /// No description provided for @source.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصدر'**
+  String get source;
+
+  /// No description provided for @lastPaymentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر دفعة'**
+  String get lastPaymentTitle;
+
+  /// No description provided for @syncProblemsNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل ما سجلته وصل'**
+  String get syncProblemsNone;
+
+  /// No description provided for @listSeparator.
+  ///
+  /// In ar, this message translates to:
+  /// **'، '**
+  String get listSeparator;
+
+  /// No description provided for @owes.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليه'**
+  String get owes;
+
+  /// No description provided for @inCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'له'**
+  String get inCredit;
+
+  /// No description provided for @settled.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسدّد'**
+  String get settled;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار كلمة المرور'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء كلمة المرور'**
+  String get hidePassword;
+
+  /// No description provided for @receiptSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت الدفعة إلى الخادم'**
+  String get receiptSent;
+
+  /// No description provided for @scheduleFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل جدول الكهرباء'**
+  String get scheduleFailed;
+
+  /// No description provided for @outageUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'انقطاع معلن حتى {t}'**
+  String outageUntil(String t);
+
+  /// No description provided for @outageOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'انقطاع معلن، وموعد العودة غير محدد'**
+  String get outageOpen;
+
+  /// No description provided for @bandHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساعات التشغيل اليوم: {hours}.'**
+  String bandHours(String hours);
+
+  /// No description provided for @bandSpan.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {from} إلى {to}'**
+  String bandSpan(String from, String to);
+
+  /// No description provided for @bandNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تشغيل اليوم.'**
+  String get bandNone;
+
+  /// No description provided for @bandOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكهرباء واصلة الآن.'**
+  String get bandOn;
+
+  /// No description provided for @bandOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكهرباء واقفة الآن.'**
+  String get bandOff;
 }
 
 class _AppLocalizationsDelegate

@@ -52,7 +52,7 @@ class BillResource extends Resource
                     ->description(fn (Bill $b) => $b->subscriber?->account_no),
                 TextColumn::make('period.ends_on')->label(__('admin.fields.period'))->date('Y-m-d')
                     ->description(fn (Bill $b) => $b->period?->type->label()),
-                TextColumn::make('billing_type')->label(__('admin.fields.billing_type'))->badge()->toggleable(),
+                TextColumn::make('billing_type')->label(__('admin.fields.billing_type'))->toggleable(),
                 TextColumn::make('consumption_kwh')->label(__('admin.fields.consumption'))->placeholder('-')
                     ->state(fn (Bill $b) => match ($b->billing_type) {
                         BillingType::Metered => $b->consumption_kwh.' kWh',

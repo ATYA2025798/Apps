@@ -11,6 +11,7 @@ use App\Filament\Pages\Reports;
 use App\Filament\Pages\Settings;
 use App\Filament\Resources;
 use App\Filament\Widgets;
+use App\Filament\Widgets\WeeklyBillingChart;
 use App\Models\Bill;
 use App\Models\BillingPeriod;
 use App\Models\Payment;
@@ -74,7 +75,7 @@ it('renders the widgets with the spec §5 numbers', function () {
     Livewire::test(Widgets\KpiStats::class)->assertOk()->assertSee('4,490.00'); // outstanding: 180 kWh × 25 ₪ − 10 ₪ paid
     Livewire::test(Widgets\AnomaliesToReview::class)->assertOk()->assertSee($this->sub->name);
     Livewire::test(Widgets\DisconnectSuggestions::class)->assertOk();
-    Livewire::test(Widgets\WeeklyBillingChart::class)->assertOk();
+    Livewire::test(WeeklyBillingChart::class)->assertOk();
 });
 
 it('lets the accountant in but keeps collectors and subscribers out of the dashboard', function () {
@@ -180,4 +181,10 @@ it('serves the PDFs to staff (bill, receipt, statement, profit report)', functio
     $this->get(route('docs.statement', $this->sub))->assertOk();
     $this->get(route('docs.profit'))->assertOk();
     $this->actingAs($this->collector)->get(route('docs.profit'))->assertForbidden();
+});
+
+it('keeps the chart options valid inside their HTML attribute', function () {
+    $options = (new ReflectionMethod(WeeklyBillingChart::class, 'getOptions'))->invoke(new WeeklyBillingChart);
+
+    expect((string) $options->toHtml())->not->toContain('"');
 });

@@ -18,7 +18,7 @@ class LoadingList extends StatelessWidget {
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (_, _) => Container(
         height: 84,
-        decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(10)),
       ),
     );
   }
@@ -38,7 +38,7 @@ class EmptyView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 56, color: Theme.of(context).colorScheme.primary.withValues(alpha: .6)),
+          Icon(icon, size: 40, color: Theme.of(context).colorScheme.outline),
           const SizedBox(height: 12),
           Text(message, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium),
           if (action != null) ...[const SizedBox(height: 16), action!],

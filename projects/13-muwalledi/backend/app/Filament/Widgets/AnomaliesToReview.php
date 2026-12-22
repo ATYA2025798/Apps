@@ -12,7 +12,7 @@ use Filament\Widgets\TableWidget;
 
 class AnomaliesToReview extends TableWidget
 {
-    protected static ?int $sort = 2;
+    protected static ?int $sort = 5;
 
     protected int|string|array $columnSpan = 'full';
 
@@ -24,7 +24,7 @@ class AnomaliesToReview extends TableWidget
     public function table(Table $table): Table
     {
         return $table
-            ->heading(__('admin.widgets.anomalies'))
+            ->heading(fn () => __('admin.widgets.anomalies_n', ['n' => MeterReading::query()->needsReview()->count()]))
             ->description(__('admin.widgets.anomalies_desc'))
             ->query(MeterReading::query()->needsReview()->with(['subscriber', 'collector'])->latest('read_at'))
             ->paginated([5])

@@ -78,7 +78,7 @@ class BillingPeriodResource extends Resource
             ->defaultSort('starts_on', 'desc')
             ->modifyQueryUsing(fn ($query) => $query->withCount('bills')->withSum('bills', 'amount_minor')->withSum('bills', 'paid_minor'))
             ->columns([
-                TextColumn::make('type')->label(__('admin.fields.period_type'))->badge(),
+                TextColumn::make('type')->label(__('admin.fields.period_type')),
                 TextColumn::make('starts_on')->label(__('admin.fields.starts_on'))->date('Y-m-d')->sortable(),
                 TextColumn::make('ends_on')->label(__('admin.fields.ends_on'))->date('Y-m-d'),
                 TextColumn::make('status')->label(__('admin.fields.status'))->badge(),
@@ -102,7 +102,7 @@ class BillingPeriodResource extends Resource
     {
         $parts = [__('admin.messages.issued_n', ['n' => $r['issued'] ?? 0, 'amount' => Fmt::money((int) ($r['total_minor'] ?? 0))])];
         if (! empty($r['missing_readings'])) {
-            $parts[] = __('admin.messages.missing_readings', ['n' => count($r['missing_readings']), 'list' => implode('، ', array_slice($r['missing_readings'], 0, 8))]);
+            $parts[] = __('admin.messages.missing_readings', ['n' => count($r['missing_readings']), 'list' => implode(__('muwalledi.list_separator'), array_slice($r['missing_readings'], 0, 8))]);
         }
         if (! empty($r['missing_tariffs'])) {
             $parts[] = __('admin.messages.missing_tariffs', ['n' => count($r['missing_tariffs'])]);

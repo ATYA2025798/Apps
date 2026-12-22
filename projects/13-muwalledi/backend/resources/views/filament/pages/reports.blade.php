@@ -1,80 +1,117 @@
-@php($r = $this->getReport())
-@php($t = $r['profit']['totals'])
-@php($m = fn ($v) => $v === null ? '-' : \App\Filament\Support\Fmt::money((int) $v))
+@php
+    use App\Filament\Resources\Subscribers\SubscriberResource;
+    use App\Filament\Support\Fmt;
+    $r = $this->getReport();
+    $t = $r['profit']['totals'];
+    $m = fn ($v) => $v === null ? '-' : Fmt::money((int) $v);
+    $whole = max($t['revenue_minor'], $t['cost_minor'], 1);
+    $overCap = ($t['sale_per_kwh_minor'] ?? 0) > $r['cap'];
+@endphp
 <x-filament-panels::page>
-    <style>.mw-table{width:100%;font-size:.875rem}.mw-table th,.mw-table td{text-align:start;padding:.4rem .5rem}.mw-table tr+tr{border-top:1px solid rgba(100,116,139,.2)}</style>
-    <div style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:end">
-        <label style="display:flex;flex-direction:column;gap:.25rem;font-size:.85rem">{{ __('admin.fields.from') }}
-            <input type="date" wire:model.live="from" style="border:1px solid #cbd5e1;border-radius:.5rem;padding:.4rem .6rem">
-        </label>
-        <label style="display:flex;flex-direction:column;gap:.25rem;font-size:.85rem">{{ __('admin.fields.to') }}
-            <input type="date" wire:model.live="to" style="border:1px solid #cbd5e1;border-radius:.5rem;padding:.4rem .6rem">
-        </label>
-        <x-filament::button color="gray" size="sm" wire:click="last4Weeks">{{ __('admin.reports.last_4_weeks') }}</x-filament::button>
-        <x-filament::button color="gray" size="sm" wire:click="thisMonth">{{ __('admin.reports.this_month') }}</x-filament::button>
-        <x-filament::button color="gray" size="sm" wire:click="lastMonth">{{ __('admin.reports.last_month') }}</x-filament::button>
-        <x-filament::button tag="a" :href="$r['pdf']" target="_blank" icon="heroicon-o-printer" size="sm">PDF</x-filament::button>
+    <div class="mw-filters">
+        <label>{{ __('admin.fields.from') }}<input type="date" lang="en-GB" wire:model.live="from"></label>
+        <label>{{ __('admin.fields.to') }}<input type="date" lang="en-GB" wire:model.live="to"></label>
+        <x-filament::button color="gray" wire:click="last4Weeks">{{ __('admin.reports.last_4_weeks') }}</x-filament::button>
+        <x-filament::button color="gray" wire:click="thisMonth">{{ __('admin.reports.this_month') }}</x-filament::button>
+        <x-filament::button color="gray" wire:click="lastMonth">{{ __('admin.reports.last_month') }}</x-filament::button>
+        <x-filament::button tag="a" :href="$r['pdf']" target="_blank" icon="heroicon-o-printer">PDF</x-filament::button>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.75rem">
-        @foreach ([
-            ['admin.reports.revenue', $m($t['revenue_minor'])],
-            ['admin.reports.collected', $m($t['collected_minor'])],
-            ['admin.reports.kwh', number_format($t['kwh_billed']).' kWh'],
-            ['admin.reports.fuel', $m($t['fuel_minor'])],
-            ['admin.reports.expenses', $m($t['expenses_minor'])],
-            ['admin.reports.cost_per_kwh', $m($t['cost_per_kwh_minor'])],
-            ['admin.reports.sale_per_kwh', $m($t['sale_per_kwh_minor'])],
-            ['admin.reports.margin', $m($t['margin_minor'])],
-        ] as [$label, $value])
-            <x-filament::section compact>
-                <div style="font-size:.8rem;opacity:.75">{{ __($label) }}</div>
-                <div style="font-size:1.3rem;font-weight:800" dir="ltr">{{ $value }}</div>
-            </x-filament::section>
-        @endforeach
-    </div>
-    @if(($t['sale_per_kwh_minor'] ?? 0) > $r['cap'])
-        <x-filament::section compact><span style="color:#B45309;font-weight:700">{{ __('admin.cap.report', ['cap' => $m($r['cap'])]) }}</span></x-filament::section>
+    @if ($overCap)
+        <p class="mw-warnline">{{ __('admin.cap.report', ['cap' => $m($r['cap'])]) }}</p>
     @endif
 
-    <x-filament::section :heading="__('admin.reports.by_source')" :description="__('admin.reports.shared_note', ['amount' => $m($r['profit']['shared_expenses_minor'])])">
-        <table class="mw-table">
-            <thead><tr><th>{{ __('admin.fields.power_source') }}</th><th>{{ __('admin.reports.revenue') }}</th><th>{{ __('admin.reports.kwh') }}</th><th>{{ __('admin.reports.fuel') }}</th><th>{{ __('admin.reports.expenses') }}</th><th>{{ __('admin.reports.cost_per_kwh') }}</th><th>{{ __('admin.reports.sale_per_kwh') }}</th><th>{{ __('admin.reports.margin') }}</th></tr></thead>
-            <tbody>
-            @foreach($r['profit']['rows'] as $row)
-                <tr>
-                    <td>{{ $row['name'] }}</td><td dir="ltr">{{ $m($row['revenue_minor']) }}</td><td>{{ number_format($row['kwh_billed']) }}</td>
-                    <td dir="ltr">{{ $m($row['fuel_minor']) }}</td><td dir="ltr">{{ $m($row['expenses_minor']) }}</td>
-                    <td dir="ltr">{{ $m($row['cost_per_kwh_minor']) }}</td><td dir="ltr">{{ $m($row['sale_per_kwh_minor']) }}</td>
-                    <td dir="ltr" style="font-weight:700;color:{{ $row['margin_minor'] < 0 ? '#B91C1C' : '#15803D' }}">{{ $m($row['margin_minor']) }}</td>
-                </tr>
-            @endforeach
-            </tbody>
-        </table>
-    </x-filament::section>
+    {{-- Where the billed money goes: one bar for the whole revenue, then the same figures as a statement. --}}
+    <div class="mw-split">
+        <section class="mw-card">
+            <div class="mw-card-head">
+                <h2>{{ __('admin.reports.revenue') }}</h2>
+                <p>{{ __('admin.reports.collected') }}: <span class="mw-n">{{ $m($t['collected_minor']) }}</span></p>
+            </div>
+            <div class="mw-card-body">
+                <p class="mw-owed"><span class="mw-n">{{ $m($t['revenue_minor']) }}</span></p>
+                <div class="mw-flow" aria-hidden="true">
+                    <i class="mw-c-fuel" style="width: {{ $t['fuel_minor'] * 100 / $whole }}%"></i>
+                    <i class="mw-c-exp" style="width: {{ $t['expenses_minor'] * 100 / $whole }}%"></i>
+                    @if ($t['margin_minor'] > 0)
+                        <i class="mw-c-margin" style="width: {{ $t['margin_minor'] * 100 / $whole }}%"></i>
+                    @endif
+                </div>
+                <dl class="mw-lines">
+                    <div><dt><i class="mw-c-fuel"></i>{{ __('admin.reports.fuel') }}</dt><dd class="mw-n">{{ $m($t['fuel_minor']) }}</dd></div>
+                    <div><dt><i class="mw-c-exp"></i>{{ __('admin.reports.expenses') }}</dt><dd class="mw-n">{{ $m($t['expenses_minor']) }}</dd></div>
+                    <div><dt><i class="mw-c-margin"></i>{{ __('admin.reports.margin') }}</dt><dd class="mw-n {{ $t['margin_minor'] < 0 ? 'mw-bad' : 'mw-good' }}">{{ $m($t['margin_minor']) }}</dd></div>
+                </dl>
+            </div>
+        </section>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1rem">
-        <x-filament::section :heading="__('admin.reports.by_line')">
+        <section class="mw-card">
+            <div class="mw-card-head"><h2>{{ __('admin.price.title') }}</h2></div>
+            <div class="mw-card-body">
+                <dl class="mw-lines" style="margin-top: 0">
+                    <div><dt>{{ __('admin.reports.kwh') }}</dt><dd class="mw-u">{{ number_format($t['kwh_billed']) }} kWh</dd></div>
+                    <div><dt>{{ __('admin.reports.cost_per_kwh') }}</dt><dd class="mw-n">{{ $m($t['cost_per_kwh_minor']) }}</dd></div>
+                    <div><dt>{{ __('admin.reports.sale_per_kwh') }}</dt><dd class="mw-n {{ $overCap ? 'mw-bad' : '' }}">{{ $m($t['sale_per_kwh_minor']) }}</dd></div>
+                    <div><dt>{{ __('admin.price.cap') }}</dt><dd class="mw-n">{{ $m($r['cap']) }}</dd></div>
+                </dl>
+            </div>
+        </section>
+    </div>
+
+    <section class="mw-card">
+        <div class="mw-card-head">
+            <h2>{{ __('admin.reports.by_source') }}</h2>
+            <p>{{ __('admin.reports.shared_note', ['amount' => $m($r['profit']['shared_expenses_minor'])]) }}</p>
+        </div>
+        <div class="mw-table-scroll">
             <table class="mw-table">
-                <thead><tr><th>{{ __('admin.fields.line') }}</th><th>{{ __('admin.reports.subscribers') }}</th><th>{{ __('admin.reports.kwh') }}</th><th>{{ __('admin.reports.revenue') }}</th></tr></thead>
+                <thead><tr><th>{{ __('admin.fields.power_source') }}</th><th>{{ __('admin.reports.revenue') }}</th><th>{{ __('admin.reports.kwh') }}</th><th>{{ __('admin.reports.fuel') }}</th><th>{{ __('admin.reports.expenses') }}</th><th>{{ __('admin.reports.cost_per_kwh') }}</th><th>{{ __('admin.reports.sale_per_kwh') }}</th><th>{{ __('admin.reports.margin') }}</th></tr></thead>
                 <tbody>
-                @foreach($r['byLine'] as $l)
-                    <tr><td>{{ $l['line'] }}<div style="font-size:.75rem;opacity:.7">{{ $l['source'] }}</div></td><td>{{ $l['subscribers'] }}</td><td>{{ number_format($l['kwh']) }}</td><td dir="ltr">{{ $m($l['revenue_minor']) }}</td></tr>
+                @foreach ($r['profit']['rows'] as $row)
+                    <tr>
+                        <td>{{ $row['name'] }}</td>
+                        <td><span class="mw-n">{{ $m($row['revenue_minor']) }}</span></td>
+                        <td><span class="mw-n">{{ number_format($row['kwh_billed']) }}</span></td>
+                        <td><span class="mw-n">{{ $m($row['fuel_minor']) }}</span></td>
+                        <td><span class="mw-n">{{ $m($row['expenses_minor']) }}</span></td>
+                        <td><span class="mw-n">{{ $m($row['cost_per_kwh_minor']) }}</span></td>
+                        <td><span class="mw-n">{{ $m($row['sale_per_kwh_minor']) }}</span></td>
+                        <td><b class="mw-n {{ $row['margin_minor'] < 0 ? 'mw-bad' : 'mw-good' }}">{{ $m($row['margin_minor']) }}</b></td>
+                    </tr>
                 @endforeach
                 </tbody>
             </table>
-        </x-filament::section>
-        <x-filament::section :heading="__('admin.reports.top_debtors')">
-            <table class="mw-table">
-                <thead><tr><th>{{ __('admin.fields.subscriber') }}</th><th>{{ __('admin.fields.line') }}</th><th>{{ __('admin.fields.balance') }}</th></tr></thead>
-                <tbody>
-                @forelse($r['debtors'] as $d)
-                    <tr><td><a href="{{ \App\Filament\Resources\Subscribers\SubscriberResource::getUrl('view', ['record' => $d]) }}" style="text-decoration:underline">{{ $d->name }}</a> <span style="opacity:.6">{{ $d->account_no }}</span></td><td>{{ $d->line?->name }}</td><td dir="ltr" style="color:#B91C1C;font-weight:700">{{ $m($d->balance_minor) }}</td></tr>
-                @empty
-                    <tr><td colspan="3" style="opacity:.6">—</td></tr>
-                @endforelse
-                </tbody>
-            </table>
-        </x-filament::section>
+        </div>
+    </section>
+
+    <div class="mw-halves">
+        <section class="mw-card">
+            <div class="mw-card-head"><h2>{{ __('admin.reports.by_line') }}</h2></div>
+            <div class="mw-table-scroll">
+                <table class="mw-table">
+                    <thead><tr><th>{{ __('admin.fields.line') }}</th><th>{{ __('admin.reports.subscribers') }}</th><th>{{ __('admin.reports.kwh') }}</th><th>{{ __('admin.reports.revenue') }}</th></tr></thead>
+                    <tbody>
+                    @foreach ($r['byLine'] as $l)
+                        <tr><td>{{ $l['line'] }}<div class="mw-sub">{{ $l['source'] }}</div></td><td>{{ $l['subscribers'] }}</td><td>{{ number_format($l['kwh']) }}</td><td><span class="mw-n">{{ $m($l['revenue_minor']) }}</span></td></tr>
+                    @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="mw-card">
+            <div class="mw-card-head"><h2>{{ __('admin.reports.top_debtors') }}</h2></div>
+            <div class="mw-table-scroll">
+                <table class="mw-table">
+                    <thead><tr><th>{{ __('admin.fields.subscriber') }}</th><th>{{ __('admin.fields.line') }}</th><th>{{ __('admin.fields.balance') }}</th></tr></thead>
+                    <tbody>
+                    @forelse ($r['debtors'] as $d)
+                        <tr><td><a class="mw-link" href="{{ SubscriberResource::getUrl('view', ['record' => $d]) }}">{{ $d->name }}</a><div class="mw-sub">{{ $d->account_no }}</div></td><td>{{ $d->line?->name }}</td><td><b class="mw-n mw-bad">{{ $m($d->balance_minor) }}</b></td></tr>
+                    @empty
+                        <tr><td colspan="3" class="mw-sub">{{ __('admin.reports.no_debtors') }}</td></tr>
+                    @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>
 </x-filament-panels::page>

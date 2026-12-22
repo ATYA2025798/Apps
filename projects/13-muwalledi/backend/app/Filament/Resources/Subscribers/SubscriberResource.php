@@ -128,22 +128,24 @@ class SubscriberResource extends Resource
 
     public static function infolist(Schema $schema): Schema
     {
-        return $schema->components([
-            Section::make()->columns(4)->columnSpanFull()->schema([
-                TextEntry::make('balance')->label(__('admin.fields.balance'))->size('lg')->weight('bold')
+        return $schema->columns(['default' => 1, 'lg' => 4])->components([
+            Section::make()->columnSpan(['default' => 'full', 'lg' => 1])->schema([
+                TextEntry::make('balance')->label(__('admin.fields.balance'))->weight('bold')->extraAttributes(['class' => 'mw-balance'])
                     ->state(fn (Subscriber $record) => Fmt::money($record->balance()))
                     ->color(fn (Subscriber $record) => $record->balance() > 0 ? 'danger' : 'success'),
                 TextEntry::make('status')->label(__('admin.fields.status'))->badge(),
+                TextEntry::make('latestReading.value')->label(__('admin.fields.last_reading'))->placeholder('-')->suffix(' kWh')
+                    ->belowContent(fn (Subscriber $record) => $record->latestReading ? Fmt::local($record->latestReading->read_at, 'Y-m-d') : null),
+            ]),
+            Section::make()->columns(3)->columnSpan(['default' => 'full', 'lg' => 3])->schema([
                 TextEntry::make('account_no')->label(__('admin.fields.account_no')),
                 TextEntry::make('phone')->label(__('admin.fields.phone'))->placeholder('-'),
                 TextEntry::make('line.name')->label(__('admin.fields.line')),
                 TextEntry::make('line.collector.name')->label(__('admin.fields.collector'))->placeholder(__('admin.placeholders.unassigned')),
-                TextEntry::make('billing_type')->label(__('admin.fields.billing_type'))->badge()
-                    ->suffix(fn (Subscriber $record) => $record->contracted_amperes ? ' · '.$record->contracted_amperes.' A' : ''),
-                TextEntry::make('category')->label(__('admin.fields.category'))->badge(),
+                TextEntry::make('billing_type')->label(__('admin.fields.billing_type'))->color('gray')
+                    ->suffix(fn (Subscriber $record) => $record->contracted_amperes ? __('muwalledi.list_separator').$record->contracted_amperes.' A' : ''),
+                TextEntry::make('category')->label(__('admin.fields.category'))->color('gray'),
                 TextEntry::make('activeMeter.serial')->label(__('admin.fields.meter_serial'))->placeholder('-'),
-                TextEntry::make('latestReading.value')->label(__('admin.fields.last_reading'))->placeholder('-')
-                    ->suffix(fn (Subscriber $record) => $record->latestReading ? ' kWh · '.Fmt::local($record->latestReading->read_at, 'Y-m-d') : ''),
                 TextEntry::make('user.phone')->label(__('admin.fields.app_login'))->placeholder(__('admin.placeholders.no_login')),
                 TextEntry::make('address')->label(__('admin.fields.address'))->placeholder('-'),
             ]),
@@ -157,13 +159,13 @@ class SubscriberResource extends Resource
             ->modifyQueryUsing(fn ($query) => $query->with(['line', 'latestReading']))
             ->columns([
                 TextColumn::make('account_no')->label(__('admin.fields.account_no'))->searchable()->sortable(),
-                TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->description(fn (Subscriber $r) => $r->address),
+                TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->extraAttributes(['class' => 'mw-name'])->description(fn (Subscriber $r) => $r->address),
                 TextColumn::make('phone')->label(__('admin.fields.phone'))->searchable()->toggleable(),
                 TextColumn::make('line.name')->label(__('admin.fields.line'))->toggleable(),
-                TextColumn::make('billing_type')->label(__('admin.fields.billing_type'))->badge(),
+                TextColumn::make('billing_type')->label(__('admin.fields.billing_type'))->color('gray'),
                 TextColumn::make('status')->label(__('admin.fields.status'))->badge(),
                 TextColumn::make('latestReading.value')->label(__('admin.fields.last_reading'))->placeholder('-')->toggleable(),
-                TextColumn::make('balance_minor')->label(__('admin.fields.balance'))->sortable()->badge()
+                TextColumn::make('balance_minor')->label(__('admin.fields.balance'))->sortable()->weight('semibold')
                     ->formatStateUsing(fn ($state) => Fmt::money((int) $state))
                     ->color(fn ($state) => match (true) {
                         (int) $state > Setting::int('disconnect_balance_threshold') => 'danger',
@@ -181,14 +183,14 @@ class SubscriberResource extends Resource
             ])
             ->recordActions([
                 self::paymentAction(),
-                ViewAction::make(),
-                EditAction::make(),
+                ViewAction::make()->iconButton(),
+                EditAction::make()->iconButton(),
             ]);
     }
 
     public static function paymentAction(): Action
     {
-        return Action::make('payment')->label(__('admin.actions.record_payment'))->icon(Heroicon::OutlinedBanknotes)->color('success')
+        return Action::make('payment')->label(__('admin.actions.record_payment'))->icon(Heroicon::OutlinedBanknotes)->color('primary')
             ->visible(fn () => auth()->user()->can('create', Payment::class))
             ->schema([
                 Radio::make('currency')->label(__('admin.fields.currency'))->options(fn () => collect(Currency::cases())->mapWithKeys(fn ($c) => [$c->value => $c->symbol().' '.$c->label()]))
@@ -252,7 +254,7 @@ class SubscriberResource extends Resource
             self::paymentAction(),
             Action::make('statement')->label(__('admin.actions.statement_pdf'))->icon(Heroicon::OutlinedDocumentText)->color('gray')
                 ->url(fn (Subscriber $record) => route('docs.statement', $record), true),
-            Action::make('whatsapp')->label(__('admin.actions.whatsapp'))->icon(Heroicon::OutlinedChatBubbleLeftEllipsis)->color('success')
+            Action::make('whatsapp')->label(__('admin.actions.whatsapp'))->icon(Heroicon::OutlinedChatBubbleLeftEllipsis)->color('gray')
                 ->visible(fn (Subscriber $record) => filled($record->phone))
                 ->url(fn (Subscriber $record) => self::whatsappUrl($record), true),
             Action::make('reading')->label(__('admin.actions.add_reading'))->icon(Heroicon::OutlinedCalculator)->color('gray')

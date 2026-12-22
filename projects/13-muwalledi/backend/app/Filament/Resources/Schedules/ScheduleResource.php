@@ -65,7 +65,7 @@ class ScheduleResource extends Resource
             ->columns([
                 TextColumn::make('powerSource.name')->label(__('admin.fields.power_source')),
                 TextColumn::make('days')->label(__('admin.fields.days'))
-                    ->state(fn (Schedule $record) => count($record->days) === 7 ? __('admin.days.all') : collect($record->days)->map(fn ($d) => __('admin.days.'.$d))->implode('، ')),
+                    ->state(fn (Schedule $record) => count($record->days) === 7 ? __('admin.days.all') : collect($record->days)->map(fn ($d) => __('admin.days.'.$d))->implode(__('muwalledi.list_separator'))),
                 TextColumn::make('starts_at')->label(__('admin.fields.from_time'))->formatStateUsing(fn ($state) => substr((string) $state, 0, 5)),
                 TextColumn::make('ends_at')->label(__('admin.fields.to_time'))->formatStateUsing(fn ($state) => substr((string) $state, 0, 5)),
                 IconColumn::make('is_active')->label(__('admin.fields.is_active'))->boolean(),

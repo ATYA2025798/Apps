@@ -42,15 +42,15 @@
   "amperes": "{n} أمبير",
   "billingType": "{type, select, metered{عداد} ampere{أمبير} flat{مقطوع} other{-}}",
   "status": "{status, select, active{فعّال} suspended{موقوف} disconnected{مقطوع} closed{مغلق} other{-}}",
-  "openBills": "{n} فاتورة مفتوحة",
+  "openBills": "{n, plural, =1{فاتورة واحدة مفتوحة} =2{فاتورتان مفتوحتان} few{{n} فواتير مفتوحة} other{{n} فاتورة مفتوحة}}",
   "pendingOrderBadge": "{type, select, disconnect{أمر قطع} reconnect{أمر وصل} other{أمر}}",
   "takeReading": "إدخال قراءة",
   "collectPayment": "تحصيل دفعة",
   "call": "اتصال",
   "readingTitle": "قراءة العداد",
-  "readingValue": "القراءة (كيلوواط)",
+  "readingValue": "القراءة (كيلوواط ساعة)",
   "previousValue": "السابقة: {v}",
-  "consumptionPreview": "الاستهلاك: {n} كيلوواط",
+  "consumptionPreview": "الاستهلاك: {n} كيلوواط ساعة",
   "takePhoto": "صوّر العداد",
   "retakePhoto": "إعادة التصوير",
   "photoRequired": "صورة العداد مطلوبة قبل الحفظ",
@@ -72,7 +72,7 @@
   "receiptPending": "رقم الإيصال يصدر بعد المزامنة",
   "receiptNo": "رقم الإيصال: {no}",
   "balanceAfter": "الرصيد بعد الدفع: {v}",
-  "shareWhatsapp": "مشاركة عبر واتساب",
+  "shareWhatsapp": "واتساب",
   "sharePdf": "مشاركة PDF",
   "pdfAfterSync": "ملف PDF متاح بعد المزامنة",
   "whatsappReceipt": "مرحباً {name}\nاستلمنا دفعتكم {amount} — اشتراك {account}.\n{receipt}\n— مولّدي",
@@ -111,9 +111,8 @@
   "youOwe": "المستحق عليك",
   "youHaveCredit": "رصيدك الدائن",
   "lastBill": "آخر فاتورة",
-  "lastPayment": "آخر دفعة: {amount} — {date}",
   "period": "الدورة {from} — {to}",
-  "consumptionKwh": "{n} كيلوواط",
+  "consumptionKwh": "{n} كيلوواط ساعة",
   "dueDate": "الاستحقاق {d}",
   "billStatus": "{s, select, unpaid{غير مدفوعة} partial{مدفوعة جزئياً} paid{مدفوعة} other{-}}",
   "billsEmpty": "لا فواتير بعد",
@@ -294,16 +293,6 @@
       }
     }
   },
-  "@lastPayment": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "@period": {
     "placeholders": {
       "from": {
@@ -355,5 +344,62 @@
         "type": "String"
       }
     }
-  }
+  },
+  "powerOn": "الكهرباء واصلة",
+  "powerOff": "الكهرباء واقفة الآن",
+  "powerUntil": "حتى {t} حسب الجدول",
+  "powerNext": "تبدأ {t} حسب الجدول",
+  "powerLineOff": "اشتراكك مقطوع",
+  "payFirst": "راجع المحصّل أو المكتب لإعادة الوصل.",
+  "readProgress": "{done} من {all}",
+  "date": "التاريخ",
+  "tomorrow": "غداً",
+  "subscriberNo": "رقم الاشتراك",
+  "subscription": "الاشتراك",
+  "state": "الحالة",
+  "source": "المصدر",
+  "lastPaymentTitle": "آخر دفعة",
+  "syncProblemsNone": "كل ما سجلته وصل",
+  "@powerUntil": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "@powerNext": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "@readProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "listSeparator": "، ",
+  "owes": "عليه",
+  "inCredit": "له",
+  "settled": "مسدّد",
+  "showPassword": "إظهار كلمة المرور",
+  "hidePassword": "إخفاء كلمة المرور",
+  "receiptSent": "وصلت الدفعة إلى الخادم",
+  "scheduleFailed": "تعذّر تحميل جدول الكهرباء",
+  "outageUntil": "انقطاع معلن حتى {t}",
+  "outageOpen": "انقطاع معلن، وموعد العودة غير محدد",
+  "bandHours": "ساعات التشغيل اليوم: {hours}.",
+  "bandSpan": "من {from} إلى {to}",
+  "bandNone": "لا تشغيل اليوم.",
+  "bandOn": "الكهرباء واصلة الآن.",
+  "bandOff": "الكهرباء واقفة الآن.",
+  "@bandSpan": { "placeholders": { "from": { "type": "String" }, "to": { "type": "String" } } },
+  "@bandHours": { "placeholders": { "hours": { "type": "String" } } },
+  "@outageUntil": { "placeholders": { "t": { "type": "String" } } }
 }

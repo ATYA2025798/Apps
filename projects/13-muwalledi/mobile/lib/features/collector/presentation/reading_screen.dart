@@ -9,8 +9,9 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/util/money.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../data/collector_repository.dart';
 import 'subscriber_screen.dart';
 
@@ -87,18 +88,27 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
     final typed = int.tryParse(normalizeDigits(_value.text));
     final consumption = (typed != null && previous != null) ? typed - previous : null;
 
+    final c = context.mw;
+    final primary = Theme.of(context).colorScheme.primary;
+
     return Scaffold(
-      appBar: AppBar(title: Text('${t.readingTitle} — ${sub?.name ?? ''}')),
+      appBar: AppBar(title: TitleWithName(t.readingTitle, sub?.name)),
+      bottomNavigationBar: ActionDock(
+        children: [FilledButton(key: const Key('saveReading'), onPressed: _busy ? null : _save, child: Text(t.save))],
+      ),
       body: Form(
         key: _form,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
             AspectRatio(
-              aspectRatio: 4 / 3,
+              aspectRatio: 16 / 10,
               child: Material(
-                color: _photoMissing ? AppTokens.danger.withValues(alpha: .08) : Theme.of(context).colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(AppTokens.radiusLG),
+                color: _photoMissing ? c.bad.withValues(alpha: .06) : c.card,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppTheme.card),
+                  side: BorderSide(color: _photoMissing ? c.bad : c.line),
+                ),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   key: const Key('photoBox'),
@@ -111,16 +121,16 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
                             children: [
                               Icon(
                                 _photo != null ? Icons.check_circle_rounded : Icons.photo_camera_rounded,
-                                size: 56,
-                                color: _photoMissing ? AppTokens.danger : AppTokens.primary,
+                                size: 40,
+                                color: _photoMissing ? c.bad : (_photo != null ? c.good : primary),
                               ),
                               const SizedBox(height: 8),
-                              Text(_photo != null ? t.retakePhoto : t.takePhoto, style: const TextStyle(fontWeight: FontWeight.w700)),
+                              Text(_photo != null ? t.retakePhoto : t.takePhoto, style: MwType.row.copyWith(color: c.ink)),
                               if (_photoMissing)
                                 Text(
                                   t.photoRequired,
                                   key: const Key('photoError'),
-                                  style: const TextStyle(color: AppTokens.danger),
+                                  style: TextStyle(color: c.bad),
                                 ),
                             ],
                           ),
@@ -128,14 +138,14 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             TextFormField(
               key: const Key('readingValue'),
               controller: _value,
               autofocus: false,
               keyboardType: TextInputType.number,
               textDirection: TextDirection.ltr,
-              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+              style: MwType.figure.copyWith(fontSize: 30, letterSpacing: 2, color: c.ink),
               decoration: InputDecoration(
                 labelText: t.readingValue,
                 helperText: previous == null ? null : t.previousValue('$previous'),
@@ -151,21 +161,14 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
               },
             ),
             if (consumption != null && consumption >= 0) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
               Text(
                 t.consumptionPreview(consumption),
                 key: const Key('consumption'),
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                style: MwType.amount.copyWith(fontSize: 18, color: c.ink),
               ),
-              if (consumption == 0) Text(t.readingZeroHint, style: const TextStyle(color: AppTokens.warning)),
+              if (consumption == 0) Text(t.readingZeroHint, style: TextStyle(color: c.warn)),
             ],
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              key: const Key('saveReading'),
-              onPressed: _busy ? null : _save,
-              icon: const Icon(Icons.save_rounded),
-              label: Text(t.save),
-            ),
           ],
         ),
       ),

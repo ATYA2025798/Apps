@@ -34,6 +34,7 @@ return [
         'payment' => 'دفعة — إيصال :receipt',
         'reconnect_fee' => 'رسوم إعادة الوصل',
     ],
+    'list_separator' => '، ',
     'disconnect' => [
         'reason_balance' => 'رصيد مدين :amount',
         'reason_overdue' => 'فاتورة متأخرة منذ :date',

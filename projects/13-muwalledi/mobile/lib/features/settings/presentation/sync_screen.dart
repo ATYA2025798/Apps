@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
-import '../../../core/widgets/state_views.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/surfaces.dart';
 
 final _pendingItems = StreamProvider<List<OutboxData>>((ref) => ref.watch(dbProvider).watchPendingItems());
 final _problems = StreamProvider<List<OutboxData>>((ref) => ref.watch(dbProvider).watchProblems());
@@ -21,47 +21,56 @@ class SyncScreen extends ConsumerWidget {
     final pending = ref.watch(_pendingItems).value ?? const [];
     final problems = ref.watch(_problems).value ?? const [];
     final last = ref.watch(prefsProvider).lastSyncAt;
+    final c = context.mw;
     return Scaffold(
       appBar: AppBar(title: Text(t.syncTitle)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      bottomNavigationBar: ActionDock(
         children: [
-          Text(last == null ? t.neverSynced : t.lastSync(DateFormat('yyyy-MM-dd HH:mm').format(last))),
-          const SizedBox(height: 12),
-          FilledButton.icon(
+          FilledButton(
             key: const Key('syncNowButton'),
             onPressed: () async {
               final messenger = ScaffoldMessenger.of(context);
               final s = await ref.read(syncNowProvider)();
               messenger.showSnackBar(SnackBar(content: Text(t.syncResult(s.name))));
             },
-            icon: const Icon(Icons.sync_rounded),
-            label: Text(t.syncNow),
+            child: Text(t.syncNow),
           ),
-          const SizedBox(height: 16),
-          Text(t.pendingSync(pending.length), style: Theme.of(context).textTheme.titleMedium),
-          if (pending.isEmpty) Padding(padding: const EdgeInsets.all(12), child: Text(t.queueEmpty)),
-          for (final o in pending)
-            ListTile(
-              dense: true,
-              leading: const Icon(Icons.schedule_send_rounded),
-              title: Text(t.kind(o.kind)),
-              subtitle: Text(DateFormat('yyyy-MM-dd HH:mm').format(o.createdAt)),
-            ),
-          if (problems.isNotEmpty) ...[
-            const Divider(height: 32),
-            Text(t.problems, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppTokens.danger)),
-            for (final o in problems)
-              ListTile(
-                leading: Icon(o.status == 'rejected' ? Icons.block_rounded : Icons.error_outline_rounded, color: AppTokens.danger),
-                title: Text(t.kind(o.kind)),
-                subtitle: Text(o.lastError ?? ''),
-                trailing: o.status == 'rejected'
-                    ? TextButton(onPressed: () => ref.read(dbProvider).retry(o.clientUuid), child: Text(t.retryItem))
-                    : null,
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Sheet(
+            title: t.pendingSync(pending.length),
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  last == null ? t.neverSynced : t.lastSync(DateFormat('yyyy-MM-dd HH:mm').format(last)),
+                  style: TextStyle(color: c.mute),
+                ),
               ),
+              if (pending.isEmpty && problems.isEmpty) Padding(padding: const EdgeInsets.all(16), child: Text(t.syncProblemsNone)),
+              for (final o in pending) Fact(t.kind(o.kind), DateFormat('yyyy-MM-dd HH:mm').format(o.createdAt), ltr: true),
+            ],
+          ),
+          if (problems.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Sheet(
+              title: t.problems,
+              children: [
+                for (final o in problems)
+                  ListTile(
+                    leading: Icon(o.status == 'rejected' ? Icons.block_rounded : Icons.error_outline_rounded, color: c.bad),
+                    title: Text(t.kind(o.kind)),
+                    subtitle: Text(o.lastError ?? ''),
+                    trailing: o.status == 'rejected'
+                        ? TextButton(onPressed: () => ref.read(dbProvider).retry(o.clientUuid), child: Text(t.retryItem))
+                        : null,
+                  ),
+              ],
+            ),
           ],
-          if (pending.isEmpty && problems.isEmpty) const EmptyView(icon: Icons.cloud_done_rounded, message: ''),
         ],
       ),
     );

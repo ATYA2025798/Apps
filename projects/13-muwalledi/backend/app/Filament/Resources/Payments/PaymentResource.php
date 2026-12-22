@@ -53,7 +53,7 @@ class PaymentResource extends Resource
                 TextColumn::make('amount_minor')->label(__('admin.fields.amount'))->formatStateUsing(fn ($state) => Fmt::money($state))
                     ->description(fn (Payment $p) => $p->received_currency !== $p->currency ? Fmt::money($p->received_amount_minor, $p->received_currency).' × '.$p->exchange_rate : null)
                     ->summarize(Sum::make()->label('')->formatStateUsing(fn ($state) => Fmt::money((int) $state))),
-                TextColumn::make('method')->label(__('admin.fields.method'))->badge(),
+                TextColumn::make('method')->label(__('admin.fields.method')),
                 TextColumn::make('collector.name')->label(__('admin.fields.collector'))->placeholder(fn (Payment $p) => $p->recorder?->name ?? '-'),
                 TextColumn::make('reference')->label(__('admin.fields.reference'))->placeholder('-')->toggleable(isToggledHiddenByDefault: true),
             ])

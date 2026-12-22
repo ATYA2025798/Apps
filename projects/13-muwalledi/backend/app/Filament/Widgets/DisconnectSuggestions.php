@@ -21,7 +21,7 @@ use Illuminate\Support\Collection;
 /** Spec §3 «القطع»: suggestions from the rule; the owner approves each one (creates a disconnect order). */
 class DisconnectSuggestions extends TableWidget
 {
-    protected static ?int $sort = 3;
+    protected static ?int $sort = 6;
 
     protected int|string|array $columnSpan = 'full';
 
@@ -35,16 +35,16 @@ class DisconnectSuggestions extends TableWidget
         $s = app(SuggestDisconnections::class);
 
         return $table
-            ->heading(__('admin.widgets.disconnect_suggestions'))
+            ->heading(fn () => __('admin.widgets.disconnect_n', ['n' => $s->query()->count()]))
             ->description(__('admin.widgets.disconnect_desc'))
             ->query($s->query()->with('line'))
             ->defaultSort('balance_minor', 'desc')
             ->paginated([5, 10, 25])
             ->columns([
                 TextColumn::make('account_no')->label(__('admin.fields.account_no')),
-                TextColumn::make('name')->label(__('admin.fields.name'))->url(fn (Subscriber $r) => SubscriberResource::getUrl('view', ['record' => $r])),
+                TextColumn::make('name')->label(__('admin.fields.name'))->extraAttributes(['class' => 'mw-name'])->url(fn (Subscriber $r) => SubscriberResource::getUrl('view', ['record' => $r])),
                 TextColumn::make('line.name')->label(__('admin.fields.line')),
-                TextColumn::make('balance_minor')->label(__('admin.fields.balance'))->sortable()->badge()->color('danger')
+                TextColumn::make('balance_minor')->label(__('admin.fields.balance'))->sortable()->color('danger')->weight('semibold')
                     ->formatStateUsing(fn ($state) => Fmt::money((int) $state)),
                 TextColumn::make('reason')->label(__('admin.fields.reason'))->state(fn (Subscriber $r) => $s->reason($r))->wrap(),
             ])

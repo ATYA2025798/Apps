@@ -73,7 +73,7 @@ class MeterReadingResource extends Resource
                 TextColumn::make('flag')->label(__('admin.fields.flag'))->badge()
                     ->description(fn (MeterReading $r) => $r->reviewed_at ? __('admin.placeholders.reviewed') : null),
                 TextColumn::make('collector.name')->label(__('admin.fields.collector'))->placeholder('-')->toggleable(),
-                TextColumn::make('source')->label(__('admin.fields.source'))->badge()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('source')->label(__('admin.fields.source'))->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('flag')->label(__('admin.fields.flag'))->options(ReadingFlag::class),

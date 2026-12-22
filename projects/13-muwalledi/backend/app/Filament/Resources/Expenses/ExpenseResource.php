@@ -60,7 +60,7 @@ class ExpenseResource extends Resource
             ->modifyQueryUsing(fn ($query) => $query->with('powerSource'))
             ->columns([
                 TextColumn::make('spent_on')->label(__('admin.fields.date'))->date('Y-m-d')->sortable(),
-                TextColumn::make('category')->label(__('admin.fields.category'))->badge(),
+                TextColumn::make('category')->label(__('admin.fields.category')),
                 TextColumn::make('powerSource.name')->label(__('admin.fields.power_source'))->placeholder(__('admin.placeholders.shared')),
                 TextColumn::make('amount_minor')->label(__('admin.fields.amount'))->formatStateUsing(fn ($state) => Fmt::money($state))
                     ->summarize(Sum::make()->label('')->formatStateUsing(fn ($state) => Fmt::money((int) $state))),

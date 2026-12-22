@@ -1,0 +1,10 @@
+import 'dart:ui' show TextDirection;
+
+import 'package:intl/intl.dart' show Bidi;
+
+/// One line of facts from mixed sources. Each part is isolated, so "S0043" next to "2 أمبير" keeps its order.
+String joinFacts(String separator, Iterable<String?> parts) =>
+    parts.whereType<String>().where((p) => p.isNotEmpty).map((p) => '\u2068$p\u2069').join(separator);
+
+/// Text written by the owner keeps its own direction, whatever language the app is in.
+TextDirection directionOf(String text) => Bidi.detectRtlDirectionality(text) ? TextDirection.rtl : TextDirection.ltr;

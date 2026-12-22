@@ -4,9 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/util/money.dart';
 import '../../../core/widgets/money_text.dart';
+import '../../../core/widgets/surfaces.dart';
 import 'subscriber_screen.dart';
 
 /// «تحصيل دفعة»: partial payments allowed; the server applies them to the oldest bill.
@@ -54,44 +55,72 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     final t = AppLocalizations.of(context);
     final row = ref.watch(subscriberProvider(widget.subscriberId)).value;
     final balance = row?.$2 ?? 0;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final c = context.mw;
     return Scaffold(
-      appBar: AppBar(title: Text('${t.paymentTitle} — ${row?.$1.name ?? ''}')),
+      appBar: AppBar(title: TitleWithName(t.paymentTitle, row?.$1.name)),
+      bottomNavigationBar: ActionDock(
+        children: [FilledButton(key: const Key('confirmPayment'), onPressed: _busy ? null : _save, child: Text(t.confirmPayment))],
+      ),
       body: Form(
         key: _form,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Row(
+            Sheet(
               children: [
-                Expanded(
-                  child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [Text('${t.balance}: '), BalanceText(balance)]),
-                ),
-                if (balance > 0)
-                  TextButton(
-                    key: const Key('payFull'),
-                    onPressed: () => setState(() => _amount.text = (balance / 100).toStringAsFixed(2)),
-                    child: Text(t.payFull),
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 8,
+                          children: [
+                            Text(balance < 0 ? t.credit : t.balance, style: TextStyle(color: c.mute)),
+                            BalanceText(balance, word: false),
+                          ],
+                        ),
+                      ),
+                      if (balance > 0)
+                        TextButton(
+                          key: const Key('payFull'),
+                          onPressed: () => setState(() => _amount.text = (balance / 100).toStringAsFixed(2)),
+                          child: Text(t.payFull),
+                        )
+                      else
+                        const SizedBox(height: 48),
+                    ],
                   ),
+                ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 20),
             TextFormField(
               key: const Key('amount'),
               controller: _amount,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               textDirection: TextDirection.ltr,
-              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
-              decoration: InputDecoration(labelText: t.amount, suffixText: '₪'),
+              // The symbol stays to the right of the digits, as in every other amount.
+              textAlign: rtl ? TextAlign.right : TextAlign.left,
+              style: MwType.figure.copyWith(fontSize: 30, color: c.ink),
+              decoration: InputDecoration(labelText: t.amount, prefixText: rtl ? '₪  ' : null, suffixText: rtl ? null : '  ₪'),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) return t.required;
                 final m = Money.parse(v);
                 return m == null || m <= 0 ? t.invalidAmount : null;
               },
             ),
-            const SizedBox(height: 16),
-            Text(t.method, style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 20),
+            Text(
+              t.method,
+              style: TextStyle(color: c.ink, fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: 8),
             SegmentedButton<String>(
+              showSelectedIcon: false,
+              expandedInsets: EdgeInsets.zero,
               segments: [
                 for (final m in ['cash', 'transfer', 'wallet']) ButtonSegment(value: m, label: Text(t.methodName(m))),
               ],
@@ -99,21 +128,13 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               onSelectionChanged: (s) => setState(() => _method = s.first),
             ),
             if (_method != 'cash') ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
               TextFormField(
                 controller: _reference,
                 decoration: InputDecoration(labelText: t.reference),
                 textDirection: TextDirection.ltr,
               ),
             ],
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              key: const Key('confirmPayment'),
-              style: FilledButton.styleFrom(backgroundColor: AppTokens.success),
-              onPressed: _busy ? null : _save,
-              icon: const Icon(Icons.check_rounded),
-              label: Text(t.confirmPayment),
-            ),
           ],
         ),
       ),

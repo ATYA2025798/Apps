@@ -170,7 +170,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String openBills(int n) {
-    return '$n open bills';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n open bills',
+      one: '1 open bill',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -287,7 +293,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get shareWhatsapp => 'Share on WhatsApp';
+  String get shareWhatsapp => 'WhatsApp';
 
   @override
   String get sharePdf => 'Share PDF';
@@ -440,11 +446,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lastBill => 'Last bill';
 
   @override
-  String lastPayment(String amount, String date) {
-    return 'Last payment: $amount — $date';
-  }
-
-  @override
   String period(String from, String to) {
     return 'Period $from — $to';
   }
@@ -527,4 +528,106 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billPdf => 'Bill PDF';
+
+  @override
+  String get powerOn => 'Electricity is on';
+
+  @override
+  String get powerOff => 'Electricity is off now';
+
+  @override
+  String powerUntil(String t) {
+    return 'Until $t, per the schedule';
+  }
+
+  @override
+  String powerNext(String t) {
+    return 'Starts $t, per the schedule';
+  }
+
+  @override
+  String get powerLineOff => 'Your line is disconnected';
+
+  @override
+  String get payFirst => 'See your collector or the office to reconnect.';
+
+  @override
+  String readProgress(int done, int all) {
+    return '$done of $all';
+  }
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get tomorrow => 'tomorrow';
+
+  @override
+  String get subscriberNo => 'Account no.';
+
+  @override
+  String get subscription => 'Subscription';
+
+  @override
+  String get state => 'Status';
+
+  @override
+  String get source => 'Source';
+
+  @override
+  String get lastPaymentTitle => 'Last payment';
+
+  @override
+  String get syncProblemsNone => 'Everything you recorded was sent';
+
+  @override
+  String get listSeparator => ', ';
+
+  @override
+  String get owes => 'Owes';
+
+  @override
+  String get inCredit => 'In credit';
+
+  @override
+  String get settled => 'Settled';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get receiptSent => 'The payment reached the server';
+
+  @override
+  String get scheduleFailed => 'The electricity schedule did not load';
+
+  @override
+  String outageUntil(String t) {
+    return 'Announced outage until $t';
+  }
+
+  @override
+  String get outageOpen => 'Announced outage, no end time given';
+
+  @override
+  String bandHours(String hours) {
+    return 'Running hours today: $hours.';
+  }
+
+  @override
+  String bandSpan(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String get bandNone => 'No running hours today.';
+
+  @override
+  String get bandOn => 'Electricity is on now.';
+
+  @override
+  String get bandOff => 'Electricity is off now.';
 }

@@ -6,8 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
 import '../../../core/util/money.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/sync_widgets.dart';
 
 DateTime _today() {
@@ -55,55 +57,13 @@ class _DayScreenState extends ConsumerState<DayScreen> {
     final handed = Money.parse(_handed.text);
     final diff = handed == null ? null : handed - cashSum;
 
+    final c = context.mw;
+
     return Scaffold(
       appBar: AppBar(title: Text(t.dayTitle), actions: const [SyncBadge()]),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      bottomNavigationBar: ActionDock(
         children: [
-          const OfflineBanner(),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(t.cashToday),
-                  Text(
-                    Money.format(cashSum),
-                    key: const Key('cashSum'),
-                    textDirection: TextDirection.ltr,
-                    style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800),
-                  ),
-                  Text(t.paymentsToday(cash.length)),
-                  if (server != null && server != cashSum)
-                    Text(t.serverCash(Money.format(server)), style: const TextStyle(color: AppTokens.warning)),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            key: const Key('handedOver'),
-            controller: _handed,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            textDirection: TextDirection.ltr,
-            decoration: InputDecoration(labelText: t.handedOver, suffixText: '₪'),
-            onChanged: (_) => setState(() {}),
-          ),
-          if (diff != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                t.difference(Money.format(diff)),
-                key: const Key('difference'),
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  color: diff < 0 ? AppTokens.danger : (diff > 0 ? AppTokens.warning : AppTokens.success),
-                ),
-              ),
-            ),
-          const SizedBox(height: 16),
-          FilledButton.icon(
+          FilledButton(
             key: const Key('closeDay'),
             onPressed: handed == null || _busy
                 ? null
@@ -114,25 +74,87 @@ class _DayScreenState extends ConsumerState<DayScreen> {
                     setState(() => _busy = false);
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.dayClosed)));
                   },
-            icon: const Icon(Icons.lock_clock_rounded),
-            label: Text(t.closeDay),
+            child: Text(t.closeDay),
           ),
-          const SizedBox(height: 24),
-          Text(t.todayPayments, style: Theme.of(context).textTheme.titleMedium),
-          for (final p in payments)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              onTap: () => context.go('/c/route/receipt/${p.clientUuid}'),
-              title: Text(p.subscriberName),
-              subtitle: Text(
-                '${t.methodName(p.method)} · ${DateFormat('HH:mm').format(p.paidAt.toLocal())}${p.receiptNo != null ? ' · ${p.receiptNo}' : ''}',
-              ),
-              trailing: Text(
-                Money.format(p.amountMinor),
-                textDirection: TextDirection.ltr,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
+        ],
+      ),
+      body: Column(
+        children: [
+          const OfflineBanner(),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Sheet(
+                  divided: false,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(t.cashToday, style: TextStyle(color: c.mute, fontSize: 14)),
+                          Text(
+                            Money.format(cashSum),
+                            key: const Key('cashSum'),
+                            textDirection: TextDirection.ltr,
+                            style: MwType.figure.copyWith(color: c.ink),
+                          ),
+                          Text(t.paymentsToday(cash.length), style: TextStyle(color: c.mute, fontSize: 14)),
+                          if (server != null && server != cashSum)
+                            Text(t.serverCash(Money.format(server)), style: TextStyle(color: c.warn)),
+                          const SizedBox(height: 20),
+                          TextField(
+                            key: const Key('handedOver'),
+                            controller: _handed,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            textDirection: TextDirection.ltr,
+                            style: MwType.amount.copyWith(fontSize: 20, color: c.ink),
+                            decoration: InputDecoration(labelText: t.handedOver, suffixText: '₪'),
+                            onChanged: (_) => setState(() {}),
+                          ),
+                          if (diff != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: Text(
+                                t.difference(Money.format(diff)),
+                                key: const Key('difference'),
+                                style: MwType.amount.copyWith(color: diff < 0 ? c.bad : (diff > 0 ? c.warn : c.good)),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                if (payments.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  Sheet(
+                    title: t.todayPayments,
+                    children: [
+                      for (final p in payments)
+                        ListTile(
+                          onTap: () => context.go('/c/route/receipt/${p.clientUuid}'),
+                          title: Text(p.subscriberName),
+                          subtitle: Text(
+                            joinFacts(t.listSeparator, [
+                              t.methodName(p.method),
+                              DateFormat('HH:mm').format(p.paidAt.toLocal()),
+                              p.receiptNo,
+                            ]),
+                          ),
+                          trailing: Text(
+                            Money.format(p.amountMinor),
+                            textDirection: TextDirection.ltr,
+                            style: MwType.amount.copyWith(color: c.ink),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ],
             ),
+          ),
         ],
       ),
     );

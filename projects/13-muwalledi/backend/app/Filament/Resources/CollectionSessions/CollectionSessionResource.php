@@ -54,12 +54,13 @@ class CollectionSessionResource extends Resource
                     ->summarize(Sum::make()->label('')->formatStateUsing(fn ($state) => Fmt::money((int) $state))),
                 TextColumn::make('handed_over_minor')->label(__('admin.fields.handed_over'))->formatStateUsing(fn ($state) => Fmt::money($state))
                     ->summarize(Sum::make()->label('')->formatStateUsing(fn ($state) => Fmt::money((int) $state))),
-                TextColumn::make('difference_minor')->label(__('admin.fields.difference'))->badge()
-                    ->formatStateUsing(fn ($state) => ($state > 0 ? '+' : '').Fmt::money($state))
+                TextColumn::make('difference_minor')->label(__('admin.fields.difference'))->weight('bold')
+                    ->formatStateUsing(fn ($state) => Fmt::signed((int) $state))
                     ->color(fn ($state) => $state < 0 ? 'danger' : ($state > 0 ? 'warning' : 'success'))
                     ->summarize(Sum::make()->label('')->formatStateUsing(fn ($state) => Fmt::money((int) $state))),
                 TextColumn::make('confirmed_at')->label(__('admin.fields.confirmed'))->placeholder(__('admin.placeholders.not_confirmed'))
-                    ->formatStateUsing(fn (CollectionSession $r) => Fmt::local($r->confirmed_at).' · '.$r->confirmer?->name),
+                    ->formatStateUsing(fn (CollectionSession $r) => Fmt::local($r->confirmed_at))
+                    ->description(fn (CollectionSession $r) => $r->confirmer?->name),
                 TextColumn::make('notes')->label(__('admin.fields.notes'))->placeholder('-')->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([

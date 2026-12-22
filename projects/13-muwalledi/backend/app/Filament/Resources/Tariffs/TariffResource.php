@@ -82,8 +82,8 @@ class TariffResource extends Resource
         return $table
             ->defaultSort('effective_from', 'desc')
             ->columns([
-                TextColumn::make('billing_type')->label(__('admin.fields.billing_type'))->badge(),
-                TextColumn::make('category')->label(__('admin.fields.category'))->badge(),
+                TextColumn::make('billing_type')->label(__('admin.fields.billing_type'))->color('gray'),
+                TextColumn::make('category')->label(__('admin.fields.category'))->color('gray'),
                 TextColumn::make('period_type')->label(__('admin.fields.period_type'))->placeholder(__('admin.placeholders.per_kwh')),
                 TextColumn::make('price_minor')->label(__('admin.fields.price'))->formatStateUsing(fn ($state) => Fmt::money($state))
                     ->badge()->color(fn (Tariff $record) => $record->exceedsCap() ? 'warning' : 'gray')

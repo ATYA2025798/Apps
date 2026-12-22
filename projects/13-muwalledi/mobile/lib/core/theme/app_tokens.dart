@@ -30,7 +30,7 @@ abstract final class AppTokens {
   static const primary700 = Color(0xFF3252A4);
   static const primary800 = Color(0xFF1E3A8A);
   static const primary900 = Color(0xFF0C2271);
-  static const fontFamily = 'Cairo';
+  static const fontFamily = 'IBMPlexSansArabic';
   static const double radiusSM = 8;
   static const double radiusMD = 12;
   static const double radiusLG = 20;

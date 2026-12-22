@@ -7,76 +7,67 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/util/money.dart';
+import '../../../core/widgets/surfaces.dart';
 
-Color billColor(String s) => switch (s) {
-  'paid' => AppTokens.success,
-  'partial' => AppTokens.warning,
-  _ => AppTokens.danger,
-};
+/// 2026-12-05 → 05/12
+String dayMonth(String iso) => iso.length < 10 ? iso : '${iso.substring(8, 10)}/${iso.substring(5, 7)}';
 
-class BillCard extends ConsumerWidget {
-  const BillCard({super.key, required this.bill});
+/// One bill on a sheet: cycle and amount first, then how the amount was worked out.
+class BillRow extends ConsumerWidget {
+  const BillRow({super.key, required this.bill});
 
   final Map<String, dynamic> bill;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
+    final c = context.mw;
     final period = (bill['period'] as Map?)?.cast<String, dynamic>();
     final status = bill['status'] as String;
     final kwh = bill['consumption_kwh'] as int?;
     final amps = bill['amperes'] as int?;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    period == null ? bill['number'] as String : t.period(period['starts_on'] as String, period['ends_on'] as String),
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(color: billColor(status).withValues(alpha: .12), borderRadius: BorderRadius.circular(999)),
-                  child: Text(
-                    t.billStatus(status),
-                    style: TextStyle(color: billColor(status), fontWeight: FontWeight.w700, fontSize: 12),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 12,
-              crossAxisAlignment: WrapCrossAlignment.center,
+    final used = kwh != null ? t.consumptionKwh(kwh) : (amps != null ? t.amperes(amps) : null);
+    final muted = MwType.label.copyWith(color: c.mute, fontFeatures: MwType.digits);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 4, 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  Money.format(bill['amount_minor'] as int),
-                  textDirection: TextDirection.ltr,
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                  period == null
+                      ? bill['number'] as String
+                      : '${dayMonth(period['starts_on'] as String)} – ${dayMonth(period['ends_on'] as String)}',
+                  style: MwType.amount.copyWith(color: c.ink),
                 ),
-                if (kwh != null) Text('${t.consumptionKwh(kwh)} × ${Money.format(bill['unit_price_minor'] as int)}'),
-                if (amps != null) Text('${t.amperes(amps)} × ${Money.format(bill['unit_price_minor'] as int)}'),
+                if (used != null) Text('$used × ${Money.format(bill['unit_price_minor'] as int)}', style: muted),
+                Text(t.dueDate(dayMonth(bill['due_date'] as String)), style: muted),
               ],
             ),
-            Text('${t.dueDate(bill['due_date'] as String)} · ${bill['number']}', style: const TextStyle(fontSize: 12)),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: TextButton.icon(
-                onPressed: () => _share(ref, bill),
-                icon: const Icon(Icons.picture_as_pdf_rounded),
-                label: Text(t.billPdf),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                Money.format(bill['amount_minor'] as int),
+                textDirection: TextDirection.ltr,
+                style: MwType.amount.copyWith(fontSize: 17, color: c.ink),
               ),
-            ),
-          ],
-        ),
+              const SizedBox(height: 2),
+              StateWord(t.billStatus(status), switch (status) {
+                'paid' => c.good,
+                'partial' => c.warn,
+                _ => c.bad,
+              }),
+            ],
+          ),
+          IconButton(tooltip: t.billPdf, color: c.mute, onPressed: () => _share(ref, bill), icon: const Icon(Icons.picture_as_pdf_rounded)),
+        ],
       ),
     );
   }

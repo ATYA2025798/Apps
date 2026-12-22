@@ -34,6 +34,7 @@ return [
         'payment' => 'Payment — receipt :receipt',
         'reconnect_fee' => 'Reconnection fee',
     ],
+    'list_separator' => ', ',
     'disconnect' => [
         'reason_balance' => 'Debit balance :amount',
         'reason_overdue' => 'Bill overdue since :date',

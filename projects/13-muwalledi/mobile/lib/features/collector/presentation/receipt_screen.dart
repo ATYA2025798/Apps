@@ -11,9 +11,10 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/util/money.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 
 final paymentProvider = StreamProvider.family<LocalPayment?, String>(
   (ref, uuid) =>
@@ -46,46 +47,59 @@ class ReceiptScreen extends ConsumerWidget {
     final p = ref.watch(paymentProvider(uuid));
     return Scaffold(
       appBar: AppBar(title: Text(t.receiptTitle)),
+      bottomNavigationBar: p.value == null
+          ? null
+          : ActionDock(
+              children: [
+                OutlinedButton(onPressed: () => context.go('/c/route'), child: Text(t.done)),
+                FilledButton(
+                  onPressed: () => launchUrl(whatsappReceiptUri(t, p.value!), mode: LaunchMode.externalApplication),
+                  child: Text(t.shareWhatsapp, textAlign: TextAlign.center),
+                ),
+              ],
+            ),
       body: switch (p) {
         AsyncData(:final value?) => ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  children: [
-                    const Icon(Icons.check_circle_rounded, color: AppTokens.success, size: 56),
-                    const SizedBox(height: 8),
-                    Text(
-                      Money.format(value.amountMinor),
-                      textDirection: TextDirection.ltr,
-                      style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800),
-                    ),
-                    Text('${value.subscriberName} · ${value.accountNo}'),
-                    Text('${t.methodName(value.method)} · ${DateFormat('yyyy-MM-dd HH:mm').format(value.paidAt.toLocal())}'),
-                    const Divider(height: 24),
-                    Text(value.receiptNo == null ? t.receiptPending : t.receiptNo(value.receiptNo!), key: const Key('receiptNo')),
-                    if (value.balanceAfterMinor != null) Text(t.balanceAfter(Money.format(value.balanceAfterMinor!))),
-                  ],
+            Sheet(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          Money.format(value.amountMinor),
+                          textDirection: TextDirection.ltr,
+                          textAlign: Directionality.of(context) == TextDirection.rtl ? TextAlign.right : TextAlign.left,
+                          style: MwType.figure.copyWith(color: context.mw.ink),
+                        ),
+                      ),
+                      value.receiptNo == null
+                          ? Icon(Icons.schedule_send_rounded, color: context.mw.warn, size: 32, semanticLabel: t.receiptPending)
+                          : Icon(Icons.check_circle_rounded, color: context.mw.good, size: 36, semanticLabel: t.receiptSent),
+                    ],
+                  ),
                 ),
-              ),
+                Fact(t.subscription, value.subscriberName),
+                Fact(t.subscriberNo, value.accountNo, ltr: true),
+                Fact(t.method, t.methodName(value.method)),
+                Fact(t.date, DateFormat('yyyy-MM-dd HH:mm').format(value.paidAt.toLocal()), ltr: true),
+                if (value.balanceAfterMinor != null)
+                  Padding(padding: const EdgeInsets.all(16), child: Text(t.balanceAfter(Money.format(value.balanceAfterMinor!)))),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(value.receiptNo == null ? t.receiptPending : t.receiptNo(value.receiptNo!), key: const Key('receiptNo')),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: AppTokens.success),
-              onPressed: () => launchUrl(whatsappReceiptUri(t, value), mode: LaunchMode.externalApplication),
-              icon: const Icon(Icons.chat_rounded),
-              label: Text(t.shareWhatsapp),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
+            const SizedBox(height: 8),
+            TextButton.icon(
               onPressed: value.receiptUrl == null ? null : () => _sharePdf(ref, value),
               icon: const Icon(Icons.picture_as_pdf_rounded),
               label: Text(value.receiptUrl == null ? t.pdfAfterSync : t.sharePdf),
             ),
-            const SizedBox(height: 12),
-            TextButton(onPressed: () => context.go('/c/route'), child: Text(t.done)),
           ],
         ),
         AsyncError(:final error) => ErrorView(error: error, onRetry: () => ref.invalidate(paymentProvider(uuid))),

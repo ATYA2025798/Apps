@@ -48,9 +48,9 @@ class SuggestDisconnections
             $parts[] = __('muwalledi.disconnect.reason_balance', ['amount' => Setting::currency()->format((int) $s->balance_minor)]);
         }
         if ($s->oldest_overdue_due_date) {
-            $parts[] = __('muwalledi.disconnect.reason_overdue', ['date' => (string) $s->oldest_overdue_due_date]);
+            $parts[] = __('muwalledi.disconnect.reason_overdue', ['date' => substr((string) $s->oldest_overdue_due_date, 0, 10)]);
         }
 
-        return implode(' · ', $parts);
+        return implode(__('muwalledi.list_separator'), $parts);
     }
 }

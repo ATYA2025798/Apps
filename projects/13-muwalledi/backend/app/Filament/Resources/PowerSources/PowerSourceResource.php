@@ -56,7 +56,7 @@ class PowerSourceResource extends Resource
             ->modifyQueryUsing(fn ($query) => $query->withCount('lines'))
             ->columns([
                 TextColumn::make('name')->label(__('admin.fields.name'))->searchable(),
-                TextColumn::make('type')->label(__('admin.fields.source_type'))->badge(),
+                TextColumn::make('type')->label(__('admin.fields.source_type')),
                 TextColumn::make('capacity_kva')->label(__('admin.fields.capacity_kva'))->suffix(' kVA'),
                 TextColumn::make('lines_count')->label(__('admin.resources.line.many')),
                 TextColumn::make('location')->label(__('admin.fields.location'))->placeholder('-'),

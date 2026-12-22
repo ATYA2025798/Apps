@@ -5,7 +5,7 @@ return [
     'currency' => ['ILS' => 'شيكل', 'USD' => 'دولار أمريكي'],
     'source_type' => ['diesel' => 'ديزل', 'solar' => 'شمسي', 'hybrid' => 'هجين'],
     'subscriber_category' => ['residential' => 'منزلي', 'commercial' => 'تجاري', 'tent_point' => 'نقطة خيام'],
-    'billing_type' => ['metered' => 'عداد (كيلوواط)', 'ampere' => 'أمبير', 'flat' => 'مقطوع'],
+    'billing_type' => ['metered' => 'عداد (كيلوواط ساعة)', 'ampere' => 'أمبير', 'flat' => 'مقطوع'],
     'subscriber_status' => ['active' => 'فعّال', 'suspended' => 'موقوف مؤقتاً', 'disconnected' => 'مقطوع', 'closed' => 'مغلق'],
     'reading_flag' => ['none' => 'عادية', 'anomaly_high' => 'استهلاك مرتفع شاذ', 'anomaly_zero' => 'استهلاك صفري', 'rollover' => 'دوران العداد'],
     'reading_source' => ['app' => 'التطبيق', 'dashboard' => 'اللوحة'],

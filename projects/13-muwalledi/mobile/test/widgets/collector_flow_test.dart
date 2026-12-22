@@ -59,7 +59,7 @@ void main() {
     await settle(tester);
     await tester.enterText(find.byKey(const Key('readingValue')), '1245');
     await settle(tester);
-    expect(find.text('الاستهلاك: 45 كيلوواط'), findsOneWidget);
+    expect(find.text('الاستهلاك: 45 كيلوواط ساعة'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('saveReading')));
     await settle(tester);

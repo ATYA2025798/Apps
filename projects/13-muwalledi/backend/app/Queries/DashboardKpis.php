@@ -10,6 +10,8 @@ use App\Models\MeterReading;
 use App\Models\Payment;
 use App\Support\LocalTime;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 
 /** Spec §5 dashboard numbers. */
 class DashboardKpis
@@ -45,6 +47,16 @@ class DashboardKpis
         }
 
         return ['period' => $p, 'rate' => (int) round($p->bills_sum_paid_minor * 100 / $p->bills_sum_amount_minor)];
+    }
+
+    /** The latest issued cycles, newest first. @return Collection<int, array{from:CarbonInterface, to:CarbonInterface, billed:int, paid:int, rate:int}> */
+    public function recentCycles(int $limit = 6): Collection
+    {
+        return BillingPeriod::query()->whereIn('status', [PeriodStatus::Issued->value, PeriodStatus::Closed->value])
+            ->latest('ends_on')->limit($limit)->withSum('bills', 'amount_minor')->withSum('bills', 'paid_minor')->get()
+            ->filter(fn (BillingPeriod $p) => $p->bills_sum_amount_minor > 0)
+            ->map(fn (BillingPeriod $p) => ['from' => $p->starts_on, 'to' => $p->ends_on, 'billed' => (int) $p->bills_sum_amount_minor, 'paid' => (int) $p->bills_sum_paid_minor,
+                'rate' => (int) round($p->bills_sum_paid_minor * 100 / $p->bills_sum_amount_minor)])->values();
     }
 
     public function anomaliesToReview(): int

@@ -98,14 +98,26 @@ return [
         'billing_chart' => 'Billed vs collected per period', 'collected_week' => 'Collected this week', 'collection_rate' => 'Collection rate (last period)',
         'cost_vs_sale' => 'Cost per kWh / sale price', 'cost_vs_sale_desc' => 'Last 4 weeks · cap :cap',
         'disconnect_desc' => 'From the rule in Settings: debit balance above the limit or an overdue bill. You decide.',
+        'anomalies_n' => 'Unusual readings to review (:n)', 'disconnect_n' => 'Disconnection suggestions (:n)', 'cycles' => 'Collected per cycle', 'who_owes' => 'Show debtors',
+        'left_latest' => 'Left from the latest cycle',
         'disconnect_suggestions' => 'Disconnection suggestions', 'outstanding' => 'Total outstanding', 'since' => 'Since :date',
+    ],
+    'network' => [
+        'title' => 'The network now', 'by_schedule' => 'From the published schedules', 'on_until' => 'Running until :time', 'next_today' => 'Off, starts :time',
+        'next_day' => 'Off, starts :day :time', 'no_schedule' => 'No schedule set', 'running_n' => ':on of :all sources', 'all_off' => 'All sources are off now', 'first_stop' => 'running, :name stops first at :time',
+        'outage' => 'Announced outage', 'outage_lines' => '{1} Announced outage on one line|[2,*] Announced outage on :n lines', 'outage_until' => 'until :time',
+        'empty' => 'No power source yet.', 'add' => 'Add a power source', 'key' => 'Each house in the model stands for about 10 subscribers', 'login' => 'Generator subscriptions, managed',
+    ],
+    'price' => [
+        'title' => 'Price per kWh', 'cost' => 'Cost', 'sale' => 'Average sale', 'cap' => 'Official cap', 'empty' => 'Shown after the first cycle with consumption is issued.',
+        'keeps' => ':amount is left from each kWh after cost.', 'loss' => 'Selling below cost.', 'over_cap' => 'The average sale price is above the official cap.',
     ],
     'reports' => [
         'title' => 'Reports & profit', 'by_line' => 'Consumption by line', 'by_source' => 'Revenue and cost per source', 'collected' => 'Collected on bills',
         'cost_per_kwh' => 'Cost per kWh', 'expenses' => 'Expenses', 'fuel' => 'Fuel', 'kwh' => 'kWh billed', 'last_4_weeks' => 'Last 4 weeks',
         'last_month' => 'Last month', 'margin' => 'Profit margin', 'revenue' => 'Billed revenue', 'sale_per_kwh' => 'Average sale price',
         'shared_note' => 'Shared expenses (:amount) were split across sources by billed kWh.', 'subscribers' => 'Subscribers',
-        'this_month' => 'This month', 'top_debtors' => 'Top debtors', 'total' => 'Total',
+        'this_month' => 'This month', 'top_debtors' => 'Top debtors', 'no_debtors' => 'Nobody owes anything.', 'total' => 'Total',
     ],
     'settings' => [
         'title' => 'Settings', 'business' => 'Business', 'business_name' => 'Generator / business name', 'base_currency' => 'Base currency',

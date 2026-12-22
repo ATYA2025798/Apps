@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import 'bill_card.dart';
 import 'providers.dart';
 
@@ -24,11 +25,11 @@ class BillsScreen extends ConsumerWidget {
               EmptyView(icon: Icons.receipt_long_rounded, message: t.billsEmpty),
             ],
           ),
-          AsyncData(:final value) => ListView.separated(
+          AsyncData(:final value) => ListView(
             padding: const EdgeInsets.all(16),
-            itemCount: value.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 8),
-            itemBuilder: (_, i) => BillCard(bill: value[i]),
+            children: [
+              Sheet(children: [for (final b in value) BillRow(bill: b)]),
+            ],
           ),
           AsyncError(:final error) => ListView(
             children: [

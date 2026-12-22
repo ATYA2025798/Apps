@@ -35,7 +35,7 @@ class LedgerEntriesRelationManager extends RelationManager
                 TextColumn::make('occurred_at')->label(__('admin.fields.date'))->formatStateUsing(fn (LedgerEntry $record) => Fmt::local($record->occurred_at))->sortable(),
                 TextColumn::make('type')->label(__('admin.fields.type'))->badge(),
                 TextColumn::make('amount_minor')->label(__('admin.fields.amount'))
-                    ->formatStateUsing(fn ($state) => ($state > 0 ? '+' : '').Fmt::money($state))
+                    ->formatStateUsing(fn ($state) => Fmt::signed((int) $state))
                     ->color(fn ($state) => $state > 0 ? 'danger' : 'success')->weight('bold'),
                 TextColumn::make('description')->label(__('admin.fields.description'))->placeholder('-')->wrap(),
                 TextColumn::make('creator.name')->label(__('admin.fields.by'))->placeholder('-')->toggleable(),

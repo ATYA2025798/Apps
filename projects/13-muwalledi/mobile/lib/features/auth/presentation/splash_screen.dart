@@ -7,6 +7,9 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Theme.of(context).brightness == Brightness.dark
+        ? AppTokens.surfaceDark
+        : AppTokens.surface, // same as the native splash
     body: Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,

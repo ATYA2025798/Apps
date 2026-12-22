@@ -150,7 +150,12 @@ class _CollectorShell extends ConsumerWidget {
         destinations: [
           NavigationDestination(icon: const Icon(Icons.route_rounded), label: t.tabRoute),
           NavigationDestination(
-            icon: Badge(isLabelVisible: orders > 0, label: Text('$orders'), child: const Icon(Icons.power_settings_new_rounded)),
+            icon: Badge(
+              isLabelVisible: orders > 0,
+              label: Text('$orders'),
+              offset: const Offset(10, -6),
+              child: const Icon(Icons.power_settings_new_rounded),
+            ),
             label: t.tabOrders,
           ),
           NavigationDestination(icon: const Icon(Icons.account_balance_wallet_rounded), label: t.tabDay),

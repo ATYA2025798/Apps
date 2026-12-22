@@ -58,11 +58,12 @@ class Labeled {
 }
 
 class Device {
-  const Device({required this.brand, required this.model, this.typeLabel, this.color, this.imei, this.serial});
+  const Device({required this.brand, required this.model, this.type = 'phone', this.typeLabel, this.color, this.imei, this.serial});
 
   factory Device.fromJson(Json j) => Device(
     brand: j['brand'] as String? ?? '',
     model: j['model'] as String? ?? '',
+    type: j['type'] as String? ?? 'phone',
     typeLabel: j['type_label'] as String?,
     color: j['color'] as String?,
     imei: j['imei'] as String?,
@@ -71,6 +72,7 @@ class Device {
 
   final String brand;
   final String model;
+  final String type;
   final String? typeLabel;
   final String? color;
   final String? imei;

@@ -95,8 +95,8 @@ class _Shell extends StatelessWidget {
         selectedIndex: shell.currentIndex,
         onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
         destinations: [
-          NavigationDestination(icon: const Icon(Icons.build_circle_rounded), label: t.myTickets),
-          NavigationDestination(icon: const Icon(Icons.person_rounded), label: t.profile),
+          NavigationDestination(icon: const Icon(Icons.phone_android_rounded), label: t.myTickets),
+          NavigationDestination(icon: const Icon(Icons.person_outline_rounded), label: t.profile),
         ],
       ),
     );

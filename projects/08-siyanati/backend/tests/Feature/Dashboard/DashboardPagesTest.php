@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\TicketStatus as S;
+use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\IntakeWizard;
 use App\Filament\Pages\Reports;
 use App\Filament\Pages\TicketsBoard;
@@ -13,7 +14,6 @@ use App\Models\User;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
 use Filament\Infolists\Components\TextEntry;
-use Filament\Pages\Dashboard;
 use Livewire\Livewire;
 
 beforeEach(function () {

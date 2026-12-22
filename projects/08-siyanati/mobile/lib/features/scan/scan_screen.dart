@@ -5,7 +5,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../core/l10n/app_localizations.dart';
 import '../../core/providers.dart';
-import '../../core/theme/app_tokens.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/widgets/state_views.dart';
 import '../tickets/data/models.dart';
 
@@ -66,15 +66,15 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           ),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            color: Theme.of(context).colorScheme.surface,
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+            color: UiColors.night,
             child: _handling
-                ? const Center(child: CircularProgressIndicator())
+                ? const Center(child: CircularProgressIndicator(color: Colors.white))
                 : Text(
                     _error ?? t.scanHint,
                     key: const Key('scanMessage'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: _error != null ? AppTokens.danger : null),
+                    style: TextStyle(fontSize: 16, height: 1.6, color: _error != null ? const Color(0xFFFFB4AC) : Colors.white),
                   ),
           ),
         ],

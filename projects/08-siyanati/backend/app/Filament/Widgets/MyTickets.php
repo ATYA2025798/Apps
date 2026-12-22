@@ -27,7 +27,7 @@ class MyTickets extends TableWidget
             ->heading(__('admin.kanban.mine'))
             ->query(fn () => Ticket::query()->where('technician_id', auth()->id())->open()->with(['device', 'customer'])->byPriority())
             ->columns([
-                TextColumn::make('number')->label(__('admin.fields.number'))->weight('bold'),
+                TextColumn::make('number')->label(__('admin.fields.number'))->extraAttributes(['class' => 'ui-name', 'dir' => 'ltr']),
                 TextColumn::make('device.model')->label(__('admin.fields.device'))->formatStateUsing(fn (Ticket $record) => $record->device?->title()),
                 TextColumn::make('status')->label(__('admin.fields.status'))->badge(),
                 TextColumn::make('priority')->label(__('admin.fields.priority'))->badge(),

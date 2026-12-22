@@ -10,7 +10,7 @@ class TechnicianPerformance extends Widget
 {
     protected static ?int $sort = 5;
 
-    protected int|string|array $columnSpan = 'full';
+    protected int|string|array $columnSpan = ['default' => 1, 'xl' => 5];
 
     protected string $view = 'filament.widgets.technician-performance';
 

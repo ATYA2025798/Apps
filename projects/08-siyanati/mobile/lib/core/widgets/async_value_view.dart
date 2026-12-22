@@ -35,7 +35,7 @@ class StaleNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     width: double.infinity,
-    color: Theme.of(context).colorScheme.secondary.withValues(alpha: .15),
+    color: Theme.of(context).colorScheme.secondaryContainer,
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
     child: Text(AppLocalizations.of(context).staleData, style: Theme.of(context).textTheme.labelLarge),
   );

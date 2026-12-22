@@ -34,7 +34,7 @@ class TicketResource extends JsonResource
         $base = [
             'id' => $this->id,
             'number' => $this->number,
-            'status' => ['value' => $this->status->value, 'label' => $this->status->label(), 'color' => $this->status->hex()],
+            'status' => ['value' => $this->status->value, 'label' => $this->status->forStaff(), 'color' => $this->status->hex()],
             'priority' => ['value' => $this->priority->value, 'label' => $this->priority->label()],
             'problem' => $this->problem,
             'due_at' => $this->due_at?->toIso8601String(),
@@ -74,7 +74,7 @@ class TicketResource extends JsonResource
             'currency' => $this->currency,
             'allowed_next' => collect($this->status->next())
                 ->filter(fn ($s) => $user?->isFrontDesk() || $this->status->technicianMayMoveTo($s))
-                ->map(fn ($s) => ['value' => $s->value, 'label' => $s->label(), 'color' => $s->hex()])->values(),
+                ->map(fn ($s) => ['value' => $s->value, 'label' => $s->forStaff(), 'color' => $s->hex()])->values(),
             'photos' => $this->photos->map(fn (TicketPhoto $p) => [
                 'id' => $p->id, 'stage' => $p->stage->value, 'stage_label' => $p->stage->label(), 'caption' => $p->caption,
                 'url' => $p->url(), 'created_at' => $p->created_at?->toIso8601String(),
@@ -89,7 +89,7 @@ class TicketResource extends JsonResource
                 'sent_at' => $quote->sent_at?->toIso8601String(), 'decided_at' => $quote->decided_at?->toIso8601String(),
             ] : null,
             'events' => $this->events->map(fn (TicketEvent $e) => [
-                'status' => $e->status->value, 'status_label' => $e->status->label(), 'from_status' => $e->from_status?->value,
+                'status' => $e->status->value, 'status_label' => $e->status->forStaff(), 'from_status' => $e->from_status?->value,
                 'note' => $e->note, 'is_public' => $e->is_public, 'actor' => $e->actor, 'by' => $e->user?->name,
                 'at' => $e->created_at?->toIso8601String(),
             ])->values(),

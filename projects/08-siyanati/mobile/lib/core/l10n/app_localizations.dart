@@ -230,7 +230,7 @@ abstract class AppLocalizations {
   /// No description provided for @attribution.
   ///
   /// In ar, this message translates to:
-  /// **'صيانتي — تطبيق الفني. الخط: IBM Plex Sans Arabic (رخصة OFL).'**
+  /// **'صيانتي، تطبيق الفني. الخط: IBM Plex Sans Arabic (رخصة OFL).'**
   String get attribution;
 
   /// No description provided for @retry.
@@ -320,13 +320,13 @@ abstract class AppLocalizations {
   /// No description provided for @offlineBanner.
   ///
   /// In ar, this message translates to:
-  /// **'غير متصل — تُعرض آخر نسخة محفوظة'**
+  /// **'غير متصل، تُعرض آخر نسخة محفوظة'**
   String get offlineBanner;
 
   /// No description provided for @staleData.
   ///
   /// In ar, this message translates to:
-  /// **'نسخة محفوظة على الجهاز — قد لا تكون الأحدث'**
+  /// **'نسخة محفوظة على الجهاز، قد لا تكون الأحدث'**
   String get staleData;
 
   /// No description provided for @myTickets.
@@ -334,6 +334,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تذاكري'**
   String get myTickets;
+
+  /// No description provided for @benchCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =0{لا أجهزة معك} =1{جهاز واحد معك} =2{جهازان معك} few{{n} أجهزة معك} many{{n} جهازاً معك} other{{n} جهاز معك}}'**
+  String benchCount(int n);
+
+  /// No description provided for @lateCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{واحد تأخر عن موعده} =2{اثنان تأخرا عن موعدهما} other{{n} تأخرت عن موعدها}}'**
+  String lateCount(int n);
+
+  /// No description provided for @deviceFacts.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجهاز'**
+  String get deviceFacts;
+
+  /// No description provided for @serial.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم التسلسلي'**
+  String get serial;
+
+  /// No description provided for @fits.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوافقة'**
+  String get fits;
 
   /// No description provided for @openTickets.
   ///

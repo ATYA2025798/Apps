@@ -65,8 +65,8 @@ class InvoiceResource extends Resource
                 TextColumn::make('deposit')->label(__('admin.fields.deposit'))->formatStateUsing($money)->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('remaining')->label(__('admin.fields.remaining'))->formatStateUsing($money)->sortable()
                     ->color(fn ($state) => $state > 0 ? 'danger' : 'success'),
-                TextColumn::make('payment_method')->label(__('admin.fields.payment_method'))->badge()->placeholder('—'),
-                TextColumn::make('paid_at')->label(__('admin.fields.paid_at'))->dateTime('Y-m-d H:i', Clock::TZ)->sortable()->placeholder('—'),
+                TextColumn::make('payment_method')->label(__('admin.fields.payment_method'))->badge()->placeholder(__('admin.fields.not_yet')),
+                TextColumn::make('paid_at')->label(__('admin.fields.paid_at'))->dateTime('Y-m-d H:i', Clock::TZ)->sortable()->placeholder(__('admin.fields.not_yet')),
             ])
             ->filters([
                 TernaryFilter::make('paid')->label(__('admin.fields.paid'))

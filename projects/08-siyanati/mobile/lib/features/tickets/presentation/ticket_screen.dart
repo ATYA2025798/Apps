@@ -8,7 +8,10 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/config.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
+import '../../../core/widgets/device_scene.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/state_views.dart';
 import '../data/models.dart';
@@ -57,7 +60,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
       _refresh();
       return r;
     } catch (e) {
-      messenger.showSnackBar(SnackBar(backgroundColor: AppTokens.danger, content: Text(errorMessage(t, e))));
+      messenger.showSnackBar(SnackBar(content: Text(errorMessage(t, e))));
       return null;
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -76,7 +79,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
     messenger.showSnackBar(
       SnackBar(
         duration: const Duration(seconds: 8),
-        content: Text('$message — ${t.whatsappReady}'),
+        content: Text('$message، ${t.whatsappReady}'),
         action: SnackBarAction(
           label: t.openWhatsapp,
           onPressed: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
@@ -91,7 +94,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => StatusSheet(options: d.allowedNext),
+      builder: (_) => StatusSheet(options: d.allowedNext, type: d.summary.device.type),
     );
     if (r == null) return;
     final change = await _run(() => _repo.changeStatus(d.summary.id, r.status, note: r.note, isPublic: r.isPublic));
@@ -150,7 +153,6 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        icon: const Icon(Icons.lock_open_rounded),
         title: Text(t.revealLock),
         content: Text(t.revealLockWarning),
         actions: [
@@ -179,7 +181,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
         });
       });
     } catch (e) {
-      messenger.showSnackBar(SnackBar(backgroundColor: AppTokens.danger, content: Text(errorMessage(t, e))));
+      messenger.showSnackBar(SnackBar(content: Text(errorMessage(t, e))));
     }
   }
 
@@ -187,29 +189,63 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final value = ref.watch(ticketProvider(widget.id));
-    final data = value.value?.ticket;
+    final d = value.value?.ticket;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(data?.summary.number ?? t.ticket, textDirection: TextDirection.ltr),
-        bottom: _busy ? const PreferredSize(preferredSize: Size.fromHeight(3), child: LinearProgressIndicator(minHeight: 3)) : null,
-      ),
-      floatingActionButton: data != null && data.allowedNext.isNotEmpty
-          ? FloatingActionButton.extended(
-              key: const Key('changeStatus'),
-              onPressed: _busy ? null : () => _changeStatus(data),
-              icon: const Icon(Icons.sync_alt_rounded),
-              label: Text(t.changeStatus),
-            )
-          : null,
+      appBar: d == null ? AppBar(title: Text(t.ticket)) : null,
+      bottomNavigationBar: d == null || (d.allowedNext.isEmpty && !d.canQuote)
+          ? null
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_busy) const LinearProgressIndicator(minHeight: 3),
+                ActionDock(
+                  children: [
+                    if (d.canQuote)
+                      OutlinedButton(
+                        key: const Key('sendQuote'),
+                        onPressed: _busy ? null : () => _sendQuote(d),
+                        child: Text(d.quote?.status == 'sent' ? t.reviseQuote : t.sendQuote, textAlign: TextAlign.center),
+                      ),
+                    if (d.allowedNext.isNotEmpty)
+                      FilledButton(
+                        key: const Key('changeStatus'),
+                        onPressed: _busy ? null : () => _changeStatus(d),
+                        child: Text(t.changeStatus, textAlign: TextAlign.center),
+                      ),
+                  ],
+                ),
+              ],
+            ),
       body: switch (value) {
         AsyncData(:final value) => RefreshIndicator(
           onRefresh: () => ref.refresh(ticketProvider(widget.id).future),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+            padding: EdgeInsets.zero,
             children: [
-              if (value.stale) const Padding(padding: EdgeInsets.only(bottom: 8), child: StaleNote()),
-              ..._sections(context, value.ticket),
+              Stage(
+                back: true,
+                title: value.ticket.summary.device.title,
+                note: joinFacts('، ', [ltr(value.ticket.summary.number), value.ticket.summary.customerName]),
+                scene: DeviceScene(
+                  benchDevice(
+                    value.ticket.summary,
+                    screenBroken: value.ticket.intakeCheck.any((c) => c.item == 'screen' && c.result == 'damaged'),
+                  ),
+                ),
+                sceneHeight: 210,
+                footer: StepStrip(value.ticket.summary.status),
+              ),
+              if (value.stale) const StaleNote(),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, w) in _sections(context, value.ticket).indexed) ...[if (i > 0) const SizedBox(height: 14), w],
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -221,311 +257,248 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
 
   List<Widget> _sections(BuildContext context, TicketDetail d) {
     final t = AppLocalizations.of(context);
+    final c = context.ui;
     final s = d.summary;
-    const gap = SizedBox(height: 12);
+    final quiet = TextStyle(fontSize: 14, height: 1.6, color: c.mute);
     return [
-      Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(child: Text(s.device.title, style: Theme.of(context).textTheme.titleLarge)),
-                  StatusChip(s.status),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                [s.device.typeLabel, s.device.color, s.device.imei ?? s.device.serial].whereType<String>().join(' · '),
-                style: const TextStyle(color: AppTokens.muted),
-              ),
-              const Divider(height: 24),
-              _kv(context, Icons.person_rounded, t.customer, s.customerName),
-              _kv(context, Icons.flag_rounded, t.priority, s.priority.label, color: priorityColor(s.priority.value)),
-              _kv(
-                context,
-                Icons.schedule_rounded,
-                t.dueAt,
-                shortDate(context, s.dueAt),
-                color: s.isOverdue ? AppTokens.danger : null,
-                ltr: true,
-              ),
-              if (s.underWarranty) _kv(context, Icons.verified_user_rounded, t.underWarranty, '✓', color: AppTokens.success),
-              const SizedBox(height: 8),
-              Text(t.problem, style: Theme.of(context).textTheme.labelLarge),
-              Text(s.problem),
-              if (d.intakeNotes != null) ...[
-                const SizedBox(height: 6),
-                Text(d.intakeNotes!, style: const TextStyle(color: AppTokens.muted)),
-              ],
-            ],
-          ),
-        ),
-      ),
-      gap,
-      if (s.hasLockCode) ...[_lockCard(context, d), gap],
-      if (d.canQuote) ...[
-        FilledButton.tonalIcon(
-          key: const Key('sendQuote'),
-          onPressed: _busy ? null : () => _sendQuote(d),
-          icon: const Icon(Icons.request_quote_rounded),
-          label: Text(d.quote?.status == 'sent' ? t.reviseQuote : t.sendQuote),
-        ),
-        gap,
-      ],
-      if (d.quote != null) ...[_quoteCard(context, d), gap],
-      SectionCard(
-        title: t.intakeCheck,
-        icon: Icons.fact_check_rounded,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+      Sheet(
+        children: [
+          SheetPad(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final c in d.intakeCheck)
-                  Chip(
-                    avatar: Icon(
-                      switch (c.result) {
-                        'ok' => Icons.check_circle_rounded,
-                        'damaged' => Icons.cancel_rounded,
-                        _ => Icons.help_rounded,
-                      },
-                      size: 18,
-                      color: switch (c.result) {
-                        'ok' => AppTokens.success,
-                        'damaged' => AppTokens.danger,
-                        _ => AppTokens.muted,
-                      },
-                    ),
-                    label: Text('${c.label}: ${c.resultLabel}'),
-                  ),
+                Text(t.problem, style: UiType.label.copyWith(color: c.mute)),
+                Text(
+                  s.problem,
+                  style: TextStyle(fontSize: 18, height: 1.6, fontWeight: FontWeight.w600, color: c.ink),
+                ),
+                if (d.intakeNotes != null) Text(d.intakeNotes!, style: quiet),
               ],
             ),
-            if (d.accessories.isNotEmpty) ...[const SizedBox(height: 8), Text('${t.accessories}: ${d.accessories.join('، ')}')],
+          ),
+          if (s.dueAt != null) Fact(t.dueAt, shortDate(context, s.dueAt), ltr: true, style: s.isOverdue ? TextStyle(color: c.bad) : null),
+          Fact(
+            t.priority,
+            s.priority.label,
+            style: TextStyle(color: s.priority.value == 'normal' ? c.ink : priorityColor(context, s.priority.value)),
+          ),
+          Fact(t.deviceFacts, joinFacts('، ', [?s.device.typeLabel, ?s.device.color])),
+          if (s.device.imei ?? s.device.serial case final id?) Fact(s.device.imei != null ? 'IMEI' : t.serial, id, ltr: true),
+          if (s.underWarranty)
+            SheetPad(
+              Text(
+                t.underWarranty,
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: c.good),
+              ),
+            ),
+        ],
+      ),
+      if (s.hasLockCode) _lock(context, d),
+      if (d.quote case final q?)
+        Sheet(
+          title: t.quote,
+          trailing: StateWord(q.statusLabel, switch (q.status) {
+            'approved' => c.good,
+            'rejected' => c.bad,
+            _ => c.warn,
+          }),
+          children: [
+            for (final i in q.items)
+              MoneyLine(i.qty > 1 ? '${i.description} × ${i.qty}' : i.description, formatMoney(i.qty * i.unitPrice, d.currency)),
+            MoneyLine(t.total, formatMoney(q.total, d.currency), total: true),
           ],
         ),
-      ),
-      gap,
-      SectionCard(
-        title: t.parts,
-        icon: Icons.memory_rounded,
-        trailing: d.isOpen
-            ? TextButton.icon(
-                key: const Key('addPart'),
-                onPressed: _busy ? null : () => _addPart(d),
-                icon: const Icon(Icons.add_rounded),
-                label: Text(t.add),
-              )
-            : null,
-        child: d.parts.isEmpty
-            ? Text(t.noParts, style: const TextStyle(color: AppTokens.muted))
-            : Column(
-                children: [
-                  for (final p in d.parts)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(p.name),
-                      subtitle: Text('${p.quantity} × ${formatMoney(p.unitPrice, d.currency)}'),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(formatMoney(p.total, d.currency), style: const TextStyle(fontWeight: FontWeight.w600)),
-                          if (d.isOpen)
-                            IconButton(
-                              tooltip: t.remove,
-                              icon: const Icon(Icons.delete_outline_rounded),
-                              onPressed: _busy ? null : () => _removePart(d, p),
-                            ),
-                        ],
-                      ),
-                    ),
-                  const Divider(),
-                  Row(
-                    children: [
-                      Text(t.total),
-                      const Spacer(),
-                      Text(formatMoney(d.partsTotal, d.currency), style: const TextStyle(fontWeight: FontWeight.w700)),
-                    ],
-                  ),
-                ],
+      Sheet(
+        title: t.intakeCheck,
+        children: [
+          for (final k in d.intakeCheck)
+            Fact(
+              k.label,
+              k.resultLabel,
+              style: TextStyle(
+                color: switch (k.result) {
+                  'ok' => c.good,
+                  'damaged' => c.bad,
+                  _ => c.mute,
+                },
               ),
+            ),
+          if (d.accessories.isNotEmpty) Fact(t.accessories, d.accessories.join('، ')),
+        ],
       ),
-      gap,
-      SectionCard(
+      Sheet(
+        title: t.parts,
+        trailing: d.isOpen
+            ? TextButton(key: const Key('addPart'), onPressed: _busy ? null : () => _addPart(d), child: Text(t.addPart))
+            : null,
+        children: [
+          if (d.parts.isEmpty)
+            SheetPad(Text(t.noParts, style: quiet))
+          else ...[
+            for (final p in d.parts)
+              MoneyLine(
+                p.quantity > 1 ? '${p.name} × ${p.quantity}' : p.name,
+                formatMoney(p.total, d.currency),
+                trailing: d.isOpen
+                    ? IconButton(
+                        tooltip: t.remove,
+                        icon: Icon(Icons.close_rounded, size: 20, color: c.mute),
+                        onPressed: _busy ? null : () => _removePart(d, p),
+                      )
+                    : null,
+              ),
+            MoneyLine(t.total, formatMoney(d.partsTotal, d.currency), total: true),
+          ],
+        ],
+      ),
+      Sheet(
         title: t.photos,
-        icon: Icons.photo_camera_rounded,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (d.photos.isEmpty)
-              Text(t.noPhotos, style: const TextStyle(color: AppTokens.muted))
-            else
+        children: [
+          if (d.photos.isEmpty)
+            SheetPad(Text(t.noPhotos, style: quiet))
+          else
+            SheetPad(
               GridView.count(
                 crossAxisCount: 3,
                 shrinkWrap: true,
+                padding: EdgeInsets.zero,
                 physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+                childAspectRatio: .8,
                 children: [for (final p in d.photos) _PhotoTile(p)],
               ),
-            if (d.isOpen) ...[
-              const SizedBox(height: 12),
+            ),
+          if (d.isOpen)
+            SheetPad(
               Row(
                 children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      key: const Key('photoBefore'),
-                      onPressed: _busy ? null : () => _addPhoto(d, 'before'),
-                      icon: const Icon(Icons.add_a_photo_rounded),
-                      label: Text(t.photoBefore),
+                  for (final (i, (key, stage, label)) in [
+                    ('photoBefore', 'before', t.photoBefore),
+                    ('photoAfter', 'after', t.photoAfter),
+                  ].indexed) ...[
+                    if (i > 0) const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        key: Key(key),
+                        onPressed: _busy ? null : () => _addPhoto(d, stage),
+                        icon: const Icon(Icons.photo_camera_outlined, size: 20),
+                        label: Text(label),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      key: const Key('photoAfter'),
-                      onPressed: _busy ? null : () => _addPhoto(d, 'after'),
-                      icon: const Icon(Icons.add_a_photo_rounded),
-                      label: Text(t.photoAfter),
-                    ),
-                  ),
+                  ],
                 ],
               ),
-            ],
-          ],
-        ),
+            ),
+        ],
       ),
-      gap,
-      SectionCard(
+      Sheet(
         title: t.timeline,
-        icon: Icons.timeline_rounded,
-        child: Column(
-          children: [
-            for (final e in d.events.reversed)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: CircleAvatar(radius: 6, backgroundColor: AppTokens.ticketStatus[e.status.value] ?? AppTokens.muted),
-                minLeadingWidth: 12,
-                title: Text(e.status.label),
-                subtitle: Text(
-                  [shortDate(context, e.at), e.by ?? (e.actor == 'customer' ? t.customer : null), e.note].whereType<String>().join(' · '),
-                ),
-                trailing: e.isPublic ? null : Tooltip(message: t.internalNote, child: const Icon(Icons.lock_outline_rounded, size: 18)),
-              ),
-          ],
-        ),
+        divided: false,
+        children: [
+          const SizedBox(height: 14),
+          for (final (i, e) in d.events.reversed.indexed) _EventLine(e, last: i == d.events.length - 1),
+        ],
       ),
     ];
   }
 
-  Widget _lockCard(BuildContext context, TicketDetail d) {
+  Widget _lock(BuildContext context, TicketDetail d) {
     final t = AppLocalizations.of(context);
-    return Card(
-      color: AppTokens.warning.withValues(alpha: .08),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            const Icon(Icons.lock_rounded, color: AppTokens.warning),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _lockCode == null
-                  ? Text('${t.lockCode} (${d.summary.lockType?.label ?? ''})')
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SelectableText(
-                          _lockCode!,
-                          key: const Key('lockCode'),
-                          textDirection: TextDirection.ltr,
-                          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: 4),
-                        ),
-                        Text(t.lockHidesIn(_lockLeft), style: const TextStyle(color: AppTokens.muted, fontSize: 12)),
-                      ],
-                    ),
-            ),
-            if (_lockCode == null)
-              FilledButton.icon(
-                key: const Key('revealLock'),
-                style: FilledButton.styleFrom(backgroundColor: AppTokens.warning),
-                onPressed: () => _revealLock(d),
-                icon: const Icon(Icons.visibility_rounded),
-                label: Text(t.show),
-              )
-            else
-              IconButton(
-                tooltip: t.hide,
-                onPressed: () => setState(() => _lockCode = null),
-                icon: const Icon(Icons.visibility_off_rounded),
+    final c = context.ui;
+    return Sheet(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(t.lockCode, style: UiType.label.copyWith(color: c.mute)),
+                    if (_lockCode == null)
+                      Text(d.summary.lockType?.label ?? '', style: UiType.row.copyWith(color: c.ink))
+                    else ...[
+                      SelectableText(
+                        _lockCode!,
+                        key: const Key('lockCode'),
+                        textDirection: TextDirection.ltr,
+                        style: UiType.figure.copyWith(color: c.ink, letterSpacing: 4),
+                      ),
+                      Text(t.lockHidesIn(_lockLeft), style: UiType.label.copyWith(color: c.mute)),
+                    ],
+                  ],
+                ),
               ),
-          ],
+              if (_lockCode == null)
+                OutlinedButton(key: const Key('revealLock'), onPressed: () => _revealLock(d), child: Text(t.show))
+              else
+                OutlinedButton(onPressed: () => setState(() => _lockCode = null), child: Text(t.hide)),
+            ],
+          ),
         ),
-      ),
+      ],
     );
   }
+}
 
-  Widget _quoteCard(BuildContext context, TicketDetail d) {
+/// One change in the device's day: a small square on the line, cyan when it lit up again.
+class _EventLine extends StatelessWidget {
+  const _EventLine(this.event, {required this.last});
+
+  final TicketEvent event;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final q = d.quote!;
-    final color = switch (q.status) {
-      'approved' => AppTokens.success,
-      'rejected' => AppTokens.danger,
-      _ => AppTokens.warning,
-    };
-    return SectionCard(
-      title: t.quote,
-      icon: Icons.request_quote_rounded,
-      trailing: Text(
-        q.statusLabel,
-        style: TextStyle(color: color, fontWeight: FontWeight.w700),
-      ),
-      child: Column(
+    final c = context.ui;
+    final small = UiType.label.copyWith(color: c.mute);
+    final by = event.by ?? (event.actor == 'customer' ? t.customer : null);
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final i in q.items)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Row(
+          SizedBox(
+            width: 42,
+            child: Column(
+              children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  margin: const EdgeInsets.only(top: 7, bottom: 3),
+                  decoration: BoxDecoration(color: stateColor(context, event.status.value), borderRadius: BorderRadius.circular(2)),
+                ),
+                if (!last) Expanded(child: Container(width: 2, color: c.line)),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(end: 16, bottom: 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(child: Text(i.qty > 1 ? '${i.description} × ${i.qty}' : i.description)),
-                  Text(formatMoney(i.qty * i.unitPrice, d.currency)),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(event.status.label, style: UiType.row.copyWith(fontSize: 15, color: c.ink)),
+                      ),
+                      Text(shortDate(context, event.at), textDirection: TextDirection.ltr, style: small),
+                    ],
+                  ),
+                  if (by != null) Text(by, style: small),
+                  if (event.note != null) Text(event.note!, style: TextStyle(fontSize: 14, height: 1.6, color: c.text)),
+                  if (!event.isPublic) Text(t.internalNote, style: small.copyWith(color: c.warn)),
                 ],
               ),
             ),
-          const Divider(),
-          Row(
-            children: [
-              Text(t.total),
-              const Spacer(),
-              Text(formatMoney(q.total, d.currency), style: const TextStyle(fontWeight: FontWeight.w700)),
-            ],
           ),
         ],
       ),
     );
   }
-
-  Widget _kv(BuildContext context, IconData icon, String k, String v, {Color? color, bool ltr = false}) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 3),
-    child: Row(
-      children: [
-        Icon(icon, size: 18, color: color ?? AppTokens.muted),
-        const SizedBox(width: 8),
-        Text('$k: ', style: const TextStyle(color: AppTokens.muted)),
-        Expanded(
-          child: Text(
-            v,
-            textDirection: ltr ? TextDirection.ltr : null,
-            textAlign: TextAlign.start,
-            style: TextStyle(color: color, fontWeight: FontWeight.w600),
-          ),
-        ),
-      ],
-    ),
-  );
 }
 
 class _PhotoTile extends StatelessWidget {
@@ -534,28 +507,34 @@ class _PhotoTile extends StatelessWidget {
   final Photo photo;
 
   @override
-  Widget build(BuildContext context) => Stack(
-    fit: StackFit.expand,
-    children: [
-      ClipRRect(
-        borderRadius: BorderRadius.circular(AppTokens.radiusMD),
-        child: Image.network(
-          photo.url,
-          fit: BoxFit.cover,
-          semanticLabel: photo.stageLabel,
-          errorBuilder: (_, _, _) =>
-              Container(color: AppTokens.muted.withValues(alpha: .15), child: const Icon(Icons.broken_image_rounded)),
+  Widget build(BuildContext context) {
+    final c = context.ui;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: SizedBox.expand(
+              child: Image.network(
+                photo.url,
+                fit: BoxFit.cover,
+                semanticLabel: photo.stageLabel,
+                errorBuilder: (_, _, _) => ColoredBox(
+                  color: c.fill,
+                  child: Icon(Icons.broken_image_outlined, color: c.mute),
+                ),
+              ),
+            ),
+          ),
         ),
-      ),
-      PositionedDirectional(
-        bottom: 4,
-        start: 4,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-          decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(6)),
-          child: Text(photo.stageLabel, style: const TextStyle(color: Colors.white, fontSize: 11)),
+        Text(
+          photo.stageLabel,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: UiType.label.copyWith(color: c.mute),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }

@@ -6,7 +6,6 @@ use App\Filament\Resources\Tickets\TicketResource;
 use App\Filament\Support\TicketActions;
 use App\Models\Ticket;
 use App\Queries\ShopStats;
-use App\Support\Clock;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -16,7 +15,7 @@ class ReadyUncollected extends TableWidget
 {
     protected static ?int $sort = 4;
 
-    protected int|string|array $columnSpan = 'full';
+    protected int|string|array $columnSpan = ['default' => 1, 'xl' => 7];
 
     public static function canView(): bool
     {
@@ -31,13 +30,12 @@ class ReadyUncollected extends TableWidget
             ->paginated([5, 10])
             ->defaultPaginationPageOption(5)
             ->columns([
-                TextColumn::make('number')->label(__('admin.fields.number'))->weight('bold')
+                TextColumn::make('number')->label(__('admin.fields.number'))->extraAttributes(['class' => 'ui-name', 'dir' => 'ltr'])
                     ->url(fn (Ticket $record) => TicketResource::getUrl('view', ['record' => $record])),
                 TextColumn::make('customer.name')->label(__('admin.fields.customer'))->description(fn (Ticket $record) => $record->customer?->phone),
                 TextColumn::make('device.model')->label(__('admin.fields.device'))->formatStateUsing(fn (Ticket $record) => $record->device?->title()),
-                TextColumn::make('ready_at')->label(__('admin.fields.ready_at'))->dateTime('Y-m-d', Clock::TZ),
                 TextColumn::make('waiting')->label(__('admin.widgets.days_waiting'))->state(fn (Ticket $record) => (int) $record->ready_at->diffInDays(now()))
-                    ->badge()->color('warning'),
+                    ->formatStateUsing(fn (int $state) => trans_choice('admin.widgets.days', $state))->color('warning')->weight('semibold'),
             ])
             ->recordActions([TicketActions::whatsapp()]);
     }

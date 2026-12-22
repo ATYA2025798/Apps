@@ -72,9 +72,9 @@
         }"
         wire:ignore
     >
-        <p class="text-sm text-gray-500" style="margin-bottom:6px">{{ __('admin.wizard.sign_here') }}</p>
+        <p class="ui-sub">{{ __('admin.wizard.sign_here') }}</p>
         <canvas x-ref="canvas" data-signature-pad
-            style="display:block;box-sizing:border-box;width:100%;height:180px;background:#fff;border:2px dashed #94A3B8;border-radius:12px;touch-action:none;cursor:crosshair"
+            class="sy-pad"
             @pointerdown.prevent="start($event)" @pointermove.prevent="move($event)" @pointerup="end()" @pointercancel="end()" @pointerleave="end()"></canvas>
         <x-filament::button type="button" color="gray" size="sm" x-on:click="clear()" style="margin-top:8px">{{ __('admin.wizard.clear') }}</x-filament::button>
     </div>

@@ -93,6 +93,12 @@ enum TicketStatus: string implements HasColor, HasLabelContract
         };
     }
 
+    /** The customer reads "waiting for your approval"; the staff reads who it waits for. */
+    public function forStaff(): string
+    {
+        return $this === self::WaitingApproval ? __('admin.bench.waiting') : $this->label();
+    }
+
     public function color(): string
     {
         return match ($this) {

@@ -1,6 +1,18 @@
 <?php
 
 return [
+    'stage' => ['login' => 'Every device in the shop: where it stands and who has it'],
+    'steps' => [1 => 'Received', 2 => 'Check', 3 => 'Approval', 4 => 'Repair', 5 => 'Test', 6 => 'Ready'],
+    'bench' => [
+        'total' => '{0} No devices in the shop|{1} One device in the shop|[2,*] :count devices in the shop',
+        'late' => '{0} All within their promised date|[1,*] :count past the promised date',
+        'late_here' => '[1,*] :count late',
+        'received' => 'Received', 'diagnosing' => 'Being checked', 'waiting' => 'Waiting for approval', 'repair' => 'In repair', 'testing' => 'Being tested', 'done' => 'Ready to collect',
+        'cracked' => '[1,*] :count with a broken screen',
+        'parts' => '[1,*] :count waiting for a part',
+        'back' => '[1,*] and :count go back unrepaired',
+        'low_stock' => '{1} One part running low|[2,*] :count parts running low',
+    ],
     'nav' => ['workshop' => 'Workshop', 'people' => 'Customers & devices', 'store' => 'Stock & money', 'settings' => 'Administration'],
     'resources' => [
         'ticket' => ['one' => 'Ticket', 'many' => 'Tickets'],
@@ -30,6 +42,7 @@ return [
         'days' => 'Days', 'covers' => 'Covers', 'starts_at' => 'Starts', 'ends_at' => 'Ends', 'active' => 'Active',
         'items' => 'Quote lines', 'description' => 'Line', 'qty' => 'Qty', 'quote' => 'Quote', 'quote_status' => 'Quote status',
         'warranty_days' => 'Warranty (days, 0 = none)', 'warranty_covers' => 'Warranty covers', 'tracking_link' => 'Tracking link',
+        'not_yet' => 'Not yet', 'decided_at' => 'Customer answered', 'until' => 'until', 'parts_used' => 'Parts used', 'hidden_from_customer' => 'Hidden from the customer',
     ],
     'wizard' => [
         'title' => 'Device intake', 'customer' => 'Customer', 'device' => 'Device', 'inspection' => 'Inspection', 'photos' => 'Photos',
@@ -41,7 +54,7 @@ return [
     ],
     'kanban' => [
         'title' => 'Tickets board', 'empty' => 'No tickets', 'mine' => 'My tickets only', 'all' => 'All technicians', 'search' => 'Search number, name or model',
-        'move' => 'Move to', 'overdue' => 'Overdue', 'show_closed' => 'Show recently delivered',
+        'move' => 'Move to', 'overdue' => 'Overdue', 'nobody' => 'Unassigned', 'show_closed' => 'Show recently delivered',
     ],
     'actions' => [
         'change_status' => 'Change status', 'send_quote' => 'Send quote', 'add_part' => 'Add part', 'invoice' => 'Invoice & payment',
@@ -61,11 +74,13 @@ return [
         'technicians' => 'Technician performance (this month)', 'open_tickets' => 'Open', 'repaired' => 'Repaired', 'avg_hours' => 'Avg. turnaround (h)',
         'revenue_chart' => 'Revenue, last 6 months (₪)', 'revenue' => 'Revenue', 'parts_profit' => 'Parts profit',
         'ready_list' => 'Ready and not collected for more than :days days', 'days_waiting' => 'Days waiting',
+        'days' => '{1} 1 day|[2,*] :count days', 'join' => ', ', 'no_repairs' => 'No repairs', 'no_technicians' => 'No technicians yet',
+        'month_delivered' => '{0} no device handed over|{1} from one device|[2,*] from :count devices',
     ],
     'reports' => [
         'title' => 'Reports', 'period' => 'Period', 'from' => 'From', 'to' => 'To', 'tickets_received' => 'Tickets received',
         'delivered' => 'Devices delivered', 'revenue' => 'Revenue collected', 'labor' => 'Labor', 'parts_sales' => 'Parts sales',
-        'parts_cost' => 'Parts cost', 'gross_profit' => 'Gross profit', 'approval_rate' => 'Quote approval rate',
+        'parts_cost' => 'Parts cost', 'gross_profit' => 'Gross profit', 'discount' => 'Discounts', 'none' => 'None', 'approval_rate' => 'Quote approval rate',
         'avg_turnaround' => 'Average repair time', 'hours' => ':n h', 'top_brands' => 'Top brands', 'top_parts' => 'Most used parts',
         'by_method' => 'Collected by payment method', 'technicians' => 'Technicians', 'count' => 'Count', 'amount' => 'Amount', 'warranty_returns' => 'Warranty returns',
     ],

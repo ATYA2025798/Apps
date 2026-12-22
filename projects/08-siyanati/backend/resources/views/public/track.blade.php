@@ -1,7 +1,7 @@
 @php
     use App\Support\Clock;
     use App\Support\Money;
-    $d = fn ($iso, $f = 'Y-m-d H:i') => $iso ? Clock::show(\Carbon\CarbonImmutable::parse($iso), $f) : '—';
+    $d = fn ($iso, $f = 'Y-m-d H:i') => $iso ? Clock::show(\Carbon\CarbonImmutable::parse($iso), $f) : '';
 @endphp
 @extends('public.layout')
 @section('title', __('siyanati.track.title'))
@@ -11,18 +11,30 @@
     @if (session('decided') === 'reject')<div class="ok" role="status">{{ __('siyanati.track.decided_no') }}</div>@endif
     @if ($errors->any())<div class="error" role="alert">{{ $errors->first() }}</div>@endif
 
-    <div class="card" aria-live="polite">
-        <div class="muted">{{ __('siyanati.track.ticket') }} <b class="ltr">{{ $t['number'] }}</b></div>
-        <h2 style="margin-top:4px">{{ $t['device'] }} <span class="muted">({{ $t['device_type'] }})</span></h2>
-        <p style="margin:8px 0">{{ __('siyanati.track.status') }}:
-            <span class="badge" style="background:{{ $t['status']['color'] }}">{{ $t['status']['label'] }}</span></p>
-        <div class="steps" role="progressbar" aria-valuemin="1" aria-valuemax="6" aria-valuenow="{{ $t['status']['step'] }}">
-            @for ($i = 1; $i <= 6; $i++)<i class="{{ $i <= $t['status']['step'] ? 'on' : '' }}"></i>@endfor
+    @php
+        $step = $t['status']['step'];
+        $ready = $step === 6;
+        $look = match (true) { $ready => 'lit', $step === 4 => 'open', $t['status']['color'] === \App\Enums\TicketStatus::CannotRepair->hex(), $t['status']['color'] === \App\Enums\TicketStatus::RejectedByCustomer->hex() => 'back', default => 'dark' };
+    @endphp
+    <div @class(['ready' => $ready])>
+    <section class="now" aria-live="polite">
+        <div>
+            @include('public.device', ['look' => $look])
+            <div>
+                <p>{{ $t['device'] }}</p>
+                <h2>{{ $t['status']['label'] }}</h2>
+                <p>{{ __('siyanati.track.ticket') }} <span class="ltr">{{ $t['number'] }}</span></p>
+            </div>
         </div>
-        <div class="row"><span class="muted">{{ __('siyanati.track.received_at') }}</span><span class="ltr">{{ $d($t['received_at']) }}</span></div>
-        @if ($t['due_at'])<div class="row"><span class="muted">{{ __('siyanati.track.due_at') }}</span><span class="ltr">{{ $d($t['due_at']) }}</span></div>@endif
-        @if ($t['under_warranty'])<div class="warn" style="margin-top:8px">🛡️ {{ __('siyanati.track.under_warranty') }}</div>@endif
-    </div>
+        <div class="steps" role="progressbar" aria-label="{{ __('siyanati.track.status') }}" aria-valuemin="1" aria-valuemax="6" aria-valuenow="{{ $step }}">
+            @for ($i = 1; $i <= 6; $i++)<i class="{{ $i <= $step ? 'on' : '' }}"></i>@endfor
+        </div>
+        <dl>
+            <div><dt>{{ __('siyanati.track.received_at') }}</dt><dd class="ltr">{{ $d($t['received_at']) }}</dd></div>
+            @if ($t['due_at'] && ! $ready)<div><dt>{{ __('siyanati.track.due_at') }}</dt><dd class="ltr">{{ $d($t['due_at']) }}</dd></div>@endif
+        </dl>
+    </section>
+    @if ($t['under_warranty'])<p class="ok">{{ __('siyanati.track.under_warranty') }}</p>@endif
 
     @if ($t['quote'])
         <div class="card">
@@ -40,13 +52,13 @@
                     <input type="hidden" name="quote_id" value="{{ $t['quote']['id'] }}">
                     <label for="comment">{{ __('siyanati.track.comment') }}</label>
                     <textarea id="comment" name="comment" maxlength="300"></textarea>
-                    <button type="submit" name="decision" value="approve">✓ {{ __('siyanati.track.approve') }}</button>
+                    <button type="submit" name="decision" value="approve">{{ __('siyanati.track.approve') }}</button>
                     <button type="submit" name="decision" value="reject" class="reject">{{ __('siyanati.track.reject') }}</button>
                 </form>
             @elseif ($t['quote']['status'] === 'approved')
-                <p class="ok">{{ __('siyanati.track.approved_at', ['at' => $d($t['quote']['decided_at'])]) }}</p>
+                <p class="ok">{{ __('siyanati.track.approved_at', ['at' => "\u{2066}".$d($t['quote']['decided_at'])."\u{2069}"]) }}</p>
             @elseif ($t['quote']['status'] === 'rejected')
-                <p class="warn">{{ __('siyanati.track.rejected_at', ['at' => $d($t['quote']['decided_at'])]) }}</p>
+                <p class="warn">{{ __('siyanati.track.rejected_at', ['at' => "\u{2066}".$d($t['quote']['decided_at'])."\u{2069}"]) }}</p>
             @endif
         </div>
     @endif
@@ -57,27 +69,27 @@
             <div class="row"><span>{{ __('siyanati.track.total') }}</span><span>{{ Money::format($t['invoice']['total'], $t['invoice']['currency']) }}</span></div>
             @if ($t['invoice']['deposit'])<div class="row"><span>{{ __('siyanati.track.deposit') }}</span><span>− {{ Money::format($t['invoice']['deposit'], $t['invoice']['currency']) }}</span></div>@endif
             <div class="row total"><span>{{ $t['invoice']['paid'] ? __('siyanati.track.paid') : __('siyanati.track.remaining') }}</span>
-                <span>{{ $t['invoice']['paid'] ? '✓' : Money::format($t['invoice']['remaining'], $t['invoice']['currency']) }}</span></div>
+                <span>{{ Money::format($t['invoice'][$t['invoice']['paid'] ? 'total' : 'remaining'], $t['invoice']['currency']) }}</span></div>
         </div>
     @endif
 
     @if ($t['warranty'])
         <div class="card">
-            <h2>🛡️ {{ __('siyanati.track.warranty') }}</h2>
-            <p style="margin:0">{{ $t['warranty']['covers'] }}</p>
+            <h2>{{ __('siyanati.track.warranty') }}</h2>
+            <p>{{ $t['warranty']['covers'] }}</p>
             <p class="{{ $t['warranty']['active'] ? '' : 'muted' }}">
                 {{ $t['warranty']['active']
-                    ? __('siyanati.track.warranty_until', ['date' => $d($t['warranty']['ends_at'], 'Y-m-d'), 'days' => $t['warranty']['days']])
-                    : __('siyanati.track.warranty_expired', ['date' => $d($t['warranty']['ends_at'], 'Y-m-d')]) }}
+                    ? __('siyanati.track.warranty_until', ['date' => "\u{2066}".$d($t['warranty']['ends_at'], 'Y-m-d')."\u{2069}", 'days' => $t['warranty']['days']])
+                    : __('siyanati.track.warranty_expired', ['date' => "\u{2066}".$d($t['warranty']['ends_at'], 'Y-m-d')."\u{2069}"]) }}
             </p>
         </div>
     @endif
 
     <div class="card">
         <h2>{{ __('siyanati.track.timeline') }}</h2>
-        <ol class="timeline">
+        <ol>
             @foreach (array_reverse($t['timeline']) as $e)
-                <li style="--c: {{ \App\Enums\TicketStatus::from($e['status'])->hex() }}">
+                <li>
                     <b>{{ $e['label'] }}</b> <span class="muted ltr">{{ $d($e['at']) }}</span>
                     @if ($e['note'])<div class="muted">{{ $e['note'] }}</div>@endif
                 </li>
@@ -87,7 +99,9 @@
 
     <div class="card">
         <h2>{{ __('siyanati.track.contact') }}</h2>
-        <p style="margin:0">{{ $t['shop']['name'] }} — {{ $t['shop']['address'] }}</p>
-        <p style="margin:0"><a class="ltr" href="tel:{{ $t['shop']['phone'] }}">{{ $t['shop']['phone'] }}</a> · {{ $t['shop']['hours'] }}</p>
+        <p>{{ $t['shop']['name'] }}، {{ $t['shop']['address'] }}</p>
+        <p><a class="ltr" href="tel:{{ $t['shop']['phone'] }}">{{ $t['shop']['phone'] }}</a></p>
+        <p>{{ $t['shop']['hours'] }}</p>
+    </div>
     </div>
 @endsection

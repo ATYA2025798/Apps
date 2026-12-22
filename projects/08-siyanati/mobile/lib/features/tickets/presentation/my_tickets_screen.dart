@@ -4,14 +4,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
+import '../../../core/widgets/device_scene.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/state_views.dart';
 import '../data/models.dart';
 import 'ticket_providers.dart';
 import 'widgets.dart';
 
-/// Spec §6 "تذاكري حسب الأولوية": the technician's tickets, most urgent first.
+/// Spec §6 "تذاكري حسب الأولوية": the technician's own mat, then the tickets, most urgent first.
 class MyTicketsScreen extends ConsumerWidget {
   const MyTicketsScreen({super.key});
 
@@ -21,65 +24,60 @@ class MyTicketsScreen extends ConsumerWidget {
     final value = ref.watch(myTicketsProvider);
     final openOnly = ref.watch(openOnlyProvider);
     final online = ref.watch(connectivityProvider).value ?? true;
+    final items = value.value?.items ?? const <TicketSummary>[];
+    final late = items.where((i) => i.isOverdue).length;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(t.myTickets),
-        actions: [
-          IconButton(
-            key: const Key('scanButton'),
-            tooltip: t.scanQr,
-            icon: const Icon(Icons.qr_code_scanner_rounded),
-            onPressed: () => context.push('/scan'),
-          ),
-        ],
-      ),
       body: Column(
         children: [
-          if (!online) const OfflineBanner(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: SegmentedButton<bool>(
-              key: const Key('scopeSwitch'),
-              segments: [
-                ButtonSegment(value: true, label: Text(t.openTickets), icon: const Icon(Icons.build_rounded)),
-                ButtonSegment(value: false, label: Text(t.allTickets), icon: const Icon(Icons.history_rounded)),
-              ],
-              selected: {openOnly},
-              onSelectionChanged: (s) => ref.read(openOnlyProvider.notifier).set(s.first),
-            ),
-          ),
           Expanded(
-            child: switch (value) {
-              AsyncData(:final value) => Column(
+            child: RefreshIndicator(
+              onRefresh: () => ref.refresh(myTicketsProvider.future),
+              child: ListView(
+                key: const Key('ticketList'),
+                padding: EdgeInsets.zero,
                 children: [
-                  if (value.stale) const StaleNote(),
-                  Expanded(
-                    child: RefreshIndicator(
-                      onRefresh: () => ref.refresh(myTicketsProvider.future),
-                      child: value.items.isEmpty
-                          ? ListView(
-                              children: [
-                                SizedBox(
-                                  height: 360,
-                                  child: EmptyView(icon: Icons.inbox_rounded, message: t.noTickets),
-                                ),
-                              ],
-                            )
-                          : ListView.separated(
-                              key: const Key('ticketList'),
-                              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                              itemCount: value.items.length,
-                              separatorBuilder: (_, _) => const SizedBox(height: 10),
-                              itemBuilder: (_, i) => _TicketCard(value.items[i]),
-                            ),
+                  Stage(
+                    title: t.myTickets,
+                    note: value.hasValue ? joinFacts('، ', [t.benchCount(items.length), if (late > 0) t.lateCount(late)]) : null,
+                    actions: [
+                      IconButton(
+                        key: const Key('scanButton'),
+                        tooltip: t.scanQr,
+                        icon: const Icon(Icons.qr_code_scanner_rounded),
+                        onPressed: () => context.push('/scan'),
+                      ),
+                    ],
+                    scene: MatScene([for (final i in items.take(MatScene.most)) benchDevice(i)]),
+                    sceneHeight: items.length > 12 ? 270 : (items.length > 5 ? 230 : 170),
+                  ),
+                  if (!online) const OfflineBanner(),
+                  if (value.value?.stale ?? false) const StaleNote(),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                    child: SegmentedButton<bool>(
+                      key: const Key('scopeSwitch'),
+                      showSelectedIcon: false,
+                      segments: [
+                        ButtonSegment(value: true, label: Text(t.openTickets)),
+                        ButtonSegment(value: false, label: Text(t.allTickets)),
+                      ],
+                      selected: {openOnly},
+                      onSelectionChanged: (s) => ref.read(openOnlyProvider.notifier).set(s.first),
                     ),
                   ),
+                  switch (value) {
+                    AsyncData() when items.isEmpty => EmptyView(icon: Icons.inbox_rounded, message: t.noTickets),
+                    AsyncData() => Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                      child: Sheet(children: [for (final i in items) _TicketRow(i)]),
+                    ),
+                    AsyncError(:final error) => ErrorView(error: error, onRetry: () => ref.invalidate(myTicketsProvider)),
+                    _ => const SizedBox(height: 420, child: LoadingList()),
+                  },
                 ],
               ),
-              AsyncError(:final error) => ErrorView(error: error, onRetry: () => ref.invalidate(myTicketsProvider)),
-              _ => const LoadingList(),
-            },
+            ),
           ),
         ],
       ),
@@ -87,84 +85,73 @@ class MyTicketsScreen extends ConsumerWidget {
   }
 }
 
-class _TicketCard extends StatelessWidget {
-  const _TicketCard(this.ticket);
+class _TicketRow extends StatelessWidget {
+  const _TicketRow(this.ticket);
 
   final TicketSummary ticket;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final pc = priorityColor(ticket.priority.value);
-    return Card(
+    final c = context.ui;
+    final small = UiType.label.copyWith(color: c.mute);
+    return InkWell(
       key: Key('ticket-${ticket.id}'),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => context.push('/tickets/${ticket.id}'),
-        child: Container(
-          decoration: BoxDecoration(
-            border: BorderDirectional(start: BorderSide(color: pc, width: 5)),
-          ),
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+      onTap: () => context.push('/tickets/${ticket.id}'),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 13, 16, 13),
+        child: Row(
+          children: [
+            DeviceGlyph(benchDevice(ticket), height: 56),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    ticket.number,
-                    textDirection: TextDirection.ltr,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(ticket.number, textDirection: TextDirection.ltr, style: small),
+                        ),
+                      ),
+                      if (ticket.hasLockCode)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 8),
+                          child: Tooltip(
+                            message: t.hasLock,
+                            child: Icon(Icons.lock_rounded, size: 15, color: c.mute),
+                          ),
+                        ),
+                      Text(
+                        shortDate(context, ticket.dueAt),
+                        textDirection: TextDirection.ltr,
+                        style: small.copyWith(
+                          color: ticket.isOverdue ? c.bad : c.mute,
+                          fontWeight: ticket.isOverdue ? FontWeight.w600 : null,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
+                  Text(ticket.device.title, style: UiType.row.copyWith(color: c.ink)),
+                  Text(
+                    ticket.problem,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 14, color: c.text),
+                  ),
+                  const SizedBox(height: 3),
+                  StateLine(ticket, ticket.priority),
                   if (ticket.underWarranty)
-                    Tooltip(
-                      message: t.underWarranty,
-                      child: const Icon(Icons.verified_user_rounded, size: 18, color: AppTokens.success),
+                    Text(
+                      t.underWarranty,
+                      style: small.copyWith(color: c.good, fontWeight: FontWeight.w600),
                     ),
-                  if (ticket.hasLockCode)
-                    Tooltip(
-                      message: t.hasLock,
-                      child: const Icon(Icons.lock_rounded, size: 16, color: AppTokens.muted),
-                    ),
-                  const Spacer(),
-                  StatusChip(ticket.status, dense: true),
                 ],
               ),
-              const SizedBox(height: 6),
-              Text(ticket.device.title, style: Theme.of(context).textTheme.titleMedium),
-              Text(ticket.problem, maxLines: 2, overflow: TextOverflow.ellipsis),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  Icon(Icons.flag_rounded, size: 16, color: pc),
-                  const SizedBox(width: 4),
-                  Text(
-                    ticket.priority.label,
-                    style: TextStyle(color: pc, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      ticket.customerName,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: AppTokens.muted),
-                    ),
-                  ),
-                  Icon(Icons.schedule_rounded, size: 16, color: ticket.isOverdue ? AppTokens.danger : AppTokens.muted),
-                  const SizedBox(width: 4),
-                  Text(
-                    shortDate(context, ticket.dueAt),
-                    textDirection: TextDirection.ltr,
-                    style: TextStyle(
-                      color: ticket.isOverdue ? AppTokens.danger : AppTokens.muted,
-                      fontWeight: ticket.isOverdue ? FontWeight.w700 : null,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

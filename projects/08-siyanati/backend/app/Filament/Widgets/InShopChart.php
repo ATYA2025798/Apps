@@ -3,50 +3,41 @@
 namespace App\Filament\Widgets;
 
 use App\Enums\TicketStatus;
+use App\Filament\Resources\Parts\PartResource;
+use App\Filament\Resources\Tickets\TicketResource;
+use App\Queries\BenchNow;
 use App\Queries\ShopStats;
-use Filament\Widgets\ChartWidget;
+use Filament\Widgets\Widget;
 
-/** Spec §5: devices in the shop by status. */
-class InShopChart extends ChartWidget
+/** Spec §5: devices in the shop by status, and how many of each are past the promised date. */
+class InShopChart extends Widget
 {
-    protected static ?int $sort = 2;
+    protected static ?int $sort = 3;
 
-    protected ?string $maxHeight = '260px';
+    protected static bool $isLazy = false;
 
-    protected ?string $pollingInterval = '60s';
+    protected string $view = 'filament.widgets.by-status';
+
+    protected int|string|array $columnSpan = ['default' => 1, 'xl' => 5];
 
     public static function canView(): bool
     {
         return (bool) auth()->user()?->isFrontDesk();
     }
 
-    public function getHeading(): string
+    protected function getViewData(): array
     {
-        return __('admin.widgets.by_status');
-    }
-
-    protected function getData(): array
-    {
-        $d = app(ShopStats::class)->inShopByStatus();
-        $statuses = array_map(fn ($v) => TicketStatus::from($v), array_keys($d));
+        $bench = new BenchNow;
 
         return [
-            'datasets' => [[
-                'label' => __('admin.widgets.in_shop'),
-                'data' => array_values($d),
-                'backgroundColor' => array_map(fn (TicketStatus $s) => $s->hex(), $statuses),
-            ]],
-            'labels' => array_map(fn (TicketStatus $s) => $s->label(), $statuses),
+            'rows' => array_map(fn (TicketStatus $s) => [
+                'label' => $s->forStaff(),
+                'count' => $bench->count($s),
+                'late' => $bench->late($s),
+                'url' => TicketResource::getUrl('index', ['filters' => ['status' => ['values' => [$s->value]]]]),
+            ], TicketStatus::open()),
+            'low' => app(ShopStats::class)->lowStockCount(),
+            'parts' => PartResource::getUrl('index'),
         ];
-    }
-
-    protected function getOptions(): array
-    {
-        return ['plugins' => ['legend' => ['display' => false]], 'indexAxis' => 'y'];
-    }
-
-    protected function getType(): string
-    {
-        return 'bar';
     }
 }

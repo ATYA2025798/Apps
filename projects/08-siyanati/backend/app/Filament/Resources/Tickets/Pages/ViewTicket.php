@@ -15,7 +15,12 @@ class ViewTicket extends ViewRecord
 
     public function getTitle(): string
     {
-        return $this->getRecord()->number.' — '.$this->getRecord()->device?->title();
+        return (string) $this->getRecord()->device?->title();
+    }
+
+    public function getSubheading(): string
+    {
+        return __('admin.resources.ticket.one').' '.$this->getRecord()->number;
     }
 
     protected function getHeaderActions(): array

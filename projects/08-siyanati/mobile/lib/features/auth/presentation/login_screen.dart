@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/device_scene.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../data/auth_repository.dart';
 
 /// Technician sign-in: phone + password (accounts are created by the shop owner in the dashboard).
@@ -52,85 +54,75 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final auth = ref.watch(authProvider);
     final expired = auth is SignedOut && auth.expired;
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          Stage(title: t.appName, note: t.tagline, scene: const DeviceScene(BenchDevice(DeviceLook.lit)), sceneHeight: 260),
+          Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: AutofillGroup(
-                child: Form(
-                  key: _form,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Image.asset('assets/brand/splash-mark.png', height: 96, semanticLabel: t.appName),
-                      const SizedBox(height: 8),
-                      Text(
-                        t.appName,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.displaySmall?.copyWith(color: Theme.of(context).colorScheme.primary),
-                      ),
-                      Text(
-                        t.tagline,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: AppTokens.muted),
-                      ),
-                      const SizedBox(height: 32),
-                      if (expired && _error == null) ErrorBox(t.errorUnauthorized),
-                      if (_error != null) ErrorBox(_error!),
-                      TextFormField(
-                        key: const Key('phone'),
-                        controller: _phone,
-                        keyboardType: TextInputType.phone,
-                        textDirection: TextDirection.ltr,
-                        textInputAction: TextInputAction.next,
-                        autofillHints: const [AutofillHints.telephoneNumber],
-                        decoration: InputDecoration(labelText: t.phone, hintText: t.phoneHint, prefixIcon: const Icon(Icons.phone_rounded)),
-                        validator: (v) {
-                          if (v == null || v.trim().isEmpty) return t.requiredField;
-                          return isValidPhone(normalizeDigits(v)) ? null : t.invalidPhone;
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                      TextFormField(
-                        key: const Key('password'),
-                        controller: _password,
-                        obscureText: _obscure,
-                        autofillHints: const [AutofillHints.password],
-                        onFieldSubmitted: (_) => _submit(),
-                        decoration: InputDecoration(
-                          labelText: t.password,
-                          prefixIcon: const Icon(Icons.lock_rounded),
-                          suffixIcon: IconButton(
-                            tooltip: t.showPassword,
-                            icon: Icon(_obscure ? Icons.visibility_rounded : Icons.visibility_off_rounded),
-                            onPressed: () => setState(() => _obscure = !_obscure),
-                          ),
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+                child: AutofillGroup(
+                  child: Form(
+                    key: _form,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (expired && _error == null) ErrorBox(t.errorUnauthorized),
+                        if (_error != null) ErrorBox(_error!),
+                        TextFormField(
+                          key: const Key('phone'),
+                          controller: _phone,
+                          keyboardType: TextInputType.phone,
+                          textDirection: TextDirection.ltr,
+                          textInputAction: TextInputAction.next,
+                          autofillHints: const [AutofillHints.telephoneNumber],
+                          decoration: InputDecoration(labelText: t.phone, hintText: t.phoneHint),
+                          validator: (v) {
+                            if (v == null || v.trim().isEmpty) return t.requiredField;
+                            return isValidPhone(normalizeDigits(v)) ? null : t.invalidPhone;
+                          },
                         ),
-                        validator: (v) => (v == null || v.isEmpty) ? t.requiredField : null,
-                      ),
-                      const SizedBox(height: 24),
-                      FilledButton(
-                        key: const Key('loginButton'),
-                        onPressed: _busy ? null : _submit,
-                        child: _busy
-                            ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                            : Text(t.login),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        t.loginHint,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: AppTokens.muted, fontSize: 13),
-                      ),
-                    ],
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          key: const Key('password'),
+                          controller: _password,
+                          obscureText: _obscure,
+                          autofillHints: const [AutofillHints.password],
+                          onFieldSubmitted: (_) => _submit(),
+                          decoration: InputDecoration(
+                            labelText: t.password,
+                            suffixIcon: IconButton(
+                              tooltip: t.showPassword,
+                              icon: Icon(_obscure ? Icons.visibility_rounded : Icons.visibility_off_rounded),
+                              onPressed: () => setState(() => _obscure = !_obscure),
+                            ),
+                          ),
+                          validator: (v) => (v == null || v.isEmpty) ? t.requiredField : null,
+                        ),
+                        const SizedBox(height: 24),
+                        FilledButton(
+                          key: const Key('loginButton'),
+                          onPressed: _busy ? null : _submit,
+                          child: _busy
+                              ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                              : Text(t.login),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          t.loginHint,
+                          textAlign: TextAlign.center,
+                          style: UiType.label.copyWith(color: context.ui.mute),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

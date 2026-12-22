@@ -82,7 +82,7 @@ final class TicketActions
 
     public static function sendQuote(): Action
     {
-        return Action::make('sendQuote')->label(__('admin.actions.send_quote'))->icon(Heroicon::OutlinedCurrencyDollar)->color('warning')
+        return Action::make('sendQuote')->label(__('admin.actions.send_quote'))->icon(Heroicon::OutlinedCurrencyDollar)->color('primary')
             ->visible(fn (Ticket $record) => in_array($record->status, [TicketStatus::Diagnosing, TicketStatus::WaitingApproval], true))
             ->authorize(fn (Ticket $record) => auth()->user()->can('work', $record))
             ->schema([
@@ -142,7 +142,7 @@ final class TicketActions
         return Part::query()->search($search)->where('quantity', '>', 0)
             ->orderByRaw('CASE WHEN compatible_models LIKE ? THEN 0 ELSE 1 END', ['%'.str_replace(['%', '_'], '', $model).'%'])
             ->orderBy('name')->limit(50)->get()
-            ->mapWithKeys(fn (Part $record) => [$record->id => $record->name.' — '.Money::format($record->sell_price).' ('.$record->quantity.')'])->all();
+            ->mapWithKeys(fn (Part $record) => [$record->id => $record->name.'، '.Money::format($record->sell_price).' ('.$record->quantity.')'])->all();
     }
 
     public static function addPhoto(): Action
@@ -187,7 +187,7 @@ final class TicketActions
                     Money::toMinor($get('labor')) + $record->partsTotal() - Money::toMinor($get('discount')) - $record->deposit
                     - (int) $record->invoice?->amount_paid - Money::toMinor($get('amount_paid'))))
                     .(($refund = $record->deposit - max(0, Money::toMinor($get('labor')) + $record->partsTotal() - Money::toMinor($get('discount')))) > 0
-                        ? ' · '.__('admin.fields.refund_deposit', ['amount' => Money::format($refund)]) : ''))->live(onBlur: true),
+                        ? '، '.__('admin.fields.refund_deposit', ['amount' => Money::format($refund)]) : ''))->live(onBlur: true),
                 Select::make('payment_method')->label(__('admin.fields.payment_method'))->options(PaymentMethod::class),
             ])->modalWidth('lg')
             ->action(fn (Ticket $record, array $data) => self::run(function () use ($record, $data) {

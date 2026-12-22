@@ -155,6 +155,7 @@ final class ShopStats
             'labor' => $labor,
             'parts_sales' => $partsSales,
             'parts_cost' => $partsCost,
+            'discount' => $discount,
             'gross_profit' => $labor + $partsSales - $partsCost - $discount,
             'approval_rate' => $decided ? round($approved * 100 / $decided) : null,
             'avg_turnaround' => $turn->isEmpty() ? null : round($turn->avg(fn ($t) => $t->created_at->diffInMinutes($t->ready_at) / 60), 1),

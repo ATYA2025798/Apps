@@ -36,16 +36,17 @@
         .terms li { margin-bottom: 2px; }
         .noprint { margin: 8px 0; }
         .noprint button { font: inherit; font-weight: 600; padding: 8px 18px; }
+        @media screen { body { box-sizing: border-box; margin: 2rem auto; } .noprint button { padding: .6rem 1.75rem; margin-bottom: 1rem; font: inherit; font-weight: 600; color: #fff; background: #334155; border: 0; border-radius: 4px; cursor: pointer; } }
         @media print { .noprint { display: none; } }
     </style>
 </head>
 <body @if ($autoprint) onload="window.print()" @endif>
-<div class="noprint c"><button type="button" onclick="window.print()">🖨 {{ __('siyanati.receipt.print') }}</button></div>
+<div class="noprint c"><button type="button" onclick="window.print()">{{ __('siyanati.receipt.print') }}</button></div>
 
 <div class="c">
     <img src="{{ asset('brand/logo-mark.svg') }}" alt="" width="40" height="40" style="filter: grayscale(1) contrast(2)">
     <div class="shop">{{ $shop['name'] }}</div>
-    <div>{{ $shop['address'] }} · <span class="ltr">{{ $shop['phone'] }}</span></div>
+    <div>{{ $shop['address'] }}، <span class="ltr">{{ $shop['phone'] }}</span></div>
     <hr>
     <div>{{ __('siyanati.receipt.title') }}</div>
     <div class="num">{{ $ticket->number }}</div>
@@ -55,13 +56,13 @@
 <table>
     <tr><td class="k">{{ __('siyanati.receipt.customer') }}</td><td>{{ $ticket->customer->name }}</td></tr>
     <tr><td class="k">{{ __('siyanati.receipt.phone') }}</td><td class="ltr" style="text-align:right">{{ $ticket->customer->phone }}</td></tr>
-    <tr><td class="k">{{ __('siyanati.receipt.device') }}</td><td>{{ $ticket->device->type->label() }} — {{ $ticket->device->title() }}@if ($ticket->device->color) ({{ $ticket->device->color }})@endif</td></tr>
+    <tr><td class="k">{{ __('siyanati.receipt.device') }}</td><td>{{ $ticket->device->type->label() }}، {{ $ticket->device->title() }}@if ($ticket->device->color) ({{ $ticket->device->color }})@endif</td></tr>
     @if ($ticket->device->imei || $ticket->device->serial)
         <tr><td class="k">{{ __('siyanati.receipt.imei') }}</td><td class="ltr" style="text-align:right">{{ $ticket->device->imei ?? $ticket->device->serial }}</td></tr>
     @endif
     <tr><td class="k">{{ __('siyanati.receipt.problem') }}</td><td>{{ $ticket->problem }}</td></tr>
 </table>
-@if ($ticket->warranty_claim_of)<div class="c" style="font-weight:700;border:1px solid #000;margin-top:4px">🛡 {{ __('siyanati.track.under_warranty') }}</div>@endif
+@if ($ticket->warranty_claim_of)<div class="c" style="font-weight:700;border:1px solid #000;margin-top:4px">{{ __('siyanati.track.under_warranty') }}</div>@endif
 <hr>
 <div style="font-weight:600">{{ __('siyanati.receipt.inspection') }}</div>
 <div class="grid">

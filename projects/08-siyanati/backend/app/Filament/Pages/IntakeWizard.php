@@ -97,8 +97,8 @@ class IntakeWizard extends Page
                     Select::make('customer_id')->label(__('admin.fields.existing_customer'))->searchable()->live()
                         ->getSearchResultsUsing(fn (string $search) => Customer::query()
                             ->where(fn ($q) => $q->where('phone', 'like', "%{$search}%")->orWhere('name', 'like', "%{$search}%"))
-                            ->limit(20)->get()->mapWithKeys(fn (Customer $c) => [$c->id => $c->name.' — '.$c->phone])->all())
-                        ->getOptionLabelUsing(fn ($value) => ($c = Customer::query()->find($value)) ? $c->name.' — '.$c->phone : null)
+                            ->limit(20)->get()->mapWithKeys(fn (Customer $c) => [$c->id => $c->name.'، '.$c->phone])->all())
+                        ->getOptionLabelUsing(fn ($value) => ($c = Customer::query()->find($value)) ? $c->name.'، '.$c->phone : null)
                         ->afterStateUpdated(fn (Set $set) => $set('device_id', null)),
                     Grid::make(2)->visible(fn (Get $get) => blank($get('customer_id')))->schema([
                         TextInput::make('customer_phone')->label(__('admin.fields.customer_phone'))->tel()->regex(Phone::ANY_REGEX)
@@ -116,7 +116,7 @@ class IntakeWizard extends Page
                     Select::make('device_id')->label(__('admin.fields.existing_device'))->live()
                         ->visible(fn (Get $get) => filled($get('customer_id')))
                         ->options(fn (Get $get) => Device::query()->where('customer_id', $get('customer_id'))->get()
-                            ->mapWithKeys(fn (Device $record) => [$record->id => $record->title().($record->imei ? ' · '.$record->imei : '')])->all()),
+                            ->mapWithKeys(fn (Device $record) => [$record->id => $record->title().($record->imei ? '، '.$record->imei : '')])->all()),
                     Grid::make(3)->visible(fn (Get $get) => blank($get('device_id')))->schema([
                         Select::make('type')->label(__('admin.fields.type'))->options(DeviceType::class)->required(fn (Get $get) => blank($get('device_id'))),
                         TextInput::make('brand')->label(__('admin.fields.brand'))->maxLength(60)->datalist(array_keys(DeviceCatalog::MODELS + DeviceCatalog::LAPTOPS))

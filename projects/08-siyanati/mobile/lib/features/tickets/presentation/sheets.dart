@@ -5,9 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
+import '../../../core/widgets/device_scene.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/state_views.dart';
 import '../data/models.dart';
+import 'widgets.dart';
 
 class StatusChoice {
   const StatusChoice(this.status, {this.note, this.isPublic = true});
@@ -19,9 +23,10 @@ class StatusChoice {
 
 /// Only the moves the server allows for this technician (allowed_next) are offered.
 class StatusSheet extends StatefulWidget {
-  const StatusSheet({super.key, required this.options});
+  const StatusSheet({super.key, required this.options, this.type = 'phone'});
 
   final List<Labeled> options;
+  final String type;
 
   @override
   State<StatusSheet> createState() => _StatusSheetState();
@@ -47,24 +52,30 @@ class _StatusSheetState extends State<StatusSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(t.changeStatus, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final o in widget.options)
-                ChoiceChip(
-                  key: Key('status-${o.value}'),
-                  label: Text(o.label),
-                  selected: _selected == o.value,
-                  selectedColor: o.color.withValues(alpha: .2),
-                  avatar: CircleAvatar(backgroundColor: o.color, radius: 6),
-                  onSelected: (_) => setState(() => _selected = o.value),
-                ),
-            ],
+          DrawerTitle(t.changeStatus),
+          Flexible(
+            child: SingleChildScrollView(
+              child: Sheet(
+                children: [
+                  for (final o in widget.options)
+                    Semantics(
+                      selected: _selected == o.value,
+                      child: Material(
+                        color: _selected == o.value ? context.ui.select : Colors.transparent,
+                        child: SheetRow(
+                          key: Key('status-${o.value}'),
+                          leading: DeviceGlyph(BenchDevice(lookOf(o.value), widget.type), height: 40),
+                          title: o.label,
+                          trailing: _selected == o.value ? Icon(Icons.check_rounded, color: context.ui.link) : null,
+                          onTap: () => setState(() => _selected = o.value),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           TextField(
             key: const Key('statusNote'),
             controller: _note,
@@ -155,8 +166,7 @@ class _QuoteSheetState extends State<QuoteSheet> {
         child: ListView(
           shrinkWrap: true,
           children: [
-            Text(t.sendQuote, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 12),
+            DrawerTitle(t.sendQuote),
             for (var i = 0; i < _lines.length; i++)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
@@ -222,11 +232,16 @@ class _QuoteSheetState extends State<QuoteSheet> {
               children: [
                 Text(t.total, style: Theme.of(context).textTheme.titleMedium),
                 const Spacer(),
-                Text(formatMoney(_total, widget.currency), key: const Key('quoteTotal'), style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  formatMoney(_total, widget.currency),
+                  key: const Key('quoteTotal'),
+                  textDirection: TextDirection.ltr,
+                  style: UiType.figure.copyWith(fontSize: 24, color: context.ui.ink),
+                ),
               ],
             ),
             const SizedBox(height: 12),
-            FilledButton.icon(
+            FilledButton(
               key: const Key('submitQuote'),
               onPressed: () {
                 if (!_form.currentState!.validate()) return;
@@ -237,8 +252,7 @@ class _QuoteSheetState extends State<QuoteSheet> {
                   ], _note.text),
                 );
               },
-              icon: const Icon(Icons.send_rounded),
-              label: Text(t.sendToCustomer),
+              child: Text(t.sendToCustomer),
             ),
           ],
         ),
@@ -313,8 +327,7 @@ class _PartPickerSheetState extends ConsumerState<PartPickerSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(t.addPart, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
+            DrawerTitle(t.addPart),
             TextField(
               key: const Key('partSearch'),
               controller: _search,
@@ -346,13 +359,13 @@ class _PartPickerSheetState extends ConsumerState<PartPickerSheet> {
                               value: p.id,
                               title: Text(p.name),
                               subtitle: Text(
-                                '${formatMoney(p.sellPrice)} · ${t.inStock(p.quantity)}',
-                                style: TextStyle(color: p.isLow ? AppTokens.warning : null),
+                                '${ltr(formatMoney(p.sellPrice))}، ${t.inStock(p.quantity)}',
+                                style: TextStyle(color: p.isLow ? context.ui.warn : context.ui.mute),
                               ),
                               secondary: p.compatibleModels.contains(widget.model)
-                                  ? Tooltip(
-                                      message: t.compatible,
-                                      child: const Icon(Icons.check_circle_rounded, color: AppTokens.success),
+                                  ? Text(
+                                      t.fits,
+                                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: context.ui.good),
                                     )
                                   : null,
                             ),
@@ -364,17 +377,18 @@ class _PartPickerSheetState extends ConsumerState<PartPickerSheet> {
               Row(
                 children: [
                   Text(t.qty),
-                  IconButton(
-                    onPressed: _qty > 1 ? () => setState(() => _qty--) : null,
-                    icon: const Icon(Icons.remove_circle_outline_rounded),
-                  ),
+                  IconButton(onPressed: _qty > 1 ? () => setState(() => _qty--) : null, icon: const Icon(Icons.remove_rounded)),
                   Text('$_qty', style: Theme.of(context).textTheme.titleMedium),
                   IconButton(
                     onPressed: _qty < _selected!.quantity && _qty < 20 ? () => setState(() => _qty++) : null,
-                    icon: const Icon(Icons.add_circle_outline_rounded),
+                    icon: const Icon(Icons.add_rounded),
                   ),
                   const Spacer(),
-                  Text(formatMoney(_qty * _selected!.sellPrice), style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    formatMoney(_qty * _selected!.sellPrice),
+                    textDirection: TextDirection.ltr,
+                    style: UiType.amount.copyWith(fontSize: 19, color: context.ui.ink),
+                  ),
                 ],
               ),
             FilledButton(

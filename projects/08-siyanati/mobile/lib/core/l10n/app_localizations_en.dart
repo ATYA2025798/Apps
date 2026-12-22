@@ -133,6 +133,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myTickets => 'My tickets';
 
   @override
+  String benchCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n devices with you',
+      one: '1 device with you',
+      zero: 'No devices with you',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lateCount(int n) {
+    return '$n overdue';
+  }
+
+  @override
+  String get deviceFacts => 'Device';
+
+  @override
+  String get serial => 'Serial number';
+
+  @override
+  String get fits => 'Fits';
+
+  @override
   String get openTickets => 'Open';
 
   @override

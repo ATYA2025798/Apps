@@ -25,7 +25,7 @@ void main() {
 
     await tapKey(tester, 'ticket-11');
     expect(find.text('Samsung Galaxy A14'), findsOneWidget);
-    expect(find.text('الشاشة: معطوب'), findsOneWidget);
+    expect(find.text('معطوب'), findsOneWidget);
     expect(find.byKey(const Key('revealLock')), findsOneWidget);
     expect(find.byKey(const Key('lockCode')), findsNothing);
   });

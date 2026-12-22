@@ -2,55 +2,54 @@
 
 namespace App\Filament\Widgets;
 
-use App\Filament\Pages\TicketsBoard;
-use App\Filament\Resources\Invoices\InvoiceResource;
-use App\Filament\Resources\Parts\PartResource;
-use App\Queries\ShopStats;
-use App\Support\Money;
-use Filament\Support\Icons\Heroicon;
-use Filament\Widgets\StatsOverviewWidget;
-use Filament\Widgets\StatsOverviewWidget\Stat;
+use App\Enums\TicketStatus;
+use App\Filament\Pages\IntakeWizard;
+use App\Filament\Resources\Tickets\TicketResource;
+use App\Queries\BenchNow;
+use Filament\Widgets\Widget;
 
-class ShopOverview extends StatsOverviewWidget
+/** The repair bench with every open ticket on it. The scene and the stages under it come from the same BenchNow. */
+class ShopOverview extends Widget
 {
     protected static ?int $sort = 1;
 
-    protected ?string $pollingInterval = '60s';
+    protected static bool $isLazy = false;
 
-    protected int|array|null $columns = ['md' => 2, 'xl' => 4];
+    protected string $view = 'filament.widgets.bench';
+
+    protected int|string|array $columnSpan = 'full';
 
     public static function canView(): bool
     {
         return (bool) auth()->user()?->isFrontDesk();
     }
 
-    protected function getStats(): array
+    protected function getViewData(): array
     {
-        $s = app(ShopStats::class);
-        $days = (int) config('siyanati.ready_uncollected_days');
-        $inShop = array_sum($s->inShopByStatus());
-        $ready = $s->readyUncollectedQuery()->count();
-        $month = $s->month();
-        $stats = [
-            Stat::make(__('admin.widgets.in_shop'), number_format($inShop))
-                ->description(__('admin.widgets.in_shop_desc', ['overdue' => $s->overdueCount()]))
-                ->icon(Heroicon::OutlinedWrenchScrewdriver)->color('primary')->url(TicketsBoard::getUrl()),
-            Stat::make(__('admin.widgets.ready_uncollected', ['days' => $days]), number_format($ready))
-                ->description(__('admin.widgets.ready_uncollected_desc'))
-                ->icon(Heroicon::OutlinedClock)->color($ready > 0 ? 'warning' : 'success'),
-            Stat::make(__('admin.widgets.waiting_approval'), number_format($s->waitingApprovalCount()))
-                ->description(__('admin.widgets.waiting_approval_desc'))->icon(Heroicon::OutlinedChatBubbleLeftEllipsis)->color('info'),
+        $bench = new BenchNow;
+        $parts = $bench->count(TicketStatus::WaitingParts);
+        $back = $bench->count(TicketStatus::RejectedByCustomer, TicketStatus::CannotRepair);
+        $cracked = $bench->crackedReceived();
+        $late = $bench->late(TicketStatus::Diagnosing);
+        $notes = [
+            'received' => $cracked ? trans_choice('admin.bench.cracked', $cracked) : null,
+            'diagnosing' => $late ? trans_choice('admin.bench.late_here', $late) : null,
+            'repair' => $parts ? trans_choice('admin.bench.parts', $parts) : null,
+            'done' => $back ? trans_choice('admin.bench.back', $back) : null,
         ];
-        if (auth()->user()->isOwner()) {
-            $stats[] = Stat::make(__('admin.widgets.month_revenue'), Money::format($month['revenue']))
-                ->description(__('admin.widgets.month_revenue_desc', ['count' => $month['delivered']]))
-                ->icon(Heroicon::OutlinedBanknotes)->color('success')->url(InvoiceResource::getUrl('index'));
-        } else {
-            $low = $s->lowStockCount();
-            $stats[] = Stat::make(__('admin.widgets.low_stock'), number_format($low))->icon(Heroicon::OutlinedCpuChip)
-                ->color($low ? 'danger' : 'gray')->url(PartResource::getUrl('index'));
-        }
 
-        return $stats;
+        return [
+            'scene' => $bench->scene(),
+            'total' => $bench->count(),
+            'late' => $bench->late(),
+            'intake' => IntakeWizard::getUrl(),
+            'stages' => array_map(fn (string $s) => [
+                'id' => $s,
+                'count' => $s === 'done' ? $bench->count(TicketStatus::Ready) : $bench->in($s)->count(),
+                'label' => __('admin.bench.'.$s),
+                'note' => $notes[$s] ?? null,
+                'url' => TicketResource::getUrl('index', ['filters' => ['status' => ['values' => array_column(BenchNow::STAGES[$s], 'value')]]]),
+            ], array_keys(BenchNow::STAGES)),
+        ];
     }
 }

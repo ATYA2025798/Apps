@@ -77,7 +77,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get attribution =>
-      'صيانتي — تطبيق الفني. الخط: IBM Plex Sans Arabic (رخصة OFL).';
+      'صيانتي، تطبيق الفني. الخط: IBM Plex Sans Arabic (رخصة OFL).';
 
   @override
   String get retry => 'إعادة المحاولة';
@@ -123,13 +123,49 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذا الحساب للاستقبال أو المالك؛ استخدم لوحة التحكم على الويب. التطبيق مخصص للفنيين.';
 
   @override
-  String get offlineBanner => 'غير متصل — تُعرض آخر نسخة محفوظة';
+  String get offlineBanner => 'غير متصل، تُعرض آخر نسخة محفوظة';
 
   @override
-  String get staleData => 'نسخة محفوظة على الجهاز — قد لا تكون الأحدث';
+  String get staleData => 'نسخة محفوظة على الجهاز، قد لا تكون الأحدث';
 
   @override
   String get myTickets => 'تذاكري';
+
+  @override
+  String benchCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n جهاز معك',
+      many: '$n جهازاً معك',
+      few: '$n أجهزة معك',
+      two: 'جهازان معك',
+      one: 'جهاز واحد معك',
+      zero: 'لا أجهزة معك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lateCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n تأخرت عن موعدها',
+      two: 'اثنان تأخرا عن موعدهما',
+      one: 'واحد تأخر عن موعده',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deviceFacts => 'الجهاز';
+
+  @override
+  String get serial => 'الرقم التسلسلي';
+
+  @override
+  String get fits => 'متوافقة';
 
   @override
   String get openTickets => 'المفتوحة';

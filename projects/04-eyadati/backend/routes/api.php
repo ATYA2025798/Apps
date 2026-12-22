@@ -40,6 +40,7 @@ Route::prefix('v1')->group(function () {
             Route::post('tickets/{ticket}/start', [QueueController::class, 'start']);
             Route::post('tickets/{ticket}/skip', [QueueController::class, 'skip']);
             Route::post('tickets/{ticket}/recall', [QueueController::class, 'recall']);
+            Route::post('tickets/{ticket}/restore', [QueueController::class, 'restore']);
             Route::post('tickets/{ticket}/finish', [QueueController::class, 'finish']);
         });
 

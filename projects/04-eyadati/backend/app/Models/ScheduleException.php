@@ -21,6 +21,12 @@ class ScheduleException extends Model
         return ['date' => DateOnly::class, 'type' => ExceptionType::class, 'delay_minutes' => 'integer'];
     }
 
+    /** Minutes the doctor starts late on a date (0 = on time). */
+    public static function delayMinutes(int $doctorId, string $date): int
+    {
+        return (int) self::query()->where('doctor_id', $doctorId)->where('date', $date)->where('type', ExceptionType::Delay)->value('delay_minutes');
+    }
+
     /** @return BelongsTo<Doctor, $this> */
     public function doctor(): BelongsTo
     {

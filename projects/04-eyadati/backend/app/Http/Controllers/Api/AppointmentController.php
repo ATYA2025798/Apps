@@ -19,7 +19,7 @@ class AppointmentController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $request->validate(['updated_since' => ['nullable', 'date'], 'scope' => ['nullable', 'in:upcoming,past,all']]);
-        $q = Appointment::query()->visibleTo($request->user())->with(['doctor', 'clinic', 'patient', 'ticket']);
+        $q = Appointment::query()->visibleTo($request->user())->with(['doctor.exceptions', 'clinic', 'patient', 'ticket']);
         if ($request->filled('updated_since')) {
             $q->where('updated_at', '>', $request->date('updated_since'));
         }
@@ -42,7 +42,7 @@ class AppointmentController extends Controller
 
         $result = $book->handle($data, AppointmentSource::App, $user, $user);
 
-        return (new AppointmentResource($result['appointment']->load(['doctor', 'clinic', 'patient', 'ticket'])))
+        return (new AppointmentResource($result['appointment']->load(['doctor.exceptions', 'clinic', 'patient', 'ticket'])))
             ->response()->setStatusCode($result['created'] ? 201 : 200);
     }
 
@@ -50,7 +50,7 @@ class AppointmentController extends Controller
     {
         $this->authorize('view', $appointment);
 
-        return new AppointmentResource($appointment->load(['doctor', 'clinic', 'patient', 'ticket']));
+        return new AppointmentResource($appointment->load(['doctor.exceptions', 'clinic', 'patient', 'ticket']));
     }
 
     /** DELETE appointments/{id} (spec §4) — cancels (keeps history). */
@@ -60,6 +60,6 @@ class AppointmentController extends Controller
         $this->authorize('cancel', $appointment);
         $cancel->handle($appointment, $request->input('reason'));
 
-        return new AppointmentResource($appointment->refresh()->load(['doctor', 'clinic', 'patient', 'ticket']));
+        return new AppointmentResource($appointment->refresh()->load(['doctor.exceptions', 'clinic', 'patient', 'ticket']));
     }
 }

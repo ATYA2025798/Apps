@@ -114,6 +114,26 @@ class _DoctorQueueScreenState extends ConsumerState<DoctorQueueScreen> {
                 ],
               ),
             ),
+            if (q.skipped.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: Sheet(
+                  title: t.skippedList(q.skipped.length),
+                  children: [
+                    for (final w in q.skipped)
+                      SheetRow(
+                        leading: SeatNumber(w.number),
+                        title: w.patientName ?? t.unnamedPatient,
+                        facts: w.appointmentTime != null ? t.appointmentAt(w.appointmentTime!) : t.walkIn,
+                        trailing: OutlinedButton(
+                          key: Key('restore-${w.id}'),
+                          onPressed: _busy ? null : () => _run((r) => r.act(w.id, 'restore')),
+                          child: Text(t.restore),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
           ],
         ),
       ),
@@ -150,11 +170,25 @@ class _DoctorQueueScreenState extends ConsumerState<DoctorQueueScreen> {
               ],
             )
           else
-            FilledButton(
-              key: const Key('nextButton'),
-              style: _big,
-              onPressed: _busy ? null : () => _run((r) => r.next()),
-              child: Text(t.next),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 10,
+              children: [
+                FilledButton(
+                  key: const Key('nextButton'),
+                  style: _big,
+                  onPressed: _busy ? null : () => _run((r) => r.next()),
+                  child: Text(t.next),
+                ),
+                // A break: end this visit without calling anyone, or the next patient is skipped while the doctor is away.
+                if (c != null)
+                  OutlinedButton(
+                    key: const Key('finishButton'),
+                    onPressed: _busy ? null : () => _run((r) => r.act(c.id, 'finish')),
+                    child: Text(t.finishVisit),
+                  ),
+              ],
             ),
         ],
       ),

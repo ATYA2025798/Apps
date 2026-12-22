@@ -27,6 +27,12 @@
         <script>setTimeout(function () { location.reload(); }, 15000);</script>
     @endif
 
+    @if ($ticket && $ticket['status'] === 'skipped')
+        <div class="say bad" role="alert" style="margin:0 0 1.25rem">{{ __('eyadati.public.your_number') }} {{ $ticket['number'] }}. {{ __('eyadati.public.skipped') }}</div>
+        <script>setTimeout(function () { location.reload(); }, 15000);</script>
+    @endif
+    @if ($a->scheduleNotice())<div class="say bad" role="alert" style="margin:0 0 1.25rem">{{ $a->scheduleNotice() }}</div>@endif
+
     <section class="card">
         <h2 style="margin-bottom:1rem">{{ __('eyadati.public.your_appointment') }}</h2>
         <dl class="facts">
@@ -35,6 +41,7 @@
             <div><dt>{{ __('eyadati.public.time') }}</dt><dd class="ltr">{{ $a->time }}</dd></div>
             <div><dt>{{ __('eyadati.public.status') }}</dt><dd>{{ $a->status->label() }}</dd></div>
             <div><dt>{{ __('eyadati.public.code') }}</dt><dd class="ltr">{{ $a->code }}</dd></div>
+            @if ($a->clinic->phone)<div><dt>{{ __('eyadati.public.call_clinic') }}</dt><dd class="ltr"><a href="tel:{{ $a->clinic->phone }}">{{ $a->clinic->phone }}</a></dd></div>@endif
         </dl>
         @if ($a->status->value === 'booked')
             <p class="muted" style="margin-top:.75rem">{{ __('eyadati.public.check_in_hint') }}</p>

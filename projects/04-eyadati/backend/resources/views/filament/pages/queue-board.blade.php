@@ -13,7 +13,7 @@
                         <div>
                             @if ($cur)
                                 <small>{{ $called ? __('admin.queue.called') : __('admin.queue.inside') }}</small>
-                                <strong>{{ $cur->patient?->name ?? $cur->kind->label() }}</strong>
+                                <strong>{{ $cur->personName() ?? $cur->kind->label() }}</strong>
                             @else
                                 <small>{{ __('admin.stage.nobody_in') }}</small>
                             @endif
@@ -44,7 +44,7 @@
                         <li wire:key="t-{{ $t->id }}">
                             <b>{{ $t->number }}</b>
                             <div>
-                                <strong>{{ $t->patient?->name ?? $t->kind->label() }}</strong>
+                                <strong>{{ $t->personName() ?? $t->kind->label() }}</strong>
                                 <small>
                                     {{ $t->appointment ? __('admin.queue.appointment_at', ['time' => $t->appointment->time]) : __('admin.queue.walk_in_at', ['time' => $t->checked_in_at->setTimezone('Asia/Gaza')->format('H:i')]) }}@if (in_array($t->id, $col['late'], true))، <em>{{ __('admin.queue.late') }}</em>@endif
                                     @if ($t->promoted_at)، <i>{{ __('admin.queue.promoted') }}</i>@endif
@@ -69,7 +69,7 @@
                         @foreach ($col['skipped'] as $t)
                             <li wire:key="s-{{ $t->id }}">
                                 <b>{{ $t->number }}</b>
-                                <strong>{{ $t->patient?->name ?? $t->kind->label() }}</strong>
+                                <strong>{{ $t->personName() ?? $t->kind->label() }}</strong>
                                 <x-filament::button size="xs" color="gray" wire:click="ticket('restore', {{ $t->id }})">{{ __('admin.actions.restore') }}</x-filament::button>
                             </li>
                         @endforeach

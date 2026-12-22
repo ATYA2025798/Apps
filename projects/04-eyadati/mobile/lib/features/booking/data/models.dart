@@ -52,6 +52,8 @@ class Appointment {
     required this.statusLabel,
     required this.doctorName,
     this.clinicName,
+    this.clinicPhone,
+    this.notice,
     this.room,
     this.canCancel = false,
     this.ticketNumber,
@@ -67,6 +69,8 @@ class Appointment {
     doctorName: ((j['doctor'] as Map?)?['name'] as String?) ?? '',
     room: (j['doctor'] as Map?)?['room'] as String?,
     clinicName: (j['clinic'] as Map?)?['name'] as String?,
+    clinicPhone: (j['clinic'] as Map?)?['phone'] as String?,
+    notice: j['notice'] as String?,
     canCancel: j['can_cancel'] == true,
     ticketNumber: (j['ticket_number'] as num?)?.toInt(),
     code: j['code'] as String?,
@@ -79,6 +83,10 @@ class Appointment {
   final String statusLabel;
   final String doctorName;
   final String? clinicName;
+  final String? clinicPhone;
+
+  /// The doctor's day changed after the booking (day off, late start…).
+  final String? notice;
   final String? room;
   final bool canCancel;
   final int? ticketNumber;

@@ -97,5 +97,9 @@
   "time": "Time",
   "morning": "Morning",
   "afternoon": "Afternoon",
-  "clinic": "Clinic"
+  "clinic": "Clinic",
+  "skippedList": "Skipped ({n})",
+  "restore": "Bring back",
+  "skippedTurn": "Your number {n} was called at {doctor} and you did not go in. Ask reception to put you back in line.",
+  "callClinic": "Call the clinic"
 }

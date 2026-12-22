@@ -6,7 +6,7 @@
         <div class="say bad" role="alert">@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>
     @endif
     <h2>{{ __('eyadati.public.book_title') }}</h2>
-    <p class="muted">{{ $clinic->address }}، <span class="ltr">{{ $clinic->phone }}</span></p>
+    <p class="muted">{{ $clinic->address }}، <a class="ltr" href="tel:{{ $clinic->phone }}">{{ $clinic->phone }}</a></p>
     <form method="post" action="{{ url('/book/'.$clinic->slug) }}" class="card" id="book">
         @csrf
         <label for="doctor">{{ __('eyadati.public.doctor') }}</label>

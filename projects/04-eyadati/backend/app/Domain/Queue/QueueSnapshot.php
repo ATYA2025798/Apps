@@ -4,8 +4,10 @@ namespace App\Domain\Queue;
 
 use App\Enums\TicketKind;
 use App\Enums\TicketStatus;
+use App\Enums\Weekday;
 use App\Models\Doctor;
 use App\Models\QueueTicket;
+use App\Models\ScheduleException;
 use App\Support\Clock;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -24,6 +26,8 @@ final class QueueSnapshot
         public readonly array $waiting,
         public readonly ?QueueTicket $current,
         public readonly int $avgVisitMinutes,
+        private readonly int $graceMinutes,
+        private readonly int $startsInMinutes,
     ) {}
 
     public static function build(Doctor $doctor, ?string $date = null, ?CarbonImmutable $now = null): self
@@ -35,6 +39,8 @@ final class QueueSnapshot
             ->with(['appointment', 'patient'])->orderBy('number')->get();
 
         $avg = WaitEstimator::avgVisitMinutes($doctor);
+        $delay = ScheduleException::delayMinutes($doctor->id, $date);
+        $grace = ($clinic?->late_grace_minutes ?? 15) + $delay; // the doctor is late: his patients are not
         $waitingTickets = $tickets->where('status', TicketStatus::Waiting)->keyBy('id');
         $entries = $waitingTickets->map(fn (QueueTicket $t) => new QueueEntry(
             $t->id,
@@ -46,7 +52,7 @@ final class QueueSnapshot
         $ids = QueueOrder::order(
             $entries,
             $clinic?->walk_in_every ?? 2,
-            $clinic?->late_grace_minutes ?? 15,
+            $grace,
             $avg,
             $now,
             self::appointmentsSinceWalkIn($tickets),
@@ -55,7 +61,25 @@ final class QueueSnapshot
         $current = $tickets->first(fn (QueueTicket $t) => $t->status === TicketStatus::Serving)
             ?? $tickets->first(fn (QueueTicket $t) => $t->status === TicketStatus::Called);
 
-        return new self($doctor, $date, $tickets, array_map(fn ($id) => $waitingTickets[$id], $ids), $current, $avg);
+        return new self($doctor, $date, $tickets, array_map(fn ($id) => $waitingTickets[$id], $ids), $current, $avg, $grace, self::startsIn($doctor, $date, $delay, $tickets, $now));
+    }
+
+    /** Minutes until a delayed doctor starts, while nobody was called yet. 0 on a normal day. */
+    private static function startsIn(Doctor $doctor, string $date, int $delay, Collection $tickets, CarbonImmutable $now): int
+    {
+        if ($delay === 0 || $tickets->contains(fn (QueueTicket $t) => $t->called_at !== null)) {
+            return 0;
+        }
+        $from = $doctor->schedules()->where('weekday', Weekday::fromDate(CarbonImmutable::parse($date, Clock::TZ))->value)->min('starts_at');
+
+        return $from ? max(0, (int) ceil($now->diffInMinutes(Clock::at($date, $from)->addMinutes($delay)))) : 0;
+    }
+
+    /** Arrived too long after the appointment time, so ordered as a walk-in. */
+    public function isLate(QueueTicket $ticket): bool
+    {
+        return $ticket->appointment !== null
+            && QueueOrder::isLate(new QueueEntry($ticket->id, $ticket->checked_in_at, $ticket->appointment->startsAt()), $this->graceMinutes);
     }
 
     /** Appointment patients called since the last walk-in was called today (keeps the 1-in-N rule fair across calls). */
@@ -94,7 +118,7 @@ final class QueueSnapshot
     {
         $ahead = $this->aheadOf($ticket);
 
-        return $ahead === null ? null : WaitEstimator::minutesFor($ahead, $this->avgVisitMinutes);
+        return $ahead === null ? null : $this->startsInMinutes + WaitEstimator::minutesFor($ahead, $this->avgVisitMinutes);
     }
 
     public function doneCount(): int
@@ -137,7 +161,7 @@ final class QueueSnapshot
             'doctor' => ['id' => $this->doctor->id, 'name' => $this->doctor->displayName(), 'room' => $this->doctor->room],
             'current_number' => $this->current?->number,
             'ahead' => $ahead,
-            'eta_minutes' => $ahead === null ? null : WaitEstimator::minutesFor($ahead, $this->avgVisitMinutes),
+            'eta_minutes' => $this->etaMinutes($ticket),
             'avg_visit_minutes' => $this->avgVisitMinutes,
             // progress: share of today's tickets already behind you (0..1)
             'progress' => $total > 0 && $ahead !== null ? round(1 - ($ahead / $total), 2) : ($ticket->status->isOpen() ? 1.0 : null),

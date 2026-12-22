@@ -682,6 +682,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'العيادة'**
   String get clinic;
+
+  /// No description provided for @skippedList.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تخطيهم ({n})'**
+  String skippedList(int n);
+
+  /// No description provided for @restore.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرجاع'**
+  String get restore;
+
+  /// No description provided for @skippedTurn.
+  ///
+  /// In ar, this message translates to:
+  /// **'نودي على رقمك {n} عند {doctor} ولم تدخل. راجع الاستقبال ليعيدوك إلى الدور.'**
+  String skippedTurn(int n, String doctor);
+
+  /// No description provided for @callClinic.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل بالعيادة'**
+  String get callClinic;
 }
 
 class _AppLocalizationsDelegate

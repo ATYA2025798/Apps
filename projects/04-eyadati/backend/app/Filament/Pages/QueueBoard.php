@@ -7,8 +7,6 @@ use App\Actions\Queue\CallNext;
 use App\Actions\Queue\CheckInAppointment;
 use App\Actions\Queue\FinishVisit;
 use App\Actions\Queue\TicketTransition;
-use App\Domain\Queue\QueueEntry;
-use App\Domain\Queue\QueueOrder;
 use App\Domain\Queue\QueueSnapshot;
 use App\Enums\AppointmentStatus;
 use App\Exceptions\BusinessRuleException;
@@ -90,13 +88,11 @@ class QueueBoard extends Page
         return [
             'columns' => $this->doctors()->map(function (Doctor $d) use ($today, $now) {
                 $s = QueueSnapshot::build($d, $today, $now);
-                $late = $d->clinic?->late_grace_minutes ?? 15;
 
                 return [
                     'doctor' => $d,
                     'snapshot' => $s,
-                    'late' => collect($s->waiting)->filter(fn (QueueTicket $t) => $t->appointment
-                        && QueueOrder::isLate(new QueueEntry($t->id, $t->checked_in_at, $t->appointment->startsAt()), $late))->pluck('id')->all(),
+                    'late' => collect($s->waiting)->filter(fn (QueueTicket $t) => $s->isLate($t))->pluck('id')->all(),
                     'done' => $s->tickets->filter(fn ($t) => $t->status->value === 'done')->sortByDesc('done_at')->take(5),
                     'skipped' => $s->tickets->filter(fn ($t) => $t->status->value === 'skipped'),
                 ];
@@ -154,7 +150,7 @@ class QueueBoard extends Page
                     Select::make('appointment_id')->label(__('admin.queue.today_appointments'))->required()->searchable()
                         ->options(fn () => Appointment::query()->visibleTo(auth()->user())->where('date', Clock::today())
                             ->where('status', AppointmentStatus::Booked)->with(['patient', 'doctor'])->orderBy('time')->get()
-                            ->mapWithKeys(fn (Appointment $a) => [$a->id => $a->time.'، '.$a->patient?->name.' '.$a->patient?->phone.'، '.$a->doctor?->name])),
+                            ->mapWithKeys(fn (Appointment $a) => [$a->id => $a->time.'، '.$a->personName().' '.$a->patient?->phone.'، '.$a->doctor?->name])),
                 ])
                 ->action(function (array $data) {
                     $a = Appointment::query()->visibleTo(auth()->user())->findOrFail($data['appointment_id']);

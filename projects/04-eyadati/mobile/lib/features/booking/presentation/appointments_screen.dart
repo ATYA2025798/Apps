@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
@@ -124,15 +125,27 @@ class _AppointmentRow extends ConsumerWidget {
       title: a.doctorName,
       facts: joinFacts('، ', [ltr('${a.date} ${a.time}'), a.clinicName]),
       trailing: a.ticketNumber == null ? null : SeatNumber(a.ticketNumber!),
-      below: Row(
+      below: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(child: StateWord(a.statusLabel, _color(context.ui))),
-          if (a.canCancel)
-            TextButton(
-              style: TextButton.styleFrom(foregroundColor: context.ui.bad),
-              onPressed: () => _cancel(context, ref),
-              child: Text(t.cancelAppointment),
-            ),
+          Row(
+            children: [
+              Expanded(child: StateWord(a.statusLabel, _color(context.ui))),
+              if (a.canCancel && a.clinicPhone != null)
+                IconButton(
+                  tooltip: t.callClinic,
+                  onPressed: () => launchUrl(Uri(scheme: 'tel', path: a.clinicPhone)),
+                  icon: const Icon(Icons.phone_rounded, size: 20),
+                ),
+              if (a.canCancel)
+                TextButton(
+                  style: TextButton.styleFrom(foregroundColor: context.ui.bad),
+                  onPressed: () => _cancel(context, ref),
+                  child: Text(t.cancelAppointment),
+                ),
+            ],
+          ),
+          if (a.notice != null) Notice(a.notice!, icon: Icons.event_busy_rounded, color: context.ui.warn),
         ],
       ),
     );

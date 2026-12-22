@@ -47,6 +47,7 @@ class DoctorQueue {
     required this.doctorName,
     required this.current,
     required this.waiting,
+    this.skipped = const [],
     required this.doneCount,
     required this.avgVisit,
     required this.channel,
@@ -56,6 +57,7 @@ class DoctorQueue {
     doctorName: ((j['doctor'] as Map?)?['name'] as String?) ?? '',
     current: j['current_ticket'] == null ? null : CurrentTicket.fromJson(j['current_ticket'] as Map<String, dynamic>),
     waiting: (j['waiting'] as List? ?? const []).map((e) => QueueRow.fromJson(e as Map<String, dynamic>)).toList(),
+    skipped: (j['skipped'] as List? ?? const []).map((e) => QueueRow.fromJson(e as Map<String, dynamic>)).toList(),
     doneCount: (j['done_count'] as num?)?.toInt() ?? 0,
     avgVisit: (j['avg_visit_minutes'] as num?)?.toInt() ?? 0,
     channel: j['channel'] as String? ?? '',
@@ -64,6 +66,9 @@ class DoctorQueue {
   final String doctorName;
   final CurrentTicket? current;
   final List<QueueRow> waiting;
+
+  /// Skipped today, by hand or by the server's timer; each can be brought back.
+  final List<QueueRow> skipped;
   final int doneCount;
   final int avgVisit;
   final String channel;

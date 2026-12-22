@@ -9,6 +9,7 @@ use App\Exceptions\BusinessRuleException;
 use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\User;
+use App\Support\Phone;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -21,6 +22,9 @@ use Illuminate\Support\Str;
  */
 class BookAppointment
 {
+    /** A family fits; one phone cannot fill a doctor's day with invented names from the public page. */
+    private const WEB_MAX_PER_PHONE_DAY = 4;
+
     public function __construct(private SlotFinder $slots, private ResolvePatient $patients) {}
 
     /**
@@ -45,16 +49,24 @@ class BookAppointment
                 }
                 $patient = $this->patients->handle($doctor->clinic, $data['name'] ?? '', $data['phone'], $data['birth_year'] ?? null, $patientUser);
 
+                // App users book for themselves; reception and the web page may book several children on one phone.
+                $visitor = $patientUser ? null : ResolvePatient::visitorName($patient, $data['name'] ?? null);
+
                 $sameDay = Appointment::query()->where('doctor_id', $doctor->id)->where('patient_id', $patient->id)
-                    ->where('date', $data['date'])->active()->exists();
+                    ->where('date', $data['date'])->active()->get()
+                    ->contains(fn (Appointment $a) => $patientUser !== null || $a->visitor_name === $visitor);
                 if ($sameDay) {
                     throw new BusinessRuleException(__('eyadati.errors.already_booked_day'), 'date');
+                }
+                if ($source === AppointmentSource::Web && ! $patientUser && $this->bookedOnPhone($doctor, $data) >= self::WEB_MAX_PER_PHONE_DAY) {
+                    throw new BusinessRuleException(__('eyadati.errors.phone_day_limit', ['max' => self::WEB_MAX_PER_PHONE_DAY]), 'phone');
                 }
 
                 return Appointment::query()->create([
                     'clinic_id' => $doctor->clinic_id,
                     'doctor_id' => $doctor->id,
                     'patient_id' => $patient->id,
+                    'visitor_name' => $visitor,
                     'date' => $data['date'],
                     'time' => $data['time'],
                     'source' => $source,
@@ -74,6 +86,13 @@ class BookAppointment
         }
 
         return ['appointment' => $appointment, 'created' => true];
+    }
+
+    /** @param array{date: string, phone: string} $data */
+    private function bookedOnPhone(Doctor $doctor, array $data): int
+    {
+        return Appointment::query()->where('doctor_id', $doctor->id)->where('date', $data['date'])->active()
+            ->whereHas('patient', fn ($q) => $q->whereIn('phone', Phone::variants($data['phone'])))->count();
     }
 
     /** Short public tracking code (no 0/O/1/I to avoid misreading). */

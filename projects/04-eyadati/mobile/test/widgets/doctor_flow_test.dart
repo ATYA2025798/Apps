@@ -41,6 +41,38 @@ void main() {
     expect(find.byKey(const Key('nextButton')), findsOneWidget);
   });
 
+  testWidgets('before a break the doctor ends the visit without calling anyone, and brings back a skipped patient', (tester) async {
+    final api = MockApi();
+    when(() => api.get('/doctor/queue', query: any(named: 'query'))).thenAnswer(
+      (_) async => {
+        ...doctorQueueJson(current: {'id': 21, 'number': 4, 'kind': 'appointment', 'status': 'serving', 'patient_name': 'سعيد'}),
+        'skipped': [
+          {'id': 20, 'number': 3, 'kind': 'walk_in', 'patient_name': 'هدى'},
+        ],
+      },
+    );
+    when(() => api.post('/doctor/queue/tickets/20/restore')).thenAnswer(
+      (_) async => doctorQueueJson(
+        current: {'id': 21, 'number': 4, 'kind': 'appointment', 'status': 'serving', 'patient_name': 'سعيد'},
+        waiting: [
+          {'id': 20, 'number': 3, 'kind': 'walk_in', 'patient_name': 'هدى'},
+        ],
+      ),
+    );
+    when(() => api.post('/doctor/queue/tickets/21/finish')).thenAnswer((_) async => doctorQueueJson());
+    await pumpEyadati(tester, auth: MockAuthRepository(), restoredUser: doctorUser, api: api);
+
+    await tester.scrollUntilVisible(find.byKey(const Key('restore-20')), 200, scrollable: find.byType(Scrollable).first);
+    await tapKey(tester, 'restore-20');
+    expect(find.text('بالانتظار (1)'), findsOneWidget);
+    expect(find.byKey(const Key('restore-20')), findsNothing);
+
+    await tapKey(tester, 'finishButton');
+    verify(() => api.post('/doctor/queue/tickets/21/finish')).called(1);
+    verifyNever(() => api.post('/doctor/queue/next'));
+    expect(find.byKey(const Key('finishButton')), findsNothing);
+  });
+
   testWidgets('a refused Next shows the server message', (tester) async {
     final api = MockApi();
     when(() => api.get('/doctor/queue', query: any(named: 'query'))).thenAnswer((_) async => doctorQueueJson());

@@ -93,9 +93,13 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
                   children: [
                     for (final tk in value.open)
                       if (tk.approaching) Notice(t.turnApproaching(tk.ahead!), icon: Icons.directions_walk_rounded, color: context.ui.warn),
-                    for (final p in value.pending)
+                    for (final tk in value.skipped)
+                      Notice(t.skippedTurn(tk.number, tk.doctorName), icon: Icons.person_off_rounded, color: context.ui.bad),
+                    for (final p in value.pending) ...[
+                      if (p.notice != null) Notice(p.notice!, icon: Icons.event_busy_rounded, color: context.ui.warn),
                       Notice(t.awaitingCheckIn(p.time, p.doctorName), icon: Icons.how_to_reg_rounded, color: context.ui.action),
-                    if (value.open.isEmpty && value.pending.isEmpty) ...[
+                    ],
+                    if (value.open.isEmpty && value.pending.isEmpty && value.skipped.isEmpty) ...[
                       Text(t.noTicket, style: UiType.row.copyWith(color: context.ui.ink)),
                       Text(t.noTicketHint, style: TextStyle(fontSize: 15, height: 1.6, color: context.ui.text)),
                       Align(

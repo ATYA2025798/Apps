@@ -54,6 +54,14 @@ void main() {
     expect(find.textContaining('سجّل حضورك عند الاستقبال'), findsOneWidget);
   });
 
+  testWidgets('my turn: a skipped patient is told what happened, not "you have no turn"', (tester) async {
+    final api = MockApi();
+    when(() => api.get('/me/queue', query: any(named: 'query'))).thenAnswer((_) async => myQueueJson(status: 'skipped', ahead: null));
+    await pumpEyadati(tester, auth: MockAuthRepository(), restoredUser: patientUser, api: api);
+    expect(find.textContaining('نودي على رقمك 10'), findsOneWidget);
+    expect(find.text('لا يوجد لديك دور اليوم.'), findsNothing);
+  });
+
   testWidgets('my turn: network error shows retry', (tester) async {
     final api = MockApi();
     when(() => api.get('/me/queue', query: any(named: 'query'))).thenThrow(ApiException(ApiErrorKind.network));
@@ -131,6 +139,8 @@ void main() {
             'status': 'booked',
             'status_label': 'محجوز',
             'can_cancel': true,
+            'notice': 'الطبيب لن يداوم في يوم موعدك.',
+            'clinic': {'name': 'عيادة تجريبية', 'phone': '0820000000'},
             'doctor': {'name': 'د. سامي الحلبي'},
           },
         ],
@@ -151,6 +161,8 @@ void main() {
     await tester.tap(find.text('مواعيدي'));
     await settle(tester);
     expect(find.text('محجوز'), findsOneWidget);
+    expect(find.text('الطبيب لن يداوم في يوم موعدك.'), findsOneWidget);
+    expect(find.byTooltip('اتصل بالعيادة'), findsOneWidget);
     await tester.tap(find.text('إلغاء الموعد'));
     await settle(tester);
     await tester.tap(find.widgetWithText(FilledButton, 'إلغاء الموعد'));

@@ -94,8 +94,8 @@ it('is idempotent by client_uuid', function () {
 });
 
 it('allows one active appointment per patient per doctor per day', function () {
-    book($this->s['doctor'], '09:00', over: ['phone' => '0594444444']);
-    expect(fn () => book($this->s['doctor'], '12:00', over: ['phone' => '0594444444']))
+    book($this->s['doctor'], '09:00', over: ['phone' => '0594444444', 'name' => 'سلمى']);
+    expect(fn () => book($this->s['doctor'], '12:00', over: ['phone' => '0594444444', 'name' => ' سلمى ']))
         ->toThrow(BusinessRuleException::class, __('eyadati.errors.already_booked_day'));
 });
 

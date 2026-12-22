@@ -59,6 +59,9 @@ class AuthRepository {
   Future<AppUser> _signedIn(Map<String, dynamic> res) async {
     await secure.saveToken(res['token'] as String);
     final user = AppUser.fromJson(res['user'] as Map<String, dynamic>);
+    // An expired session leaves the offline copies behind; they are not this person's.
+    final before = prefs.userJson;
+    if (before != null && AppUser.fromJson(jsonDecode(before) as Map<String, dynamic>).id != user.id) await prefs.clearSession();
     await prefs.setUserJson(jsonEncode(user.toJson()));
     return user;
   }

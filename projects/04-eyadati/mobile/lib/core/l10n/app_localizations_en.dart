@@ -324,4 +324,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clinic => 'Clinic';
+
+  @override
+  String skippedList(int n) {
+    return 'Skipped ($n)';
+  }
+
+  @override
+  String get restore => 'Bring back';
+
+  @override
+  String skippedTurn(int n, String doctor) {
+    return 'Your number $n was called at $doctor and you did not go in. Ask reception to put you back in line.';
+  }
+
+  @override
+  String get callClinic => 'Call the clinic';
 }

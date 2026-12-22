@@ -106,5 +106,11 @@
   "time": "الوقت",
   "morning": "صباحاً",
   "afternoon": "بعد الظهر",
-  "clinic": "العيادة"
+  "clinic": "العيادة",
+  "skippedList": "تم تخطيهم ({n})",
+  "@skippedList": {"placeholders": {"n": {"type": "int"}}},
+  "restore": "إرجاع",
+  "skippedTurn": "نودي على رقمك {n} عند {doctor} ولم تدخل. راجع الاستقبال ليعيدوك إلى الدور.",
+  "@skippedTurn": {"placeholders": {"n": {"type": "int"}, "doctor": {"type": "String"}}},
+  "callClinic": "اتصل بالعيادة"
 }

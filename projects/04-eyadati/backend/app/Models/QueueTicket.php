@@ -17,7 +17,7 @@ class QueueTicket extends Model
     use Auditable, BelongsToClinic, HasFactory;
 
     protected $fillable = [
-        'clinic_id', 'doctor_id', 'date', 'number', 'appointment_id', 'patient_id', 'kind', 'status',
+        'clinic_id', 'doctor_id', 'date', 'number', 'appointment_id', 'patient_id', 'visitor_name', 'kind', 'status',
         'checked_in_at', 'called_at', 'served_at', 'done_at', 'skipped_at', 'promoted_at', 'recalls', 'approaching_notified_at',
     ];
 
@@ -55,6 +55,12 @@ class QueueTicket extends Model
     public function patient(): BelongsTo
     {
         return $this->belongsTo(Patient::class)->withTrashed();
+    }
+
+    /** Who comes in with this number; null for an anonymous walk-in. */
+    public function personName(): ?string
+    {
+        return $this->visitor_name ?? $this->appointment?->personName() ?? $this->patient?->name;
     }
 
     public function scopeForDay(Builder $query, int $doctorId, string $date): Builder

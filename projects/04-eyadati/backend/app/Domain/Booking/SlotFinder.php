@@ -87,6 +87,12 @@ class SlotFinder
             return 0;
         }
 
-        return (int) $doctor->schedules()->where('weekday', Weekday::fromDate($day)->value)->sum('walk_in_capacity');
+        $capacity = (int) $doctor->schedules()->where('weekday', Weekday::fromDate($day)->value)->sum('walk_in_capacity');
+        if ($capacity === 0 && $exception?->type === ExceptionType::CustomHours) {
+            // Special hours on a day that is normally off: the doctor works, so take the capacity of a usual day.
+            return (int) $doctor->schedules()->get()->groupBy(fn ($s) => $s->weekday->value)->map(fn ($day) => $day->sum('walk_in_capacity'))->max();
+        }
+
+        return $capacity;
     }
 }

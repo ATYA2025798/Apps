@@ -6,6 +6,7 @@ use App\Actions\Queue\CallNext;
 use App\Actions\Queue\FinishVisit;
 use App\Actions\Queue\TicketTransition;
 use App\Domain\Queue\QueueSnapshot;
+use App\Enums\TicketStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Http\Controllers\Controller;
 use App\Models\Doctor;
@@ -49,6 +50,12 @@ class QueueController extends Controller
         return $this->transition($request, $ticket, fn () => $t->recall($ticket));
     }
 
+    /** Bring back a skipped patient: first in line again. */
+    public function restore(Request $request, QueueTicket $ticket, TicketTransition $t): JsonResponse
+    {
+        return $this->transition($request, $ticket, fn () => $t->restore($ticket));
+    }
+
     public function finish(Request $request, QueueTicket $ticket, FinishVisit $finish): JsonResponse
     {
         return $this->transition($request, $ticket, fn () => $finish->handle($ticket));
@@ -82,13 +89,18 @@ class QueueController extends Controller
         return $s->toPublicArray() + [
             'current_ticket' => $c ? [
                 'id' => $c->id, 'number' => $c->number, 'status' => $c->status->value, 'kind' => $c->kind->value,
-                'patient_name' => $c->patient?->name, 'appointment_time' => $c->appointment?->time,
+                'patient_name' => $c->personName(), 'appointment_time' => $c->appointment?->time,
                 'called_at' => $c->called_at?->toIso8601String(), 'served_at' => $c->served_at?->toIso8601String(),
             ] : null,
             'waiting' => array_map(fn (QueueTicket $t) => [
                 'id' => $t->id, 'number' => $t->number, 'kind' => $t->kind->value,
-                'patient_name' => $t->patient?->name, 'appointment_time' => $t->appointment?->time,
+                'patient_name' => $t->personName(), 'appointment_time' => $t->appointment?->time,
             ], $s->waiting),
+            // Skipped by hand or by the timer (it also fires when the doctor forgot to press "patient is in").
+            'skipped' => $s->tickets->where('status', TicketStatus::Skipped)->map(fn (QueueTicket $t) => [
+                'id' => $t->id, 'number' => $t->number, 'kind' => $t->kind->value,
+                'patient_name' => $t->personName(), 'appointment_time' => $t->appointment?->time,
+            ])->values()->all(),
             'channel' => 'queue.'.$doctor->id.'.'.$s->date,
             'poll_seconds' => 15,
         ];

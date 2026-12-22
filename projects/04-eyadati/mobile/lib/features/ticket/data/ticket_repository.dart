@@ -48,10 +48,13 @@ class MyTicket {
 }
 
 class PendingCheckIn {
-  const PendingCheckIn(this.time, this.doctorName);
+  const PendingCheckIn(this.time, this.doctorName, {this.notice});
 
   final String time;
   final String doctorName;
+
+  /// The doctor's day changed after the booking (day off, late start…).
+  final String? notice;
 }
 
 class QueueStatus {
@@ -62,6 +65,9 @@ class QueueStatus {
   final bool stale;
 
   List<MyTicket> get open => tickets.where((t) => t.isOpen).toList();
+
+  /// Called but did not go in, and not back in line since.
+  List<MyTicket> get skipped => tickets.where((t) => t.status == 'skipped').toList();
 }
 
 /// GET me/queue — my number, the current number, people before me, estimated wait.
@@ -76,7 +82,7 @@ class TicketRepository {
       tickets: (r.data['tickets'] as List).map((e) => MyTicket.fromJson(e as Map<String, dynamic>)).toList(),
       pending: (r.data['awaiting_check_in'] as List? ?? const [])
           .map((e) => e as Map<String, dynamic>)
-          .map((a) => PendingCheckIn(a['time'] as String, ((a['doctor'] as Map?)?['name'] as String?) ?? ''))
+          .map((a) => PendingCheckIn(a['time'] as String, ((a['doctor'] as Map?)?['name'] as String?) ?? '', notice: a['notice'] as String?))
           .toList(),
       stale: r.stale,
     );

@@ -117,15 +117,16 @@ class AppointmentResource extends Resource
     {
         return $table
             ->defaultSort(fn (Builder $query) => $query->orderBy('date', 'desc')->orderBy('time'))
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['doctor', 'patient', 'ticket']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['doctor.exceptions', 'patient', 'ticket']))
             ->columns([
                 TextColumn::make('date')->label(__('admin.fields.date'))->date('Y-m-d')->sortable(),
                 TextColumn::make('time')->label(__('admin.fields.time'))->sortable(),
                 TextColumn::make('doctor.name')->label(__('admin.fields.doctor')),
-                TextColumn::make('patient.name')->label(__('admin.fields.patient'))->extraAttributes(['class' => 'ui-name'])->description(fn (Appointment $a) => $a->patient?->phone)
-                    ->searchable(query: fn (Builder $query, string $search) => $query->whereHas('patient', fn ($p) => $p->where('name', 'like', "%{$search}%")->orWhere('phone', 'like', "%{$search}%"))),
+                TextColumn::make('patient.name')->state(fn (Appointment $a) => $a->personName())->label(__('admin.fields.patient'))->extraAttributes(['class' => 'ui-name'])->description(fn (Appointment $a) => $a->patient?->phone)
+                    ->searchable(query: fn (Builder $query, string $search) => $query->where(fn (Builder $q) => $q->where('visitor_name', 'like', "%{$search}%")
+                        ->orWhereHas('patient', fn ($p) => $p->where('name', 'like', "%{$search}%")->orWhere('phone', 'like', "%{$search}%")))),
                 TextColumn::make('source')->label(__('admin.fields.source'))->badge(),
-                TextColumn::make('status')->label(__('admin.fields.status'))->badge(),
+                TextColumn::make('status')->label(__('admin.fields.status'))->badge()->description(fn (Appointment $a) => $a->scheduleNotice() ? __('admin.exception.row') : null),
                 TextColumn::make('ticket.number')->label(__('admin.fields.ticket'))->placeholder(__('admin.widgets.none')),
                 TextColumn::make('code')->label(__('admin.fields.code'))->toggleable(isToggledHiddenByDefault: true)->copyable(),
                 TextColumn::make('reminded_at')->label(__('admin.fields.reminded_at'))->since()->toggleable(isToggledHiddenByDefault: true),
@@ -166,7 +167,12 @@ class AppointmentResource extends Resource
                     ->visible(fn (Appointment $a) => $a->status === AppointmentStatus::Booked)
                     ->authorize(fn (Appointment $record) => auth()->user()->can('cancel', $record))
                     ->schema([TextInput::make('reason')->label(__('admin.fields.cancel_reason'))->maxLength(255)])
-                    ->action(fn (Appointment $record, array $data) => app(CancelAppointment::class)->handle($record, $data['reason'] ?? null)),
+                    ->action(function (Appointment $record, array $data) {
+                        app(CancelAppointment::class)->handle($record, $data['reason'] ?? null);
+                        Notification::make()->success()->persistent()->title(__('admin.actions.cancelled', ['name' => $record->personName()]))
+                            ->actions([Action::make('tell')->label(__('admin.actions.tell_patient'))->button()->url(Reminder::cancelledUrl($record), true)])
+                            ->send();
+                    }),
             ]);
     }
 

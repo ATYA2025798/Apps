@@ -23,6 +23,20 @@ final class Phone
         return (bool) preg_match(self::INTERNATIONAL_REGEX, $phone);
     }
 
+    /**
+     * Every way to type the same mobile: 059…, +97059…, +97259….
+     *
+     * @return list<string>
+     */
+    public static function variants(string $phone): array
+    {
+        if (! preg_match('/^(?:0|\+97[02])(5\d{8})$/', $phone, $m)) {
+            return [$phone];
+        }
+
+        return ['0'.$m[1], '+970'.$m[1], '+972'.$m[1]];
+    }
+
     /** Digits-only international form for wa.me (local 059… → 970 59…). */
     public static function forWhatsApp(string $phone): string
     {

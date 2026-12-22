@@ -34,7 +34,13 @@ return [
         'walk_in' => 'Walk-in', 'call_next' => 'Next', 'start' => 'Start visit', 'skip' => 'No-show', 'recall' => 'Call again',
         'restore' => 'Restore', 'promote' => 'Move to next', 'finish' => 'Finish visit', 'regenerate_key' => 'Change display key',
         'saved' => 'Saved', 'checked_in' => 'Checked in — number :number', 'walk_in_added' => 'Walk-in added — number :number',
+        'cancelled' => 'The appointment of :name was cancelled. The patient does not know yet.', 'tell_patient' => 'Tell them on WhatsApp',
         'call_number' => 'Call number :number', 'called' => 'Called number :number', 'nobody' => 'Nobody is waiting',
+    ],
+    'exception' => [
+        'affected' => '{1} One appointment on :date is affected by this change|[2,*] :count appointments on :date are affected by this change',
+        'affected_help' => 'These patients do not know yet. Open the list and send each one a WhatsApp reminder: the message mentions the change.',
+        'open' => 'Open the appointments', 'row' => 'Doctor hours changed',
     ],
     'queue' => [
         'title' => 'Queue board', 'room' => 'Room :room', 'called' => 'Being called', 'inside' => 'With the doctor', 'walk_in_at' => 'Walked in :time', 'done_count' => ':count done today, latest', 'done_none' => 'Nobody finished yet', 'waiting' => 'Waiting', 'current' => 'Current', 'done' => 'Done', 'skipped' => 'Skipped',

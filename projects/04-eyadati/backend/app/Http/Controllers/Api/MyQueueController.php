@@ -32,7 +32,7 @@ class MyQueueController extends Controller
 
         // Booked for today but not checked in yet: show "check in at reception".
         $pending = Appointment::query()->visibleTo($user)->where('date', $today)
-            ->where('status', AppointmentStatus::Booked)->with(['doctor', 'clinic', 'patient', 'ticket'])->orderBy('time')->get();
+            ->where('status', AppointmentStatus::Booked)->with(['doctor.exceptions', 'clinic', 'patient', 'ticket'])->orderBy('time')->get();
 
         return response()->json([
             'date' => $today,

@@ -22,7 +22,7 @@
   "errorUnauthorized": "Session expired, sign in again.",
   "errorForbidden": "This account has no access here.",
   "errorGeneric": "Something went wrong.",
-  "offlineBanner": "You are offline — sales and payments are saved on the phone and uploaded automatically.",
+  "offlineBanner": "You are offline. Sales and payments are saved on the phone and uploaded automatically.",
   "syncNow": "Sync now",
   "tabSell": "Sell",
   "debts": "Debts",
@@ -92,7 +92,7 @@
   "name": "Name",
   "newCustomerLimitNote": "New customers get the default credit limit; the owner can change it in the dashboard.",
   "inDebtOnly": "In debt",
-  "noDebts": "No outstanding debts 🎉",
+  "noDebts": "Nobody owes you anything.",
   "noCustomers": "No customers yet.",
   "notSyncedYet": "Not uploaded yet",
   "overLimit": "Over limit",
@@ -150,7 +150,7 @@
   "lastSync": "Last sync",
   "syncProblems": "Sync alerts",
   "noSyncProblems": "Everything is uploaded.",
-  "needsReviewNote": "Over-limit sale without a valid owner PIN — waiting for the owner's review.",
+  "needsReviewNote": "Over-limit sale without a valid owner PIN, waiting for the owner's review.",
   "kindSale": "Receipt",
   "kindPayment": "Payment",
   "kindCustomer": "Customer",
@@ -161,5 +161,107 @@
   "logoutConfirm": "{count, plural, one{1 item is not uploaded yet and will be deleted from this phone. Sign out?} other{{count} items are not uploaded yet and will be deleted from this phone. Sign out?}}",
   "barcodeUnknown": "Unknown barcode: {code}",
   "overLimitBody": "This sale exceeds the customer's credit limit ({limit}). Enter the owner PIN to approve.",
-  "syncResult": "{state, select, idle{Synced} running{Sync running…} offline{Offline — will retry} error{The server refused some data} other{—}}"
+  "syncResult": "{state, select, idle{Synced} running{Sync running…} offline{Offline, will retry} error{The server refused some data} other{-}}",
+  "left": "{count} left",
+  "@left": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "outOfStock": "Sold out",
+  "debtBook": "Debt book",
+  "creditLeft": "{left} left of a {limit} limit",
+  "@creditLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "overLimitBy": "Over the limit by {amount}",
+  "@overLimitBy": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "owedByAll": "Customers owe you",
+  "debtorsCount": "{count, plural, =0{Nobody owes you} one{1 customer owes you} other{{count} customers owe you}}",
+  "@debtorsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "overLimitCount": "{count, plural, =0{Nobody over the limit} other{{count} over the limit}}",
+  "@overLimitCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lowCount": "{count, plural, =0{Everything is in stock} one{1 product is running out} other{{count} products are running out}}",
+  "@lowCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemsCount": "{count, plural, =0{No products} one{1 product} other{{count} products}}",
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "salesByHour": "Receipts by hour",
+  "busiestHour": "Busiest: {hour}",
+  "@busiestHour": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "paidHow": "How customers paid",
+  "settings": "Settings",
+  "howToPay": "Payment method",
+  "dollarRate": "Rate {rate}, to collect {amount}",
+  "@dollarRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "balanceAfter": "Balance after {amount}",
+  "@balanceAfter": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "soldQty": "{count} sold",
+  "@soldQty": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "drawerNow": "Should be in the drawer now"
 }

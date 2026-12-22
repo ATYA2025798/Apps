@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/util/money.dart';
 
 /// Asks the weight (kg, up to 3 decimals) of a weighed product; shows the line price live.
@@ -58,10 +59,11 @@ class _WeightDialogState extends State<_WeightDialog> {
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
+            runSpacing: 4,
             children: [
               for (final g in const [250, 500, 1000, 2000])
                 ActionChip(
-                  label: Text(Qty.display(g)),
+                  label: Text('${Qty.display(g)} ${t.kg}'),
                   onPressed: () => setState(() {
                     _milli = g;
                     _c.text = Qty.display(g);
@@ -75,7 +77,7 @@ class _WeightDialogState extends State<_WeightDialog> {
               child: Text(
                 Money.format(Money.lineTotal(_milli!, widget.product.priceMinor)),
                 textDirection: TextDirection.ltr,
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                style: UiType.figure.copyWith(fontSize: 26, color: context.ui.ink),
               ),
             ),
         ],

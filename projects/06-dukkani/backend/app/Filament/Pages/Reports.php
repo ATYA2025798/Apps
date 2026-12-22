@@ -91,7 +91,7 @@ class Reports extends Page
         return [
             Action::make('pdf')->label('PDF')->icon(Heroicon::OutlinedDocumentArrowDown)
                 ->url(fn () => route('exports.report.pdf', ['from' => $this->from, 'to' => $this->to])),
-            Action::make('xlsx')->label('Excel')->icon(Heroicon::OutlinedTableCells)->color('success')
+            Action::make('xlsx')->label('Excel')->icon(Heroicon::OutlinedTableCells)->color('gray')
                 ->url(fn () => route('exports.report.xlsx', ['from' => $this->from, 'to' => $this->to])),
         ];
     }

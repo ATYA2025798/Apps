@@ -23,11 +23,10 @@ use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -78,20 +77,7 @@ class CustomerResource extends Resource
 
     public static function infolist(Schema $schema): Schema
     {
-        return $schema->components([
-            Section::make()->columns(4)->columnSpanFull()->schema([
-                TextEntry::make('balance')->label(__('admin.fields.balance'))->size('lg')->weight('bold')
-                    ->state(fn (Customer $record) => Fmt::money($record->balanceMinor()))
-                    ->color(fn (Customer $record) => $record->balanceMinor() > 0 ? 'danger' : 'success'),
-                TextEntry::make('credit_limit_minor')->label(__('admin.fields.credit_limit'))
-                    ->formatStateUsing(fn ($state) => Fmt::money($state))->placeholder(__('admin.fields.no_limit')),
-                TextEntry::make('phone')->label(__('admin.fields.phone'))->placeholder('-'),
-                TextEntry::make('statement')->label(__('admin.fields.statement_link'))
-                    ->state(fn (Customer $record) => $record->statementUrl())->url(fn (Customer $record) => $record->statementUrl(), true)
-                    ->copyable()->limit(40),
-                TextEntry::make('notes')->label(__('admin.fields.notes'))->placeholder('-')->columnSpanFull(),
-            ]),
-        ]);
+        return $schema->components([View::make('filament.customers.account')->columnSpanFull()]);
     }
 
     public static function table(Table $table): Table
@@ -101,11 +87,11 @@ class CustomerResource extends Resource
             ->columns([
                 TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->sortable(),
                 TextColumn::make('phone')->label(__('admin.fields.phone'))->searchable(),
-                TextColumn::make('balance_minor')->label(__('admin.fields.balance'))->sortable()->badge()
+                TextColumn::make('balance_minor')->label(__('admin.fields.balance'))->sortable()->weight('bold')
                     ->formatStateUsing(fn ($state) => Fmt::money((int) $state))
                     ->color(fn (Customer $record) => match (true) {
                         $record->credit_limit_minor !== null && $record->balanceMinor() > $record->credit_limit_minor => 'danger',
-                        $record->balanceMinor() > 0 => 'warning',
+                        $record->balanceMinor() > 0 => null,
                         default => 'success',
                     }),
                 TextColumn::make('credit_limit_minor')->label(__('admin.fields.credit_limit'))
@@ -121,13 +107,13 @@ class CustomerResource extends Resource
                 self::paymentAction(),
                 self::whatsappAction(),
                 ViewAction::make(),
-                EditAction::make(),
+                EditAction::make()->color('gray'),
             ]);
     }
 
     public static function paymentAction(): Action
     {
-        return Action::make('payment')->label(__('admin.actions.record_payment'))->icon(Heroicon::OutlinedBanknotes)->color('success')
+        return Action::make('payment')->label(__('admin.actions.record_payment'))->icon(Heroicon::OutlinedBanknotes)
             ->schema([
                 Radio::make('currency')->label(__('admin.fields.currency'))->options(['ILS' => '₪ '.__('enums.currency.ILS'), 'USD' => '$ '.__('enums.currency.USD')])
                     ->default('ILS')->inline()->live(),
@@ -174,7 +160,7 @@ class CustomerResource extends Resource
 
     public static function whatsappAction(): Action
     {
-        return Action::make('whatsapp')->label(__('admin.actions.whatsapp'))->icon(Heroicon::OutlinedChatBubbleLeftEllipsis)->color('success')
+        return Action::make('whatsapp')->label(__('admin.actions.whatsapp'))->icon(Heroicon::OutlinedChatBubbleLeftEllipsis)->color('gray')
             ->visible(fn (Customer $record) => filled($record->phone))
             ->url(fn (Customer $record) => Statement::whatsappUrl($record), shouldOpenInNewTab: true);
     }

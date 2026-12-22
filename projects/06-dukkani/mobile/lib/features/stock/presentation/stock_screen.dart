@@ -4,9 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
 import '../../../core/util/money.dart';
+import '../../../core/widgets/book.dart';
 import '../../../core/widgets/money_text.dart';
+import '../../../core/widgets/shelf_scene.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/sync_widgets.dart';
 
 final _stockFilter = NotifierProvider<_SF, ({String q, bool lowOnly})>(_SF.new);
@@ -23,6 +28,9 @@ final _stockList = StreamProvider.autoDispose<List<Product>>((ref) {
   return ref.watch(dbProvider).watchProducts(query: f.q, lowOnly: f.lowOnly);
 });
 
+final _allProducts = StreamProvider.autoDispose<List<Product>>((ref) => ref.watch(dbProvider).watchProducts());
+final _allCategories = StreamProvider.autoDispose<List<Category>>((ref) => ref.watch(dbProvider).watchCategories());
+
 /// Stock levels from the last sync (minus what this phone sold since). The owner can record damage / count corrections.
 class StockScreen extends ConsumerWidget {
   const StockScreen({super.key});
@@ -33,61 +41,90 @@ class StockScreen extends ConsumerWidget {
     final f = ref.watch(_stockFilter);
     final list = ref.watch(_stockList);
     final isOwner = ref.watch(currentUserProvider)?.isOwner ?? false;
+    final c = context.ui;
+    final all = ref.watch(_allProducts).value ?? const [];
+    final cats = ref.watch(_allCategories).value ?? const [];
+    final bays = ShelfScene.baysOf(cats, all);
+    final low = all.where((p) => p.stockMilli <= p.lowStockMilli).length;
+
     return Scaffold(
-      appBar: AppBar(title: Text(t.stock), actions: const [SyncBadge()]),
-      body: Column(
-        children: [
-          const OfflineBanner(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-            child: TextField(
-              decoration: InputDecoration(hintText: t.searchProducts, prefixIcon: const Icon(Icons.search_rounded), isDense: true),
-              onChanged: (v) => ref.read(_stockFilter.notifier).set(q: v),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: FilterChip(
-                key: const Key('lowOnlyChip'),
-                label: Text(t.lowStockOnly),
-                selected: f.lowOnly,
-                onSelected: (v) => ref.read(_stockFilter.notifier).set(lowOnly: v),
+      body: list.when(
+        loading: () => const SafeArea(child: LoadingList()),
+        error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(_stockList)),
+        data: (rows) => CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Stage(
+                title: t.stock,
+                note: all.isEmpty ? null : t.lowCount(low),
+                actions: const [SyncBadge()],
+                scene: bays.isEmpty ? null : ShelfScene(bays: bays, replay: bays.length),
+                sceneHeight: bays.length > 3 ? 210 : 150,
               ),
             ),
-          ),
-          Expanded(
-            child: list.when(
-              loading: () => const LoadingList(),
-              error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(_stockList)),
-              data: (rows) => rows.isEmpty
-                  ? EmptyView(icon: Icons.inventory_rounded, message: f.lowOnly ? t.noLowStock : t.emptyCatalog)
-                  : ListView.separated(
-                      itemCount: rows.length,
-                      separatorBuilder: (_, _) => const Divider(),
-                      itemBuilder: (_, i) {
-                        final p = rows[i];
-                        final low = p.stockMilli <= p.lowStockMilli;
-                        return ListTile(
-                          title: Text(p.name),
-                          subtitle: Row(
-                            children: [
-                              MoneyText(p.priceMinor),
-                              if (isOwner && p.costMinor != null) ...[const Text(' · '), Text(t.costLabel), MoneyText(p.costMinor!)],
-                            ],
-                          ),
-                          trailing: Chip(
-                            label: Text(Qty.display(p.stockMilli), textDirection: TextDirection.ltr),
-                            backgroundColor: low ? Theme.of(context).colorScheme.errorContainer : null,
+            const SliverToBoxAdapter(child: OfflineBanner()),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextField(
+                      decoration: InputDecoration(hintText: t.searchProducts, prefixIcon: const Icon(Icons.search_rounded), isDense: true),
+                      onChanged: (v) => ref.read(_stockFilter.notifier).set(q: v),
+                    ),
+                    const SizedBox(height: 4),
+                    FilterChip(
+                      key: const Key('lowOnlyChip'),
+                      label: Text(t.lowStockOnly),
+                      selected: f.lowOnly,
+                      onSelected: (v) => ref.read(_stockFilter.notifier).set(lowOnly: v),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (rows.isEmpty)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: EmptyView(icon: Icons.inventory_rounded, message: f.lowOnly ? t.noLowStock : t.emptyCatalog),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                sliver: DecoratedSliver(
+                  decoration: BoxDecoration(
+                    color: c.card,
+                    border: Border.all(color: c.line),
+                    borderRadius: BorderRadius.circular(AppTheme.card),
+                  ),
+                  sliver: SliverList.separated(
+                    itemCount: rows.length,
+                    separatorBuilder: (_, _) => const Divider(),
+                    itemBuilder: (_, i) {
+                      final p = rows[i];
+                      return Material(
+                        type: MaterialType.transparency,
+                        child: SheetRow(
+                          title: p.name,
+                          facts: joinFacts('، ', [
+                            amountIn(p.priceMinor),
+                            if (isOwner && p.costMinor != null) '${t.costLabel}${amountIn(p.costMinor!)}',
+                          ]),
+                          trailing: StockCount(
+                            stockMilli: p.stockMilli,
+                            low: p.stockMilli <= p.lowStockMilli,
+                            unit: p.soldByWeight ? t.kg : '',
                           ),
                           onTap: isOwner ? () => _adjust(context, ref, p) : null,
-                        );
-                      },
-                    ),
-            ),
-          ),
-        ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -120,6 +157,7 @@ class StockScreen extends ConsumerWidget {
                 keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
                 decoration: InputDecoration(labelText: t.quantity, helperText: reason == 'adjust' ? t.countFixHelp : null),
               ),
+              const SizedBox(height: 12),
               TextField(
                 controller: note,
                 decoration: InputDecoration(labelText: t.note),

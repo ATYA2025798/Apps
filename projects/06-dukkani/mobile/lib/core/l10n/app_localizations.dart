@@ -230,7 +230,7 @@ abstract class AppLocalizations {
   /// No description provided for @offlineBanner.
   ///
   /// In ar, this message translates to:
-  /// **'أنت غير متصل — البيع والتسديد يُحفظان على الجهاز ويُرفعان تلقائياً.'**
+  /// **'أنت غير متصل، البيع والتسديد يُحفظان على الجهاز ويُرفعان تلقائياً.'**
   String get offlineBanner;
 
   /// No description provided for @syncNow.
@@ -650,7 +650,7 @@ abstract class AppLocalizations {
   /// No description provided for @noDebts.
   ///
   /// In ar, this message translates to:
-  /// **'لا ديون مستحقة 🎉'**
+  /// **'لا أحد عليه دين.'**
   String get noDebts;
 
   /// No description provided for @noCustomers.
@@ -998,7 +998,7 @@ abstract class AppLocalizations {
   /// No description provided for @needsReviewNote.
   ///
   /// In ar, this message translates to:
-  /// **'بيع فوق الحد بدون رمز مالك صحيح — بانتظار مراجعة المالك.'**
+  /// **'بيع فوق الحد بدون رمز مالك صحيح، بانتظار مراجعة المالك.'**
   String get needsReviewNote;
 
   /// No description provided for @kindSale.
@@ -1064,8 +1064,122 @@ abstract class AppLocalizations {
   /// No description provided for @syncResult.
   ///
   /// In ar, this message translates to:
-  /// **'{state, select, idle{تمت المزامنة} running{المزامنة جارية…} offline{غير متصل — ستُعاد المحاولة} error{رفض الخادم بعض البيانات} other{—}}'**
+  /// **'{state, select, idle{تمت المزامنة} running{المزامنة جارية…} offline{غير متصل، ستُعاد المحاولة} error{رفض الخادم بعض البيانات} other{-}}'**
   String syncResult(String state);
+
+  /// No description provided for @left.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {count}'**
+  String left(String count);
+
+  /// No description provided for @outOfStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلص'**
+  String get outOfStock;
+
+  /// No description provided for @debtBook.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفتر الديون'**
+  String get debtBook;
+
+  /// No description provided for @creditLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {left} من حد {limit}'**
+  String creditLeft(String left, String limit);
+
+  /// No description provided for @overLimitBy.
+  ///
+  /// In ar, this message translates to:
+  /// **'فوق الحد بمقدار {amount}'**
+  String overLimitBy(String amount);
+
+  /// No description provided for @owedByAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'لك عند الزبائن'**
+  String get owedByAll;
+
+  /// No description provided for @debtorsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا أحد عليه دين} one{زبون واحد عليه دين} two{زبونان عليهما دين} few{{count} زبائن عليهم ديون} other{{count} زبوناً عليهم ديون}}'**
+  String debtorsCount(int count);
+
+  /// No description provided for @overLimitCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا أحد فوق الحد} one{واحد فوق الحد} two{اثنان فوق الحد} few{{count} فوق الحد} other{{count} فوق الحد}}'**
+  String overLimitCount(int count);
+
+  /// No description provided for @lowCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{كل الأصناف متوفرة} one{صنف واحد قارب النفاد} two{صنفان قاربا النفاد} few{{count} أصناف قاربت النفاد} other{{count} صنفاً قارب النفاد}}'**
+  String lowCount(int count);
+
+  /// No description provided for @itemsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا أصناف} one{صنف واحد} two{صنفان} few{{count} أصناف} other{{count} صنفاً}}'**
+  String itemsCount(int count);
+
+  /// No description provided for @salesByHour.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفواتير حسب الساعة'**
+  String get salesByHour;
+
+  /// No description provided for @busiestHour.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكثر: الساعة {hour}'**
+  String busiestHour(String hour);
+
+  /// No description provided for @paidHow.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف دفع الزبائن'**
+  String get paidHow;
+
+  /// No description provided for @settings.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get settings;
+
+  /// No description provided for @howToPay.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الدفع'**
+  String get howToPay;
+
+  /// No description provided for @dollarRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الدولار {rate}، المطلوب {amount}'**
+  String dollarRate(String rate, String amount);
+
+  /// No description provided for @balanceAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد بعدها {amount}'**
+  String balanceAfter(String amount);
+
+  /// No description provided for @soldQty.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيع منه {count}'**
+  String soldQty(String count);
+
+  /// No description provided for @drawerNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفروض في الصندوق الآن'**
+  String get drawerNow;
 }
 
 class _AppLocalizationsDelegate

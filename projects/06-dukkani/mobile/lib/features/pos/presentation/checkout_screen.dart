@@ -6,9 +6,13 @@ import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
 import '../../../core/util/money.dart';
+import '../../../core/widgets/book.dart';
 import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../debts/presentation/customer_picker.dart';
 import '../data/cart.dart';
 
@@ -120,7 +124,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(t.overLimitBody(Money.format(_customer!.creditLimitMinor ?? 0))),
+              Text(t.overLimitBody(amountIn(_customer!.creditLimitMinor ?? 0))),
               const SizedBox(height: 12),
               TextField(
                 key: const Key('pinField'),
@@ -172,106 +176,158 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final split = _split(cart.totalMinor);
     final needsCustomer = _method == PayMethod.debt || _method == PayMethod.mixed;
 
+    final c = context.ui;
+    final limit = _customer?.creditLimitMinor;
+
     return Scaffold(
-      appBar: AppBar(title: Text(t.checkout)),
-      body: cart.isEmpty
-          ? EmptyView(icon: Icons.shopping_basket_outlined, message: t.cartEmpty)
-          : ListView(
-              padding: const EdgeInsets.all(16),
+      bottomNavigationBar: cart.isEmpty
+          ? null
+          : ActionDock(
               children: [
-                Center(child: Text(t.total, style: Theme.of(context).textTheme.titleMedium)),
-                Center(child: MoneyText(cart.totalMinor, style: Theme.of(context).textTheme.displaySmall)),
-                if (cart.discountMinor > 0) Center(child: Text('${t.discount}: ${Money.format(cart.discountMinor)}')),
-                const SizedBox(height: 16),
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 8,
-                  crossAxisSpacing: 8,
-                  childAspectRatio: 2.4,
-                  children: [
-                    for (final (m, icon, label) in [
-                      (PayMethod.cash, Icons.payments_rounded, t.payCash),
-                      (PayMethod.debt, Icons.menu_book_rounded, t.payDebt),
-                      (PayMethod.mixed, Icons.call_split_rounded, t.payMixed),
-                      (PayMethod.app, Icons.phone_iphone_rounded, t.payApp),
-                    ])
-                      _MethodButton(
-                        key: Key('method-${m.name}'),
-                        icon: icon,
-                        label: label,
-                        selected: _method == m,
-                        onTap: () => setState(() => _method = m),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Card(
-                  child: ListTile(
-                    key: const Key('chooseCustomer'),
-                    leading: const Icon(Icons.person_rounded),
-                    title: Text(_customer?.name ?? (needsCustomer ? t.chooseCustomerRequired : t.chooseCustomerOptional)),
-                    subtitle: _customer == null
-                        ? null
-                        : Text(
-                            '${t.balance}: ${Money.format(_customerBalance)}${_customer!.creditLimitMinor == null ? '' : ' · ${t.limit}: ${Money.format(_customer!.creditLimitMinor!)}'}',
-                          ),
-                    trailing: _customer == null
-                        ? const Icon(Icons.chevron_left_rounded)
-                        : IconButton(onPressed: () => setState(() => _customer = null), icon: const Icon(Icons.close_rounded)),
-                    onTap: _chooseCustomer,
-                  ),
-                ),
-                if (_method == PayMethod.mixed) ...[
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(child: _amountField(const Key('mixedCash'), _cash, t.cashPart)),
-                      const SizedBox(width: 8),
-                      Expanded(child: _amountField(const Key('mixedApp'), _app, t.appPart)),
-                    ],
-                  ),
-                  if (split != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text('${t.debtPart}: ${Money.format(split.debtMinor)}', style: const TextStyle(fontWeight: FontWeight.w700)),
-                    ),
-                ],
-                if (_method == PayMethod.cash && rate != null) ...[
-                  SwitchListTile(
-                    key: const Key('usdSwitch'),
-                    contentPadding: EdgeInsets.zero,
-                    value: _usd,
-                    title: Text(t.payInUsd),
-                    subtitle: Text(
-                      '1 \$ = ${rate.toStringAsFixed(2)} ₪ · ${Money.format(Money.ilsToUsdCeil(cart.totalMinor, rate), symbol: '\$')}',
-                      textDirection: TextDirection.ltr,
-                      textAlign: TextAlign.end,
-                    ),
-                    onChanged: (v) => setState(() => _usd = v),
-                  ),
-                  if (_usd) _UsdChange(totalMinor: cart.totalMinor, rate: rate, controller: _tendered, onChanged: () => setState(() {})),
-                ],
-                if (_error != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Text(
-                      _error!,
-                      style: TextStyle(color: Theme.of(context).colorScheme.error, fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                const SizedBox(height: 20),
-                FilledButton.icon(
+                FilledButton(
                   key: const Key('confirmSale'),
                   onPressed: _busy ? null : _confirm,
-                  icon: _busy
+                  child: _busy
                       ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.check_circle_rounded),
-                  label: Text(t.confirmSale, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                      : Text(t.confirmSale, style: const TextStyle(fontSize: 17)),
                 ),
               ],
             ),
+      body: Column(
+        children: [
+          Stage(
+            back: true,
+            title: t.checkout,
+            footer: cart.isEmpty
+                ? null
+                : ColoredBox(
+                    color: UiColors.stage,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 2, 20, 18),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              joinFacts('، ', [
+                                t.itemsCount(cart.lines.length),
+                                if (cart.discountMinor > 0) '${t.discount} ${amountIn(cart.discountMinor)}',
+                              ]),
+                              style: const TextStyle(fontSize: 14, height: 1.5, color: UiColors.nightText),
+                            ),
+                          ),
+                          MoneyText(cart.totalMinor, style: UiType.figure.copyWith(fontSize: 38, height: 1.1, color: Colors.white)),
+                        ],
+                      ),
+                    ),
+                  ),
+          ),
+          Expanded(
+            child: cart.isEmpty
+                ? EmptyView(icon: Icons.shopping_basket_outlined, message: t.cartEmpty)
+                : ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      Text(t.howToPay, style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 10),
+                      for (final pair in [
+                        [(PayMethod.cash, Icons.payments_outlined, t.payCash), (PayMethod.debt, Icons.menu_book_outlined, t.payDebt)],
+                        [(PayMethod.mixed, Icons.call_split_rounded, t.payMixed), (PayMethod.app, Icons.phone_iphone_rounded, t.payApp)],
+                      ])
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Row(
+                            children: [
+                              for (final (i, (m, icon, label)) in pair.indexed) ...[
+                                if (i > 0) const SizedBox(width: 10),
+                                Expanded(
+                                  child: _MethodButton(
+                                    key: Key('method-${m.name}'),
+                                    icon: icon,
+                                    label: label,
+                                    selected: _method == m,
+                                    onTap: () => setState(() => _method = m),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      const SizedBox(height: 6),
+                      Sheet(
+                        children: [
+                          SheetRow(
+                            key: const Key('chooseCustomer'),
+                            title: _customer?.name ?? (needsCustomer ? t.chooseCustomerRequired : t.chooseCustomerOptional),
+                            facts: _customer == null ? null : '${t.balance} ${amountIn(_customerBalance)}',
+                            trailing: _customer == null
+                                ? Icon(Icons.chevron_right_rounded, color: c.mute)
+                                : IconButton(
+                                    tooltip: t.remove,
+                                    onPressed: () => setState(() => _customer = null),
+                                    icon: const Icon(Icons.close_rounded, size: 20),
+                                  ),
+                            onTap: _chooseCustomer,
+                          ),
+                          if (_customer != null && limit != null)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+                              child: CreditBar(balance: _customerBalance, limit: limit, adding: split?.debtMinor ?? 0),
+                            ),
+                        ],
+                      ),
+                      if (_method == PayMethod.mixed) ...[
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Expanded(child: _amountField(const Key('mixedCash'), _cash, t.cashPart)),
+                            const SizedBox(width: 10),
+                            Expanded(child: _amountField(const Key('mixedApp'), _app, t.appPart)),
+                          ],
+                        ),
+                        if (split != null) _Result(t.debtPart, split.debtMinor),
+                      ],
+                      if (_method == PayMethod.cash && rate != null) ...[
+                        const SizedBox(height: 16),
+                        Sheet(
+                          children: [
+                            SwitchListTile(
+                              key: const Key('usdSwitch'),
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                              value: _usd,
+                              title: Text(t.payInUsd, style: UiType.row.copyWith(color: c.ink)),
+                              subtitle: Text(
+                                t.dollarRate(
+                                  amountIn((rate * 100).round()),
+                                  ltr(Money.format(Money.ilsToUsdCeil(cart.totalMinor, rate), symbol: '\$')),
+                                ),
+                                style: UiType.label.copyWith(color: c.mute),
+                              ),
+                              onChanged: (v) => setState(() => _usd = v),
+                            ),
+                          ],
+                        ),
+                        if (_usd)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 14),
+                            child: _UsdChange(
+                              totalMinor: cart.totalMinor,
+                              rate: rate,
+                              controller: _tendered,
+                              onChanged: () => setState(() {}),
+                            ),
+                          ),
+                      ],
+                      if (_error != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 16),
+                          child: Notice(_error!, icon: Icons.error_outline_rounded, color: c.bad),
+                        ),
+                    ],
+                  ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -295,27 +351,59 @@ class _MethodButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = Theme.of(context).colorScheme;
-    return Material(
-      color: selected ? s.primary : s.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: selected ? s.onPrimary : s.onSurface),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: selected ? s.onPrimary : s.onSurface),
+    final c = context.ui;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? c.select : c.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppTheme.control),
+          side: BorderSide(color: selected ? c.action : c.edge, width: selected ? 2 : 1),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 17),
+            child: Row(
+              children: [
+                Icon(icon, size: 22, color: selected ? c.link : c.mute),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: UiType.row.copyWith(color: c.ink, fontWeight: selected ? FontWeight.w700 : FontWeight.w500),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
+}
+
+/// What the typed amounts come to.
+class _Result extends StatelessWidget {
+  const _Result(this.label, this.minor);
+
+  final String label;
+  final int minor;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 12),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(label, style: TextStyle(color: context.ui.mute)),
+        ),
+        MoneyText(minor, style: UiType.amount.copyWith(fontSize: 20, color: context.ui.ink)),
+      ],
+    ),
+  );
 }
 
 /// Dollars handed over → change in shekels.
@@ -333,7 +421,7 @@ class _UsdChange extends StatelessWidget {
     final cents = Money.parse(controller.text);
     final change = cents == null ? null : Money.usdToIls(cents, rate) - totalMinor;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TextField(
           key: const Key('usdTendered'),
@@ -343,12 +431,13 @@ class _UsdChange extends StatelessWidget {
           decoration: InputDecoration(labelText: t.usdTendered, suffixText: '\$'),
           onChanged: (_) => onChanged(),
         ),
-        if (change != null)
+        if (change != null && change >= 0) _Result(t.changeDue, change),
+        if (change != null && change < 0)
           Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.only(top: 12),
             child: Text(
-              change >= 0 ? '${t.changeDue}: ${Money.format(change)}' : t.notEnough,
-              style: const TextStyle(fontWeight: FontWeight.w700),
+              t.notEnough,
+              style: TextStyle(color: context.ui.bad, fontWeight: FontWeight.w600),
             ),
           ),
       ],

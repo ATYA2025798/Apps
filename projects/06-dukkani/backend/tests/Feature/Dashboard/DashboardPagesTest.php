@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Sales\RecordSale;
+use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Reports;
 use App\Filament\Pages\ShopSettings;
 use App\Filament\Resources;
@@ -10,7 +11,6 @@ use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\Sale;
 use Filament\Actions\Testing\TestAction;
-use Filament\Pages\Dashboard;
 use Livewire\Livewire;
 
 beforeEach(function () {

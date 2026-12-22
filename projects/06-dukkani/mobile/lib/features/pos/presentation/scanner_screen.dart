@@ -7,6 +7,8 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
 import '../../../core/util/money.dart';
 import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/state_views.dart';
@@ -94,18 +96,18 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
             controller: _controller,
             onDetect: _onDetect,
             errorBuilder: (context, error) => ColoredBox(
-              color: Theme.of(context).colorScheme.surface,
+              color: context.ui.ground,
               child: EmptyView(icon: Icons.no_photography_rounded, message: t.cameraError),
             ),
           ),
           IgnorePointer(
             child: Center(
               child: Container(
-                width: 280,
-                height: 150,
+                width: 290,
+                height: 140,
                 decoration: BoxDecoration(
                   border: Border.all(color: Colors.white, width: 3),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppTheme.card),
                 ),
               ),
             ),
@@ -116,8 +118,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
               left: 16,
               right: 16,
               child: Material(
-                color: _found ? const Color(0xFF15803D) : const Color(0xFFB91C1C),
-                borderRadius: BorderRadius.circular(16),
+                color: _found ? const Color(0xFF17784A) : const Color(0xFFB3261E),
+                borderRadius: BorderRadius.circular(AppTheme.card),
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Row(
@@ -147,8 +149,9 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text('${t.done} · ${cart.lines.length}  '),
-                      MoneyText(cart.totalMinor, style: const TextStyle(fontWeight: FontWeight.w800)),
+                      Flexible(child: Text(joinFacts('، ', [t.done, t.itemsCount(cart.lines.length)]))),
+                      const SizedBox(width: 12),
+                      MoneyText(cart.totalMinor, style: const TextStyle(fontWeight: FontWeight.w700)),
                     ],
                   ),
                 ),

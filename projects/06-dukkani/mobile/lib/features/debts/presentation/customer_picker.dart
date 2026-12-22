@@ -4,7 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
 import '../../../core/widgets/money_text.dart';
+import '../../../core/widgets/surfaces.dart';
 import 'new_customer_dialog.dart';
 
 /// Quick customer search (local DB) with "add new" — works offline.
@@ -46,26 +49,27 @@ class _Picker extends ConsumerWidget {
             onChanged: ref.read(_pickerQuery.notifier).set,
           ),
         ),
-        ListTile(
+        SheetRow(
           key: const Key('newCustomer'),
-          leading: const Icon(Icons.person_add_alt_1_rounded),
-          title: Text(t.newCustomer),
+          leading: Icon(Icons.add_rounded, color: context.ui.link),
+          title: t.newCustomer,
           onTap: () async {
             final c = await showNewCustomerDialog(context, ref, initialName: ref.read(_pickerQuery));
             if (c != null && context.mounted) Navigator.pop(context, c);
           },
         ),
-        const Divider(),
+        Divider(color: context.ui.line),
         Expanded(
-          child: ListView.builder(
+          child: ListView.separated(
             itemCount: list.length,
+            separatorBuilder: (_, _) => const Divider(),
             itemBuilder: (_, i) {
               final (c, bal) = list[i];
-              return ListTile(
+              return SheetRow(
                 key: Key('pick-${c.key}'),
-                title: Text(c.name),
-                subtitle: c.phone == null ? null : Text(c.phone!, textDirection: TextDirection.ltr, textAlign: TextAlign.end),
-                trailing: MoneyText(bal, colored: true, style: const TextStyle(fontWeight: FontWeight.w700)),
+                title: c.name,
+                facts: c.phone == null ? null : ltr(c.phone!),
+                trailing: MoneyText(bal, style: UiType.amount.copyWith(color: bal > 0 ? context.ui.ink : context.ui.mute)),
                 onTap: () => Navigator.pop(context, c),
               );
             },

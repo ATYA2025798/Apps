@@ -54,7 +54,7 @@ class LedgerEntriesRelationManager extends RelationManager
                 TextColumn::make('occurred_at')->label(__('admin.fields.date'))->formatStateUsing(fn (LedgerEntry $record) => Fmt::local($record->occurred_at))->sortable(),
                 TextColumn::make('type')->label(__('admin.fields.type'))->badge(),
                 TextColumn::make('amount_minor')->label(__('admin.fields.amount'))
-                    ->formatStateUsing(fn ($state) => ($state > 0 ? '+' : '').Fmt::money($state))
+                    ->formatStateUsing(fn ($state) => $state > 0 ? "\u{2066}+".str_replace(' ', "\u{2069} ", Fmt::money($state)) : Fmt::money($state))
                     ->color(fn ($state) => $state > 0 ? 'danger' : 'success')->weight('bold'),
                 TextColumn::make('foreign')->label(__('admin.fields.paid_in'))
                     ->state(fn (LedgerEntry $record) => $record->foreign_amount_minor ? Fmt::money($record->foreign_amount_minor, $record->currency).' × '.rtrim(rtrim((string) $record->exchange_rate, '0'), '.') : null)

@@ -77,7 +77,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get offlineBanner =>
-      'أنت غير متصل — البيع والتسديد يُحفظان على الجهاز ويُرفعان تلقائياً.';
+      'أنت غير متصل، البيع والتسديد يُحفظان على الجهاز ويُرفعان تلقائياً.';
 
   @override
   String get syncNow => 'مزامنة الآن';
@@ -290,7 +290,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get inDebtOnly => 'عليهم ديون';
 
   @override
-  String get noDebts => 'لا ديون مستحقة 🎉';
+  String get noDebts => 'لا أحد عليه دين.';
 
   @override
   String get noCustomers => 'لا يوجد زبائن بعد.';
@@ -467,7 +467,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get needsReviewNote =>
-      'بيع فوق الحد بدون رمز مالك صحيح — بانتظار مراجعة المالك.';
+      'بيع فوق الحد بدون رمز مالك صحيح، بانتظار مراجعة المالك.';
 
   @override
   String get kindSale => 'فاتورة';
@@ -539,10 +539,125 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(state, {
       'idle': 'تمت المزامنة',
       'running': 'المزامنة جارية…',
-      'offline': 'غير متصل — ستُعاد المحاولة',
+      'offline': 'غير متصل، ستُعاد المحاولة',
       'error': 'رفض الخادم بعض البيانات',
-      'other': '—',
+      'other': '-',
     });
     return '$_temp0';
   }
+
+  @override
+  String left(String count) {
+    return 'باقي $count';
+  }
+
+  @override
+  String get outOfStock => 'خلص';
+
+  @override
+  String get debtBook => 'دفتر الديون';
+
+  @override
+  String creditLeft(String left, String limit) {
+    return 'باقي $left من حد $limit';
+  }
+
+  @override
+  String overLimitBy(String amount) {
+    return 'فوق الحد بمقدار $amount';
+  }
+
+  @override
+  String get owedByAll => 'لك عند الزبائن';
+
+  @override
+  String debtorsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count زبوناً عليهم ديون',
+      few: '$count زبائن عليهم ديون',
+      two: 'زبونان عليهما دين',
+      one: 'زبون واحد عليه دين',
+      zero: 'لا أحد عليه دين',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overLimitCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فوق الحد',
+      few: '$count فوق الحد',
+      two: 'اثنان فوق الحد',
+      one: 'واحد فوق الحد',
+      zero: 'لا أحد فوق الحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صنفاً قارب النفاد',
+      few: '$count أصناف قاربت النفاد',
+      two: 'صنفان قاربا النفاد',
+      one: 'صنف واحد قارب النفاد',
+      zero: 'كل الأصناف متوفرة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String itemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صنفاً',
+      few: '$count أصناف',
+      two: 'صنفان',
+      one: 'صنف واحد',
+      zero: 'لا أصناف',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get salesByHour => 'الفواتير حسب الساعة';
+
+  @override
+  String busiestHour(String hour) {
+    return 'الأكثر: الساعة $hour';
+  }
+
+  @override
+  String get paidHow => 'كيف دفع الزبائن';
+
+  @override
+  String get settings => 'الإعدادات';
+
+  @override
+  String get howToPay => 'طريقة الدفع';
+
+  @override
+  String dollarRate(String rate, String amount) {
+    return 'سعر الدولار $rate، المطلوب $amount';
+  }
+
+  @override
+  String balanceAfter(String amount) {
+    return 'الرصيد بعدها $amount';
+  }
+
+  @override
+  String soldQty(String count) {
+    return 'بيع منه $count';
+  }
+
+  @override
+  String get drawerNow => 'المفروض في الصندوق الآن';
 }

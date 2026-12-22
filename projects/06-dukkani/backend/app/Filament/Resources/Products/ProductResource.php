@@ -109,15 +109,15 @@ class ProductResource extends Resource
             ->columns([
                 ImageColumn::make('image_path')->label('')->disk('public')->circular()->size(32),
                 TextColumn::make('name')->label(__('admin.fields.name'))->searchable()->sortable()->wrap(),
-                TextColumn::make('barcode')->label(__('admin.fields.barcode'))->searchable()->fontFamily('mono')->toggleable(),
+                TextColumn::make('barcode')->label(__('admin.fields.barcode'))->searchable()->toggleable(),
                 TextColumn::make('category.name')->label(__('admin.resources.category.one'))->toggleable(),
                 TextColumn::make('price_minor')->label(__('admin.fields.price'))->formatStateUsing(fn ($state) => Fmt::money($state))->sortable(),
                 TextColumn::make('cost_minor')->label(__('admin.fields.cost'))->formatStateUsing(fn ($state) => Fmt::money($state))->toggleable(),
                 TextColumn::make('margin')->label(__('admin.fields.margin'))->toggleable(isToggledHiddenByDefault: true)
                     ->state(fn (Product $record) => $record->price_minor > 0 ? round(($record->price_minor - $record->cost_minor) * 100 / $record->price_minor).'%' : '-'),
-                TextColumn::make('stock_milli')->label(__('admin.fields.stock'))->sortable()->badge()
-                    ->formatStateUsing(fn (Product $record) => Fmt::qty($record->stock_milli, $record->unit->label()))
-                    ->color(fn (Product $record) => $record->isLow() ? 'danger' : 'success'),
+                TextColumn::make('stock_milli')->label(__('admin.fields.stock'))->sortable()->badge(fn (Product $record) => $record->isLow())
+                    ->extraCellAttributes(fn (Product $record) => $record->isLow() ? ['class' => 'dk-low'] : [])
+                    ->formatStateUsing(fn (Product $record) => Fmt::qty($record->stock_milli, $record->unit->label())),
             ])
             ->filters([
                 SelectFilter::make('category_id')->label(__('admin.resources.category.one'))
@@ -127,7 +127,7 @@ class ProductResource extends Resource
             ])
             ->recordActions([
                 self::adjustAction(),
-                EditAction::make(),
+                EditAction::make()->color('gray'),
                 DeleteAction::make(),
             ])
             ->toolbarActions([

@@ -5,10 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/util/money.dart';
+import '../../../core/widgets/book.dart';
 import '../../../core/widgets/money_text.dart';
+import '../../../core/widgets/shelf_scene.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/sync_widgets.dart';
 import 'cart_sheet.dart';
 import 'weight_dialog.dart';
@@ -52,57 +55,65 @@ class PosScreen extends ConsumerWidget {
     final query = ref.watch(_catalogQuery);
     final cart = ref.watch(cartProvider);
 
+    void pick(int? id) => ref.read(_catalogQuery.notifier).set(category: id, clearCategory: id == null);
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text(user?.shop?.name ?? t.appName, overflow: TextOverflow.ellipsis),
-        actions: [
-          IconButton(
-            key: const Key('scanButton'),
-            tooltip: t.scanBarcode,
-            icon: const Icon(Icons.qr_code_scanner_rounded),
-            onPressed: () => context.push('/pos/scan'),
-          ),
-          const SyncBadge(),
-        ],
-      ),
       body: Column(
         children: [
-          const OfflineBanner(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-            child: TextField(
-              key: const Key('productSearch'),
-              decoration: InputDecoration(hintText: t.searchProducts, prefixIcon: const Icon(Icons.search_rounded), isDense: true),
-              onChanged: (v) => ref.read(_catalogQuery.notifier).set(text: normalizeDigits(v).isEmpty ? '' : v),
-            ),
-          ),
-          if (cats.isNotEmpty)
-            SizedBox(
-              height: 48,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                children: [
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 6),
-                    child: ChoiceChip(
-                      label: Text(t.all),
-                      selected: query.category == null,
-                      onSelected: (_) => ref.read(_catalogQuery.notifier).set(clearCategory: true),
-                    ),
-                  ),
-                  for (final c in cats)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 6),
-                      child: ChoiceChip(
-                        label: Text(c.name),
-                        selected: query.category == c.id,
-                        onSelected: (_) => ref.read(_catalogQuery.notifier).set(category: c.id),
+          Stage(
+            title: user?.shop?.name ?? t.appName,
+            actions: const [SyncBadge()],
+            footer: ColoredBox(
+              color: UiColors.stage,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        key: const Key('productSearch'),
+                        decoration: InputDecoration(
+                          hintText: t.searchProducts,
+                          prefixIcon: const Icon(Icons.search_rounded),
+                          isDense: true,
+                        ),
+                        onChanged: (v) => ref.read(_catalogQuery.notifier).set(text: normalizeDigits(v).isEmpty ? '' : v),
                       ),
                     ),
-                ],
+                    const SizedBox(width: 10),
+                    IconButton.filled(
+                      key: const Key('scanButton'),
+                      tooltip: t.scanBarcode,
+                      style: IconButton.styleFrom(
+                        backgroundColor: context.ui.action,
+                        foregroundColor: Colors.white,
+                        fixedSize: const Size.square(50),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.control)),
+                      ),
+                      icon: const Icon(Icons.barcode_reader),
+                      onPressed: () => context.push('/pos/scan'),
+                    ),
+                  ],
+                ),
               ),
             ),
+          ),
+          const AwningEdge(),
+          const OfflineBanner(),
+          if (cats.isNotEmpty)
+            SizedBox(
+              height: 52,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                children: [
+                  _CategoryTab(t.all, selected: query.category == null, onTap: () => pick(null)),
+                  for (final c in cats) _CategoryTab(c.name, selected: query.category == c.id, onTap: () => pick(c.id)),
+                ],
+              ),
+            )
+          else
+            const SizedBox(height: 12),
           Expanded(
             child: products.when(
               loading: () => const LoadingList(),
@@ -120,17 +131,17 @@ class PosScreen extends ConsumerWidget {
                           : null,
                     )
                   : GridView.builder(
-                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                        maxCrossAxisExtent: 180,
-                        mainAxisExtent: 128,
-                        crossAxisSpacing: 8,
-                        mainAxisSpacing: 8,
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: 200,
+                        mainAxisExtent: 68 + MediaQuery.textScalerOf(context).scale(62),
+                        crossAxisSpacing: 10,
+                        mainAxisSpacing: 10,
                       ),
                       itemCount: list.length,
                       itemBuilder: (_, i) => _ProductTile(
                         product: list[i],
-                        inCart: cart.lines.any((l) => l.productId == list[i].id),
+                        inCart: cart.lines.where((l) => l.productId == list[i].id).firstOrNull?.qtyMilli ?? 0,
                         onTap: () => add(context, ref, list[i]),
                       ),
                     ),
@@ -143,61 +154,137 @@ class PosScreen extends ConsumerWidget {
   }
 }
 
+/// A category name; the chosen one stands on an orange line.
+class _CategoryTab extends StatelessWidget {
+  const _CategoryTab(this.label, {required this.selected, required this.onTap});
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.ui;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: selected ? c.action : Colors.transparent, width: 3)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Center(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: selected ? c.ink : c.mute,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A product on the counter: its name, then the price tag on the shelf edge under it.
 class _ProductTile extends StatelessWidget {
   const _ProductTile({required this.product, required this.onTap, required this.inCart});
 
   final Product product;
   final VoidCallback onTap;
-  final bool inCart;
+  final int inCart;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final c = context.ui;
     final low = product.stockMilli <= product.lowStockMilli;
-    final scheme = Theme.of(context).colorScheme;
-    return Card(
+    return Material(
+      color: c.card,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppTokens.radiusMD),
-        side: BorderSide(color: inCart ? scheme.primary : scheme.outlineVariant, width: inCart ? 2 : 1),
+        borderRadius: BorderRadius.circular(AppTheme.card),
+        side: BorderSide(color: inCart > 0 ? c.action : c.line, width: inCart > 0 ? 2 : 1),
       ),
       child: InkWell(
         key: Key('product-${product.id}'),
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  product.name,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w700, height: 1.25),
-                ),
-              ),
-              Row(
-                children: [
-                  Expanded(
-                    child: MoneyText(
-                      product.priceMinor,
-                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: scheme.primary),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        product.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: UiType.row.copyWith(fontSize: 15, color: c.ink),
+                      ),
                     ),
-                  ),
-                  if (product.soldByWeight) Icon(Icons.scale_rounded, size: 18, semanticLabel: t.byWeight, color: scheme.onSurfaceVariant),
-                ],
-              ),
-              Text(
-                '${t.stock}: ${Qty.display(product.stockMilli)}',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: low ? scheme.error : scheme.onSurfaceVariant,
-                  fontWeight: low ? FontWeight.w700 : null,
+                    if (inCart > 0)
+                      DecoratedBox(
+                        decoration: BoxDecoration(color: c.action, borderRadius: BorderRadius.circular(3)),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+                          child: Text(Qty.display(inCart), style: UiType.amount.copyWith(fontSize: 14, color: c.onAction)),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: StockCount(stockMilli: product.stockMilli, low: low, unit: product.soldByWeight ? t.kg : ''),
+              ),
+            ),
+            const SizedBox(height: 8),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: c.fill,
+                border: Border(top: BorderSide(color: c.line)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: MoneyText(
+                          product.priceMinor,
+                          style: UiType.amount.copyWith(fontSize: 17, fontWeight: FontWeight.w700, color: c.ink),
+                        ),
+                      ),
+                    ),
+                    if (product.soldByWeight)
+                      Text(
+                        t.kg,
+                        semanticsLabel: t.byWeight,
+                        style: UiType.label.copyWith(color: c.mute),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -214,36 +301,27 @@ class _CartBar extends ConsumerWidget {
     final t = AppLocalizations.of(context);
     final cart = ref.watch(cartProvider);
     return Material(
-      color: AppTokens.accent,
-      child: SafeArea(
-        top: false,
-        child: InkWell(
-          key: const Key('cartBar'),
-          onTap: onOpen,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            child: Row(
-              children: [
-                Badge(
-                  label: Text('${cart.lines.length}'),
-                  backgroundColor: AppTokens.primary,
-                  child: const Icon(Icons.shopping_basket_rounded, color: Colors.white),
+      color: UiColors.night,
+      child: InkWell(
+        key: const Key('cartBar'),
+        onTap: onOpen,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(t.cart, style: UiType.row.copyWith(color: Colors.white)),
+                    Text(t.itemsCount(cart.lines.length), style: UiType.label.copyWith(color: UiColors.nightText)),
+                  ],
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Text(
-                    t.cart,
-                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
-                  ),
-                ),
-                MoneyText(
-                  cart.totalMinor,
-                  style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(width: 8),
-                const Icon(Icons.keyboard_arrow_up_rounded, color: Colors.white),
-              ],
-            ),
+              ),
+              MoneyText(cart.totalMinor, style: UiType.figure.copyWith(fontSize: 26, color: Colors.white)),
+              const SizedBox(width: 6),
+              const Icon(Icons.keyboard_arrow_up_rounded, color: UiColors.nightText),
+            ],
           ),
         ),
       ),

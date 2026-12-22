@@ -8,9 +8,13 @@ import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
 import '../../../core/util/money.dart';
+import '../../../core/widgets/book.dart';
 import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/sync_widgets.dart';
 import '../data/debts_repository.dart';
 
@@ -34,13 +38,32 @@ class CustomerScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final v = ref.watch(_customer(customerKey));
+    final c = v.value?.$1;
     return Scaffold(
-      appBar: AppBar(title: Text(v.value?.$1.name ?? t.customer), actions: const [SyncBadge()]),
+      bottomNavigationBar: c == null
+          ? null
+          : ActionDock(
+              children: [
+                FilledButton(key: const Key('recordPayment'), onPressed: () => _pay(context, ref, c), child: Text(t.recordPayment)),
+                OutlinedButton(
+                  key: const Key('whatsapp'),
+                  onPressed: c.whatsappUrl == null
+                      ? null
+                      : () => launchUrl(Uri.parse(c.whatsappUrl!), mode: LaunchMode.externalApplication),
+                  child: Text(t.whatsapp),
+                ),
+              ],
+            ),
       body: v.when(
-        loading: () => const LoadingList(count: 2),
+        loading: () => const SafeArea(child: LoadingList(count: 2)),
         error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(_customer(customerKey))),
         data: (row) {
-          if (row == null) return EmptyView(icon: Icons.person_off_rounded, message: t.notFound);
+          if (row == null) {
+            return Scaffold(
+              appBar: AppBar(title: Text(t.customer)),
+              body: EmptyView(icon: Icons.person_off_rounded, message: t.notFound),
+            );
+          }
           final (c, bal) = row;
           return RefreshIndicator(
             onRefresh: () async {
@@ -48,62 +71,58 @@ class CustomerScreen extends ConsumerWidget {
               if (c.serverId != null) ref.invalidate(_statement(c.serverId!));
             },
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.zero,
               children: [
-                const OfflineBanner(),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      children: [
-                        Text(t.balance, style: Theme.of(context).textTheme.titleMedium),
-                        MoneyText(bal, colored: true, style: Theme.of(context).textTheme.displaySmall),
-                        Text(bal > 0 ? t.owes : (bal < 0 ? t.inCredit : t.settled)),
-                        if (c.creditLimitMinor != null) ...[
-                          const SizedBox(height: 8),
-                          Text('${t.limit}: ${Money.format(c.creditLimitMinor!)}', textDirection: TextDirection.rtl),
+                Stage(
+                  back: true,
+                  title: c.name,
+                  note: c.phone == null ? null : ltr(c.phone!),
+                  actions: const [SyncBadge()],
+                  footer: ColoredBox(
+                    color: UiColors.stage,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            bal > 0 ? t.owes : (bal < 0 ? t.inCredit : t.settled),
+                            style: const TextStyle(fontSize: 14, color: UiColors.nightText),
+                          ),
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: MoneyText(bal.abs(), style: UiType.figure.copyWith(fontSize: 40, height: 1.2, color: Colors.white)),
+                          ),
+                          if (c.creditLimitMinor != null) ...[
+                            const SizedBox(height: 10),
+                            CreditBar(balance: bal, limit: c.creditLimitMinor!, onNight: true),
+                          ],
                         ],
-                        if (c.phone != null) Text(c.phone!, textDirection: TextDirection.ltr),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton.icon(
-                        key: const Key('recordPayment'),
-                        onPressed: () => _pay(context, ref, c),
-                        icon: const Icon(Icons.payments_rounded),
-                        label: Text(t.recordPayment),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        key: const Key('whatsapp'),
-                        onPressed: c.whatsappUrl == null
-                            ? null
-                            : () => launchUrl(Uri.parse(c.whatsappUrl!), mode: LaunchMode.externalApplication),
-                        icon: const Icon(Icons.chat_rounded),
-                        label: Text(t.whatsapp),
-                      ),
-                    ),
-                  ],
-                ),
-                if (c.whatsappUrl == null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(c.phone == null ? t.noPhoneForWhatsapp : t.whatsappAfterSync, style: Theme.of(context).textTheme.bodySmall),
+                const OfflineBanner(),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (c.whatsappUrl == null)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 14),
+                          child: Text(
+                            c.phone == null ? t.noPhoneForWhatsapp : t.whatsappAfterSync,
+                            style: UiType.label.copyWith(color: context.ui.mute),
+                          ),
+                        ),
+                      if (c.serverId == null)
+                        EmptyView(icon: Icons.cloud_upload_rounded, message: t.notSyncedYet)
+                      else
+                        _StatementList(serverId: c.serverId!),
+                    ],
                   ),
-                const SizedBox(height: 16),
-                Text(t.statement, style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 8),
-                if (c.serverId == null)
-                  EmptyView(icon: Icons.cloud_upload_rounded, message: t.notSyncedYet)
-                else
-                  _StatementList(serverId: c.serverId!),
+                ),
               ],
             ),
           );
@@ -196,38 +215,27 @@ class _StatementList extends ConsumerWidget {
           : ErrorView(error: e, onRetry: () => ref.invalidate(_statement(serverId))),
       data: (st) => st.entries.isEmpty
           ? EmptyView(icon: Icons.menu_book_rounded, message: t.noEntries)
-          : Card(
-              child: Column(
-                children: [
-                  for (final e in st.entries)
-                    ListTile(
-                      dense: true,
-                      title: Text(
-                        '${e.isReversal ? '${t.reversal} — ' : ''}${_type(t, e.type)}${e.saleNumber == null ? '' : ' · ${e.saleNumber}'}',
-                      ),
-                      subtitle: Text(_date(e.occurredAt)),
-                      trailing: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            '${e.amountMinor > 0 ? '+' : ''}${Money.format(e.amountMinor)}',
-                            textDirection: TextDirection.ltr,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              color: e.amountMinor > 0 ? Theme.of(context).colorScheme.error : const Color(0xFF15803D),
-                            ),
-                          ),
-                          Text(
-                            Money.format(e.balanceAfterMinor),
-                            textDirection: TextDirection.ltr,
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
+          : BookPage(
+              title: t.statement,
+              children: [
+                for (final e in st.entries)
+                  BookLine(
+                    title: joinFacts(' ', [if (e.isReversal) t.reversal, _type(t, e.type), e.saleNumber]),
+                    facts: ltr(_date(e.occurredAt)),
+                    value: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          '${e.amountMinor > 0 ? '+' : ''}${Money.format(e.amountMinor)}',
+                          textDirection: TextDirection.ltr,
+                          style: UiType.amount.copyWith(color: e.amountMinor > 0 ? context.ui.ink : context.ui.good),
+                        ),
+                        Text(t.balanceAfter(amountIn(e.balanceAfterMinor)), style: UiType.label.copyWith(color: context.ui.mute)),
+                      ],
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
     );
   }

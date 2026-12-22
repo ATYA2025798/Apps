@@ -17,7 +17,8 @@ final class Fmt
         }
         $c = $currency instanceof Currency ? $currency : Currency::from($currency ?? 'ILS');
 
-        return $c->format($minor);
+        // Isolate the figure: in Arabic text a bare "-5.00" prints its sign on the wrong side.
+        return $minor < 0 ? "\u{2066}".str_replace(' ', "\u{2069} ", $c->format($minor)) : $c->format($minor);
     }
 
     public static function qty(?int $milli, ?string $unit = null): string

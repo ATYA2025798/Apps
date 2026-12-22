@@ -77,7 +77,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineBanner =>
-      'You are offline — sales and payments are saved on the phone and uploaded automatically.';
+      'You are offline. Sales and payments are saved on the phone and uploaded automatically.';
 
   @override
   String get syncNow => 'Sync now';
@@ -291,7 +291,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inDebtOnly => 'In debt';
 
   @override
-  String get noDebts => 'No outstanding debts 🎉';
+  String get noDebts => 'Nobody owes you anything.';
 
   @override
   String get noCustomers => 'No customers yet.';
@@ -469,7 +469,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get needsReviewNote =>
-      'Over-limit sale without a valid owner PIN — waiting for the owner\'s review.';
+      'Over-limit sale without a valid owner PIN, waiting for the owner\'s review.';
 
   @override
   String get kindSale => 'Receipt';
@@ -536,10 +536,116 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(state, {
       'idle': 'Synced',
       'running': 'Sync running…',
-      'offline': 'Offline — will retry',
+      'offline': 'Offline, will retry',
       'error': 'The server refused some data',
-      'other': '—',
+      'other': '-',
     });
     return '$_temp0';
   }
+
+  @override
+  String left(String count) {
+    return '$count left';
+  }
+
+  @override
+  String get outOfStock => 'Sold out';
+
+  @override
+  String get debtBook => 'Debt book';
+
+  @override
+  String creditLeft(String left, String limit) {
+    return '$left left of a $limit limit';
+  }
+
+  @override
+  String overLimitBy(String amount) {
+    return 'Over the limit by $amount';
+  }
+
+  @override
+  String get owedByAll => 'Customers owe you';
+
+  @override
+  String debtorsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count customers owe you',
+      one: '1 customer owes you',
+      zero: 'Nobody owes you',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overLimitCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count over the limit',
+      zero: 'Nobody over the limit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products are running out',
+      one: '1 product is running out',
+      zero: 'Everything is in stock',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String itemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products',
+      one: '1 product',
+      zero: 'No products',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get salesByHour => 'Receipts by hour';
+
+  @override
+  String busiestHour(String hour) {
+    return 'Busiest: $hour';
+  }
+
+  @override
+  String get paidHow => 'How customers paid';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get howToPay => 'Payment method';
+
+  @override
+  String dollarRate(String rate, String amount) {
+    return 'Rate $rate, to collect $amount';
+  }
+
+  @override
+  String balanceAfter(String amount) {
+    return 'Balance after $amount';
+  }
+
+  @override
+  String soldQty(String count) {
+    return '$count sold';
+  }
+
+  @override
+  String get drawerNow => 'Should be in the drawer now';
 }

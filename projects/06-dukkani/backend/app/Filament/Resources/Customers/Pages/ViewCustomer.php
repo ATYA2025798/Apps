@@ -14,6 +14,11 @@ class ViewCustomer extends ViewRecord
 {
     protected static string $resource = CustomerResource::class;
 
+    public function getTitle(): string
+    {
+        return $this->getRecord()->name;
+    }
+
     protected function getHeaderActions(): array
     {
         return [
@@ -26,7 +31,7 @@ class ViewCustomer extends ViewRecord
                     $record->regenerateToken();
                     Notification::make()->success()->title(__('admin.messages.saved'))->send();
                 }),
-            EditAction::make(),
+            EditAction::make()->color('gray'),
         ];
     }
 }

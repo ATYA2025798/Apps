@@ -126,7 +126,7 @@ class _Shell extends ConsumerWidget {
       (0, NavigationDestination(icon: const Icon(Icons.point_of_sale_rounded), label: t.tabSell)),
       (1, NavigationDestination(icon: const Icon(Icons.menu_book_rounded), label: t.debts)),
       (2, NavigationDestination(icon: const Icon(Icons.inventory_2_rounded), label: t.stock)),
-      if (owner) (3, NavigationDestination(icon: const Icon(Icons.insights_rounded), label: t.tabReport)),
+      if (owner) (3, NavigationDestination(icon: const Icon(Icons.bar_chart_rounded), label: t.tabReport)),
       (4, NavigationDestination(icon: const Icon(Icons.more_horiz_rounded), label: t.more)),
     ];
     final selected = all.indexWhere((d) => d.$1 == shell.currentIndex);

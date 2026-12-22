@@ -22,7 +22,7 @@
   "errorUnauthorized": "انتهت الجلسة، سجّل الدخول من جديد.",
   "errorForbidden": "هذا الحساب لا يملك صلاحية هنا.",
   "errorGeneric": "حدث خطأ غير متوقع.",
-  "offlineBanner": "أنت غير متصل — البيع والتسديد يُحفظان على الجهاز ويُرفعان تلقائياً.",
+  "offlineBanner": "أنت غير متصل، البيع والتسديد يُحفظان على الجهاز ويُرفعان تلقائياً.",
   "syncNow": "مزامنة الآن",
   "tabSell": "البيع",
   "debts": "الديون",
@@ -92,7 +92,7 @@
   "name": "الاسم",
   "newCustomerLimitNote": "يحصل الزبون الجديد على حد الائتمان الافتراضي، والمالك يعدّله من اللوحة.",
   "inDebtOnly": "عليهم ديون",
-  "noDebts": "لا ديون مستحقة 🎉",
+  "noDebts": "لا أحد عليه دين.",
   "noCustomers": "لا يوجد زبائن بعد.",
   "notSyncedYet": "لم يُرفع بعد",
   "overLimit": "تجاوز الحد",
@@ -150,7 +150,7 @@
   "lastSync": "آخر مزامنة",
   "syncProblems": "تنبيهات المزامنة",
   "noSyncProblems": "كل شيء مرفوع.",
-  "needsReviewNote": "بيع فوق الحد بدون رمز مالك صحيح — بانتظار مراجعة المالك.",
+  "needsReviewNote": "بيع فوق الحد بدون رمز مالك صحيح، بانتظار مراجعة المالك.",
   "kindSale": "فاتورة",
   "kindPayment": "تسديد",
   "kindCustomer": "زبون",
@@ -196,12 +196,114 @@
       }
     }
   },
-  "syncResult": "{state, select, idle{تمت المزامنة} running{المزامنة جارية…} offline{غير متصل — ستُعاد المحاولة} error{رفض الخادم بعض البيانات} other{—}}",
+  "syncResult": "{state, select, idle{تمت المزامنة} running{المزامنة جارية…} offline{غير متصل، ستُعاد المحاولة} error{رفض الخادم بعض البيانات} other{-}}",
   "@syncResult": {
     "placeholders": {
       "state": {
         "type": "String"
       }
     }
-  }
+  },
+  "left": "باقي {count}",
+  "@left": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "outOfStock": "خلص",
+  "debtBook": "دفتر الديون",
+  "creditLeft": "باقي {left} من حد {limit}",
+  "@creditLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "overLimitBy": "فوق الحد بمقدار {amount}",
+  "@overLimitBy": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "owedByAll": "لك عند الزبائن",
+  "debtorsCount": "{count, plural, =0{لا أحد عليه دين} one{زبون واحد عليه دين} two{زبونان عليهما دين} few{{count} زبائن عليهم ديون} other{{count} زبوناً عليهم ديون}}",
+  "@debtorsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "overLimitCount": "{count, plural, =0{لا أحد فوق الحد} one{واحد فوق الحد} two{اثنان فوق الحد} few{{count} فوق الحد} other{{count} فوق الحد}}",
+  "@overLimitCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lowCount": "{count, plural, =0{كل الأصناف متوفرة} one{صنف واحد قارب النفاد} two{صنفان قاربا النفاد} few{{count} أصناف قاربت النفاد} other{{count} صنفاً قارب النفاد}}",
+  "@lowCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemsCount": "{count, plural, =0{لا أصناف} one{صنف واحد} two{صنفان} few{{count} أصناف} other{{count} صنفاً}}",
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "salesByHour": "الفواتير حسب الساعة",
+  "busiestHour": "الأكثر: الساعة {hour}",
+  "@busiestHour": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "paidHow": "كيف دفع الزبائن",
+  "settings": "الإعدادات",
+  "howToPay": "طريقة الدفع",
+  "dollarRate": "سعر الدولار {rate}، المطلوب {amount}",
+  "@dollarRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "balanceAfter": "الرصيد بعدها {amount}",
+  "@balanceAfter": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "soldQty": "بيع منه {count}",
+  "@soldQty": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "drawerNow": "المفروض في الصندوق الآن"
 }

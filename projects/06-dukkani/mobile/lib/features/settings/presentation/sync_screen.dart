@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/widgets/state_views.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
+import '../../../core/widgets/surfaces.dart';
 
 final _problems = StreamProvider.autoDispose<List<OutboxData>>((ref) => ref.watch(dbProvider).watchProblems());
 
@@ -19,47 +21,46 @@ class SyncScreen extends ConsumerWidget {
     final last = ref.watch(prefsProvider).lastSyncAt;
     final status = ref.watch(syncStatusProvider);
     final problems = ref.watch(_problems).value ?? const [];
+    final c = context.ui;
     return Scaffold(
       appBar: AppBar(title: Text(t.sync)),
+      bottomNavigationBar: ActionDock(
+        children: [FilledButton(key: const Key('syncNowButton'), onPressed: () => ref.read(syncNowProvider)(), child: Text(t.syncNow))],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Card(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.cloud_upload_rounded),
-                  title: Text(t.pendingItems),
-                  trailing: Text('$pending', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.schedule_rounded),
-                  title: Text(t.lastSync),
-                  trailing: Text(last == null ? '—' : _fmt(last), textDirection: TextDirection.ltr),
-                ),
-                ListTile(leading: const Icon(Icons.info_outline_rounded), title: Text(t.syncResult(status.name))),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          FilledButton.icon(
-            key: const Key('syncNowButton'),
-            onPressed: () => ref.read(syncNowProvider)(),
-            icon: const Icon(Icons.sync_rounded),
-            label: Text(t.syncNow),
+          Sheet(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                child: Text(t.syncResult(status.name), style: UiType.row.copyWith(color: c.ink)),
+              ),
+              Fact(t.pendingItems, '$pending'),
+              if (last != null) Fact(t.lastSync, _fmt(last), ltr: true),
+            ],
           ),
           const SizedBox(height: 16),
-          Text(t.syncProblems, style: Theme.of(context).textTheme.titleMedium),
-          if (problems.isEmpty) EmptyView(icon: Icons.check_circle_rounded, message: t.noSyncProblems),
-          for (final o in problems)
-            ListTile(
-              leading: Icon(
-                o.status == 'rejected' ? Icons.block_rounded : (o.needsReview ? Icons.shield_rounded : Icons.hourglass_bottom_rounded),
-                color: o.status == 'rejected' || o.needsReview ? Theme.of(context).colorScheme.error : null,
-              ),
-              title: Text('${_kind(t, o.kind)} · ${_fmt(o.createdAt)}'),
-              subtitle: Text(o.needsReview && o.status == 'done' ? t.needsReviewNote : (o.lastError ?? '')),
-            ),
+          Sheet(
+            title: t.syncProblems,
+            children: [
+              if (problems.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(t.noSyncProblems, style: TextStyle(color: c.mute)),
+                ),
+              for (final o in problems)
+                SheetRow(
+                  leading: Icon(
+                    o.status == 'rejected' ? Icons.block_rounded : (o.needsReview ? Icons.shield_outlined : Icons.schedule_rounded),
+                    size: 22,
+                    color: o.status == 'rejected' || o.needsReview ? c.bad : c.mute,
+                  ),
+                  title: joinFacts('، ', [_kind(t, o.kind), ltr(_fmt(o.createdAt))]),
+                  facts: o.needsReview && o.status == 'done' ? t.needsReviewNote : o.lastError,
+                ),
+            ],
+          ),
         ],
       ),
     );

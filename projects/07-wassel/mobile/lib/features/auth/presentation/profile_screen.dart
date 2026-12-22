@@ -8,7 +8,7 @@ import '../../../core/util/bidi.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../core/widgets/surfaces.dart';
 
-/// Profile + settings (language, theme) + logout (warns when changes are still in the outbox).
+/// Profile + settings (language, theme) + logout.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -85,31 +85,69 @@ class ProfileScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 16),
-          OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(foregroundColor: context.ui.bad),
-            icon: const Icon(Icons.logout_rounded, size: 20),
-            label: Text(t.logout),
-            onPressed: () async {
-              if (pending > 0) {
-                final ok = await showDialog<bool>(
-                  context: context,
-                  builder: (c) => AlertDialog(
-                    content: Text(t.logoutConfirm),
-                    actions: [
-                      TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t.cancel)),
-                      FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t.confirm)),
-                    ],
-                  ),
-                );
-                if (ok != true) return;
-              }
-              await ref.read(authProvider.notifier).logout();
-            },
-          ),
+          const _LogoutButton(),
         ],
       ),
     );
   }
+}
+
+/// Logging out empties the device, so unsent changes are sent first; if that fails the driver is told how many he
+/// would lose, and staying is the main button.
+class _LogoutButton extends ConsumerStatefulWidget {
+  const _LogoutButton();
+
+  @override
+  ConsumerState<_LogoutButton> createState() => _LogoutButtonState();
+}
+
+class _LogoutButtonState extends ConsumerState<_LogoutButton> {
+  bool _busy = false;
+
+  Future<void> _logout() async {
+    setState(() => _busy = true);
+    final db = ref.read(dbProvider);
+    try {
+      if ((await db.pending()).isNotEmpty) {
+        await ref.read(syncNowProvider)();
+        final left = (await db.pending()).length;
+        if (!mounted) return;
+        if (left > 0) {
+          final t = AppLocalizations.of(context);
+          final leave = await showDialog<bool>(
+            context: context,
+            builder: (c) => AlertDialog(
+              content: Text(t.logoutUnsent(left)),
+              actions: [
+                TextButton(
+                  key: const Key('logoutAnyway'),
+                  style: TextButton.styleFrom(foregroundColor: c.ui.bad),
+                  onPressed: () => Navigator.pop(c, true),
+                  child: Text(t.logoutAnyway),
+                ),
+                FilledButton(autofocus: true, onPressed: () => Navigator.pop(c, false), child: Text(t.logoutStay)),
+              ],
+            ),
+          );
+          if (leave != true) return;
+        }
+      }
+      await ref.read(authProvider.notifier).logout();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton.icon(
+    key: const Key('logout'),
+    style: OutlinedButton.styleFrom(foregroundColor: context.ui.bad),
+    icon: _busy
+        ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+        : const Icon(Icons.logout_rounded, size: 20),
+    label: Text(AppLocalizations.of(context).logout),
+    onPressed: _busy ? null : _logout,
+  );
 }
 
 class _Choice extends StatelessWidget {

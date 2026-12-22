@@ -15,9 +15,6 @@ class CloseDriverSettlement
 
     public function handle(DriverSettlement $settlement, int $received, User $actor, ?string $notes = null): DriverSettlement
     {
-        if ($received < 0) {
-            throw new BusinessRuleException(__('wassel.errors.amount_negative'), 'received_amount');
-        }
 
         return DB::transaction(function () use ($settlement, $received, $actor, $notes) {
             $s = DriverSettlement::query()->lockForUpdate()->findOrFail($settlement->id);
@@ -25,6 +22,11 @@ class CloseDriverSettlement
                 throw new BusinessRuleException(__('wassel.errors.settlement_closed'), 'status');
             }
             $this->custody->recalculate($s);
+            // Prepaid or returned orders only: the commission is larger than the cash, so the company pays the driver
+            // and the amount "received" is negative, down to what he is owed.
+            if ($received < min(0, $s->expected_handover)) {
+                throw new BusinessRuleException(__('wassel.errors.amount_negative'), 'received_amount');
+            }
             $s->forceFill([
                 'received_amount' => $received,
                 'difference' => $received - $s->expected_handover,

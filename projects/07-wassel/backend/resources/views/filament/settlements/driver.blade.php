@@ -1,6 +1,6 @@
 @php
     /** @var \App\Models\DriverSettlement $s */
-    $s = $getRecord()->loadMissing(['driver', 'closer', 'orders.merchant']);
+    $s = $getRecord()->loadMissing(['driver', 'closer', 'orders.merchant', 'orders.events']);
     $m = fn ($v) => \App\Support\Money::format($v);
 @endphp
 <div class="wz-stack">
@@ -28,7 +28,7 @@
             <thead><tr><th>{{ __('admin.fields.number') }}</th><th>{{ __('admin.fields.status') }}</th><th>{{ __('admin.fields.merchant') }}</th><th>{{ __('admin.fields.collected_total') }}</th><th>{{ __('admin.fields.driver_commission') }}</th></tr></thead>
             <tbody>
             @forelse ($s->orders as $o)
-                <tr><td><a class="wz-plate" href="{{ route('filament.admin.resources.orders.view', $o) }}">{{ $o->number }}</a></td><td>{{ $o->status->label() }}</td><td>{{ $o->merchant?->name }}</td><td class="ui-n">{{ $m($o->collected_amount ?? 0) }}</td><td class="ui-n">{{ $m($o->driver_commission ?? 0) }}</td></tr>
+                <tr><td><a class="wz-plate" href="{{ route('filament.admin.resources.orders.view', $o) }}">{{ $o->number }}</a></td><td>{{ $o->status->label() }}</td><td>{{ $o->merchant?->name }}</td><td class="ui-n">{{ $m($o->collected_amount ?? 0) }}@if ($o->status === \App\Enums\OrderStatus::Delivered && $o->collected_amount !== $o->amountToCollect())<p class="neg">{{ __('admin.settlement.was_due', ['amount' => $m($o->amountToCollect())]) }} {{ $o->events->firstWhere('status', $o->status)?->note }}</p>@endif</td><td class="ui-n">{{ $m($o->driver_commission ?? 0) }}</td></tr>
             @empty
                 <tr><td colspan="5">{{ __('admin.settlement.no_orders') }}</td></tr>
             @endforelse

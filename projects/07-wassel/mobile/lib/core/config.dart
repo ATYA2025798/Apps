@@ -9,6 +9,7 @@ abstract final class AppConfig {
   /// the driver app relies on polling + pushing its own changes).
   static const refreshInterval = Duration(seconds: 45);
 
-  /// An outbox item is given up (marked failed, shown to the driver) after this many network attempts.
-  static const maxAttempts = 50;
+  /// After this many attempts an outbox item the server keeps failing on (5xx) no longer holds back the other orders.
+  /// It is still retried: a delivery with its cash is never given up.
+  static const maxAttempts = 5;
 }

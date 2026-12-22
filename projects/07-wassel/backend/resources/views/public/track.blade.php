@@ -23,7 +23,7 @@
         h1 { font-size:clamp(1.6rem, 7vw, 2.1rem); line-height:1.45; font-weight:700; }
         /* Cairo glyphs are 1.874em tall: the badge's line height must cover them or Arabic labels spill out of the pill. */
         .badge { display:inline-block; padding:0 10px; line-height:1.9; white-space:nowrap; border-radius:3px; font-weight:600; font-size:.9rem; background:var(--go); color:var(--ink); }
-        .badge.new { background:var(--ink); color:#fff; } .badge.delivered { background:#17743a; color:#fff; } .badge.failed, .badge.returned { background:var(--bad); color:#fff; }
+        .badge.new { background:var(--ink); color:#fff; } .badge.delivered { background:#17743a; color:#fff; } .badge.failed, .badge.returned, .badge.cancelled { background:var(--bad); color:#fff; }
         .road { --size:46px; position:relative; height:128px; margin-top:4px; perspective:420px; perspective-origin:50% -40%; }
         .road::before { content:''; position:absolute; inset:58px -30% -60px; background:repeating-linear-gradient(90deg, #dfe2e2 0 34px, transparent 34px 68px) 0 46% / 68px 4px repeat-x, linear-gradient(#e4e5e2 0 5px, transparent 5px), var(--road); transform:rotateX(48deg); transform-origin:50% 0; }
         .stops { position:absolute; inset:0; max-width:560px; margin:0 auto; }
@@ -186,7 +186,7 @@
     // Polling fallback: every 20 s without the socket, every 2 min as a safety net with it. Stops once final.
     var tick = 0;
     setInterval(function () {
-        if (DATA.status === 'delivered' || DATA.status === 'returned') return;
+        if (DATA.status === 'delivered' || DATA.status === 'returned' || DATA.status === 'cancelled') return;
         tick += 20; if (!socketOpen || tick % 120 === 0) refresh();
     }, 20000);
 

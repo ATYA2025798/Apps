@@ -37,8 +37,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Sign out';
 
   @override
-  String get logoutConfirm =>
-      'Some changes have not been sent yet and will be removed from this device. Sign out anyway?';
+  String logoutUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes have',
+      one: '1 change has',
+    );
+    return '$_temp0 not reached the company yet. If you sign out now they are deleted from this device and cannot be recovered.';
+  }
+
+  @override
+  String get logoutStay => 'Stay until sent';
+
+  @override
+  String get logoutAnyway => 'Sign out and delete';
 
   @override
   String get profile => 'Account';
@@ -322,6 +335,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get toHandOverHint => 'Cash collected minus your commission';
+
+  @override
+  String get companyPaysYou => 'The company pays you';
+
+  @override
+  String get companyPaysYouHint =>
+      'Your commission is more than the cash you hold';
+
+  @override
+  String unsentCash(String amount) {
+    return 'You also hold $amount from deliveries not sent yet. Send them before handing the cash over.';
+  }
 
   @override
   String openSince(String date) {

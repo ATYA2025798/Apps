@@ -26,7 +26,7 @@ class Outbox extends Table {
   TextColumn get photoPath => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
 
-  /// pending → done | rejected (server refused: shown to the driver) | failed (too many attempts).
+  /// pending → done | rejected (server refused: shown to the driver). "failed" exists only in rows of older versions.
   TextColumn get state => text().withDefault(const Constant('pending'))();
   IntColumn get attempts => integer().withDefault(const Constant(0))();
   TextColumn get lastError => text().nullable()();
@@ -87,6 +87,13 @@ class AppDatabase extends _$AppDatabase {
             ..where((o) => o.state.equals('pending'))
             ..orderBy([(o) => OrderingTerm.asc(o.createdAt)]))
           .get();
+
+  Stream<List<OutboxData>> watchPending() => (select(outbox)..where((o) => o.state.equals('pending'))).watch();
+
+  /// Everything the server has not accepted, to set aside when another user signs in on this device.
+  Future<List<OutboxData>> unfinished() => (select(outbox)..where((o) => o.state.equals('done').not())).get();
+
+  Future<void> restoreOutbox(List<OutboxData> rows) => batch((b) => b.insertAllOnConflictUpdate(outbox, rows));
 
   /// Problems to show the driver: changes the server refused or that never got through.
   Stream<List<OutboxData>> watchProblems() =>

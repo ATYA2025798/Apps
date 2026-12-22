@@ -15,7 +15,8 @@ enum SyncState { idle, running, offline, error }
 
 /// Driver sync, in this order:
 ///  1. push the outbox oldest first (one request per change, multipart when a proof photo is attached);
-///     a retryable failure (no network, 5xx) stops the push so the order of steps is preserved;
+///     a retryable failure (no network, 5xx) stops the push so the order of steps is preserved; it is retried forever;
+///     an expired session stops it too, and the changes wait for the driver to sign in again;
 ///     a refusal (422/403/404) marks that change "rejected" and shows it to the driver;
 ///  2. pull the active orders.
 class SyncService {
@@ -26,14 +27,21 @@ class SyncService {
   final Prefs prefs;
   final OrdersRepository orders;
   bool _running = false;
+  bool _again = false;
 
   Future<SyncState> run() async {
-    if (_running) return SyncState.running;
+    if (_running) {
+      _again = true; // a step saved during this sync goes out right after it, not at the next periodic one
+      return SyncState.running;
+    }
     _running = true;
     try {
-      await push();
-      await orders.pullActive();
-      await prefs.setLastSyncAt(DateTime.now());
+      do {
+        _again = false;
+        await push();
+        await orders.pullActive();
+        await prefs.setLastSyncAt(DateTime.now());
+      } while (_again);
       return SyncState.idle;
     } on ApiException catch (e) {
       return e.isRetryable ? SyncState.offline : SyncState.error;
@@ -46,7 +54,9 @@ class SyncService {
   Future<int> push() async {
     var answered = 0;
     final blockedOrders = <int>{};
+    final waitingOrders = <int>{};
     for (final item in await db.pending()) {
+      if (waitingOrders.contains(item.orderId)) continue;
       // A refused step blocks the later steps of the same order (they would fail anyway).
       if (blockedOrders.contains(item.orderId)) {
         await db.markOutbox(item.clientUuid, state: 'rejected', error: 'previous_step_rejected', attempts: item.attempts + 1);
@@ -60,14 +70,14 @@ class SyncService {
         await _deletePhoto(item.photoPath);
         answered++;
       } on ApiException catch (e) {
+        if (e.kind == ApiErrorKind.unauthorized) rethrow;
         if (e.isRetryable) {
           final attempts = item.attempts + 1;
-          await db.markOutbox(
-            item.clientUuid,
-            state: attempts >= AppConfig.maxAttempts ? 'failed' : 'pending',
-            error: e.message ?? e.kind.name,
-            attempts: attempts,
-          );
+          await db.markOutbox(item.clientUuid, state: 'pending', error: e.message ?? e.kind.name, attempts: attempts);
+          if (e.kind == ApiErrorKind.server && attempts >= AppConfig.maxAttempts) {
+            waitingOrders.add(item.orderId);
+            continue;
+          }
           rethrow;
         }
         final reason = e.fieldErrors.values.expand((v) => v).firstOrNull ?? e.message ?? e.kind.name;

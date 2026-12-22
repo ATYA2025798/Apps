@@ -149,11 +149,23 @@ abstract class AppLocalizations {
   /// **'تسجيل الخروج'**
   String get logout;
 
-  /// No description provided for @logoutConfirm.
+  /// No description provided for @logoutUnsent.
   ///
   /// In ar, this message translates to:
-  /// **'توجد تغييرات لم تُرسل بعد وستُحذف من الجهاز عند الخروج. هل تريد الخروج؟'**
-  String get logoutConfirm;
+  /// **'لم يصل إلى الشركة بعد: {count, plural, one{تغيير واحد} two{تغييران} few{{count} تغييرات} other{{count} تغييراً}}. إذا خرجت الآن تُحذف من الجهاز ولا يمكن استرجاعها.'**
+  String logoutUnsent(int count);
+
+  /// No description provided for @logoutStay.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابقَ حتى تُرسل'**
+  String get logoutStay;
+
+  /// No description provided for @logoutAnyway.
+  ///
+  /// In ar, this message translates to:
+  /// **'اخرج واحذفها'**
+  String get logoutAnyway;
 
   /// No description provided for @profile.
   ///
@@ -682,6 +694,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'النقد المحصّل ناقص عمولتك'**
   String get toHandOverHint;
+
+  /// No description provided for @companyPaysYou.
+  ///
+  /// In ar, this message translates to:
+  /// **'تدفع لك الشركة'**
+  String get companyPaysYou;
+
+  /// No description provided for @companyPaysYouHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'عمولتك أكبر من النقد الذي معك'**
+  String get companyPaysYouHint;
+
+  /// No description provided for @unsentCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'معك أيضاً {amount} من تسليمات لم تُرسل بعد. أرسلها قبل أن تسلّم النقد للشركة.'**
+  String unsentCash(String amount);
 
   /// No description provided for @openSince.
   ///

@@ -13,8 +13,9 @@ import '../../../core/widgets/sync_widgets.dart';
 import '../../orders/data/driver_order.dart';
 import '../data/custody_repository.dart';
 
-/// Loads custody from the server; falls back to the last cached numbers when offline.
+/// Loads custody from the server; falls back to the last cached numbers when offline. Reloads after every sync.
 final custodyProvider = FutureProvider.autoDispose<({Custody custody, bool cached})>((ref) async {
+  ref.watch(syncTickProvider);
   final repo = ref.read(custodyRepositoryProvider);
   try {
     return (custody: await repo.today(), cached: false);
@@ -37,7 +38,12 @@ class CustodyScreen extends ConsumerWidget {
       return Scaffold(
         body: RefreshIndicator(
           onRefresh: () => ref.refresh(custodyProvider.future),
-          child: _CustodyBody(custody: d.custody, cached: d.cached, onRefresh: () => ref.invalidate(custodyProvider)),
+          child: _CustodyBody(
+            custody: d.custody,
+            cached: d.cached,
+            unsentCash: ref.watch(unsentCashProvider).value ?? 0,
+            onRefresh: () => ref.invalidate(custodyProvider),
+          ),
         ),
       );
     }
@@ -49,10 +55,11 @@ class CustodyScreen extends ConsumerWidget {
 }
 
 class _CustodyBody extends StatelessWidget {
-  const _CustodyBody({required this.custody, required this.cached, required this.onRefresh});
+  const _CustodyBody({required this.custody, required this.cached, required this.unsentCash, required this.onRefresh});
 
   final Custody custody;
   final bool cached;
+  final int unsentCash;
   final VoidCallback onRefresh;
 
   @override
@@ -60,6 +67,7 @@ class _CustodyBody extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = custody;
     final empty = c.open == null && c.closedToday.isEmpty;
+    final owed = c.toHandOver < 0; // prepaid orders only: his commission is more than the cash he holds
     Widget figure(int agorot, String label, String key) => StageFigure(money(agorot), label, key: Key(key));
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),
@@ -80,16 +88,16 @@ class _CustodyBody extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(t.toHandOver, style: UiType.row.copyWith(color: Colors.white)),
+                    Text(owed ? t.companyPaysYou : t.toHandOver, style: UiType.row.copyWith(color: Colors.white)),
                     FittedBox(
                       child: Amount(
-                        c.toHandOver,
+                        c.toHandOver.abs(),
                         key: const Key('toHandOver'),
                         style: UiType.figure.copyWith(fontSize: 38),
                         color: Colors.white,
                       ),
                     ),
-                    Text(t.toHandOverHint, style: UiType.label.copyWith(color: UiColors.nightText)),
+                    Text(owed ? t.companyPaysYouHint : t.toHandOverHint, style: UiType.label.copyWith(color: UiColors.nightText)),
                   ],
                 ),
               ),
@@ -108,6 +116,16 @@ class _CustodyBody extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
                   child: Notice(t.custodyCachedNote, icon: Icons.history_rounded, color: context.ui.warn),
+                ),
+              if (unsentCash > 0)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Notice(
+                    t.unsentCash(ltr(money(unsentCash))),
+                    key: const Key('unsentCash'),
+                    icon: Icons.sync_problem_rounded,
+                    color: context.ui.warn,
+                  ),
                 ),
               if (empty) EmptyView(icon: Icons.account_balance_wallet_rounded, message: t.noCustody),
               if (c.open != null)
@@ -201,8 +219,11 @@ class SettlementTile extends StatelessWidget {
           ),
           Text(t.ordersCount(json['orders_count'] as int? ?? 0), style: UiType.label.copyWith(color: c.mute)),
           const SizedBox(height: 4),
-          line(t.toHandOver, json['expected_handover'] as int? ?? 0),
-          if (received != null) line(t.received, received),
+          if (json['expected_handover'] case final int due when due < 0)
+            line(t.companyPaysYou, -due)
+          else
+            line(t.toHandOver, json['expected_handover'] as int? ?? 0),
+          if (received != null && received >= 0) line(t.received, received),
         ],
       ),
     );

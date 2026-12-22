@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Orders;
 
 use App\Actions\Orders\AssignOrder;
+use App\Actions\Orders\CancelOrder;
 use App\Actions\Orders\ReturnOrder;
 use App\Actions\Orders\UnassignOrder;
 use App\Enums\DriverStatus;
@@ -11,6 +12,7 @@ use App\Messaging\MessagingChannel;
 use App\Models\Driver;
 use App\Models\Order;
 use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\Select;
 use Filament\Support\Icons\Heroicon;
 
@@ -62,6 +64,12 @@ final class OrderActions
             ->url(fn (Order $record) => app(MessagingChannel::class)->send($record->customer->phone, __('wassel.share_text', [
                 'name' => $record->customer->name, 'number' => $record->number, 'merchant' => $record->merchant->name, 'url' => $record->trackingUrl(),
             ], 'ar')), shouldOpenInNewTab: true);
+    }
+
+    public static function cancel(): DeleteAction
+    {
+        return DeleteAction::make()->label(__('admin.actions.cancel_order'))->modalHeading(__('admin.actions.cancel_order'))
+            ->using(fn (Order $record) => (bool) RunsActions::run(fn () => app(CancelOrder::class)->handle($record)));
     }
 
     public static function openTracking(): Action

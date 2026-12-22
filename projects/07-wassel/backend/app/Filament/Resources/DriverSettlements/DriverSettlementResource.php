@@ -60,16 +60,24 @@ class DriverSettlementResource extends Resource
         return Action::make('close')->label(__('admin.actions.receive_cash'))->icon(Heroicon::OutlinedBanknotes)->color('primary')
             ->visible(fn (DriverSettlement $record) => auth()->user()->can('close', $record))
             ->fillForm(fn (DriverSettlement $record) => ['received' => Money::toMajor(app(DriverCustody::class)->recalculate($record)->expected_handover)])
-            ->modalDescription(fn (DriverSettlement $record) => __('admin.help.close_settlement', [
-                'collected' => Money::format($record->collected_total), 'commission' => Money::format($record->driver_commission),
-                'expected' => Money::format($record->expected_handover),
-            ]))
+            ->modalDescription(function (DriverSettlement $record) {
+                $text = __($record->expected_handover < 0 ? 'admin.help.close_settlement_owed' : 'admin.help.close_settlement', [
+                    'collected' => Money::format($record->collected_total), 'commission' => Money::format($record->driver_commission),
+                    'expected' => Money::format(abs($record->expected_handover)),
+                ]);
+                $open = $record->driver->activeOrders()->count();
+
+                return $open ? $text.' '.trans_choice('admin.help.close_with_open_orders', $open) : $text;
+            })
             ->schema([
-                TextInput::make('received')->label(__('admin.fields.received_amount'))->numeric()->required()->minValue(0)->suffix('₪')->live(debounce: 400)
+                TextInput::make('received')->label(__('admin.fields.received_amount'))->numeric()->required()->suffix('₪')->live(debounce: 400)
+                    ->minValue(fn (DriverSettlement $record) => min(0, Money::toMajor($record->expected_handover)))
                     ->helperText(fn (Get $get, DriverSettlement $record) => __('admin.help.difference', [
                         'diff' => Money::format(Money::toMinor($get('received')) - $record->expected_handover),
                     ])),
-                Textarea::make('notes')->label(__('admin.fields.notes'))->rows(2),
+                Textarea::make('notes')->label(__('admin.fields.notes'))->rows(2)
+                    // Same rule as the driver in the app: an amount that does not match needs a reason.
+                    ->required(fn (Get $get, DriverSettlement $record) => filled($get('received')) && Money::toMinor($get('received')) !== $record->expected_handover),
             ])
             ->action(fn (DriverSettlement $record, array $data) => RunsActions::run(
                 fn () => app(CloseDriverSettlement::class)->handle($record, Money::toMinor($data['received']), auth()->user(), $data['notes'] ?? null),

@@ -37,10 +37,29 @@ class DriverCustody
         if (! $order->driver_id || ! $order->status->isFinal() || $order->driver_settlement_id) {
             return;
         }
-        $settlement = $this->open($order->driver);
+        $settlement = $this->alreadyHandedOver($order) ?? $this->open($order->driver);
         $order->driver_settlement_id = $settlement->id;
         $order->saveQuietly();
         $this->recalculate($settlement);
+    }
+
+    /**
+     * A delivery made offline can reach the server after the driver already handed over all his cash. The dispatcher
+     * then recorded a surplus; if that surplus covers this order, its cash is in that settlement: asking the driver
+     * for it again in a new custody would make him pay twice.
+     */
+    private function alreadyHandedOver(Order $order): ?DriverSettlement
+    {
+        $due = (int) $order->collected_amount - (int) $order->driver_commission;
+        if ($order->status !== OrderStatus::Delivered || $due <= 0) {
+            return null;
+        }
+
+        return DriverSettlement::query()->where('driver_id', $order->driver_id)
+            ->where('status', DriverSettlementStatus::Closed)
+            ->where('closed_at', '>', $order->delivered_at)
+            ->where('difference', '>=', $due)
+            ->orderBy('closed_at')->lockForUpdate()->first();
     }
 
     /** Recompute the stored totals from the settlement's orders. */

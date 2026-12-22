@@ -23,6 +23,7 @@ class ViewOrder extends ViewRecord
             OrderActions::returnToMerchant(),
             OrderActions::shareTracking(),
             OrderActions::openTracking(),
+            OrderActions::cancel(),
         ];
     }
 }

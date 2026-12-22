@@ -15,6 +15,7 @@ final class Tracking
     public static function publicData(Order $order): array
     {
         $status = $order->status;
+        $cancelled = $order->trashed(); // cancelled before pick-up: say so instead of "wrong link"
         $steps = [];
         foreach ([OrderStatus::New, OrderStatus::Assigned, OrderStatus::PickedUp, OrderStatus::OnTheWay, OrderStatus::Delivered] as $i => $s) {
             $col = $s->timestampColumn() ?? 'created_at';
@@ -26,16 +27,16 @@ final class Tracking
             ];
         }
 
-        $driver = $order->driver;
+        $driver = $cancelled ? null : $order->driver;
         $active = $status->isActive();
         $showMap = $status === OrderStatus::OnTheWay && $driver?->hasFreshLocation();
         $toPay = $order->amountToCollect();
-        $final = in_array($status, [OrderStatus::Delivered, OrderStatus::Returned], true);
+        $final = $cancelled || in_array($status, [OrderStatus::Delivered, OrderStatus::Returned], true);
 
         return [
             'number' => $order->number,
-            'status' => $status->value,
-            'status_label' => $status->label(),
+            'status' => $cancelled ? 'cancelled' : $status->value,
+            'status_label' => $cancelled ? __('wassel.public.cancelled_label') : $status->label(),
             'merchant' => $order->merchant?->name,
             'zone' => $order->zone?->name,
             'steps' => $steps,
@@ -56,7 +57,7 @@ final class Tracking
                 $toPay > 0 => __('wassel.public.to_pay', ['amount' => Money::format($toPay)]),
                 default => __('wassel.public.prepaid'),
             },
-            'message' => match ($status) {
+            'message' => $cancelled ? __('wassel.public.cancelled') : match ($status) {
                 OrderStatus::Failed => __('wassel.public.failed', ['reason' => $order->failure_reason?->label() ?? '—']),
                 OrderStatus::Returned => __('wassel.public.returned'),
                 default => null,

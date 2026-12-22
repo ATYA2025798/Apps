@@ -9,7 +9,16 @@
   "requiredField": "This field is required",
   "invalidPhone": "Invalid phone number",
   "logout": "Sign out",
-  "logoutConfirm": "Some changes have not been sent yet and will be removed from this device. Sign out anyway?",
+  "logoutUnsent": "{count, plural, one{1 change has} other{{count} changes have}} not reached the company yet. If you sign out now they are deleted from this device and cannot be recovered.",
+  "@logoutUnsent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "logoutStay": "Stay until sent",
+  "logoutAnyway": "Sign out and delete",
   "profile": "Account",
   "settings": "Settings",
   "language": "Language",
@@ -98,6 +107,16 @@
   "commission": "Your commission",
   "toHandOver": "Hand over",
   "toHandOverHint": "Cash collected minus your commission",
+  "companyPaysYou": "The company pays you",
+  "companyPaysYouHint": "Your commission is more than the cash you hold",
+  "unsentCash": "You also hold {amount} from deliveries not sent yet. Send them before handing the cash over.",
+  "@unsentCash": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "openSince": "Open since {date}",
   "custodyOrders": "Orders in this custody",
   "closedToday": "Handed over today",

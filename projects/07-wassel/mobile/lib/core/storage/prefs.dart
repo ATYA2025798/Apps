@@ -25,6 +25,15 @@ class Prefs {
   String? get custodyJson => _p.getString('custody');
   Future<void> setCustodyJson(String? v) => v == null ? _p.remove('custody') : _p.setString('custody', v);
 
+  /// Whose orders and unsent changes the local database holds.
+  int? get dataOwner => _p.getInt('data_owner');
+  Future<void> setDataOwner(int? id) => id == null ? _p.remove('data_owner') : _p.setInt('data_owner', id);
+
+  /// Unsent changes of a user whose session ended before somebody else signed in; given back when he returns.
+  String? parkedOutbox(int userId) => _p.getString('parked_outbox_$userId');
+  Future<void> setParkedOutbox(int userId, String? v) =>
+      v == null ? _p.remove('parked_outbox_$userId') : _p.setString('parked_outbox_$userId', v);
+
   Future<void> clearSession() async {
     for (final k in ['user', 'custody', 'last_sync_at']) {
       await _p.remove(k);

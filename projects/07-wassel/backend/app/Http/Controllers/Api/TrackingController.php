@@ -16,7 +16,7 @@ class TrackingController extends Controller
      */
     public function show(string $token): JsonResponse
     {
-        $order = Order::query()->where('tracking_token', $token)->with(['driver', 'merchant', 'zone', 'events'])->firstOrFail();
+        $order = Order::withTrashed()->where('tracking_token', $token)->with(['driver', 'merchant', 'zone', 'events'])->firstOrFail();
 
         return response()->json(['data' => Tracking::publicData($order)]);
     }

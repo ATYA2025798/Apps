@@ -7,6 +7,7 @@ use App\Models\Driver;
 use App\Models\DriverSettlement;
 use App\Models\Merchant;
 use App\Models\Order;
+use App\Models\OrderEvent;
 use App\Models\Zone;
 use App\Support\Clock;
 use Illuminate\Support\Collection;
@@ -32,13 +33,19 @@ final class Reports
         $shortages = DriverSettlement::query()->whereBetween('date', [$this->from, $this->to])->whereNotNull('difference')
             ->selectRaw('driver_id, sum(difference) as diff')->groupBy('driver_id')->pluck('diff', 'driver_id');
 
-        return Driver::query()->orderBy('name')->get()->map(function (Driver $d) use ($shortages) {
+        // From the history, not from the order: a failed order given to another driver keeps its attempts, and they are not his.
+        $failed = OrderEvent::query()->where('status', OrderStatus::Failed)
+            ->whereIn('order_id', Order::query()->select('id')->where('created_at', '>=', Clock::at($this->from, '00:00'))
+                ->where('created_at', '<', Clock::at($this->to, '00:00')->addDay()))
+            ->selectRaw('driver_id, count(*) as n')->groupBy('driver_id')->pluck('n', 'driver_id');
+
+        return Driver::query()->orderBy('name')->get()->map(function (Driver $d) use ($shortages, $failed) {
             $o = $this->orders->where('driver_id', $d->id);
 
             return [
                 'name' => $d->name,
                 'delivered' => $o->where('status', OrderStatus::Delivered)->count(),
-                'failed_attempts' => (int) $o->sum('attempts'),
+                'failed_attempts' => (int) ($failed[$d->id] ?? 0),
                 'returned' => $o->where('status', OrderStatus::Returned)->count(),
                 'collected' => (int) $o->sum('collected_amount'),
                 'commission' => (int) $o->whereIn('status', [OrderStatus::Delivered, OrderStatus::Returned])->sum('driver_commission'),

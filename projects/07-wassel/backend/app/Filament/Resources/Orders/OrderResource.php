@@ -17,7 +17,6 @@ use App\Support\Clock;
 use App\Support\Money;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
-use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\View;
@@ -109,7 +108,7 @@ class OrderResource extends Resource
                     OrderActions::returnToMerchant(),
                     OrderActions::shareTracking(),
                     OrderActions::openTracking(),
-                    DeleteAction::make()->label(__('admin.actions.cancel_order')),
+                    OrderActions::cancel(),
                 ]),
             ]);
     }

@@ -56,6 +56,7 @@ class OrdersRepository {
   }
 
   /// Records a step locally and queues it. [payload] carries reason/note/recipient_name/collected_amount.
+  /// A repeated tap on the same step is ignored: the server would refuse the second one, and with it the delivery after it.
   Future<String> act(
     DriverOrder order,
     OrderStatus to, {
@@ -68,6 +69,7 @@ class OrdersRepository {
     final uuid = _uuid.v4();
     final now = DateTime.now();
     await db.transaction(() async {
+      if ((await db.order(order.id))?.status == to.value) return;
       await db.enqueue(
         OutboxCompanion.insert(
           clientUuid: uuid,

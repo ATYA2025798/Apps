@@ -9,7 +9,16 @@
   "requiredField": "هذا الحقل مطلوب",
   "invalidPhone": "رقم جوال غير صالح",
   "logout": "تسجيل الخروج",
-  "logoutConfirm": "توجد تغييرات لم تُرسل بعد وستُحذف من الجهاز عند الخروج. هل تريد الخروج؟",
+  "logoutUnsent": "لم يصل إلى الشركة بعد: {count, plural, one{تغيير واحد} two{تغييران} few{{count} تغييرات} other{{count} تغييراً}}. إذا خرجت الآن تُحذف من الجهاز ولا يمكن استرجاعها.",
+  "@logoutUnsent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "logoutStay": "ابقَ حتى تُرسل",
+  "logoutAnyway": "اخرج واحذفها",
   "profile": "حسابي",
   "settings": "الإعدادات",
   "language": "اللغة",
@@ -133,6 +142,16 @@
   "commission": "عمولتك",
   "toHandOver": "سلّم للشركة",
   "toHandOverHint": "النقد المحصّل ناقص عمولتك",
+  "companyPaysYou": "تدفع لك الشركة",
+  "companyPaysYouHint": "عمولتك أكبر من النقد الذي معك",
+  "unsentCash": "معك أيضاً {amount} من تسليمات لم تُرسل بعد. أرسلها قبل أن تسلّم النقد للشركة.",
+  "@unsentCash": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "openSince": "مفتوحة منذ {date}",
   "@openSince": {
     "placeholders": {

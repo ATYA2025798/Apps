@@ -11,7 +11,7 @@ class TrackingPageController extends Controller
 {
     public function show(string $token): View
     {
-        $order = Order::query()->where('tracking_token', $token)->with(['driver', 'merchant', 'zone'])->first();
+        $order = Order::withTrashed()->where('tracking_token', $token)->with(['driver', 'merchant', 'zone'])->first();
         abort_if(! $order, 404, __('wassel.public.not_found'));
         $c = config('broadcasting.connections.reverb', []);
 

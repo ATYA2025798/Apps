@@ -48,8 +48,10 @@ return [
         'driver_phone' => 'The same number signs in to the driver app.',
         'return_fee' => 'The order goes back to the merchant, who is charged a return fee of :percent% of the delivery fee.',
         'close_settlement' => 'Collected :collected − driver commission :commission = to hand over :expected. Enter the cash you actually received.',
+        'close_settlement_owed' => 'The commission :commission is more than the cash collected :collected, so the company pays the driver :expected. Leave the amount negative if you pay him now, otherwise keep the settlement open.',
+        'close_with_open_orders' => '{1} He still has one unfinished order in the system. If he delivered it offline, its cash is not counted here: ask him before closing.|[2,*] He still has :count unfinished orders in the system. Cash from any he delivered offline is not counted here: ask him before closing.',
         'difference' => 'Difference: :diff (negative = shortage, positive = surplus).',
-        'merchant_settlement' => 'Includes finished orders in the period whose driver settlement is closed (cash reached the company) and that are not in an earlier settlement.',
+        'merchant_settlement' => 'Includes finished orders in the period whose driver settlement is closed (cash reached the company) and that are not in an earlier settlement. Older orders whose cash arrived during the period are included too.',
     ],
     'filters' => ['today' => 'Today', 'date_from' => 'From', 'date_to' => 'To'],
     'actions' => [
@@ -60,6 +62,7 @@ return [
     'notify' => [
         'assigned' => 'Assigned', 'assigned_to' => ':number assigned to :name', 'unassigned' => 'Taken back. The order waits for a driver again', 'returned' => 'Returned to the merchant',
         'settlement_closed' => 'Settlement closed', 'merchant_settlement_created' => 'Merchant settlement created', 'paid' => 'Payment recorded',
+        'merchant_left_behind' => ':name still has orders older than :from in no settlement: :count, net :amount. Create a settlement with an earlier date.',
     ],
     'board' => [
         'title' => 'Dispatch board', 'drivers' => 'Online drivers', 'no_drivers' => 'No driver online', 'empty' => 'Nothing',
@@ -88,7 +91,7 @@ return [
         'drivers' => '{1} with 1 driver|[2,*] with :count drivers', 'oldest' => 'Oldest :ago', 'decide' => 'Try again or return it',
     ],
     'settlement' => [
-        'exact' => 'Exact', 'no_orders' => 'No orders in this settlement', 'period' => ':from to :to', 'to' => ' to ', 'driver_title' => 'Settlement: :name, :date', 'merchant_title' => 'Settlement: :name',
+        'exact' => 'Exact', 'was_due' => 'Was due: :amount.', 'no_orders' => 'No orders in this settlement', 'period' => ':from to :to', 'to' => ' to ', 'driver_title' => 'Settlement: :name, :date', 'merchant_title' => 'Settlement: :name',
     ],
     'reports' => [
         'title' => 'Reports', 'orders' => 'Orders', 'delivered' => 'Delivered', 'returned' => 'Returned', 'revenue' => 'Company revenue', 'commission' => 'Driver commissions',

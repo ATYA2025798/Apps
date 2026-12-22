@@ -37,8 +37,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get logout => 'تسجيل الخروج';
 
   @override
-  String get logoutConfirm =>
-      'توجد تغييرات لم تُرسل بعد وستُحذف من الجهاز عند الخروج. هل تريد الخروج؟';
+  String logoutUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تغييراً',
+      few: '$count تغييرات',
+      two: 'تغييران',
+      one: 'تغيير واحد',
+    );
+    return 'لم يصل إلى الشركة بعد: $_temp0. إذا خرجت الآن تُحذف من الجهاز ولا يمكن استرجاعها.';
+  }
+
+  @override
+  String get logoutStay => 'ابقَ حتى تُرسل';
+
+  @override
+  String get logoutAnyway => 'اخرج واحذفها';
 
   @override
   String get profile => 'حسابي';
@@ -316,6 +331,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get toHandOverHint => 'النقد المحصّل ناقص عمولتك';
+
+  @override
+  String get companyPaysYou => 'تدفع لك الشركة';
+
+  @override
+  String get companyPaysYouHint => 'عمولتك أكبر من النقد الذي معك';
+
+  @override
+  String unsentCash(String amount) {
+    return 'معك أيضاً $amount من تسليمات لم تُرسل بعد. أرسلها قبل أن تسلّم النقد للشركة.';
+  }
 
   @override
   String openSince(String date) {

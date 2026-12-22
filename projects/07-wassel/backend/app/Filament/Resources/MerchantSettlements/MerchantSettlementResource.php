@@ -20,6 +20,7 @@ use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
@@ -60,9 +61,19 @@ class MerchantSettlementResource extends Resource
                 DatePicker::make('from')->label(__('admin.filters.date_from'))->required()->default(Clock::now()->subDays(7)->toDateString()),
                 DatePicker::make('to')->label(__('admin.filters.date_to'))->required()->default(Clock::today()),
             ])
-            ->action(fn (array $data) => RunsActions::run(fn () => app(CreateMerchantSettlement::class)->handle(
-                Merchant::query()->findOrFail($data['merchant_id']), substr((string) $data['from'], 0, 10), substr((string) $data['to'], 0, 10), auth()->user()
-            ), __('admin.notify.merchant_settlement_created')));
+            ->action(function (array $data) {
+                $merchant = Merchant::query()->findOrFail($data['merchant_id']);
+                $from = substr((string) $data['from'], 0, 10);
+                RunsActions::run(fn () => app(CreateMerchantSettlement::class)->handle($merchant, $from, substr((string) $data['to'], 0, 10), auth()->user()),
+                    __('admin.notify.merchant_settlement_created'));
+                $old = CreateMerchantSettlement::leftBehind($merchant, $from)->get();
+                if ($old->isNotEmpty()) {
+                    Notification::make()->warning()->persistent()->title(__('admin.notify.merchant_left_behind', [
+                        'count' => $old->count(), 'name' => $merchant->name, 'from' => $from,
+                        'amount' => Money::format(CreateMerchantSettlement::totals($old->all())['payable']),
+                    ]))->send();
+                }
+            });
     }
 
     public static function markPaidAction(): Action

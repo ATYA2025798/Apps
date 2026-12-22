@@ -49,6 +49,12 @@ class _UploadRow extends ConsumerWidget {
   final Upload u;
   final LocalDelivery? d;
 
+  /// What the server answered in plain words; a technical error says nothing to the agent.
+  String _reason(AppLocalizations t) {
+    final e = u.lastError ?? '';
+    return e.isEmpty || e.contains('Exception') || e.contains('Error') ? t.uploadProblem : e;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
@@ -59,7 +65,7 @@ class _UploadRow extends ConsumerWidget {
       'compressing' => (t.statusCompressing, c.link),
       'uploading' => (t.statusUploading((part * 100).floor()), c.link),
       'uploaded' || 'attached' => (t.statusDone, c.good),
-      'failed' => (t.statusFailed(u.lastError ?? ''), c.bad),
+      'failed' => (t.statusFailed(_reason(t)), c.bad),
       _ => (t.statusQueued, c.mute),
     };
     return SheetRow(

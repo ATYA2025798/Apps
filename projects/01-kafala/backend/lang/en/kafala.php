@@ -16,6 +16,7 @@ return [
         'session_not_found' => 'Delivery session not found.',
         'session_closed' => 'The delivery session is closed.',
         'orphan_not_assigned' => 'This orphan is not assigned to you.',
+        'payment_delivered' => 'The family has already received this payment, so it cannot be deleted.',
         'already_delivered' => 'A delivery has already been recorded for this payment.',
         'invalid_image' => 'Invalid image (PNG or JPEG up to 5MB).',
         'video_not_found' => 'Video not found.',

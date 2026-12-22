@@ -37,9 +37,7 @@ class SyncController extends Controller
             ->whereHas('session', fn ($q) => $q->where('agent_id', $agent->id))
             ->when($since, fn ($q) => $q->where('updated_at', '>', $since))->get();
 
-        $month = Period::currentMonth();
-        $previous = Period::startOfMonth($month)->subMonth()->format('Y-m');
-        $duePayments = $due->build($previous, $agent)->get()->concat($due->build($month, $agent)->get());
+        $duePayments = $due->upTo(Period::currentMonth(), $agent)->get();
 
         return response()->json([
             'server_time' => $serverTime->toIso8601String(),

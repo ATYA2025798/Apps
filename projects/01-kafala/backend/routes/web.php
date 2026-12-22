@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Web\DeliveryMessageController;
 use App\Http\Controllers\Web\MediaController;
 use App\Http\Controllers\Web\ShareController;
 use Illuminate\Support\Facades\Route;
@@ -14,6 +15,8 @@ Route::middleware('throttle:60,1')->group(function () {
 
 Route::get('/media/orphans/{orphan}/photo', [MediaController::class, 'orphanPhoto'])
     ->middleware('signed')->name('media.orphan-photo');
+
+Route::middleware('auth')->get('/admin/deliveries/{delivery}/whatsapp', DeliveryMessageController::class)->name('admin.deliveries.whatsapp');
 
 Route::middleware('auth')->prefix('admin/media')->name('admin.media.')->group(function () {
     Route::get('videos/{video}', [MediaController::class, 'video'])->name('video');

@@ -37,8 +37,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get logout => 'تسجيل الخروج';
 
   @override
-  String get logoutConfirm =>
-      'يوجد عناصر لم تُرفع بعد. ستبقى محفوظة على الجهاز. هل تريد الخروج؟';
+  String logoutConfirm(int count) {
+    return 'لم يُرفع بعد: $count. يبقى محفوظاً على هذا الهاتف، ولا يُرفع إلا إذا دخلت أنت مرة أخرى من الهاتف نفسه.';
+  }
+
+  @override
+  String get uploadProblem => 'تعذر الرفع، أعد المحاولة';
 
   @override
   String get profile => 'الملف الشخصي';
@@ -374,4 +378,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String rejectedReason(Object reason) {
     return 'مرفوض: $reason';
   }
+
+  @override
+  String rejectedRedo(Object reason) {
+    return 'سلّمت هذا المبلغ من قبل ورُفض الفيديو: $reason. أعد التصوير والتوقيع فقط، ولا تدفع مرة ثانية.';
+  }
+
+  @override
+  String get filmAgain => 'أعد التصوير، المبلغ سُلّم';
+
+  @override
+  String get address => 'العنوان';
+
+  @override
+  String get discardVideo =>
+      'إن خرجت الآن يضيع الفيديو الذي صوّرته. هل تريد الخروج؟';
+
+  @override
+  String get discard => 'اخرج واحذف الفيديو';
+
+  @override
+  String get stay => 'ابقَ هنا';
 }

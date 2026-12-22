@@ -21,21 +21,44 @@ class SyncService {
   final Prefs prefs;
   final UploadQueue uploads;
   bool _running = false;
+  bool _again = false;
+  bool _stopped = false;
+
+  /// Called when the signed-in user changes: nothing of his may be sent any more.
+  void stop() => _stopped = true;
 
   Future<SyncState> run() async {
-    if (_running) return SyncState.running;
+    if (_running) {
+      _again = true; // something was saved meanwhile: send it right after this round, not at the next timer
+      return SyncState.running;
+    }
     _running = true;
     try {
-      final push = await OutboxProcessor(db, api.send, onAccepted: _onAccepted).run();
+      SyncState state;
+      do {
+        _again = false;
+        state = await _once();
+      } while (_again && !_stopped && state == SyncState.idle);
+      return state;
+    } finally {
+      _running = false;
+    }
+  }
+
+  Future<SyncState> _once() async {
+    try {
+      final push = await OutboxProcessor(db, api.send, onAccepted: _onAccepted, stopped: () => _stopped).run();
       if (push.stoppedOnNetwork) return SyncState.offline;
-      final uploadsOk = await uploads.run();
+      final uploadsOk = await uploads.run(stopped: () => _stopped);
+      if (_stopped) return SyncState.offline;
       await pull();
       await prefs.setLastSyncAt(DateTime.now());
       return uploadsOk ? SyncState.idle : SyncState.offline;
     } on ApiException catch (e) {
       return e.kind == ApiErrorKind.network ? SyncState.offline : SyncState.error;
-    } finally {
-      _running = false;
+    } catch (_) {
+      if (_stopped) return SyncState.offline; // the database was closed with the session
+      rethrow;
     }
   }
 
@@ -66,7 +89,17 @@ class SyncService {
     ]);
     await db.replaceDue([for (final d in (res['due_payments'] as List? ?? const []).cast<Map<String, dynamic>>()) duePaymentFromJson(d)]);
     for (final d in (res['deliveries'] as List? ?? const []).cast<Map<String, dynamic>>()) {
-      await db.setDeliveryStatus(d['client_uuid'] as String, d['status'] as String, reason: d['rejection_reason'] as String?);
+      final uuid = d['client_uuid'] as String, reason = d['rejection_reason'] as String?;
+      if (d['status'] == 'rejected' && d['payment_id'] != null) {
+        await db.addRejected(
+          clientUuid: uuid,
+          paymentId: d['payment_id'] as int,
+          periodMonth: d['period_month'] as String,
+          at: DateTime.tryParse(d['delivered_at'] as String? ?? '') ?? DateTime.now(),
+          reason: reason,
+        );
+      }
+      await db.setDeliveryStatus(uuid, d['status'] as String, reason: reason);
     }
     await prefs.setSyncCursor(res['server_time'] as String?);
   }

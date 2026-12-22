@@ -13,8 +13,6 @@ use App\Filament\Resources\Deliveries\Pages\ViewDelivery;
 use App\Filament\Support\Fmt;
 use App\Models\Delivery;
 use App\Models\User;
-use App\Services\Messaging\DeliveryMessageComposer;
-use App\Services\Messaging\WaMeChannel;
 use App\Support\Period;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -99,11 +97,13 @@ class DeliveryResource extends Resource
                         ->formatStateUsing(fn (Delivery $record) => Fmt::local($record->reviewed_at)),
                     TextEntry::make('rejection_reason')->label(__('admin.fields.rejection_reason'))->placeholder('-'),
                 ]),
-            Section::make(__('admin.sections.share'))->columns(3)->columnSpanFull()
+            Section::make(__('admin.sections.share'))->columns(4)->columnSpanFull()
                 ->visible(fn (Delivery $record) => $record->shareLink !== null)
                 ->schema([
                     TextEntry::make('shareLink.url')->label(__('admin.fields.share_link'))
                         ->getStateUsing(fn (Delivery $record) => $record->shareLink?->url())->copyable()->limit(60),
+                    TextEntry::make('shareLink.sent_at')->label(__('admin.fields.sent_at'))->placeholder(__('admin.messages.not_sent'))
+                        ->formatStateUsing(fn (Delivery $record) => Fmt::local($record->shareLink?->sent_at)),
                     TextEntry::make('shareLink.views_count')->label(__('admin.fields.views')),
                     TextEntry::make('shareLink.first_viewed_at')->label(__('admin.fields.first_viewed_at'))->placeholder('-')
                         ->formatStateUsing(fn (Delivery $record) => Fmt::local($record->shareLink?->first_viewed_at)),
@@ -163,7 +163,8 @@ class DeliveryResource extends Resource
     public static function rejectAction(): Action
     {
         return Action::make('reject')->label(__('admin.actions.reject'))->color('danger')->icon(Heroicon::OutlinedXCircle)
-            ->visible(fn (Delivery $record) => auth()->user()?->can('review', $record))
+            ->visible(fn (Delivery $record) => auth()->user()?->can('reject', $record))
+            ->modalDescription(fn (Delivery $record) => $record->status === DeliveryStatus::PendingUpload ? __('admin.messages.reject_without_video') : __('admin.messages.reject_hint'))
             ->schema([Textarea::make('reason')->label(__('admin.fields.rejection_reason'))->required()->maxLength(255)])
             ->action(function (Delivery $record, array $data) {
                 try {
@@ -175,18 +176,13 @@ class DeliveryResource extends Resource
             });
     }
 
-    /** Opens wa.me with the pre-filled Arabic message and records when it was (last) sent. */
+    /** Goes through DeliveryMessageController: wa.me with the pre-filled message, and the time it was (last) sent. */
     public static function whatsappAction(): Action
     {
         return Action::make('whatsapp')->label(__('admin.actions.whatsapp'))->color('success')
             ->icon(Heroicon::OutlinedChatBubbleLeftEllipsis)
             ->visible(fn (Delivery $record) => $record->status === DeliveryStatus::Approved && $record->shareLink !== null)
-            ->url(function (Delivery $record) {
-                $message = app(DeliveryMessageComposer::class)->compose($record);
-
-                return app(WaMeChannel::class)->url($record->sponsorship->sponsor->phone, $message);
-            }, shouldOpenInNewTab: true)
-            ->after(fn (Delivery $record) => $record->shareLink?->update(['sent_at' => now()]));
+            ->url(fn (Delivery $record) => route('admin.deliveries.whatsapp', $record), shouldOpenInNewTab: true);
     }
 
     public static function getPages(): array

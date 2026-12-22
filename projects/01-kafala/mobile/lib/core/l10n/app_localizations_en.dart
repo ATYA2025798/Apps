@@ -37,8 +37,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Sign out';
 
   @override
-  String get logoutConfirm =>
-      'Some items are not uploaded yet. They stay on this device. Sign out?';
+  String logoutConfirm(int count) {
+    return 'Not uploaded yet: $count. It stays on this phone and is uploaded only when you sign in again on this same phone.';
+  }
+
+  @override
+  String get uploadProblem => 'Upload failed, try again';
 
   @override
   String get profile => 'Profile';
@@ -370,4 +374,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String rejectedReason(Object reason) {
     return 'Rejected: $reason';
   }
+
+  @override
+  String rejectedRedo(Object reason) {
+    return 'You already handed over this money and the video was refused: $reason. Only film and sign again, do not pay twice.';
+  }
+
+  @override
+  String get filmAgain => 'Film again, money delivered';
+
+  @override
+  String get address => 'Address';
+
+  @override
+  String get discardVideo =>
+      'If you leave now, the video you filmed is lost. Leave?';
+
+  @override
+  String get discard => 'Leave and delete it';
+
+  @override
+  String get stay => 'Stay';
 }

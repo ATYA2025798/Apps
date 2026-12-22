@@ -24,15 +24,22 @@ class OutboxResult {
 ///  - retryable failure (offline, 5xx, 429) → attempts+1 and STOP, so later items never overtake earlier ones;
 ///  - permanent failure (422/403/404) → marked failed with the server message and the queue continues.
 class OutboxProcessor {
-  OutboxProcessor(this.db, this.transport, {this.onAccepted});
+  OutboxProcessor(this.db, this.transport, {this.onAccepted, this.stopped});
 
   final AppDatabase db;
   final OutboxTransport transport;
   final OutboxAccepted? onAccepted;
 
+  /// True once the user signed out: his requests must not go out under the next user.
+  final bool Function()? stopped;
+
   Future<OutboxResult> run() async {
     final result = OutboxResult();
     for (final item in await db.pendingOutbox()) {
+      if (stopped?.call() ?? false) {
+        result.stoppedOnNetwork = true;
+        break;
+      }
       try {
         final (status, body) = await transport(item.method, item.endpoint, jsonDecode(item.payloadJson));
         if (status >= 200 && status < 300) {
@@ -46,9 +53,8 @@ class OutboxProcessor {
           result.stoppedOnNetwork = true;
           break;
         }
-        final reason = e.fieldErrors.values.expand((v) => v).firstOrNull ?? e.message ?? e.kind.name;
         await (db.update(db.outbox)..where((o) => o.id.equals(item.id))).write(
-          OutboxCompanion(failed: const Value(true), attempts: Value(item.attempts + 1), lastError: Value(reason)),
+          OutboxCompanion(failed: const Value(true), attempts: Value(item.attempts + 1), lastError: Value(e.reason)),
         );
         result.failed++;
       }

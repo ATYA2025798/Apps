@@ -6,6 +6,8 @@ use App\Enums\Currency;
 use App\Enums\Frequency;
 use App\Enums\SponsorshipStatus;
 use App\Models\Concerns\Auditable;
+use App\Support\Period;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -53,6 +55,26 @@ class Sponsorship extends Model
     public function deliveries(): HasMany
     {
         return $this->hasMany(Delivery::class);
+    }
+
+    /**
+     * Active sponsorships with nothing recorded that covers $month (a quarterly payment covers three months).
+     *
+     * @param  Builder<Sponsorship>  $query
+     */
+    public function scopeUnpaidFor(Builder $query, string $month): void
+    {
+        $start = Period::startOfMonth($month);
+        $query->where('status', SponsorshipStatus::Active)
+            ->whereDate('start_date', '<=', $start->endOfMonth()->toDateString())
+            ->where(fn (Builder $q) => $q->whereNull('end_date')->orWhereDate('end_date', '>=', $start->toDateString()))
+            ->where(function (Builder $q) use ($start, $month) {
+                foreach (Frequency::cases() as $frequency) {
+                    $from = $start->subMonths($frequency->months() - 1)->format('Y-m');
+                    $q->orWhere(fn (Builder $one) => $one->where('frequency', $frequency)
+                        ->whereDoesntHave('payments', fn (Builder $p) => $p->whereBetween('period_month', [$from, $month])));
+                }
+            });
     }
 
     public function isShared(): bool

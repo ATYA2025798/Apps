@@ -72,8 +72,8 @@ it('approves a delivery from the review page and offers the WhatsApp link', func
     expect($d->status)->toBe(DeliveryStatus::Approved)->and($d->shareLink)->not->toBeNull();
     Livewire::test(Resources\Deliveries\Pages\ViewDelivery::class, ['record' => $d->getKey()])
         ->assertActionVisible('whatsapp')
-        ->assertActionHasUrl('whatsapp', $url = app(WaMeChannel::class)->url(
-            $this->scenario['sponsor']->phone, app(DeliveryMessageComposer::class)->compose($d)));
+        ->assertActionHasUrl('whatsapp', route('admin.deliveries.whatsapp', $d));
+    $url = app(WaMeChannel::class)->url($this->scenario['sponsor']->phone, app(DeliveryMessageComposer::class)->compose($d));
     expect($url)->toStartWith('https://wa.me/'.ltrim($this->scenario['sponsor']->phone, '+').'?text=')
         ->and(rawurldecode($url))->toContain($d->shareLink->url());
 });

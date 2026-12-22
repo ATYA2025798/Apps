@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Models\ShareLink;
 use App\Support\OrphanPrivacy;
 use App\Support\Period;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -16,13 +17,15 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 /** Flow 6: public, login-free page for the sponsor (GET /v/{token}). */
 class ShareController extends Controller
 {
-    public function show(string $token, RecordShareView $recordView): Response
+    public function show(Request $request, string $token, RecordShareView $recordView): Response
     {
         $link = $this->resolve($token);
         if ($link->isExpired()) {
             return response()->view('share.expired', ['org' => Setting::get('org_name'), 'orgPhone' => Setting::get('org_phone')], 410);
         }
-        $recordView->handle($link);
+        if (! $this->isPreview($request) && ! $request->user()?->isStaff()) {
+            $recordView->handle($link);
+        }
         $delivery = $link->delivery->loadMissing('sponsorship.orphan', 'sponsorship.sponsor', 'video');
         $orphan = $delivery->sponsorship->orphan;
 
@@ -47,6 +50,12 @@ class ShareController extends Controller
             'Content-Type' => $video->mime ?? 'video/mp4',
             'Cache-Control' => 'private, max-age=86400',
         ]);
+    }
+
+    /** WhatsApp and friends fetch the page to draw the link card as soon as the officer pastes it: nobody has watched yet. */
+    private function isPreview(Request $request): bool
+    {
+        return preg_match('/whatsapp|facebookexternalhit|facebot|telegrambot|twitterbot|slackbot|skypeuripreview|bot\b|crawler|spider/i', (string) $request->userAgent()) === 1;
     }
 
     private function resolve(string $token): ShareLink

@@ -38,6 +38,12 @@ class DeliveryPolicy extends StaffPolicy
         return $user->isAgent() && $delivery->session->agent_id === $user->id;
     }
 
+    /** A delivery whose video never arrives (lost phone) must not wait forever: it can be refused, not approved. */
+    public function reject(User $user, Delivery $delivery): bool
+    {
+        return $user->isStaff() && in_array($delivery->status, [DeliveryStatus::Uploaded, DeliveryStatus::PendingUpload], true);
+    }
+
     public function review(User $user, Delivery $delivery): bool
     {
         return $user->isStaff() && $delivery->status === DeliveryStatus::Uploaded;

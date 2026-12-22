@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:drift/drift.dart';
 
 import '../db/app_database.dart';
+import '../network/api_exception.dart';
 import 'tus_uploader.dart';
 import 'video_compressor.dart';
 
@@ -19,9 +20,10 @@ class UploadQueue {
   final AttachVideo attach;
 
   /// Processes all unfinished uploads. Returns false if it stopped because of the network.
-  Future<bool> run() async {
+  Future<bool> run({bool Function()? stopped}) async {
     final items = await (db.select(db.uploads)..where((u) => u.state.isNotIn(['attached']))).get();
     for (final u in items) {
+      if (stopped?.call() ?? false) return false;
       final ok = await _process(u);
       if (!ok) return false;
     }
@@ -30,6 +32,14 @@ class UploadQueue {
 
   Future<bool> _process(Upload u) async {
     var item = u;
+    // The server refused the delivery itself (its reason is on the request): the video has nothing to attach to.
+    final refusal = await db.refusalOf(u.deliveryUuid);
+    if (refusal != null) {
+      if (u.state != 'failed' || u.lastError != refusal) {
+        await _save(u.deliveryUuid, UploadsCompanion(state: const Value('failed'), lastError: Value(refusal)));
+      }
+      return true;
+    }
     try {
       if (item.state == 'queued' || item.state == 'compressing' || item.state == 'failed' && item.compressedPath == null) {
         await _save(item.deliveryUuid, const UploadsCompanion(state: Value('compressing')));
@@ -63,7 +73,32 @@ class UploadQueue {
         await db.setDeliveryStatus(item.deliveryUuid, 'uploaded');
       }
       return true;
+    } on ApiException catch (e) {
+      final wait = e.isRetryable;
+      await _save(
+        item.deliveryUuid,
+        UploadsCompanion(
+          state: wait ? const Value.absent() : const Value('failed'),
+          lastError: Value(e.reason),
+          attempts: Value(item.attempts + 1),
+        ),
+      );
+      return !wait;
     } on TusInterrupted catch (e) {
+      if (e.refused) {
+        // The server does not know this upload any more: start it again next time, and let the other videos through.
+        await _save(
+          item.deliveryUuid,
+          UploadsCompanion(
+            state: const Value('failed'),
+            uploadUrl: const Value(null),
+            offset: const Value(0),
+            lastError: Value(e.cause.toString()),
+            attempts: Value(item.attempts + 1),
+          ),
+        );
+        return true;
+      }
       await _save(item.deliveryUuid, UploadsCompanion(lastError: Value(e.cause.toString()), attempts: Value(item.attempts + 1)));
       return false;
     } catch (e) {

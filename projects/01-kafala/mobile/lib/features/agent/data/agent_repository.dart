@@ -103,10 +103,17 @@ class AgentRepository {
     return q.watch().map((rows) => [for (final r in rows) (r.readTable(db.uploads), r.readTableOrNull(db.localDeliveries))]);
   }
 
-  /// Manual retry from the queue screen: failed → queued again (keeps the tus URL/offset to resume).
-  Future<void> retryUpload(String deliveryUuid) => (db.update(
-    db.uploads,
-  )..where((u) => u.deliveryUuid.equals(deliveryUuid))).write(const UploadsCompanion(state: Value('uploading'), lastError: Value(null)));
+  /// Manual retry from the queue screen: a video that was never compressed starts over, any other resumes
+  /// (keeps the tus URL/offset). A delivery the server refused is sent again too.
+  Future<void> retryUpload(String deliveryUuid) => db.transaction(() async {
+    await (db.update(
+      db.outbox,
+    )..where((o) => o.clientUuid.equals(deliveryUuid))).write(const OutboxCompanion(failed: Value(false), lastError: Value(null)));
+    final upload = await (db.select(db.uploads)..where((u) => u.deliveryUuid.equals(deliveryUuid))).getSingle();
+    await (db.update(db.uploads)..where((u) => u.deliveryUuid.equals(deliveryUuid))).write(
+      UploadsCompanion(state: Value(upload.compressedPath == null ? 'queued' : 'uploading'), lastError: const Value(null)),
+    );
+  });
 
   Stream<List<Orphan>> watchOrphans() => (db.select(db.orphans)..orderBy([(o) => OrderingTerm.asc(o.fullName)])).watch();
 }

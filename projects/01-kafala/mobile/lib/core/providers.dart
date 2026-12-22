@@ -20,8 +20,20 @@ import 'sync/video_compressor.dart';
 /// Overridden in main() with the loaded instance.
 final prefsProvider = Provider<Prefs>((ref) => throw UnimplementedError('prefsProvider must be overridden'));
 final secureStoreProvider = Provider<SecureStore>((ref) => SecureStore());
+
+/// Each user of a shared phone has his own database, so what one agent has not sent yet waits for him
+/// and never leaves under the name of the next one. The first user keeps the original file.
+String databaseNameFor(Prefs prefs, int? userId) {
+  if (userId == null) return 'kafala';
+  if (prefs.firstUserId == null) unawaited(prefs.setFirstUserId(userId));
+  return (prefs.firstUserId ?? userId) == userId ? 'kafala' : 'kafala_$userId';
+}
+
+final openDatabaseProvider = Provider<AppDatabase Function(String name)>((ref) => AppDatabase.named);
+
 final dbProvider = Provider<AppDatabase>((ref) {
-  final db = AppDatabase();
+  final userId = ref.watch(authProvider.select((s) => s is SignedIn ? s.user.id : null));
+  final db = ref.read(openDatabaseProvider)(databaseNameFor(ref.read(prefsProvider), userId));
   ref.onDispose(db.close);
   return db;
 });
@@ -143,8 +155,8 @@ final syncServiceProvider = Provider<SyncService>((ref) {
       },
     ),
   );
-  final db = ref.read(dbProvider);
-  return SyncService(
+  final db = ref.watch(dbProvider);
+  final sync = SyncService(
     db: db,
     api: api,
     prefs: ref.read(prefsProvider),
@@ -155,11 +167,14 @@ final syncServiceProvider = Provider<SyncService>((ref) {
       attach: (uuid, uploadId) => api.patch('/agent/deliveries/$uuid/video', data: {'upload_id': uploadId}),
     ),
   );
+  ref.onDispose(sync.stop);
+  return sync;
 });
 
 /// Runs a sync when connectivity returns and every 2 minutes while the agent app is open.
 final autoSyncProvider = Provider<void>((ref) {
-  final sync = ref.read(syncServiceProvider);
+  if (!ref.watch(authProvider.select((s) => s is SignedIn))) return;
+  final sync = ref.watch(syncServiceProvider);
   ref.listen<AsyncValue<bool>>(connectivityProvider, (prev, next) {
     if (next.value == true && prev?.value != true) unawaited(sync.run());
   });

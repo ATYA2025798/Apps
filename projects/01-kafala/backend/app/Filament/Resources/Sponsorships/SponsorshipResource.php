@@ -15,6 +15,7 @@ use App\Filament\Resources\Sponsorships\Pages\ViewSponsorship;
 use App\Filament\Support\Fmt;
 use App\Models\Orphan;
 use App\Models\Sponsorship;
+use App\Support\Period;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -29,8 +30,10 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class SponsorshipResource extends Resource
 {
@@ -110,6 +113,8 @@ class SponsorshipResource extends Resource
                 TextColumn::make('status')->label(__('admin.fields.status'))->badge(),
             ])
             ->filters([
+                Filter::make('unpaid')->label(__('admin.filters.unpaid'))->toggle()
+                    ->query(fn (Builder $query) => $query->unpaidFor(Period::currentMonth())),
                 SelectFilter::make('status')->label(__('admin.fields.status'))->options(SponsorshipStatus::class),
                 SelectFilter::make('currency')->label(__('admin.fields.currency'))->options(Currency::class),
                 SelectFilter::make('frequency')->label(__('admin.fields.frequency'))->options(Frequency::class),

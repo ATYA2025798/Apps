@@ -16,6 +16,7 @@ return [
         'session_not_found' => 'جلسة التسليم غير موجودة.',
         'session_closed' => 'جلسة التسليم مغلقة.',
         'orphan_not_assigned' => 'هذا اليتيم غير مسند إليك.',
+        'payment_delivered' => 'استلمت الأسرة هذه الدفعة، فلا يمكن حذفها.',
         'already_delivered' => 'تم تسجيل تسليم لهذه الدفعة مسبقاً.',
         'invalid_image' => 'الصورة غير صالحة (PNG أو JPEG حتى 5MB).',
         'video_not_found' => 'الفيديو غير موجود.',

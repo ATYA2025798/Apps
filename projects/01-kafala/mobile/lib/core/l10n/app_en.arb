@@ -9,7 +9,8 @@
   "requiredField": "This field is required",
   "invalidPhone": "Invalid phone number",
   "logout": "Sign out",
-  "logoutConfirm": "Some items are not uploaded yet. They stay on this device. Sign out?",
+  "logoutConfirm": "Not uploaded yet: {count}. It stays on this phone and is uploaded only when you sign in again on this same phone.",
+  "uploadProblem": "Upload failed, try again",
   "profile": "Profile",
   "settings": "Settings",
   "language": "Language",
@@ -102,5 +103,11 @@
   "home": "Home",
   "lastDelivery": "Last delivery: {date}",
   "deliveredCount": "{count} approved deliveries",
-  "rejectedReason": "Rejected: {reason}"
+  "rejectedReason": "Rejected: {reason}",
+  "rejectedRedo": "You already handed over this money and the video was refused: {reason}. Only film and sign again, do not pay twice.",
+  "filmAgain": "Film again, money delivered",
+  "address": "Address",
+  "discardVideo": "If you leave now, the video you filmed is lost. Leave?",
+  "discard": "Leave and delete it",
+  "stay": "Stay"
 }

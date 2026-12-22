@@ -52,6 +52,22 @@ class _DeliverFlowScreenState extends ConsumerState<DeliverFlowScreen> {
     context.go('/agent');
   }
 
+  Future<void> _back() async {
+    if (_step > 0) return setState(() => _step--);
+    final t = AppLocalizations.of(context);
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        content: Text(t.discardVideo),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(t.discard)),
+          FilledButton(onPressed: () => Navigator.pop(c, false), child: Text(t.stay)),
+        ],
+      ),
+    );
+    if (leave == true && mounted) context.go('/agent');
+  }
+
   void _snack(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
 
   @override
@@ -67,101 +83,113 @@ class _DeliverFlowScreenState extends ConsumerState<DeliverFlowScreen> {
       );
     }
 
-    return Scaffold(
-      appBar: AppBar(title: TitleWithName(t.recordDelivery, due.orphanName)),
-      body: SafeArea(
-        child: Column(
-          children: [
-            _Steps(step: _step),
-            if (due.privacyLevel == 'hidden_face')
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                child: Notice(t.hiddenFaceHint, icon: Icons.face_retouching_off_rounded, color: context.ui.warn),
-              ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: switch (_step) {
-                  0 =>
-                    _videoPath == null
-                        ? VideoRecorder(
-                            onRecorded: (path, s) => setState(() {
-                              _videoPath = path;
-                              _videoSeconds = s;
-                              _step = 1;
-                            }),
-                          )
-                        : Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.check_circle_rounded, color: context.ui.good, size: 48),
-                                const SizedBox(height: 8),
-                                Text(t.videoReady(_videoSeconds)),
-                                TextButton.icon(
-                                  onPressed: () => setState(() => _videoPath = null),
-                                  icon: const Icon(Icons.replay_rounded),
-                                  label: Text(t.retake),
-                                ),
-                              ],
+    final rejected = ref.watch(rejectedProvider).value?[due.paymentId];
+    // The back button steps back; leaving would lose a video that cannot be filmed twice.
+    return PopScope(
+      canPop: _step == 0 && _videoPath == null,
+      onPopInvokedWithResult: (didPop, _) => didPop ? null : _back(),
+      child: Scaffold(
+        appBar: AppBar(title: TitleWithName(t.recordDelivery, due.orphanName)),
+        body: SafeArea(
+          child: Column(
+            children: [
+              _Steps(step: _step),
+              if (rejected != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: Notice(t.rejectedRedo(rejected), icon: Icons.replay_rounded, color: context.ui.bad),
+                ),
+              if (due.privacyLevel == 'hidden_face')
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: Notice(t.hiddenFaceHint, icon: Icons.face_retouching_off_rounded, color: context.ui.warn),
+                ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: switch (_step) {
+                    0 =>
+                      _videoPath == null
+                          ? VideoRecorder(
+                              onRecorded: (path, s) => setState(() {
+                                _videoPath = path;
+                                _videoSeconds = s;
+                                _step = 1;
+                              }),
+                            )
+                          : Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.check_circle_rounded, color: context.ui.good, size: 48),
+                                  const SizedBox(height: 8),
+                                  Text(t.videoReady(_videoSeconds)),
+                                  TextButton.icon(
+                                    onPressed: () => setState(() => _videoPath = null),
+                                    icon: const Icon(Icons.replay_rounded),
+                                    label: Text(t.retake),
+                                  ),
+                                ],
+                              ),
                             ),
+                    1 => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(t.signatureHint, style: Theme.of(context).textTheme.titleMedium),
+                        const SizedBox(height: 8),
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(AppTheme.control),
+                            child: Signature(controller: _signature, backgroundColor: Colors.white),
                           ),
-                  1 => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(t.signatureHint, style: Theme.of(context).textTheme.titleMedium),
-                      const SizedBox(height: 8),
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(AppTheme.control),
-                          child: Signature(controller: _signature, backgroundColor: Colors.white),
                         ),
-                      ),
-                      Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: TextButton.icon(
-                          onPressed: _signature.clear,
-                          icon: const Icon(Icons.backspace_outlined),
-                          label: Text(t.clear),
+                        Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: TextButton.icon(
+                            onPressed: _signature.clear,
+                            icon: const Icon(Icons.backspace_outlined),
+                            label: Text(t.clear),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  _ => ListView(
-                    children: [
-                      Sheet(
-                        children: [
-                          Fact(t.month, due.periodLabel),
-                          Fact(t.amount, due.amountIls),
-                          Fact(t.guardian, due.guardianName),
-                          Fact(t.phone, due.guardianPhone, ltr: true),
-                          Fact(t.stepVideo, t.videoReady(_videoSeconds)),
-                        ],
-                      ),
-                    ],
-                  ),
-                },
+                      ],
+                    ),
+                    _ => ListView(
+                      children: [
+                        Sheet(
+                          children: [
+                            Fact(t.month, due.periodLabel),
+                            Fact(t.amount, due.amountIls),
+                            Fact(t.guardian, due.guardianName),
+                            Fact(t.phone, due.guardianPhone, ltr: true),
+                            if (due.address != null) Fact(t.address, due.address!),
+                            Fact(t.stepVideo, t.videoReady(_videoSeconds)),
+                          ],
+                        ),
+                      ],
+                    ),
+                  },
+                ),
               ),
+            ],
+          ),
+        ),
+        bottomNavigationBar: ActionDock(
+          children: [
+            if (_step > 0) OutlinedButton(onPressed: () => setState(() => _step--), child: Text(t.back)),
+            FilledButton(
+              onPressed: _saving
+                  ? null
+                  : switch (_step) {
+                      0 => _videoPath == null ? null : () => setState(() => _step = 1),
+                      1 => () => _signature.isEmpty ? _snack(t.signatureRequired) : setState(() => _step = 2),
+                      _ => () => _save(due),
+                    },
+              child: _saving
+                  ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                  : Text(_step == 2 ? t.confirmDelivery : t.next),
             ),
           ],
         ),
-      ),
-      bottomNavigationBar: ActionDock(
-        children: [
-          if (_step > 0) OutlinedButton(onPressed: () => setState(() => _step--), child: Text(t.back)),
-          FilledButton(
-            onPressed: _saving
-                ? null
-                : switch (_step) {
-                    0 => _videoPath == null ? null : () => setState(() => _step = 1),
-                    1 => () => _signature.isEmpty ? _snack(t.signatureRequired) : setState(() => _step = 2),
-                    _ => () => _save(due),
-                  },
-            child: _saving
-                ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                : Text(_step == 2 ? t.confirmDelivery : t.next),
-          ),
-        ],
       ),
     );
   }

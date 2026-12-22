@@ -33,6 +33,7 @@ class AuthRepository {
 
   Future<AppUser> login(String phone, String password) async {
     final res = await api.post('/auth/login', data: {'phone': normalizeDigits(phone), 'password': password, 'device_name': 'android'});
+    await prefs.setSyncCursor(null); // after an expired session the cursor may belong to another user
     await secure.saveToken(res['token'] as String);
     final user = AppUser.fromJson(res['user'] as Map<String, dynamic>);
     await prefs.setUserJson(jsonEncode(user.toJson()));

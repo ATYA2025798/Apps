@@ -7,8 +7,10 @@ use App\Enums\SessionStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Delivery;
 use App\Models\DeliverySession;
+use App\Models\Orphan;
 use App\Models\Payment;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -18,7 +20,7 @@ use Illuminate\Support\Str;
  * Rules:
  *  - idempotent by client_uuid (same agent → returns the existing record, flagged as not created);
  *  - the session must belong to the agent and be open (a "reviewed" session is reopened, see below);
- *  - the orphan must be assigned to the agent;
+ *  - the orphan must be assigned to the agent (or have been at the time of the delivery);
  *  - a payment can only have one pending/uploaded/approved delivery (a rejected one can be redone);
  *  - the guardian's signature (PNG, base64) is required;
  *  - status starts as pending_upload until the video is attached.
@@ -57,7 +59,7 @@ class RecordDelivery
 
             /** @var Payment $payment */
             $payment = Payment::query()->with('sponsorship.orphan')->lockForUpdate()->find($data['payment_id']);
-            if (! $payment || $payment->sponsorship->orphan->agent_id !== $agent->id) {
+            if (! $payment || ! $this->wasAssigned($payment->sponsorship->orphan, $agent, $data['delivered_at'])) {
                 throw new BusinessRuleException(__('kafala.errors.orphan_not_assigned'), 'payment_id');
             }
             if ($payment->deliveries()->whereIn('status', Delivery::BLOCKING_STATUSES)->exists()) {
@@ -91,6 +93,18 @@ class RecordDelivery
                 'status' => DeliveryStatus::PendingUpload,
             ]);
         });
+    }
+
+    /**
+     * The agent hands the money over offline; if the office moves the orphan to a colleague before his phone syncs,
+     * the money is still out. Refusing the record would lose it and have the family paid twice.
+     */
+    private function wasAssigned(Orphan $orphan, User $agent, string $deliveredAt): bool
+    {
+        return $orphan->agent_id === $agent->id || $orphan->activities()
+            ->where('properties->old->agent_id', $agent->id)
+            ->where('created_at', '>=', CarbonImmutable::parse($deliveredAt)->setTimezone(config('app.timezone')))
+            ->exists();
     }
 
     private function decodeImage(string $base64, string $field): string

@@ -4,7 +4,7 @@ import '../../../core/db/app_database.dart';
 import '../../../core/providers.dart';
 import 'agent_repository.dart';
 
-final agentRepositoryProvider = Provider<AgentRepository>((ref) => AgentRepository(ref.read(dbProvider)));
+final agentRepositoryProvider = Provider<AgentRepository>((ref) => AgentRepository(ref.watch(dbProvider)));
 
 String currentMonth() {
   final n = DateTime.now();
@@ -13,9 +13,11 @@ String currentMonth() {
 
 final dueProvider = StreamProvider<List<DuePayment>>((ref) => ref.watch(dbProvider).watchDue(currentMonth()));
 
+final rejectedProvider = StreamProvider<Map<int, String>>((ref) => ref.watch(dbProvider).watchRejected());
+
 final openSessionProvider = FutureProvider<Session?>((ref) {
   ref.watch(pendingCountProvider); // refresh after local writes
-  return ref.read(agentRepositoryProvider).openSession();
+  return ref.watch(agentRepositoryProvider).openSession();
 });
 
 final uploadsProvider = StreamProvider((ref) => ref.watch(agentRepositoryProvider).watchUploads());

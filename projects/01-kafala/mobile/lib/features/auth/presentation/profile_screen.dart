@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
+import '../../../core/sync/sync_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/util/bidi.dart';
 import '../../../core/widgets/surfaces.dart';
@@ -76,18 +77,24 @@ class ProfileScreen extends ConsumerWidget {
             icon: const Icon(Icons.logout_rounded, size: 20),
             label: Text(t.logout),
             onPressed: () async {
-              if (pending > 0) {
-                final ok = await showDialog<bool>(
-                  context: context,
-                  builder: (c) => AlertDialog(
-                    content: Text(t.logoutConfirm),
-                    actions: [
-                      TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t.cancel)),
-                      FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t.confirm)),
-                    ],
-                  ),
-                );
-                if (ok != true) return;
+              if (await ref.read(dbProvider).pendingCount() > 0) {
+                // try to send first; a slow video must not hold the button for ever
+                await ref.read(syncServiceProvider).run().timeout(const Duration(seconds: 8), onTimeout: () => SyncState.running);
+                final left = await ref.read(dbProvider).pendingCount();
+                if (!context.mounted) return;
+                if (left > 0) {
+                  final leave = await showDialog<bool>(
+                    context: context,
+                    builder: (c) => AlertDialog(
+                      content: Text(t.logoutConfirm(left)),
+                      actions: [
+                        TextButton(onPressed: () => Navigator.pop(c, true), child: Text(t.logout)),
+                        FilledButton(onPressed: () => Navigator.pop(c, false), child: Text(t.stay)),
+                      ],
+                    ),
+                  );
+                  if (leave != true) return;
+                }
               }
               await ref.read(authProvider.notifier).logout();
             },

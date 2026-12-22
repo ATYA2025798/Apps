@@ -21,6 +21,10 @@ class Prefs {
   DateTime? get lastSyncAt => DateTime.tryParse(_p.getString('last_sync_at') ?? '');
   Future<void> setLastSyncAt(DateTime t) => _p.setString('last_sync_at', t.toIso8601String());
 
+  /// The user whose records live in the first database of this phone (see [databaseNameFor]).
+  int? get firstUserId => _p.getInt('first_user_id');
+  Future<void> setFirstUserId(int id) => _p.setInt('first_user_id', id);
+
   String? get userJson => _p.getString('user');
   Future<void> setUserJson(String? v) => v == null ? _p.remove('user') : _p.setString('user', v);
 }

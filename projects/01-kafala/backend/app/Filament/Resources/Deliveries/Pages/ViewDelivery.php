@@ -11,7 +11,7 @@ class ViewDelivery extends ViewRecord
 
     public function getTitle(): string
     {
-        return $this->getRecord()->payment->sponsorship->orphan->full_name;
+        return $this->getRecord()->sponsorship->orphan->full_name;
     }
 
     protected function getHeaderActions(): array

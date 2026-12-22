@@ -26,7 +26,10 @@ class AttachVideo
         if ($delivery->video_id === $video->id) {
             return $delivery;
         }
-        if (! in_array($delivery->status, [DeliveryStatus::PendingUpload, DeliveryStatus::Uploaded], true)) {
+        // Refused only because its video had not arrived: the late video is welcome unless the delivery was redone meanwhile.
+        $late = $delivery->status === DeliveryStatus::Rejected && $delivery->video_id === null
+            && ! Delivery::query()->where('payment_id', $delivery->payment_id)->whereIn('status', Delivery::BLOCKING_STATUSES)->exists();
+        if (! $late && ! in_array($delivery->status, [DeliveryStatus::PendingUpload, DeliveryStatus::Uploaded], true)) {
             throw new BusinessRuleException(__('kafala.errors.delivery_locked'), 'status');
         }
         $usedElsewhere = Delivery::query()->where('video_id', $video->id)->whereKeyNot($delivery->id)->exists();
@@ -34,7 +37,8 @@ class AttachVideo
             throw new BusinessRuleException(__('kafala.errors.video_in_use'), 'upload_id');
         }
 
-        $delivery->update(['video_id' => $video->id, 'status' => DeliveryStatus::Uploaded]);
+        $delivery->update(['video_id' => $video->id, 'status' => DeliveryStatus::Uploaded]
+            + ($late ? ['rejection_reason' => null, 'reviewed_by' => null, 'reviewed_at' => null] : []));
 
         return $delivery;
     }

@@ -16,6 +16,7 @@ use App\Support\Period;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
+use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -76,6 +77,8 @@ class PaymentResource extends Resource
                 DatePicker::make('paid_at')->label(__('admin.fields.paid_at'))->default(now())->maxDate(now())->required(),
                 Select::make('method')->label(__('admin.fields.method'))->options(PaymentMethod::class)->required(),
                 TextInput::make('reference')->label(__('admin.fields.reference'))->maxLength(255),
+                Checkbox::make('amount_confirmed')->label(__('admin.fields.amount_confirmed'))->columnSpanFull()
+                    ->visible(fn ($livewire) => $livewire->askAmount ?? false),
                 Textarea::make('notes')->label(__('admin.fields.notes'))->columnSpanFull(),
             ]),
         ]);
@@ -111,7 +114,7 @@ class PaymentResource extends Resource
             ->recordActions([
                 Action::make('receipt')->label(__('admin.actions.receipt'))->icon(Heroicon::OutlinedDocumentArrowDown)
                     ->url(fn (Payment $record) => route('admin.media.receipt', $record))->openUrlInNewTab(),
-                DeleteAction::make(),
+                DeleteAction::make()->visible(fn () => auth()->user()?->isAdmin())->authorizationTooltip(),
             ]);
     }
 

@@ -33,6 +33,7 @@ class NotViewedLinks extends TableWidget
                 TextColumn::make('sponsorship.sponsor.name')->label(__('admin.fields.sponsor'))->extraAttributes(['class' => 'ui-name']),
                 TextColumn::make('period_month')->label(__('admin.fields.period_month'))->formatStateUsing(fn (string $state) => Period::label($state)),
                 TextColumn::make('reviewed_at')->label(__('admin.fields.reviewed_at'))->since(),
+                TextColumn::make('shareLink.sent_at')->label(__('admin.fields.sent_at'))->since()->placeholder(__('admin.messages.not_sent')),
             ])
             ->recordActions([DeliveryResource::whatsappAction()]);
     }

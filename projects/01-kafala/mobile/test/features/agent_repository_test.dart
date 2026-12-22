@@ -93,9 +93,16 @@ void main() {
     expect((jsonDecode(o.payloadJson) as Map)['client_uuid'], o.clientUuid);
   });
 
-  test('retry moves a failed upload back to uploading', () async {
-    await db.into(db.uploads).insert(UploadsCompanion.insert(deliveryUuid: 'x', sourcePath: '/v', state: const Value('failed')));
+  test('retry resumes a compressed video and starts over one that never was', () async {
+    await db
+        .into(db.uploads)
+        .insert(
+          UploadsCompanion.insert(deliveryUuid: 'x', sourcePath: '/v', compressedPath: const Value('/c'), state: const Value('failed')),
+        );
+    await db.into(db.uploads).insert(UploadsCompanion.insert(deliveryUuid: 'y', sourcePath: '/v', state: const Value('failed')));
     await repo.retryUpload('x');
-    expect((await db.select(db.uploads).getSingle()).state, 'uploading');
+    await repo.retryUpload('y');
+    final states = {for (final u in await db.select(db.uploads).get()) u.deliveryUuid: u.state};
+    expect(states, {'x': 'uploading', 'y': 'queued'});
   });
 }

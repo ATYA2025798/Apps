@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Flow 5: officer reviews the delivery video.
- *  - only "uploaded" deliveries (with a video) can be reviewed;
+ *  - only "uploaded" deliveries (with a video) can be reviewed; one still waiting for its video can only be rejected;
  *  - approve → a share link is created for the sponsor (refused when the video file is unreadable);
  *  - reject → a reason is mandatory and the payment becomes due again;
  *  - when every delivery of the session is reviewed, the session becomes "reviewed".
@@ -46,7 +46,9 @@ class ReviewDelivery
 
     public function reject(Delivery $delivery, User $reviewer, string $reason): Delivery
     {
-        $this->guard($delivery);
+        if ($delivery->status !== DeliveryStatus::PendingUpload) {
+            $this->guard($delivery);
+        }
         if (trim($reason) === '') {
             throw new BusinessRuleException(__('kafala.errors.rejection_reason_required'), 'reason');
         }

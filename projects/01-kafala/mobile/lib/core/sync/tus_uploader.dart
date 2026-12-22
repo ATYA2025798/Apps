@@ -13,6 +13,13 @@ class TusInterrupted implements Exception {
   final int offset;
   final Object cause;
 
+  /// The server answered and will keep refusing this upload (unknown, too long, not ours): waiting does not help.
+  bool get refused {
+    final c = cause;
+    final status = c is DioException ? c.response?.statusCode : null;
+    return status != null && status >= 400 && status < 500 && !const [401, 408, 429].contains(status);
+  }
+
   @override
   String toString() => 'TusInterrupted(offset: $offset, cause: $cause)';
 }

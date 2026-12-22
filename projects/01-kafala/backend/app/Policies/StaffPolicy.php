@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Model;
 
 /** Base: admins and officers manage records; only admins delete. */
@@ -28,7 +29,7 @@ abstract class StaffPolicy
         return $user->isStaff();
     }
 
-    public function delete(User $user, Model $model): bool
+    public function delete(User $user, Model $model): bool|Response
     {
         return $user->isAdmin();
     }

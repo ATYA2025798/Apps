@@ -6,6 +6,7 @@ import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
 import '../../../core/widgets/envelope_scene.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/surfaces.dart';
@@ -96,24 +97,27 @@ class AgentHomeScreen extends ConsumerWidget {
   }
 }
 
-class DueRow extends StatelessWidget {
+class DueRow extends ConsumerWidget {
   const DueRow({super.key, required this.due});
 
   final DuePayment due;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final c = context.ui;
+    final rejected = ref.watch(rejectedProvider).value?.containsKey(due.paymentId) ?? false;
     void open() => context.push('/agent/deliver/${due.paymentId}');
     return SheetRow(
       title: due.orphanName,
-      facts: '${t.guardian}: ${due.guardianName}',
+      facts: joinFacts('، ', ['${t.guardian}: ${due.guardianName}', due.guardianPhone, due.address]),
       onTap: open,
       below: Wrap(
         spacing: 14,
         children: [
           Text(due.amountIls, style: UiType.amount.copyWith(fontSize: 15, color: c.ink)),
+          if (due.periodMonth != currentMonth()) StateWord(due.periodLabel, c.warn),
+          if (rejected) StateWord(t.filmAgain, c.bad),
           if (due.isShared) StateWord(t.sharedSponsorship, c.mute),
           if (due.privacyLevel == 'hidden_face') StateWord(t.hiddenFace, c.warn),
         ],

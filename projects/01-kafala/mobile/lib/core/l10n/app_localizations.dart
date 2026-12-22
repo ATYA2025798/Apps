@@ -152,8 +152,14 @@ abstract class AppLocalizations {
   /// No description provided for @logoutConfirm.
   ///
   /// In ar, this message translates to:
-  /// **'يوجد عناصر لم تُرفع بعد. ستبقى محفوظة على الجهاز. هل تريد الخروج؟'**
-  String get logoutConfirm;
+  /// **'لم يُرفع بعد: {count}. يبقى محفوظاً على هذا الهاتف، ولا يُرفع إلا إذا دخلت أنت مرة أخرى من الهاتف نفسه.'**
+  String logoutConfirm(int count);
+
+  /// No description provided for @uploadProblem.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر الرفع، أعد المحاولة'**
+  String get uploadProblem;
 
   /// No description provided for @profile.
   ///
@@ -712,6 +718,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مرفوض: {reason}'**
   String rejectedReason(Object reason);
+
+  /// No description provided for @rejectedRedo.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلّمت هذا المبلغ من قبل ورُفض الفيديو: {reason}. أعد التصوير والتوقيع فقط، ولا تدفع مرة ثانية.'**
+  String rejectedRedo(Object reason);
+
+  /// No description provided for @filmAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد التصوير، المبلغ سُلّم'**
+  String get filmAgain;
+
+  /// No description provided for @address.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get address;
+
+  /// No description provided for @discardVideo.
+  ///
+  /// In ar, this message translates to:
+  /// **'إن خرجت الآن يضيع الفيديو الذي صوّرته. هل تريد الخروج؟'**
+  String get discardVideo;
+
+  /// No description provided for @discard.
+  ///
+  /// In ar, this message translates to:
+  /// **'اخرج واحذف الفيديو'**
+  String get discard;
+
+  /// No description provided for @stay.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابقَ هنا'**
+  String get stay;
 }
 
 class _AppLocalizationsDelegate

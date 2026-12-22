@@ -19,6 +19,13 @@
                     <dd>{{ $stats['active'] }}</dd>
                     <a href="{{ SponsorshipResource::getUrl('index') }}">{{ __('admin.widgets.see_active') }}</a>
                 </div>
+                @if ($stats['unpaid'])
+                    <div>
+                        <dt>{{ __('admin.widgets.unpaid_month') }}</dt>
+                        <dd>{{ $stats['unpaid'] }}</dd>
+                        <a href="{{ SponsorshipResource::getUrl('index', ['filters' => ['unpaid' => ['isActive' => true]]]) }}">{{ __('admin.widgets.see_unpaid') }}</a>
+                    </div>
+                @endif
                 <div>
                     <dt>{{ __('admin.widgets.paid_month') }}</dt>
                     <dd><span class="ui-n">{{ Fmt::money($paid, 'ILS') }}</span></dd>

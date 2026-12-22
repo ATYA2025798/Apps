@@ -8,6 +8,7 @@ import 'package:kafala/core/network/api_client.dart';
 import 'package:kafala/core/network/api_exception.dart';
 import 'package:kafala/core/providers.dart';
 import 'package:kafala/core/storage/prefs.dart';
+import 'package:kafala/core/sync/sync_service.dart';
 import 'package:kafala/features/auth/data/app_user.dart';
 import 'package:kafala/features/auth/data/auth_repository.dart';
 import 'package:kafala/features/sponsor/data/sponsor_repository.dart';
@@ -65,6 +66,7 @@ Future<AppDatabase> pumpKafala(
   List<Json> deliveries = const [],
   List<Json> news = const [],
   String locale = 'ar',
+  SyncService? sync,
 }) async {
   SharedPreferences.setMockInitialValues({'locale': locale});
   final prefs = await Prefs.load();
@@ -80,6 +82,7 @@ Future<AppDatabase> pumpKafala(
         authRepositoryProvider.overrideWithValue(auth),
         connectivityProvider.overrideWith((ref) => Stream.value(true)),
         autoSyncProvider.overrideWithValue(null),
+        if (sync != null) syncServiceProvider.overrideWithValue(sync),
         sponsorRepositoryProvider.overrideWithValue(FakeSponsorRepository(sponsorships, delivered: deliveries, news: news)),
       ],
       child: const KafalaApp(),

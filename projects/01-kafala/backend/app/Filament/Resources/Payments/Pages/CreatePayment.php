@@ -6,6 +6,7 @@ use App\Actions\Payments\RecordPayment;
 use App\Enums\Currency;
 use App\Exceptions\BusinessRuleException;
 use App\Filament\Resources\Payments\PaymentResource;
+use App\Models\Sponsorship;
 use App\Support\Money;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
@@ -15,13 +16,24 @@ class CreatePayment extends CreateRecord
 {
     protected static string $resource = PaymentResource::class;
 
+    /** Shows the "yes, this amount is right" box after an amount far from the agreed one. */
+    public bool $askAmount = false;
+
     protected function handleRecordCreation(array $data): Model
     {
         $currency = $data['currency'] instanceof Currency ? $data['currency'] : Currency::from($data['currency']);
+        $amount = Money::parse((string) $data['amount'], $currency);
         try {
-            return app(RecordPayment::class)->handle([
+            $record = app(RecordPayment::class);
+            $sponsorship = Sponsorship::findOrFail($data['sponsorship_id']);
+            if (! ($data['amount_confirmed'] ?? false) && $record->isUnusual($sponsorship, $amount, $currency, $data['paid_at'])) {
+                $this->askAmount = true;
+                throw ValidationException::withMessages(['data.amount_confirmed' => __('admin.messages.amount_unusual', ['agreed' => $sponsorship->formattedAmount()])]);
+            }
+
+            return $record->handle([
                 'sponsorship_id' => (int) $data['sponsorship_id'],
-                'amount_minor' => Money::parse((string) $data['amount'], $currency),
+                'amount_minor' => $amount,
                 'currency' => $currency->value,
                 'period_month' => $data['period_month'],
                 'paid_at' => $data['paid_at'],

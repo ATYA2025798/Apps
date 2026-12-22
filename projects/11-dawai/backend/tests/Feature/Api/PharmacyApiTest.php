@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Dispense;
+use App\Support\Clock;
 use Illuminate\Support\Str;
 
 beforeEach(function () {
@@ -56,12 +57,12 @@ it('lists my dispenses and shows one; another pharmacy\'s dispense is forbidden'
 
 it('receives goods (idempotent) and validates the payload', function () {
     $uuid = (string) Str::uuid();
-    $body = ['medicine_id' => $this->n['amox']->id, 'batch_no' => 'NEW-1', 'expiry_date' => today()->addYear()->toDateString(),
+    $body = ['medicine_id' => $this->n['amox']->id, 'batch_no' => 'NEW-1', 'expiry_date' => Clock::today()->addYear()->toDateString(),
         'quantity' => 30, 'purchase_price_minor' => 900, 'sale_price_minor' => 1300, 'client_uuid' => $uuid];
     $this->postJson('/api/v1/pharmacy/receipts', $body)->assertCreated()->assertJsonPath('data.quantity', 30);
     $this->postJson('/api/v1/pharmacy/receipts', $body)->assertOk()->assertJsonPath('duplicate', true);
     $this->postJson('/api/v1/pharmacy/receipts', ['medicine_id' => $this->n['amox']->id])->assertStatus(422);
-    $this->postJson('/api/v1/pharmacy/receipts', array_merge($body, ['expiry_date' => today()->subDay()->toDateString(), 'client_uuid' => null]))->assertStatus(422);
+    $this->postJson('/api/v1/pharmacy/receipts', array_merge($body, ['expiry_date' => Clock::today()->subDay()->toDateString(), 'client_uuid' => null]))->assertStatus(422);
 });
 
 it('lists my expiry alerts with the value at risk', function () {

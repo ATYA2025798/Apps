@@ -8,6 +8,7 @@ use App\Enums\MovementType;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Batch;
 use App\Notifications\ExpiryWarning;
+use App\Support\Clock;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 
@@ -21,7 +22,7 @@ it('receives a new batch with a receive movement', function () {
 });
 
 it('tops up the same batch number + expiry instead of duplicating it', function () {
-    $date = today()->addDays(200)->toDateString();
+    $date = Clock::today()->addDays(200)->toDateString();
     $b1 = receive($this->n['pharmA'], $this->n['amox'], 10, $date, ['batch_no' => 'SAME']);
     $b2 = receive($this->n['pharmA'], $this->n['amox'], 5, $date, ['batch_no' => 'SAME']);
 
@@ -29,7 +30,7 @@ it('tops up the same batch number + expiry instead of duplicating it', function 
 });
 
 it('refuses to receive expired goods', function () {
-    expect(fn () => receive($this->n['pharmA'], $this->n['amox'], 10, today()->subDay()->toDateString()))
+    expect(fn () => receive($this->n['pharmA'], $this->n['amox'], 10, Clock::today()->subDay()->toDateString()))
         ->toThrow(BusinessRuleException::class);
 });
 
@@ -37,7 +38,7 @@ it('makes receipts idempotent by client_uuid', function () {
     $uuid = (string) Str::uuid();
     receive($this->n['pharmA'], $this->n['amox'], 10, 200, ['client_uuid' => $uuid, 'batch_no' => 'X']);
     $again = app(ReceiveBatch::class)->handle($this->n['pharmA'], ['medicine_id' => $this->n['amox']->id, 'batch_no' => 'X',
-        'expiry_date' => today()->addDays(200)->toDateString(), 'quantity' => 10, 'purchase_price_minor' => 1, 'sale_price_minor' => 2, 'client_uuid' => $uuid]);
+        'expiry_date' => Clock::today()->addDays(200)->toDateString(), 'quantity' => 10, 'purchase_price_minor' => 1, 'sale_price_minor' => 2, 'client_uuid' => $uuid]);
 
     expect($again['duplicate'])->toBeTrue()->and(Batch::sole()->quantity)->toBe(10);
 });

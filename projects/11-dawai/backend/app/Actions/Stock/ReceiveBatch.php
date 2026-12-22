@@ -9,7 +9,9 @@ use App\Models\Batch;
 use App\Models\Medicine;
 use App\Models\StockMovement;
 use App\Models\User;
+use App\Support\Clock;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -37,7 +39,7 @@ class ReceiveBatch
         }
 
         $expiry = CarbonImmutable::parse($data['expiry_date'])->startOfDay();
-        if ($expiry->lt(today())) {
+        if ($expiry->lt(Clock::today())) {
             throw new BusinessRuleException(__('dawai.errors.receive_expired'), 'expiry_date');
         }
         $qty = (int) $data['quantity'];
@@ -46,7 +48,30 @@ class ReceiveBatch
         }
         $medicine = Medicine::query()->findOrFail($data['medicine_id']);
 
-        $batch = DB::transaction(function () use ($user, $pharmacyId, $data, $expiry, $qty, $medicine, $uuid) {
+        try {
+            $batch = $this->receive($user, $pharmacyId, $data, $expiry, $qty, $medicine, $uuid);
+        } catch (UniqueConstraintViolationException $e) {
+            // Same client_uuid sent twice at once: the unique index stopped the second; answer it as a duplicate.
+            $prev = $uuid ? StockMovement::query()->where('client_uuid', $uuid)->first() : null;
+            if (! $prev) {
+                throw $e;
+            }
+            if ((int) $prev->pharmacy_id !== (int) $pharmacyId) {
+                throw new BusinessRuleException(__('dawai.errors.uuid_conflict'), 'client_uuid');
+            }
+
+            return ['batch' => $prev->batch, 'duplicate' => true];
+        }
+
+        $this->notify->handle($batch->pharmacy, $medicine);
+
+        return ['batch' => $batch->refresh(), 'duplicate' => false];
+    }
+
+    /** @param array<string, mixed> $data */
+    private function receive(User $user, int $pharmacyId, array $data, CarbonImmutable $expiry, int $qty, Medicine $medicine, ?string $uuid): Batch
+    {
+        return DB::transaction(function () use ($user, $pharmacyId, $data, $expiry, $qty, $medicine, $uuid) {
             $batch = Batch::query()->where('pharmacy_id', $pharmacyId)->where('medicine_id', $medicine->id)
                 ->where('batch_no', $data['batch_no'])->whereDate('expiry_date', $expiry->toDateString())
                 ->lockForUpdate()->first();
@@ -62,7 +87,8 @@ class ReceiveBatch
                     'sale_price_minor' => (int) $data['sale_price_minor'],
                     'supplier' => $data['supplier'] ?? null,
                 ]);
-            } else {
+            } elseif ($user->can('update', $batch)) {
+                // Topping up an existing lot: only someone allowed to edit the batch (the owner) may change its prices.
                 $batch->fill([
                     'purchase_price_minor' => (int) $data['purchase_price_minor'],
                     'sale_price_minor' => (int) $data['sale_price_minor'],
@@ -74,9 +100,5 @@ class ReceiveBatch
 
             return $batch;
         });
-
-        $this->notify->handle($batch->pharmacy, $medicine);
-
-        return ['batch' => $batch->refresh(), 'duplicate' => false];
     }
 }

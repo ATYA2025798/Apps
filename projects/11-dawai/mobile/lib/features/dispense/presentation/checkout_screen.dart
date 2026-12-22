@@ -37,9 +37,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     }
     setState(() => _busy = true);
     final online = ref.read(connectivityProvider).value ?? false;
-    final uuid = await ref
-        .read(dispenseRepositoryProvider)
-        .checkout(cart, paymentMethod: _payment, withPrescription: _prescription, offline: !online);
+    final uuid = await ref.read(dispenseRepositoryProvider).checkout(cart, paymentMethod: _payment, withPrescription: _prescription);
     ref.read(cartProvider.notifier).set(const Cart());
     if (online) unawaited(ref.read(syncNowProvider)());
     if (mounted) context.go('/s/dispense/receipt/$uuid');

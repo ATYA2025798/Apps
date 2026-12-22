@@ -10,6 +10,7 @@ use App\Models\Pharmacy;
 use App\Models\SearchLog;
 use App\Models\StockMovement;
 use App\Models\User;
+use App\Support\Clock;
 use Database\Seeders\DatabaseSeeder;
 
 it('seeds the fictional demo network with the volumes from the spec', function () {
@@ -24,10 +25,10 @@ it('seeds the fictional demo network with the volumes from the spec', function (
         ->and(AvailabilityAlert::count())->toBeGreaterThan(20)
         ->and(SearchLog::count())->toBeGreaterThan(1000)
         ->and(Dispense::where('dispensed_at', '<', now()->subDays(80))->exists())->toBeTrue()
-        ->and(Batch::whereDate('expiry_date', '<', today())->exists())->toBeTrue()
+        ->and(Batch::whereDate('expiry_date', '<', Clock::today())->exists())->toBeTrue()
         ->and(Batch::expiringWithin(30)->exists())->toBeTrue()
         ->and(Batch::where('quantity', '<', 0)->exists())->toBeFalse()
-        ->and(Batch::whereDate('expiry_date', '<', today())->where('quantity', '>', 0)->exists())->toBeFalse();
+        ->and(Batch::whereDate('expiry_date', '<', Clock::today())->where('quantity', '>', 0)->exists())->toBeFalse();
 
     foreach (['0590000001' => 'admin', '0590000002' => 'pharmacy_owner', '0590000003' => 'pharmacist', '0590000004' => 'patient'] as $phone => $role) {
         expect(User::where('phone', $phone)->sole()->hasRole($role))->toBeTrue();

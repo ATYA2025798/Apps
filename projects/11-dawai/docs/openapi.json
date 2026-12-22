@@ -1516,11 +1516,22 @@
         "/v1/pharmacy/catalog": {
             "get": {
                 "operationId": "pharmacy.catalog",
-                "summary": "GET /pharmacy/catalog?updated_since= \u2014 the shared catalog + this pharmacy's batches for the offline POS.\nIncremental: pass back `next_since`; keep pulling while `has_more` is true. Upserts on the client are idempotent",
+                "summary": "GET /pharmacy/catalog?cursor= \u2014 the shared catalog + this pharmacy's batches for the offline POS.\nIncremental: pass back `next_cursor` (opaque) and keep pulling while `has_more` is true. Medicines and batches\npage separately with an (updated_at, id) keyset, so many rows sharing one timestamp (bulk import, the nightly\nexpiry job) can never stall the cursor. `updated_since` (a date) is still accepted for a first or legacy pull.\nUpserts on the client are idempotent, so rows re-sent around a cursor boundary are harmless",
                 "tags": [
                     "Pharmacy"
                 ],
                 "parameters": [
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 500
+                        }
+                    },
                     {
                         "name": "updated_since",
                         "in": "query",
@@ -1568,11 +1579,11 @@
                                         "has_more": {
                                             "type": "boolean"
                                         },
+                                        "next_cursor": {
+                                            "type": "string"
+                                        },
                                         "next_since": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
+                                            "type": "string"
                                         },
                                         "server_time": {
                                             "type": "string"
@@ -1582,6 +1593,7 @@
                                         "medicines",
                                         "batches",
                                         "has_more",
+                                        "next_cursor",
                                         "next_since",
                                         "server_time"
                                     ]
@@ -3671,8 +3683,15 @@
                     },
                     "distance_km": {},
                     "pending_requests": {
-                        "type": "integer",
-                        "minimum": 0
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "integer",
+                                "minimum": 0
+                            }
+                        ]
                     }
                 },
                 "required": [

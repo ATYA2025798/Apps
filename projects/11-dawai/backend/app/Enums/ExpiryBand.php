@@ -3,6 +3,7 @@
 namespace App\Enums;
 
 use App\Enums\Concerns\HasLabel;
+use App\Support\Clock;
 use Carbon\CarbonInterface;
 use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasLabel as HasLabelContract;
@@ -33,7 +34,7 @@ enum ExpiryBand: string implements HasColor, HasLabelContract
 
     public static function forDate(CarbonInterface $expiry, ?CarbonInterface $today = null): self
     {
-        $today = ($today ?? today())->copy()->startOfDay();
+        $today = ($today ?? Clock::today())->copy()->startOfDay();
         $days = (int) $today->diffInDays($expiry->copy()->startOfDay(), false);
 
         return match (true) {

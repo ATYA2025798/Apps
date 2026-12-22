@@ -8,6 +8,7 @@ use App\Exceptions\BusinessRuleException;
 use App\Models\Batch;
 use App\Models\ExchangeOffer;
 use App\Models\User;
+use App\Support\Clock;
 use Carbon\CarbonImmutable;
 
 /**
@@ -26,7 +27,7 @@ class CreateOffer
         }
         $minDays = (int) config('dawai.exchange_min_days_to_expiry');
         $lastDay = CarbonImmutable::parse($batch->expiry_date)->subDays($minDays);
-        if ($lastDay->lt(today())) {
+        if ($lastDay->lt(Clock::today())) {
             throw new BusinessRuleException(__('dawai.errors.offer_too_close_to_expiry', ['days' => $minDays]), 'batch_id');
         }
         $qty = (int) $data['quantity'];
@@ -36,7 +37,7 @@ class CreateOffer
             throw new BusinessRuleException(__('dawai.errors.offer_qty', ['free' => max(0, $free)]), 'quantity');
         }
         $ends = isset($data['expires_on']) && $data['expires_on'] ? CarbonImmutable::parse($data['expires_on']) : $lastDay;
-        if ($ends->gt($lastDay) || $ends->lt(today())) {
+        if ($ends->gt($lastDay) || $ends->lt(Clock::today())) {
             throw new BusinessRuleException(__('dawai.errors.offer_end', ['date' => $lastDay->toDateString()]), 'expires_on');
         }
 

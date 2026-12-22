@@ -5,6 +5,7 @@ namespace App\Filament\Support;
 use App\Enums\Currency;
 use App\Enums\ExpiryBand;
 use App\Models\Medicine;
+use App\Support\Clock;
 use App\Support\Money;
 use Carbon\CarbonInterface;
 use Filament\Forms\Components\TextInput;
@@ -57,7 +58,7 @@ final class Fmt
         if (! $date) {
             return '-';
         }
-        $days = (int) today()->diffInDays($date, false);
+        $days = (int) Clock::today()->diffInDays($date, false);
 
         return match (true) {
             $days < 0 => trans_choice('admin.expiry.ago', -$days),
@@ -73,7 +74,7 @@ final class Fmt
         if (! $date) {
             return new HtmlString('-');
         }
-        $on = max(0, min(12, (int) ceil((today()->diffInDays($date, false) + 1) / 30)));
+        $on = max(0, min(12, (int) ceil((Clock::today()->diffInDays($date, false) + 1) / 30)));
         $strip = str_repeat('<i data-on></i>', $on).str_repeat('<i></i>', 12 - $on);
 
         return new HtmlString('<span class="dw-life" data-band="'.ExpiryBand::forDate($date)->value.'"><strong>'.e(self::expiry($date)).'</strong>'

@@ -9,6 +9,7 @@ use App\Models\Pharmacy;
 use App\Models\StockConflict;
 use App\Models\TransferRequest;
 use App\Models\User;
+use App\Support\Clock;
 use Filament\Facades\Filament;
 use Illuminate\Support\Str;
 
@@ -57,7 +58,7 @@ it('conflicts: only the owner of that pharmacy resolves', function () {
 });
 
 it('exchange: board visible to staff; request others\' offers; seller/buyer steps', function () {
-    $o = ExchangeOffer::query()->create(['pharmacy_id' => $this->n['a']->id, 'batch_id' => $this->batchA->id, 'quantity' => 2, 'price_minor' => 1, 'reason' => 'surplus', 'expires_on' => today()->addDays(10), 'status' => 'open']);
+    $o = ExchangeOffer::query()->create(['pharmacy_id' => $this->n['a']->id, 'batch_id' => $this->batchA->id, 'quantity' => 2, 'price_minor' => 1, 'reason' => 'surplus', 'expires_on' => Clock::today()->addDays(10), 'status' => 'open']);
     $t = TransferRequest::query()->create(['offer_id' => $o->id, 'from_pharmacy_id' => $this->n['a']->id, 'to_pharmacy_id' => $this->n['b']->id, 'quantity' => 1, 'status' => 'requested']);
     expect($this->n['pharmB']->can('viewAny', ExchangeOffer::class))->toBeTrue()
         ->and($this->n['patient']->can('viewAny', ExchangeOffer::class))->toBeFalse()

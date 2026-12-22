@@ -37,7 +37,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get alternatives => 'البدائل';
 
   @override
-  String get alternativesHint => 'نفس المادة الفعالة ونفس التركيز. استشر الصيدلي قبل الاستبدال.';
+  String get alternativesHint =>
+      'نفس المادة الفعالة ونفس التركيز. استشر الصيدلي قبل الاستبدال.';
 
   @override
   String get anywhere => 'في كل الصيدليات';
@@ -100,7 +101,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get map => 'الخريطة';
 
   @override
-  String get cameraError => 'لا يمكن فتح الكاميرا. اسمح للتطبيق باستخدامها من الإعدادات.';
+  String get cameraError =>
+      'لا يمكن فتح الكاميرا. اسمح للتطبيق باستخدامها من الإعدادات.';
 
   @override
   String get cancel => 'إلغاء';
@@ -121,7 +123,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get confirmDispense => 'تأكيد الصرف';
 
   @override
-  String get conflictNotice => 'قُبلت مع تعارض في المخزون، ويراجعها صاحب الصيدلية';
+  String get conflictNotice =>
+      'قُبلت مع تعارض في المخزون، ويراجعها صاحب الصيدلية';
 
   @override
   String get createAccount => 'إنشاء الحساب';
@@ -292,10 +295,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nightShift => 'مناوبة ليلية';
 
   @override
-  String get noAlerts => 'لا توجد تنبيهات. ابحث عن دواء واضغط «نبّهني عند التوفر».';
+  String get noAlerts =>
+      'لا توجد تنبيهات. ابحث عن دواء واضغط «نبّهني عند التوفر».';
 
   @override
-  String get noLocalCatalog => 'لا توجد أدوية محلياً بعد. اتصل بالإنترنت للمزامنة الأولى.';
+  String get noLocalCatalog =>
+      'لا توجد أدوية محلياً بعد. اتصل بالإنترنت للمزامنة الأولى.';
 
   @override
   String get noNotifications => 'لا توجد إشعارات';
@@ -310,7 +315,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noResults => 'لا نتائج. جرّب الاسم العلمي أو امسح الباركود.';
 
   @override
-  String get notAvailableNearby => 'غير متوفر حالياً في الصيدليات القريبة الظاهرة في البحث';
+  String get notAvailableNearby =>
+      'غير متوفر حالياً في الصيدليات القريبة الظاهرة في البحث';
 
   @override
   String notEnoughLocal(int n) {
@@ -336,14 +342,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get offerPublished => 'نُشر العرض في سوق التبادل';
 
   @override
-  String get offlineBanner => 'أنت غير متصل. الصرف يُحفظ على الجهاز ويُرسل لاحقاً.';
+  String get offlineBanner =>
+      'أنت غير متصل. الصرف يُحفظ على الجهاز ويُرسل لاحقاً.';
 
   @override
   String get otherForm => 'شكل مختلف';
 
   @override
   String packsN(int n) {
-    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n عبوة', few: '$n عبوات', two: 'عبوتان', one: 'عبوة واحدة');
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n عبوة',
+      few: '$n عبوات',
+      two: 'عبوتان',
+      one: 'عبوة واحدة',
+    );
     return '$_temp0';
   }
 
@@ -419,10 +433,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get receiptQueuedOffline => 'حُفظ الاستلام وسيُرسل عند الاتصال';
 
   @override
-  String get receiptQueuedOnline => 'أُرسل الاستلام وسيظهر بالمخزون بعد المزامنة';
+  String get receiptQueuedOnline =>
+      'أُرسل الاستلام وسيظهر بالمخزون بعد المزامنة';
 
   @override
-  String get registerHint => 'حساب المريض للبحث والتنبيه عند توفر الدواء. حسابات الصيدليات تُنشأ من لوحة الإدارة.';
+  String get registerHint =>
+      'حساب المريض للبحث والتنبيه عند توفر الدواء. حسابات الصيدليات تُنشأ من لوحة الإدارة.';
 
   @override
   String get rejected => 'مرفوض';
@@ -458,7 +474,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get scanBarcode => 'مسح الباركود';
 
   @override
-  String get searchIntro => 'اكتب اسم الدواء أو المادة الفعالة، أو امسح باركود العلبة';
+  String get searchIntro =>
+      'اكتب اسم الدواء أو المادة الفعالة، أو امسح باركود العلبة';
 
   @override
   String get searchMedicineHint => 'اسم الدواء / المادة الفعالة / الباركود';
@@ -570,7 +587,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get adminUseDashboard => 'حساب مدير الشبكة يعمل من لوحة الإدارة على الويب.';
+  String get adminUseDashboard =>
+      'حساب مدير الشبكة يعمل من لوحة الإدارة على الويب.';
 
   @override
   String get cartHint => 'اضغط على الدواء أو امسح علبته، وينزل في الشريط.';

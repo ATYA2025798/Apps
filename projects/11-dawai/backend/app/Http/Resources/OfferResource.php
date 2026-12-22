@@ -30,7 +30,7 @@ class OfferResource extends JsonResource
             'note' => $this->note,
             'distance_km' => $this->when($this->getAttribute('distance_km') !== null, fn () => $this->getAttribute('distance_km')),
             'pending_requests' => $this->when((int) $this->pharmacy_id === (int) $request->user()?->pharmacy_id,
-                fn () => $this->requests()->where('status', 'requested')->count()),
+                fn () => $this->pending_requests_count ?? $this->requests()->where('status', 'requested')->count()),
         ];
     }
 }

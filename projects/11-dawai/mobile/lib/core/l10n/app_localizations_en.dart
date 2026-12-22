@@ -37,7 +37,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alternatives => 'Alternatives';
 
   @override
-  String get alternativesHint => 'Same active ingredient and strength. Ask the pharmacist before switching.';
+  String get alternativesHint =>
+      'Same active ingredient and strength. Ask the pharmacist before switching.';
 
   @override
   String get anywhere => 'Any pharmacy';
@@ -73,7 +74,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String batchesCount(int n) {
-    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n batches', one: '1 batch');
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n batches',
+      one: '1 batch',
+    );
     return '$_temp0';
   }
 
@@ -93,7 +99,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get map => 'Map';
 
   @override
-  String get cameraError => 'Cannot open the camera. Allow camera access in settings.';
+  String get cameraError =>
+      'Cannot open the camera. Allow camera access in settings.';
 
   @override
   String get cancel => 'Cancel';
@@ -114,7 +121,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmDispense => 'Confirm dispense';
 
   @override
-  String get conflictNotice => 'Accepted with a stock conflict. The owner reviews it.';
+  String get conflictNotice =>
+      'Accepted with a stock conflict. The owner reviews it.';
 
   @override
   String get createAccount => 'Create account';
@@ -145,13 +153,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String expiredAgo(int n) {
-    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: 'expired $n days ago', one: 'expired yesterday');
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'expired $n days ago',
+      one: 'expired yesterday',
+    );
     return '$_temp0';
   }
 
   @override
   String expiresIn(int n) {
-    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: 'in $n days', one: 'expires tomorrow', zero: 'expires today');
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'in $n days',
+      one: 'expires tomorrow',
+      zero: 'expires today',
+    );
     return '$_temp0';
   }
 
@@ -186,11 +205,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guest => 'Guest';
 
   @override
-  String get guestHint => 'Searching without an account. Sign up to use “notify me”.';
+  String get guestHint =>
+      'Searching without an account. Sign up to use “notify me”.';
 
   @override
   String inPharmacies(int n) {
-    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: 'In $n pharmacies', one: 'In 1 pharmacy');
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'In $n pharmacies',
+      one: 'In 1 pharmacy',
+    );
     return '$_temp0';
   }
 
@@ -229,13 +254,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get less => 'Less';
 
   @override
-  String get locationOff => 'Location is off: the list is not sorted by distance.';
+  String get locationOff =>
+      'Location is off: the list is not sorted by distance.';
 
   @override
   String get login => 'Sign in';
 
   @override
-  String get loginForAlerts => 'Sign in to be notified when your medicine is available';
+  String get loginForAlerts =>
+      'Sign in to be notified when your medicine is available';
 
   @override
   String get logout => 'Sign out';
@@ -266,7 +293,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noAlerts => 'No alerts. Search a medicine and tap “notify me”.';
 
   @override
-  String get noLocalCatalog => 'No medicines on this device yet. Connect once to sync.';
+  String get noLocalCatalog =>
+      'No medicines on this device yet. Connect once to sync.';
 
   @override
   String get noNotifications => 'No notifications';
@@ -278,10 +306,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noRequests => 'No requests';
 
   @override
-  String get noResults => 'No results. Try the active ingredient or scan the barcode.';
+  String get noResults =>
+      'No results. Try the active ingredient or scan the barcode.';
 
   @override
-  String get notAvailableNearby => 'Not available right now in nearby listed pharmacies';
+  String get notAvailableNearby =>
+      'Not available right now in nearby listed pharmacies';
 
   @override
   String notEnoughLocal(int n) {
@@ -307,14 +337,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offerPublished => 'Offer published';
 
   @override
-  String get offlineBanner => 'You are offline. Dispenses are saved here and sent later.';
+  String get offlineBanner =>
+      'You are offline. Dispenses are saved here and sent later.';
 
   @override
   String get otherForm => 'different form';
 
   @override
   String packsN(int n) {
-    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n packs', one: '1 pack');
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n packs',
+      one: '1 pack',
+    );
     return '$_temp0';
   }
 
@@ -354,10 +390,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prescriptionOnly => 'Prescription only';
 
   @override
-  String get prescriptionRequired => 'The cart has a prescription-only medicine';
+  String get prescriptionRequired =>
+      'The cart has a prescription-only medicine';
 
   @override
-  String get privacyNote => 'We show availability only — no quantities, no prices.';
+  String get privacyNote =>
+      'We show availability only — no quantities, no prices.';
 
   @override
   String get publish => 'Publish';
@@ -387,13 +425,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receipt => 'Receipt';
 
   @override
-  String get receiptQueuedOffline => 'Receipt saved; it will be sent when online';
+  String get receiptQueuedOffline =>
+      'Receipt saved; it will be sent when online';
 
   @override
-  String get receiptQueuedOnline => 'Receipt sent; it appears in stock after sync';
+  String get receiptQueuedOnline =>
+      'Receipt sent; it appears in stock after sync';
 
   @override
-  String get registerHint => 'Patient accounts are for search and availability alerts. Pharmacy accounts are created from the dashboard.';
+  String get registerHint =>
+      'Patient accounts are for search and availability alerts. Pharmacy accounts are created from the dashboard.';
 
   @override
   String get rejected => 'Rejected';
@@ -429,7 +470,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanBarcode => 'Scan barcode';
 
   @override
-  String get searchIntro => 'Type a medicine or active ingredient, or scan the box barcode';
+  String get searchIntro =>
+      'Type a medicine or active ingredient, or scan the box barcode';
 
   @override
   String get searchMedicineHint => 'Medicine / ingredient / barcode';
@@ -456,7 +498,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String syncResult(String state) {
-    String _temp0 = intl.Intl.selectLogic(state, {'idle': 'Synced', 'running': 'Running…', 'offline': 'Offline', 'other': 'Sync failed'});
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'idle': 'Synced',
+      'running': 'Running…',
+      'offline': 'Offline',
+      'other': 'Sync failed',
+    });
     return '$_temp0';
   }
 
@@ -536,13 +583,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get adminUseDashboard => 'The network admin account works from the web dashboard.';
+  String get adminUseDashboard =>
+      'The network admin account works from the web dashboard.';
 
   @override
-  String get cartHint => 'Tap a medicine or scan its box, and it drops into the pack.';
+  String get cartHint =>
+      'Tap a medicine or scan its box, and it drops into the pack.';
 
   @override
-  String get packHint => 'Each pocket is a week. The bigger the capsule, the more it cost.';
+  String get packHint =>
+      'Each pocket is a week. The bigger the capsule, the more it cost.';
 
   @override
   String get valueAtRiskShort => 'Value about to expire';

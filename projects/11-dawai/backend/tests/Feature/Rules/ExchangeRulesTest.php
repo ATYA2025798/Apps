@@ -9,6 +9,7 @@ use App\Enums\TransferStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Batch;
 use App\Models\StockMovement;
+use App\Support\Clock;
 
 beforeEach(function () {
     $this->n = network();
@@ -22,7 +23,7 @@ it('only offers stock expiring at least 30 days from today', function () {
     $soon = receive($this->n['pharmA'], $this->n['amox'], 10, 29);
     expect(fn () => app(CreateOffer::class)->handle($this->n['ownerA'], ['batch_id' => $soon->id, 'quantity' => 5, 'price_minor' => 1, 'reason' => 'near_expiry']))
         ->toThrow(BusinessRuleException::class);
-    expect(($this->offer)(5)->expires_on->toDateString())->toBe(today()->addDays(30)->toDateString());
+    expect(($this->offer)(5)->expires_on->toDateString())->toBe(Clock::today()->addDays(30)->toDateString());
 });
 
 it('cannot offer more than the free stock, nor another pharmacy\'s batch', function () {
@@ -105,7 +106,7 @@ it('the expiry job closes offers and cancels unshipped transfers of an expired b
     $offer = ($this->offer)(5);
     $t = $this->flow->request($this->n['ownerB'], $offer, 2);
     $this->flow->accept($this->n['ownerA'], $t);
-    $this->batch->update(['expiry_date' => today()->subDay()]);
+    $this->batch->update(['expiry_date' => Clock::today()->subDay()]);
 
     app(ExpireBatches::class)->handle();
 

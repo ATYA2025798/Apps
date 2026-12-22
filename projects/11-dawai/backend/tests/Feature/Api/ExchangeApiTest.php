@@ -2,6 +2,7 @@
 
 use App\Models\ExchangeOffer;
 use App\Models\TransferRequest;
+use App\Support\Clock;
 
 beforeEach(function () {
     $this->n = network();
@@ -30,7 +31,7 @@ it('refuses offers for stock expiring within 30 days', function () {
 
 it('runs the transfer cycle through the API', function () {
     $offer = ExchangeOffer::query()->create(['pharmacy_id' => $this->n['a']->id, 'batch_id' => $this->batch->id, 'quantity' => 10,
-        'price_minor' => 700, 'reason' => 'surplus', 'expires_on' => today()->addDays(30), 'status' => 'open']);
+        'price_minor' => 700, 'reason' => 'surplus', 'expires_on' => Clock::today()->addDays(30), 'status' => 'open']);
 
     $t = $this->actingAs($this->n['pharmB'], 'sanctum')->postJson("/api/v1/exchange/offers/{$offer->id}/requests", ['quantity' => 4])
         ->assertCreated()->json('data');
@@ -48,7 +49,7 @@ it('runs the transfer cycle through the API', function () {
 
 it('cannot request its own offer and cannot close another pharmacy\'s offer', function () {
     $offer = ExchangeOffer::query()->create(['pharmacy_id' => $this->n['a']->id, 'batch_id' => $this->batch->id, 'quantity' => 10,
-        'price_minor' => 700, 'reason' => 'surplus', 'expires_on' => today()->addDays(30), 'status' => 'open']);
+        'price_minor' => 700, 'reason' => 'surplus', 'expires_on' => Clock::today()->addDays(30), 'status' => 'open']);
     $this->actingAs($this->n['pharmA'], 'sanctum')->postJson("/api/v1/exchange/offers/{$offer->id}/requests", ['quantity' => 1])->assertForbidden();
     $this->actingAs($this->n['ownerB'], 'sanctum')->postJson("/api/v1/exchange/offers/{$offer->id}/close")->assertForbidden();
     $this->actingAs($this->n['ownerA'], 'sanctum')->postJson("/api/v1/exchange/offers/{$offer->id}/close")->assertOk()->assertJsonPath('data.status', 'closed');
@@ -56,7 +57,7 @@ it('cannot request its own offer and cannot close another pharmacy\'s offer', fu
 
 it('validates a transfer request and an unknown action', function () {
     $offer = ExchangeOffer::query()->create(['pharmacy_id' => $this->n['a']->id, 'batch_id' => $this->batch->id, 'quantity' => 2,
-        'price_minor' => 700, 'reason' => 'surplus', 'expires_on' => today()->addDays(30), 'status' => 'open']);
+        'price_minor' => 700, 'reason' => 'surplus', 'expires_on' => Clock::today()->addDays(30), 'status' => 'open']);
     $this->actingAs($this->n['pharmB'], 'sanctum')->postJson("/api/v1/exchange/offers/{$offer->id}/requests", ['quantity' => 5])->assertStatus(422);
     $t = TransferRequest::query()->create(['offer_id' => $offer->id, 'from_pharmacy_id' => $this->n['a']->id, 'to_pharmacy_id' => $this->n['b']->id, 'quantity' => 1, 'status' => 'requested']);
     $this->actingAs($this->n['pharmA'], 'sanctum')->postJson("/api/v1/transfers/{$t->id}/explode")->assertNotFound();

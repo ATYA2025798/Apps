@@ -12,6 +12,7 @@ use App\Models\Batch;
 use App\Models\ExchangeOffer;
 use App\Models\TransferRequest;
 use App\Models\User;
+use App\Support\Clock;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -60,6 +61,15 @@ class TransferFlow
             $t = $this->lockFor($t, $seller, 'from_pharmacy_id', TransferStatus::Requested);
             $offer = ExchangeOffer::query()->lockForUpdate()->findOrFail($t->offer_id);
             $batch = Batch::query()->lockForUpdate()->findOrFail($offer->batch_id);
+            // The request may be days old: re-check that the offer is still on the board and the lot still meets the
+            // minimum days to expiry before reserving anything.
+            if (! ExchangeOffer::query()->whereKey($offer->id)->openOnBoard()->exists()) {
+                throw new BusinessRuleException(__('dawai.errors.offer_closed'), 'offer');
+            }
+            $minDays = (int) config('dawai.exchange_min_days_to_expiry');
+            if ($batch->expiry_date->lt(Clock::today()->addDays($minDays))) {
+                throw new BusinessRuleException(__('dawai.errors.offer_too_close_to_expiry', ['days' => $minDays]), 'offer');
+            }
             if ($batch->isExpired() || $t->quantity > $offer->quantity || $t->quantity > $batch->available()) {
                 throw new BusinessRuleException(__('dawai.errors.cannot_reserve', ['available' => min($offer->quantity, $batch->available())]), 'quantity');
             }
@@ -114,6 +124,9 @@ class TransferFlow
             $t = $this->lockFor($t, $seller, 'from_pharmacy_id', TransferStatus::Accepted);
             $offer = ExchangeOffer::query()->findOrFail($t->offer_id);
             $batch = Batch::query()->lockForUpdate()->findOrFail($offer->batch_id);
+            if ($batch->isExpired()) {
+                throw new BusinessRuleException(__('dawai.errors.batch_expired', ['batch' => $batch->batch_no]), 'batch');
+            }
             $batch->reserved_qty = max(0, $batch->reserved_qty - $t->quantity);
             $this->move->handle($batch, MovementType::TransferOut, -$t->quantity, $seller, __('dawai.notes.transfer_to', ['id' => $t->id]), $t);
             $t->update(['status' => TransferStatus::Shipped, 'shipped_at' => now()]);

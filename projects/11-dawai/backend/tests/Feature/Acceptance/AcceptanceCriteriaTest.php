@@ -58,8 +58,9 @@ it('AC2: 200 offline dispenses sync idempotently with no negative quantities, an
 });
 
 it('AC3: public search reveals no quantities and no hidden pharmacies, and alternatives share ingredient and strength', function () {
-    receive($this->n['pharmA'], $this->n['panadolish'], 37);
-    receive($this->n['ownerC'], $this->n['panadolish'], 99);
+    // Distinctive quantities: short numbers like 37 can appear by chance in a random phone number or coordinate.
+    receive($this->n['pharmA'], $this->n['panadolish'], 7319);
+    receive($this->n['ownerC'], $this->n['panadolish'], 8642);
     receive($this->n['pharmB'], $this->n['generic'], 2);
 
     // The factory's random phones can hold 37 or 99 themselves.
@@ -68,7 +69,7 @@ it('AC3: public search reveals no quantities and no hidden pharmacies, and alter
     $avail = $this->getJson("/api/v1/medicines/{$this->n['panadolish']->id}/availability")->assertOk();
     $body = $avail->getContent();
     expect($avail->json('data'))->toHaveCount(1)
-        ->and($body)->not->toContain('37')->not->toContain('99')->not->toContain($this->n['hidden']->name)
+        ->and($body)->not->toContain('7319')->not->toContain('8642')->not->toContain('"quantity"')->not->toContain($this->n['hidden']->name)
         ->and($avail->json('data.0.availability'))->toBe('available');
 
     $search = $this->getJson('/api/v1/medicines/search?q=سيفاليكس')->getContent();

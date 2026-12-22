@@ -14,45 +14,106 @@ use App\Models\Medicine;
 use App\Models\StockConflict;
 use App\Queries\ExpiryReport;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Collection;
 
 /** Pharmacy staff endpoints — everything is scoped to the signed-in user's own pharmacy. */
 class PharmacyController extends Controller
 {
     /**
-     * GET /pharmacy/catalog?updated_since= — the shared catalog + this pharmacy's batches for the offline POS.
-     * Incremental: pass back `next_since`; keep pulling while `has_more` is true. Upserts on the client are idempotent.
+     * GET /pharmacy/catalog?cursor= — the shared catalog + this pharmacy's batches for the offline POS.
+     * Incremental: pass back `next_cursor` (opaque) and keep pulling while `has_more` is true. Medicines and batches
+     * page separately with an (updated_at, id) keyset, so many rows sharing one timestamp (bulk import, the nightly
+     * expiry job) can never stall the cursor. `updated_since` (a date) is still accepted for a first or legacy pull.
+     * Upserts on the client are idempotent, so rows re-sent around a cursor boundary are harmless.
      */
     public function catalog(Request $request): JsonResponse
     {
-        $data = $request->validate(['updated_since' => ['nullable', 'date'], 'limit' => ['nullable', 'integer', 'min:50', 'max:2000']]);
-        $since = isset($data['updated_since']) ? CarbonImmutable::parse($data['updated_since']) : null;
+        $data = $request->validate([
+            'cursor' => ['nullable', 'string', 'max:500'],
+            'updated_since' => ['nullable', 'date'],
+            'limit' => ['nullable', 'integer', 'min:50', 'max:2000'],
+        ]);
         $limit = $data['limit'] ?? 1000;
         $serverTime = now();
+        $cursor = $this->decodeCursor($data['cursor'] ?? null);
+        if ($cursor === null && isset($data['updated_since'])) {
+            $ts = CarbonImmutable::parse($data['updated_since'])->utc()->toDateTimeString();
+            $cursor = ['m' => [$ts, 0], 'b' => [$ts, 0]];
+        }
 
-        $medicines = Medicine::withTrashed()->with('activeIngredient')
-            ->when($since, fn ($q) => $q->where('updated_at', '>=', $since))
-            ->orderBy('updated_at')->orderBy('id')->limit($limit + 1)->get();
-        $batches = Batch::withTrashed()->forPharmacy($request->user())
-            ->when($since, fn ($q) => $q->where('updated_at', '>=', $since))
-            ->orderBy('updated_at')->orderBy('id')->limit($limit + 1)->get();
-
-        $more = $medicines->count() > $limit || $batches->count() > $limit;
-        $medicines = $medicines->take($limit);
-        $batches = $batches->take($limit);
-        $next = $more
-            ? collect([$medicines->last()?->updated_at, $batches->last()?->updated_at])->filter()->min()
-            : $serverTime;
+        [$medicines, $moreM, $nextM] = $this->page(
+            Medicine::withTrashed()->with('activeIngredient'), $cursor['m'] ?? null, $limit
+        );
+        [$batches, $moreB, $nextB] = $this->page(
+            Batch::withTrashed()->forPharmacy($request->user()), $cursor['b'] ?? null, $limit
+        );
+        $next = ['m' => $nextM, 'b' => $nextB];
+        $since = collect([$nextM[0] ?? null, $nextB[0] ?? null])->filter()->min();
 
         return response()->json([
             'medicines' => MedicineResource::collection($medicines),
             'batches' => BatchResource::collection($batches),
-            'has_more' => $more,
-            'next_since' => $next?->toIso8601String(),
+            'has_more' => $moreM || $moreB,
+            'next_cursor' => rtrim(strtr(base64_encode((string) json_encode($next)), '+/', '-_'), '='),
+            'next_since' => ($since ? CarbonImmutable::parse($since, 'UTC') : $serverTime)->toIso8601String(),
             'server_time' => $serverTime->toIso8601String(),
         ]);
+    }
+
+    /**
+     * One keyset page. Returns [rows, has_more, next position]. When the stream is exhausted the position falls back
+     * to (last updated_at, 0) so a row updated later in that same second is still picked up by the next sync.
+     *
+     * @param  Builder<Model>  $query
+     * @param  array{0:string,1:int}|null  $from
+     * @return array{0:Collection<int, Model>, 1:bool, 2:array{0:string,1:int}|null}
+     */
+    private function page($query, ?array $from, int $limit): array
+    {
+        $table = $query->getModel()->getTable();
+        $rows = $query
+            ->when($from, fn ($q) => $q->where(fn ($w) => $w->where("$table.updated_at", '>', $from[0])
+                ->orWhere(fn ($e) => $e->where("$table.updated_at", $from[0])->where("$table.id", '>', $from[1]))))
+            ->orderBy("$table.updated_at")->orderBy("$table.id")->limit($limit + 1)->get();
+
+        $more = $rows->count() > $limit;
+        $rows = $rows->take($limit)->values();
+        $last = $rows->last();
+        if (! $last) {
+            return [$rows, false, $from];
+        }
+        $ts = $last->updated_at->copy()->utc()->toDateTimeString();
+
+        return [$rows, $more, $more ? [$ts, (int) $last->id] : [$ts, 0]];
+    }
+
+    /** @return array{m: array{0:string,1:int}|null, b: array{0:string,1:int}|null}|null */
+    private function decodeCursor(?string $raw): ?array
+    {
+        if (! $raw) {
+            return null;
+        }
+        $json = json_decode((string) base64_decode(strtr($raw, '-_', '+/'), true), true);
+        if (! is_array($json)) {
+            abort(422, __('dawai.errors.bad_cursor'));
+        }
+        $pos = function ($p): ?array {
+            if (! is_array($p) || count($p) !== 2 || ! is_string($p[0]) || ! is_int($p[1])) {
+                return null;
+            }
+            try {
+                return [CarbonImmutable::parse($p[0], 'UTC')->toDateTimeString(), $p[1]];
+            } catch (\Throwable) {
+                return null;
+            }
+        };
+
+        return ['m' => $pos($json['m'] ?? null), 'b' => $pos($json['b'] ?? null)];
     }
 
     /** POST /pharmacy/dispenses/batch {dispenses: [...]} — idempotent by client_uuid, per-item results. */

@@ -19,6 +19,16 @@ class User extends Authenticatable implements FilamentUser
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasRoles, Notifiable;
 
+    protected static function booted(): void
+    {
+        // A deactivated account loses every API token at once, so the app can't keep calling auth/me or notifications.
+        static::updated(function (User $user): void {
+            if ($user->wasChanged('is_active') && ! $user->is_active) {
+                $user->tokens()->delete();
+            }
+        });
+    }
+
     protected $fillable = ['pharmacy_id', 'name', 'phone', 'email', 'password', 'locale', 'is_active'];
 
     protected $hidden = ['password', 'remember_token'];

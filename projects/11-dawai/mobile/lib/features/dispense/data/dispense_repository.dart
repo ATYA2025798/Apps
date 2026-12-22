@@ -18,14 +18,12 @@ class DispenseRepository {
   Future<CartLine> line(Medicine medicine, int qty) async =>
       CartLine(medicine: medicine, qty: qty, fefo: allocateFefo(await db.batchesFor(medicine.id), qty));
 
-  /// Saves the dispense and returns its client_uuid. [offline] = the device had no connection at checkout.
-  Future<String> checkout(
-    Cart cart, {
-    required String paymentMethod,
-    required bool withPrescription,
-    required bool offline,
-    DateTime? at,
-  }) async {
+  /// Saves the dispense and returns its client_uuid.
+  ///
+  /// Every sale goes through the outbox and is sent with `created_offline: true`, even when the device is online:
+  /// the packs have already left the counter, so the server must record the sale and flag any stale-stock problem
+  /// (shortfall, a batch that expired meanwhile) as a conflict for the owner — never reject it and lose the sale.
+  Future<String> checkout(Cart cart, {required String paymentMethod, required bool withPrescription, DateTime? at}) async {
     final uuid = _uuid.v4();
     final when = (at ?? DateTime.now()).toUtc();
     // One wire line per batch slice (pinned to that batch, so the server can refuse an expired one);
@@ -44,20 +42,20 @@ class DispenseRepository {
         });
       }
       if (l.fefo.shortfall > 0) {
-        items.add({'medicine_id': l.medicine.id, 'quantity': l.fefo.shortfall});
+        items.add({'medicine_id': l.medicine.id, 'quantity': l.fefo.shortfall, 'unit_price_minor': l.fefo.shortfallPriceMinor});
         receiptItems.add({
           'name': '${l.medicine.nameAr} ${l.medicine.strength}',
           'qty': l.fefo.shortfall,
           'batch_no': null,
           'expiry': null,
-          'price': 0,
+          'price': l.fefo.shortfallPriceMinor,
         });
       }
     }
     final payload = {
       'client_uuid': uuid,
       'dispensed_at': when.toIso8601String(),
-      'created_offline': offline,
+      'created_offline': true,
       'payment_method': paymentMethod,
       'with_prescription': withPrescription,
       'items': items,

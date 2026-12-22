@@ -5,6 +5,7 @@ namespace App\Queries;
 use App\Enums\ExpiryBand;
 use App\Models\Batch;
 use App\Models\User;
+use App\Support\Clock;
 use Illuminate\Support\Collection;
 
 /**
@@ -37,7 +38,7 @@ class ExpiryReport
             ->when($viewer, fn ($q) => $q->visibleTo($viewer))
             ->when($pharmacyId, fn ($q) => $q->where('pharmacy_id', $pharmacyId))
             ->where('quantity', '>', 0)
-            ->whereDate('expiry_date', '<=', today()->addDays($days)->toDateString())
+            ->whereDate('expiry_date', '<=', Clock::today()->addDays($days)->toDateString())
             ->with(['medicine', 'pharmacy'])->orderBy('expiry_date')->get();
     }
 }

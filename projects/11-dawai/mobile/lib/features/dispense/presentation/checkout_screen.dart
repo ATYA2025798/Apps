@@ -28,6 +28,21 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   bool _prescription = false;
   bool _busy = false;
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refreshStock());
+  }
+
+  /// The cart may be older than the stock (a sync brought a colleague's sales, midnight passed): show the batches and
+  /// prices of now before confirming.
+  Future<void> _refreshStock() async {
+    final repo = ref.read(dispenseRepositoryProvider);
+    var cart = ref.read(cartProvider);
+    final lines = [for (final l in cart.lines) await repo.line(l.medicine, l.qty)];
+    if (mounted && identical(cart, ref.read(cartProvider))) ref.read(cartProvider.notifier).set(Cart(lines));
+  }
+
   Future<void> _confirm() async {
     final t = AppLocalizations.of(context);
     final cart = ref.read(cartProvider);

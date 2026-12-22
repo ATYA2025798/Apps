@@ -15,7 +15,11 @@ import '../data/exchange_models.dart';
 
 final boardProvider = FutureProvider.autoDispose<List<Offer>>((ref) => ref.read(exchangeRepositoryProvider).offers());
 final myOffersProvider = FutureProvider.autoDispose<List<Offer>>((ref) => ref.read(exchangeRepositoryProvider).offers(mine: true));
-final transfersProvider = FutureProvider.autoDispose<List<Transfer>>((ref) => ref.read(exchangeRepositoryProvider).transfers());
+final transfersProvider = FutureProvider.autoDispose<List<Transfer>>((ref) {
+  // a request from another pharmacy shows up while the screen is open
+  ref.listen(syncTickProvider, (_, _) => ref.invalidateSelf());
+  return ref.read(exchangeRepositoryProvider).transfers();
+});
 
 /// Exchange between pharmacies: the board (other pharmacies' offers), my offers, and transfer requests.
 class ExchangeScreen extends ConsumerWidget {

@@ -13,6 +13,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/util/money.dart';
 import '../../../core/widgets/scanner_screen.dart';
 import '../../../core/widgets/sync_widgets.dart';
+import '../../auth/data/app_user.dart';
 
 /// Goods receipt: medicine (search or scan) + batch number + expiry + quantity + prices. Queued (works offline).
 class ReceiveScreen extends ConsumerStatefulWidget {
@@ -88,6 +89,7 @@ class _ReceiveScreenState extends ConsumerState<ReceiveScreen> {
           purchasePriceMinor: Money.parse(_cost.text)!,
           salePriceMinor: Money.parse(_price.text)!,
           supplier: _supplier.text,
+          mayChangePrice: ref.read(currentUserProvider)?.role == UserRole.owner,
         );
     final online = ref.read(connectivityProvider).value ?? false;
     if (online) unawaited(ref.read(syncNowProvider)());

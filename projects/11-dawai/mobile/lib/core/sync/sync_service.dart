@@ -23,15 +23,22 @@ class SyncService {
   final ApiClient api;
   final Prefs prefs;
   bool _running = false;
+  bool _again = false;
 
   Future<SyncState> run() async {
-    if (_running) return SyncState.running;
+    if (_running) {
+      _again = true; // a sale made during this sync goes out right after it, not at the next periodic one
+      return SyncState.running;
+    }
     _running = true;
     try {
-      await pushReceipts();
-      await pushDispenses();
-      await pullCatalog();
-      await prefs.setLastSyncAt(DateTime.now());
+      do {
+        _again = false;
+        await pushReceipts();
+        await pushDispenses();
+        await pullCatalog();
+        await prefs.setLastSyncAt(DateTime.now());
+      } while (_again);
       return SyncState.idle;
     } on ApiException catch (e) {
       return e.isRetryable ? SyncState.offline : SyncState.error;
@@ -116,9 +123,10 @@ class SyncService {
       final next = (res['next_cursor'] ?? res['next_since']) as String?;
       await prefs.setCatalogCursor(next);
       // Safety net: never spin on a cursor that did not move.
-      if (res['has_more'] != true || next == null || next == since) return;
+      if (res['has_more'] != true || next == null || next == since) break;
       since = next;
     }
+    await db.dropReceivedLocally();
   }
 
   static String reason(ApiException e) => e.fieldErrors.values.expand((v) => v).firstOrNull ?? e.message ?? e.kind.name;

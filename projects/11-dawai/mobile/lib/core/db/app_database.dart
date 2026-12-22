@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import '../util/arabic.dart';
 import '../util/money.dart';
 
 part 'app_database.g.dart';
@@ -131,12 +132,13 @@ class AppDatabase extends _$AppDatabase {
       final sel = select(medicines);
       if (q.isNotEmpty) {
         final like = '%$q%';
+        final folded = foldArabic(like);
         sel.where(
           (m) =>
-              m.nameAr.like(like) |
+              foldedColumn(m.nameAr).like(folded) |
               m.nameEn.like(like) |
               m.ingredientName.like(like) |
-              m.ingredientNameAr.like(like) |
+              foldedColumn(m.ingredientNameAr).like(folded) |
               m.barcode.equals(normalizeDigits(q)),
         );
       }
@@ -182,10 +184,47 @@ class AppDatabase extends _$AppDatabase {
   Future<void> decrementBatch(int batchId, int qty) =>
       customStatement('UPDATE batches SET quantity = MAX(0, quantity - ?) WHERE id = ?', [qty, batchId]);
 
+  /// Goods received on this phone go on the local shelf at once, so they can be dispensed before the internet is back.
+  /// The row has a negative id (minus the outbox id) until the server's own batch arrives with the next pull.
+  Future<void> receiveLocally(OutboxCompanion receipt, BatchesCompanion goods, {required bool mayChangePrice}) => transaction(() async {
+    final id = await into(outbox).insert(receipt);
+    // Topping up a known lot: the server keeps its price unless the owner receives it.
+    final known =
+        await (select(batches)
+              ..where(
+                (b) =>
+                    b.medicineId.equals(goods.medicineId.value) &
+                    b.batchNo.equals(goods.batchNo.value) &
+                    b.expiryDate.equals(goods.expiryDate.value),
+              )
+              ..limit(1))
+            .getSingleOrNull();
+    await into(batches).insert(
+      goods.copyWith(id: Value(-id), salePriceMinor: known == null || mayChangePrice ? null : Value(known.salePriceMinor)),
+    );
+  });
+
+  /// After a full pull: the server's batches include every receipt it accepted.
+  Future<void> dropReceivedLocally() => customUpdate(
+    "DELETE FROM batches WHERE id < 0 AND -id NOT IN (SELECT id FROM outbox WHERE kind = 'receipt' AND status = 'pending')",
+    updates: {batches},
+    updateKind: UpdateKind.delete,
+  );
+
   // ---------- outbox ----------
-  Stream<int> watchPendingCount() {
+  /// Everything the server has not accepted, to set aside when another user signs in on this device.
+  Future<List<OutboxData>> unfinished() => (select(outbox)..where((o) => o.status.equals('done').not())).get();
+
+  Future<void> restoreOutbox(List<OutboxData> rows) => batch((b) => b.insertAllOnConflictUpdate(outbox, rows));
+
+  Stream<int> watchPendingCount() => _pendingCount().watchSingle();
+
+  /// The count right now, for a decision (signing out) rather than a badge.
+  Future<int> pendingCount() => _pendingCount().getSingle();
+
+  Selectable<int> _pendingCount() {
     final c = outbox.id.count(filter: outbox.status.equals('pending'));
-    return (selectOnly(outbox)..addColumns([c])).map((r) => r.read(c) ?? 0).watchSingle();
+    return (selectOnly(outbox)..addColumns([c])).map((r) => r.read(c) ?? 0);
   }
 
   Future<List<OutboxData>> pending(String kind, int limit) =>

@@ -28,9 +28,26 @@ class Prefs {
   bool get guest => _p.getBool('guest') ?? false;
   Future<void> setGuest(bool v) => _p.setBool('guest', v);
 
-  Future<void> clearSession() async {
-    for (final k in ['user', 'catalog_cursor', 'last_sync_at', 'guest']) {
+  /// Whose records and unsent queue the local database holds.
+  int? get dataOwner => _p.getInt('data_owner');
+  Future<void> setDataOwner(int? id) => id == null ? _p.remove('data_owner') : _p.setInt('data_owner', id);
+
+  /// Unsent records of a user whose session ended before somebody else signed in; given back when he returns.
+  String? parkedOutbox(int userId) => _p.getString('parked_outbox_$userId');
+  Future<void> setParkedOutbox(int userId, String? v) =>
+      v == null ? _p.remove('parked_outbox_$userId') : _p.setString('parked_outbox_$userId', v);
+
+  /// Everything that describes the content of the local database (cleared together with it).
+  Future<void> clearData() async {
+    for (final k in ['catalog_cursor', 'last_sync_at', 'data_owner']) {
       await _p.remove(k);
     }
+  }
+
+  Future<void> clearSession() async {
+    for (final k in ['user', 'guest']) {
+      await _p.remove(k);
+    }
+    await clearData();
   }
 }

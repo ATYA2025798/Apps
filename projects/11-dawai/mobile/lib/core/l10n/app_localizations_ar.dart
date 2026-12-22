@@ -273,8 +273,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get logout => 'تسجيل الخروج';
 
   @override
-  String logoutConfirm(int n) {
-    return 'لديك $n عملية لم تُرسل بعد وستُحذف من الجهاز. هل تريد الخروج؟';
+  String get logoutStay => 'ابقَ حتى تُرسل';
+
+  @override
+  String get logoutAnyway => 'اخرج واحذفها';
+
+  @override
+  String logoutUnsent(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n عملية',
+      few: '$n عمليات',
+      two: 'عمليتان',
+      one: 'عملية واحدة',
+    );
+    return 'لم يُرسل بعد: $_temp0. إذا خرجت الآن تُحذف من الجهاز ولا يمكن استرجاعها.';
   }
 
   @override

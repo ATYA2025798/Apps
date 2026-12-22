@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\MedicineForm;
 use App\Models\Concerns\Auditable;
+use App\Support\Arabic;
 use Database\Factories\MedicineFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -46,12 +47,14 @@ class Medicine extends Model
     {
         $term = trim($term);
         $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
+        $folded = Arabic::fold($like);
+        $nameAr = Arabic::sql('name_ar').' like ?';
 
-        return $q->where(function (Builder $w) use ($term, $like) {
+        return $q->where(function (Builder $w) use ($term, $like, $folded, $nameAr) {
             $w->where('barcode', $term)
-                ->orWhere('name_ar', 'like', $like)
+                ->orWhereRaw($nameAr, [$folded])
                 ->orWhere('name_en', 'like', $like)
-                ->orWhereHas('activeIngredient', fn (Builder $i) => $i->where('name', 'like', $like)->orWhere('name_ar', 'like', $like));
+                ->orWhereHas('activeIngredient', fn (Builder $i) => $i->where(fn (Builder $n) => $n->where('name', 'like', $like)->orWhereRaw($nameAr, [$folded])));
         });
     }
 

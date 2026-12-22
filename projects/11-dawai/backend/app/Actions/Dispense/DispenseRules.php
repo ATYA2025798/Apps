@@ -12,7 +12,8 @@ final class DispenseRules
     {
         return [
             'client_uuid' => ['required', 'uuid'],
-            'dispensed_at' => ['required', 'date', 'before_or_equal:'.now()->addMinutes(10)->toIso8601String()],
+            // a phone clock running ahead must not lose the sale: RecordDispense stores it as "now"
+            'dispensed_at' => ['required', 'date'],
             'created_offline' => ['sometimes', 'boolean'],
             'payment_method' => ['sometimes', Rule::enum(PaymentMethod::class)],
             'with_prescription' => ['sometimes', 'boolean'],

@@ -509,11 +509,23 @@ abstract class AppLocalizations {
   /// **'تسجيل الخروج'**
   String get logout;
 
-  /// No description provided for @logoutConfirm.
+  /// No description provided for @logoutStay.
   ///
   /// In ar, this message translates to:
-  /// **'لديك {n} عملية لم تُرسل بعد وستُحذف من الجهاز. هل تريد الخروج؟'**
-  String logoutConfirm(int n);
+  /// **'ابقَ حتى تُرسل'**
+  String get logoutStay;
+
+  /// No description provided for @logoutAnyway.
+  ///
+  /// In ar, this message translates to:
+  /// **'اخرج واحذفها'**
+  String get logoutAnyway;
+
+  /// No description provided for @logoutUnsent.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُرسل بعد: {n, plural, one{عملية واحدة} two{عمليتان} few{{n} عمليات} other{{n} عملية}}. إذا خرجت الآن تُحذف من الجهاز ولا يمكن استرجاعها.'**
+  String logoutUnsent(int n);
 
   /// No description provided for @markAllRead.
   ///

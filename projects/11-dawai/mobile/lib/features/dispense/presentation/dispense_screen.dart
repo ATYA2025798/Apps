@@ -112,7 +112,10 @@ class DispenseScreen extends ConsumerWidget {
             Divider(color: c.line),
             Expanded(
               child: switch (list) {
-                AsyncValue(:final value?) when value.isEmpty => EmptyView(icon: Icons.medication_outlined, message: t.noLocalCatalog),
+                AsyncValue(:final value?) when value.isEmpty => EmptyView(
+                  icon: Icons.medication_outlined,
+                  message: ref.watch(_queryProvider).trim().isEmpty ? t.noLocalCatalog : t.noResults,
+                ),
                 AsyncValue(:final value?) => ListView.separated(
                   padding: EdgeInsets.zero,
                   itemCount: value.length,

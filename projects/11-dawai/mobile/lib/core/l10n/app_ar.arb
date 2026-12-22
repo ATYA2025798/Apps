@@ -139,8 +139,10 @@
   "login": "تسجيل الدخول",
   "loginForAlerts": "سجّل الدخول لتصلك التنبيهات عند توفر دوائك",
   "logout": "تسجيل الخروج",
-  "logoutConfirm": "لديك {n} عملية لم تُرسل بعد وستُحذف من الجهاز. هل تريد الخروج؟",
-  "@logoutConfirm": {
+  "logoutStay": "ابقَ حتى تُرسل",
+  "logoutAnyway": "اخرج واحذفها",
+  "logoutUnsent": "لم يُرسل بعد: {n, plural, one{عملية واحدة} two{عمليتان} few{{n} عمليات} other{{n} عملية}}. إذا خرجت الآن تُحذف من الجهاز ولا يمكن استرجاعها.",
+  "@logoutUnsent": {
     "placeholders": {
       "n": {
         "type": "int"

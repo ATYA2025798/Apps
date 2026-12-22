@@ -32,7 +32,13 @@ class DispenseRepository {
     final receiptItems = <Map<String, dynamic>>[];
     for (final l in cart.lines) {
       for (final a in l.fefo.allocations) {
-        items.add({'medicine_id': l.medicine.id, 'quantity': a.qty, 'batch_id': a.batchId, 'unit_price_minor': a.unitPriceMinor});
+        items.add({
+          'medicine_id': l.medicine.id,
+          'quantity': a.qty,
+          // goods received on this phone and not confirmed yet have no server batch: the server picks it (receipts go first)
+          if (a.batchId > 0) 'batch_id': a.batchId,
+          'unit_price_minor': a.unitPriceMinor,
+        });
         receiptItems.add({
           'name': '${l.medicine.nameAr} ${l.medicine.strength}',
           'qty': a.qty,

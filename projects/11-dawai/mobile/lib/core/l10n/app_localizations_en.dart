@@ -268,8 +268,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Sign out';
 
   @override
-  String logoutConfirm(int n) {
-    return '$n items are not synced yet and will be deleted from this device. Sign out?';
+  String get logoutStay => 'Stay until sent';
+
+  @override
+  String get logoutAnyway => 'Sign out and delete';
+
+  @override
+  String logoutUnsent(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n records are',
+      one: '1 record is',
+    );
+    return '$_temp0 not sent yet. If you sign out now they are deleted from this device and cannot be recovered.';
   }
 
   @override

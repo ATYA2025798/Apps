@@ -10,6 +10,7 @@ use App\Exceptions\BusinessRuleException;
 use App\Models\Batch;
 use App\Models\Dispense;
 use App\Models\StockConflict;
+use App\Models\StockMovement;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -22,7 +23,8 @@ use Illuminate\Support\Facades\DB;
  *  - quantity never goes negative.
  * Online (created_offline = false): any shortfall or expired batch → the whole dispense is rejected (422).
  * Offline sync: the sale already happened, so it is accepted; stock is taken down to zero and every shortfall /
- * expired batch becomes a StockConflict for the owner to review. Idempotent by client_uuid.
+ * expired batch becomes a StockConflict for the owner to review. A line sold while its batch was still valid is not an
+ * expired one, however late it is synced. Idempotent by client_uuid.
  *
  * @return array{dispense: Dispense, duplicate: bool}
  */
@@ -67,7 +69,13 @@ class RecordDispense
     /** @param list<array{medicine_id:int, quantity:int, batch_id:?int, unit_price_minor:?int}> $items */
     private function record(User $pharmacist, int $pharmacyId, array $data, bool $offline, array $items): Dispense
     {
-        return DB::transaction(function () use ($pharmacist, $pharmacyId, $data, $offline, $items) {
+        $dispensedAt = CarbonImmutable::parse($data['dispensed_at'])->utc();
+        if ($dispensedAt->isFuture()) {
+            $dispensedAt = CarbonImmutable::now('UTC');
+        }
+        $soldOn = $dispensedAt->setTimezone(config('dawai.display_timezone'))->toDateString();
+
+        return DB::transaction(function () use ($pharmacist, $pharmacyId, $data, $offline, $items, $dispensedAt, $soldOn) {
             $dispense = Dispense::query()->create([
                 'pharmacy_id' => $pharmacyId,
                 'pharmacist_id' => $pharmacist->id,
@@ -76,7 +84,7 @@ class RecordDispense
                 'with_prescription' => (bool) ($data['with_prescription'] ?? false),
                 'client_uuid' => $data['client_uuid'],
                 'created_offline' => $offline,
-                'dispensed_at' => CarbonImmutable::parse($data['dispensed_at'])->utc(),
+                'dispensed_at' => $dispensedAt,
             ]);
 
             $total = 0;
@@ -87,11 +95,17 @@ class RecordDispense
                 // The app's price is only a fallback for a line the server cannot price; batch prices are authoritative,
                 // so a client can never record a sale below the pharmacy's own sale price.
                 $clientPrice = $line['unit_price_minor'];
+                $taken = 0;
+                $lastPrice = null;
 
                 // A line pinned (by the offline app) to a batch of ours that has expired: never dispensed.
                 if (! empty($line['batch_id'])) {
                     $pinned = Batch::query()->where('pharmacy_id', $pharmacyId)->where('medicine_id', $medicineId)->find($line['batch_id']);
-                    if ($pinned && $pinned->isExpired()) {
+                    if ($pinned && $offline && $pinned->isExpired() && $pinned->expiry_date->toDateString() >= $soldOn) {
+                        $taken = $this->takeSoldBeforeExpiry($dispense, $pinned, $want, $pharmacist);
+                        $lastPrice = $pinned->sale_price_minor;
+                        $total += $lastPrice * $taken;
+                    } elseif ($pinned && $pinned->isExpired()) {
                         if (! $offline) {
                             throw new BusinessRuleException(__('dawai.errors.batch_expired', ['batch' => $pinned->batch_no]), 'items');
                         }
@@ -110,8 +124,7 @@ class RecordDispense
 
                 $batches = Batch::query()->where('pharmacy_id', $pharmacyId)->where('medicine_id', $medicineId)
                     ->fefo()->lockForUpdate()->get();
-                $left = $want;
-                $lastPrice = null;
+                $left = $want - $taken;
                 foreach ($batches as $batch) {
                     if ($left === 0) {
                         break;
@@ -148,6 +161,33 @@ class RecordDispense
 
             return $dispense;
         });
+    }
+
+    /**
+     * The packs left the shelf while the batch was valid; the sale only arrived after the expiry date. What is still on
+     * the batch is taken from it. What the nightly job already wrote off was not on the shelf any more: it is put back
+     * and dispensed, so the ledger shows a sale instead of a loss. Returns the packs covered.
+     */
+    private function takeSoldBeforeExpiry(Dispense $dispense, Batch $batch, int $want, User $pharmacist): int
+    {
+        $batch = Batch::query()->lockForUpdate()->findOrFail($batch->id);
+        $moved = fn (MovementType $type) => StockMovement::query()->where('batch_id', $batch->id)->where('type', $type->value);
+        $writtenOff = -(int) $moved(MovementType::Expire)->sum('quantity')
+            - (int) $moved(MovementType::Adjust)->where('source_type', $dispense->getMorphClass())->sum('quantity');
+
+        $onShelf = min($want, $batch->available());
+        $restore = min($want - $onShelf, max(0, $writtenOff));
+        if ($restore > 0) {
+            $this->move->handle($batch, MovementType::Adjust, $restore, $pharmacist, __('dawai.notes.sold_before_expiry'), $dispense);
+        }
+        $take = $onShelf + $restore;
+        if ($take > 0) {
+            $this->move->handle($batch, MovementType::Dispense, -$take, $pharmacist, null, $dispense);
+            $dispense->items()->create(['medicine_id' => $batch->medicine_id, 'batch_id' => $batch->id, 'quantity' => $take,
+                'unit_price_minor' => $batch->sale_price_minor, 'line_total_minor' => $batch->sale_price_minor * $take]);
+        }
+
+        return $take;
     }
 
     /**

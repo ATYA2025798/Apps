@@ -162,5 +162,5 @@ class ExpiryScreen extends ConsumerWidget {
 /// Same rule as the server: at least 30 days left and free packs.
 bool canOffer(BatchRow b) {
   final d = DateTime.tryParse(b.expiryDate);
-  return d != null && daysUntil(d) >= AppConfig.exchangeMinDays && b.quantity - b.reservedQty > 0;
+  return b.id > 0 && d != null && daysUntil(d) >= AppConfig.exchangeMinDays && b.quantity - b.reservedQty > 0;
 }

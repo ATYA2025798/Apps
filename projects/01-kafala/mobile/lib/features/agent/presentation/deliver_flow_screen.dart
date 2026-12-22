@@ -6,8 +6,9 @@ import 'package:signature/signature.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../data/agent_providers.dart';
 import 'video_recorder.dart';
 
@@ -67,17 +68,15 @@ class _DeliverFlowScreenState extends ConsumerState<DeliverFlowScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text('${t.recordDelivery} · ${due.orphanName}')),
+      appBar: AppBar(title: TitleWithName(t.recordDelivery, due.orphanName)),
       body: SafeArea(
         child: Column(
           children: [
             _Steps(step: _step),
             if (due.privacyLevel == 'hidden_face')
-              MaterialBanner(
-                backgroundColor: AppTokens.warning.withValues(alpha: .12),
-                leading: const Icon(Icons.face_retouching_off_rounded, color: AppTokens.warning),
-                content: Text(t.hiddenFaceHint),
-                actions: const [SizedBox.shrink()],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: Notice(t.hiddenFaceHint, icon: Icons.face_retouching_off_rounded, color: context.ui.warn),
               ),
             Expanded(
               child: Padding(
@@ -96,7 +95,8 @@ class _DeliverFlowScreenState extends ConsumerState<DeliverFlowScreen> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.check_circle_rounded, color: AppTokens.success, size: 64),
+                                Icon(Icons.check_circle_rounded, color: context.ui.good, size: 48),
+                                const SizedBox(height: 8),
                                 Text(t.videoReady(_videoSeconds)),
                                 TextButton.icon(
                                   onPressed: () => setState(() => _videoPath = null),
@@ -113,7 +113,7 @@ class _DeliverFlowScreenState extends ConsumerState<DeliverFlowScreen> {
                       const SizedBox(height: 8),
                       Expanded(
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(AppTokens.radiusMD),
+                          borderRadius: BorderRadius.circular(AppTheme.control),
                           child: Signature(controller: _signature, backgroundColor: Colors.white),
                         ),
                       ),
@@ -129,51 +129,45 @@ class _DeliverFlowScreenState extends ConsumerState<DeliverFlowScreen> {
                   ),
                   _ => ListView(
                     children: [
-                      _row(t.month, due.periodLabel),
-                      _row(t.amount, due.amountIls),
-                      _row(t.guardian, '${due.guardianName} · ${due.guardianPhone}'),
-                      _row(t.stepVideo, t.videoReady(_videoSeconds)),
+                      Sheet(
+                        children: [
+                          Fact(t.month, due.periodLabel),
+                          Fact(t.amount, due.amountIls),
+                          Fact(t.guardian, due.guardianName),
+                          Fact(t.phone, due.guardianPhone, ltr: true),
+                          Fact(t.stepVideo, t.videoReady(_videoSeconds)),
+                        ],
+                      ),
                     ],
                   ),
                 },
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: Row(
-                children: [
-                  if (_step > 0)
-                    Expanded(
-                      child: OutlinedButton(onPressed: () => setState(() => _step--), child: Text(t.back)),
-                    ),
-                  if (_step > 0) const SizedBox(width: 12),
-                  Expanded(
-                    flex: 2,
-                    child: FilledButton(
-                      onPressed: _saving
-                          ? null
-                          : switch (_step) {
-                              0 => _videoPath == null ? null : () => setState(() => _step = 1),
-                              1 => () => _signature.isEmpty ? _snack(t.signatureRequired) : setState(() => _step = 2),
-                              _ => () => _save(due),
-                            },
-                      child: _saving
-                          ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                          : Text(_step == 2 ? t.confirmDelivery : t.next),
-                    ),
-                  ),
-                ],
-              ),
-            ),
           ],
         ),
       ),
+      bottomNavigationBar: ActionDock(
+        children: [
+          if (_step > 0) OutlinedButton(onPressed: () => setState(() => _step--), child: Text(t.back)),
+          FilledButton(
+            onPressed: _saving
+                ? null
+                : switch (_step) {
+                    0 => _videoPath == null ? null : () => setState(() => _step = 1),
+                    1 => () => _signature.isEmpty ? _snack(t.signatureRequired) : setState(() => _step = 2),
+                    _ => () => _save(due),
+                  },
+            child: _saving
+                ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                : Text(_step == 2 ? t.confirmDelivery : t.next),
+          ),
+        ],
+      ),
     );
   }
-
-  Widget _row(String k, String v) => ListTile(title: Text(k), subtitle: Text(v), dense: true);
 }
 
+/// Where the agent is in the delivery: the done part of the line is solid, the words sit under it.
 class _Steps extends StatelessWidget {
   const _Steps({required this.step});
 
@@ -182,22 +176,30 @@ class _Steps extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final labels = [t.stepVideo, t.stepSignature, t.stepConfirm];
+    final c = context.ui;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
       child: Row(
         children: [
-          for (var i = 0; i < 3; i++)
+          for (final (i, label) in [t.stepVideo, t.stepSignature, t.stepConfirm].indexed)
             Expanded(
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  LinearProgressIndicator(value: i <= step ? 1 : 0, minHeight: 4, borderRadius: BorderRadius.circular(4)),
-                  const SizedBox(height: 4),
-                  Text(labels[i], style: TextStyle(fontWeight: i == step ? FontWeight.w700 : FontWeight.w400)),
+                  Container(height: 3, color: i <= step ? c.action : c.line),
+                  const SizedBox(height: 6),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: i == step ? FontWeight.w700 : FontWeight.w400,
+                      color: i <= step ? c.ink : c.mute,
+                    ),
+                  ),
                 ],
               ),
             ),
-        ].expand((w) => [w, const SizedBox(width: 8)]).toList()..removeLast(),
+        ],
       ),
     );
   }

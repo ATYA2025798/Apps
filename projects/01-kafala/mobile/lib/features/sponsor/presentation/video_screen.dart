@@ -4,6 +4,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
 import '../data/sponsor_repository.dart';
 
 /// Streams the delivery video with the bearer token and reports the view (first_viewed_at).
@@ -68,11 +69,20 @@ class _VideoScreenState extends ConsumerState<VideoScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   AspectRatio(aspectRatio: c.value.aspectRatio, child: VideoPlayer(c)),
-                  VideoProgressIndicator(c, allowScrubbing: true, padding: const EdgeInsets.all(12)),
+                  VideoProgressIndicator(
+                    c,
+                    allowScrubbing: true,
+                    colors: const VideoProgressColors(
+                      playedColor: UiColors.seen,
+                      bufferedColor: Colors.white38,
+                      backgroundColor: Colors.white24,
+                    ),
+                    padding: const EdgeInsets.all(12),
+                  ),
                   IconButton(
                     iconSize: 56,
                     color: Colors.white,
-                    tooltip: c.value.isPlaying ? 'pause' : 'play',
+                    tooltip: c.value.isPlaying ? t.pause : t.play,
                     icon: Icon(c.value.isPlaying ? Icons.pause_circle_rounded : Icons.play_circle_rounded),
                     onPressed: () => setState(() => c.value.isPlaying ? c.pause() : c.play()),
                   ),

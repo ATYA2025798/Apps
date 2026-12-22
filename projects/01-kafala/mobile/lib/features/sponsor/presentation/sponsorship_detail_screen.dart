@@ -3,174 +3,146 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
+import '../../../core/widgets/envelope_scene.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../data/sponsor_repository.dart';
-import 'orphan_avatar.dart';
 
-/// Orphan card (privacy-filtered) + deliveries timeline with videos + latest news.
+/// One sponsorship: its latest delivery as an envelope to open, every delivery with its video, then news of the child.
 class SponsorshipDetailScreen extends ConsumerWidget {
   const SponsorshipDetailScreen({super.key, required this.sponsorship});
 
-  final Map<String, dynamic> sponsorship;
+  final Json sponsorship;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
-    final o = sponsorship['orphan'] as Map<String, dynamic>;
+    final o = sponsorship['orphan'] as Json;
     final id = sponsorship['id'] as int;
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(o['name'] as String),
-          bottom: TabBar(
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white70,
-            indicatorColor: AppTokens.accent,
-            tabs: [
-              Tab(text: t.deliveries),
-              Tab(text: t.updates),
-            ],
+    final deliveries = ref.watch(sponsorDeliveriesProvider(id));
+    final latest = deliveries.value?.firstOrNull;
+
+    Future<void> watch(Json d) async {
+      await context.push('/sponsor/video', extra: d);
+      ref
+        ..invalidate(sponsorDeliveriesProvider(id))
+        ..invalidate(sponsorshipsProvider);
+    }
+
+    return Scaffold(
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          Stage(
+            back: true,
+            title: o['name'] as String,
+            note: joinFacts('، ', [t.ageYears(o['age'] as int), o['education_stage'] as String?]),
+            scene: latest == null ? null : EnvelopeScene(watched: latest['viewed'] == true),
+            sceneHeight: 200,
+            footer: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (latest?['video_url'] != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: UiColors.night),
+                      onPressed: () => watch(latest),
+                      icon: const Icon(Icons.play_arrow_rounded),
+                      label: Text(t.watchVideo(latest!['period_label'] as String)),
+                    ),
+                  ),
+                StageFigures([
+                  StageFigure('${sponsorship['amount']}', t.amount),
+                  StageFigure('${sponsorship['frequency_label']}', t.frequency),
+                  StageFigure('${sponsorship['share_percent']}%', t.share),
+                ]),
+              ],
+            ),
           ),
-        ),
-        body: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  OrphanAvatar(orphan: o, radius: 36),
-                  const SizedBox(width: 16),
-                  Expanded(
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Section(
+                  title: t.deliveries,
+                  value: deliveries,
+                  empty: t.noDeliveries,
+                  retry: () => ref.invalidate(sponsorDeliveriesProvider(id)),
+                  row: (d) => SheetRow(
+                    title: d['period_label'] as String,
+                    facts: (d['delivered_at'] as String).substring(0, 10),
+                    trailing: d['viewed'] == true ? StateWord(t.watched, UiColors.seen) : StateWord(t.notWatched, context.ui.link),
+                    onTap: d['video_url'] == null ? null : () => watch(d),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                _Section(
+                  title: t.updates,
+                  value: ref.watch(orphanUpdatesProvider(o['id'] as int)),
+                  empty: t.noUpdates,
+                  retry: () => ref.invalidate(orphanUpdatesProvider(o['id'] as int)),
+                  row: (u) => Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(o['name'] as String, style: Theme.of(context).textTheme.headlineSmall),
-                        Text('${t.ageYears(o['age'] as int)} · ${o['education_stage'] ?? ''}'),
                         Text(
-                          '${sponsorship['amount']} · ${sponsorship['frequency_label']} · ${sponsorship['share_percent']}%',
-                          style: const TextStyle(color: AppTokens.primary),
+                          joinFacts('، ', [u['type_label'] as String?, (u['created_at'] as String).substring(0, 10)]),
+                          style: UiType.label.copyWith(color: context.ui.mute),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          u['body'] as String,
+                          textDirection: directionOf(u['body'] as String),
+                          style: const TextStyle(fontSize: 16, height: 1.6),
                         ),
                       ],
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            Expanded(
-              child: TabBarView(
-                children: [
-                  _Timeline(sponsorshipId: id),
-                  _Updates(orphanId: o['id'] as int),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _Timeline extends ConsumerWidget {
-  const _Timeline({required this.sponsorshipId});
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.value, required this.empty, required this.retry, required this.row});
 
-  final int sponsorshipId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = AppLocalizations.of(context);
-    return ref
-        .watch(sponsorDeliveriesProvider(sponsorshipId))
-        .when(
-          loading: () => const LoadingList(count: 3),
-          error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(sponsorDeliveriesProvider(sponsorshipId))),
-          data: (items) => items.isEmpty
-              ? EmptyView(icon: Icons.videocam_off_rounded, message: t.noDeliveries)
-              : ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: items.length,
-                  itemBuilder: (_, i) {
-                    final d = items[i];
-                    final viewed = d['viewed'] == true;
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Column(
-                              children: [
-                                Icon(Icons.circle, size: 14, color: viewed ? AppTokens.primary : AppTokens.accent),
-                                Expanded(child: VerticalDivider(width: 14, thickness: 2, color: AppTokens.primary.withValues(alpha: .25))),
-                              ],
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Card(
-                                child: ListTile(
-                                  minTileHeight: 64,
-                                  leading: const Icon(Icons.play_circle_fill_rounded, size: 40, color: AppTokens.primary),
-                                  title: Text(d['period_label'] as String),
-                                  subtitle: Text((d['delivered_at'] as String).substring(0, 10)),
-                                  trailing: Chip(
-                                    label: Text(viewed ? t.watched : t.notWatched),
-                                    backgroundColor: viewed ? AppTokens.primary50 : AppTokens.accent.withValues(alpha: .2),
-                                  ),
-                                  onTap: d['video_url'] == null
-                                      ? null
-                                      : () async {
-                                          await context.push('/sponsor/video', extra: d);
-                                          ref.invalidate(sponsorDeliveriesProvider(sponsorshipId));
-                                        },
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-        );
-  }
-}
-
-class _Updates extends ConsumerWidget {
-  const _Updates({required this.orphanId});
-
-  final int orphanId;
+  final String title, empty;
+  final AsyncValue<List<Json>> value;
+  final VoidCallback retry;
+  final Widget Function(Json) row;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return ref
-        .watch(orphanUpdatesProvider(orphanId))
-        .when(
-          loading: () => const LoadingList(count: 3),
-          error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(orphanUpdatesProvider(orphanId))),
-          data: (items) => items.isEmpty
-              ? EmptyView(icon: Icons.feed_outlined, message: t.noUpdates)
-              : ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: items.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
-                  itemBuilder: (_, i) {
-                    final u = items[i];
-                    return Card(
-                      child: ListTile(
-                        leading: Icon(switch (u['type']) {
-                          'academic' => Icons.school_rounded,
-                          'health' => Icons.favorite_rounded,
-                          _ => Icons.notes_rounded,
-                        }, color: AppTokens.primary),
-                        title: Text(u['body'] as String),
-                        subtitle: Text('${u['type_label']} · ${(u['created_at'] as String).substring(0, 10)}'),
-                      ),
-                    );
-                  },
-                ),
-        );
+    Widget line(String text, [Widget? action]) => Padding(
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(text, style: TextStyle(color: context.ui.mute)),
+          ),
+          ?action,
+        ],
+      ),
+    );
+    return Sheet(
+      title: title,
+      children: value.when(
+        skipLoadingOnRefresh: true,
+        loading: () => [const LinearProgressIndicator(minHeight: 2)],
+        error: (e, _) => [line(errorMessage(t, e), TextButton(onPressed: retry, child: Text(t.retry)))],
+        data: (items) => items.isEmpty ? [line(empty)] : [for (final i in items) row(i)],
+      ),
+    );
   }
 }

@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/config.dart';
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
 
 /// In-app recorder with a visible countdown; stops automatically at the 3-minute limit.
 class VideoRecorder extends StatefulWidget {
@@ -86,17 +86,20 @@ class _VideoRecorderState extends State<VideoRecorder> {
     return Stack(
       children: [
         Positioned.fill(
-          child: ClipRRect(borderRadius: BorderRadius.circular(AppTokens.radiusMD), child: CameraPreview(c)),
+          child: ClipRRect(borderRadius: BorderRadius.circular(AppTheme.card), child: CameraPreview(c)),
         ),
         Positioned(
           top: 12,
           left: 12,
           child: DecoratedBox(
-            decoration: BoxDecoration(color: _recording ? AppTokens.danger : Colors.black54, borderRadius: BorderRadius.circular(999)),
+            decoration: BoxDecoration(
+              color: _recording ? const Color(0xFFB91C1C) : Colors.black54,
+              borderRadius: BorderRadius.circular(AppTheme.control),
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               child: Text(
-                _recording ? '● ${_fmt(_elapsed)} / ${_fmt(widget.maxSeconds)}' : t.videoLimit(widget.maxSeconds),
+                _recording ? '${_fmt(_elapsed)} / ${_fmt(widget.maxSeconds)}' : t.videoLimit(widget.maxSeconds),
                 style: const TextStyle(color: Colors.white, fontFeatures: [FontFeature.tabularFigures()]),
                 textDirection: TextDirection.ltr,
               ),
@@ -116,7 +119,7 @@ class _VideoRecorderState extends State<VideoRecorder> {
           child: Center(
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: _recording ? AppTokens.danger : AppTokens.primary,
+                backgroundColor: _recording ? const Color(0xFFB91C1C) : context.ui.action,
                 minimumSize: const Size(180, 56),
               ),
               onPressed: _recording ? _stop : _start,

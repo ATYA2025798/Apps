@@ -1,7 +1,7 @@
 {
   "@@locale": "ar",
   "appName": "كفالة",
-  "tagline": "كفالتك وصلت… وهذا هو الدليل",
+  "tagline": "كفالتك وصلت، وهذا هو الدليل",
   "login": "تسجيل الدخول",
   "phone": "رقم الهاتف",
   "phoneHint": "05XXXXXXXX أو ‎+9665…",
@@ -27,7 +27,7 @@
   "errorNetwork": "تعذر الاتصال بالخادم. تحقق من الإنترنت.",
   "errorUnauthorized": "انتهت الجلسة، سجّل الدخول من جديد",
   "errorForbidden": "ليست لديك صلاحية لهذا الإجراء",
-  "offlineBanner": "أنت غير متصل — يتم الحفظ على الجهاز وسيُرفع تلقائياً",
+  "offlineBanner": "أنت غير متصل. كل شيء يُحفظ على الجهاز ويُرفع تلقائياً",
   "pendingSync": "{count} بانتظار الرفع",
   "@pendingSync": {
     "placeholders": {
@@ -45,7 +45,7 @@
   "agentHomeTitle": "مستحقات الشهر",
   "noDue": "لا توجد كفالات مستحقة التسليم لهذا الشهر",
   "openSession": "بدء جلسة تسليم",
-  "sessionActive": "جلسة مفتوحة · {region}",
+  "sessionActive": "جلسة تسليم مفتوحة في {region}",
   "@sessionActive": {
     "placeholders": {
       "region": {}
@@ -74,7 +74,7 @@
     }
   },
   "cameraUnavailable": "الكاميرا غير متاحة. امنح الإذن من الإعدادات.",
-  "hiddenFaceHint": "خصوصية هذا اليتيم: إخفاء الوجه — صوّر اليدين والمبلغ فقط.",
+  "hiddenFaceHint": "خصوصية هذا اليتيم: إخفاء الوجه. صوّر اليدين والمبلغ فقط.",
   "signatureHint": "يوقّع ولي الأمر هنا",
   "clear": "مسح",
   "next": "التالي",
@@ -114,16 +114,16 @@
   "myOrphans": "الأيتام",
   "sponsorHomeTitle": "كفالاتي",
   "noSponsorships": "لا توجد كفالات مرتبطة بحسابك بعد",
-  "ageYears": "{age} سنة",
+  "ageYears": "{age, plural, =1{سنة واحدة} =2{سنتان} few{{age} سنوات} other{{age} سنة}}",
   "@ageYears": {
     "placeholders": {
-      "age": {}
+      "age": { "type": "int" }
     }
   },
   "deliveries": "التسليمات",
   "noDeliveries": "لم يُعتمد أي تسليم بعد",
   "watched": "تمت المشاهدة",
-  "notWatched": "جديد",
+  "notWatched": "لم تُشاهد بعد",
   "receipts": "الإيصالات",
   "noReceipts": "لا توجد إيصالات بعد",
   "reports": "التقارير",
@@ -131,6 +131,17 @@
   "updates": "آخر الأخبار",
   "noUpdates": "لا توجد أخبار بعد",
   "openPdf": "فتح PDF",
+  "hiddenFace": "إخفاء الوجه",
+  "play": "تشغيل",
+  "pause": "إيقاف مؤقت",
+  "frequency": "الدفع",
+  "share": "نسبة الكفالة",
+  "watchVideo": "شاهد فيديو {month}",
+  "@watchVideo": { "placeholders": { "month": {} } },
+  "dueCount": "{count, plural, =1{كفالة واحدة بانتظار التسليم} =2{كفالتان بانتظار التسليم} few{{count} كفالات بانتظار التسليم} other{{count} كفالة بانتظار التسليم}}",
+  "@dueCount": { "placeholders": { "count": { "type": "int" } } },
+  "newVideos": "{count, plural, =0{شاهدت كل فيديوهات التسليم} =1{فيديو واحد لم تشاهده بعد} =2{فيديوهان لم تشاهدهما بعد} few{{count} فيديوهات لم تشاهدها بعد} other{{count} فيديو لم تشاهده بعد}}",
+  "@newVideos": { "placeholders": { "count": { "type": "int" } } },
   "home": "الرئيسية",
   "lastDelivery": "آخر تسليم: {date}",
   "@lastDelivery": {

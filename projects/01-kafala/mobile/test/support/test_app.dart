@@ -17,18 +17,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 class MockAuthRepository extends Mock implements AuthRepository {}
 
 class FakeSponsorRepository implements SponsorRepository {
-  FakeSponsorRepository(this.items);
+  FakeSponsorRepository(this.items, {this.delivered = const [], this.news = const []});
 
-  final List<Json> items;
+  final List<Json> items, delivered, news;
 
   @override
   Future<List<Json>> sponsorships() async => items;
 
   @override
-  Future<List<Json>> deliveries(int sponsorshipId) async => [];
+  Future<List<Json>> deliveries(int sponsorshipId) async => delivered;
 
   @override
-  Future<List<Json>> updates(int orphanId) async => [];
+  Future<List<Json>> updates(int orphanId) async => news;
 
   @override
   Future<List<Json>> payments() async => [];
@@ -62,6 +62,8 @@ Future<AppDatabase> pumpKafala(
   required MockAuthRepository auth,
   AppUser? restoredUser,
   List<Json> sponsorships = const [],
+  List<Json> deliveries = const [],
+  List<Json> news = const [],
   String locale = 'ar',
 }) async {
   SharedPreferences.setMockInitialValues({'locale': locale});
@@ -78,7 +80,7 @@ Future<AppDatabase> pumpKafala(
         authRepositoryProvider.overrideWithValue(auth),
         connectivityProvider.overrideWith((ref) => Stream.value(true)),
         autoSyncProvider.overrideWithValue(null),
-        sponsorRepositoryProvider.overrideWithValue(FakeSponsorRepository(sponsorships)),
+        sponsorRepositoryProvider.overrideWithValue(FakeSponsorRepository(sponsorships, delivered: deliveries, news: news)),
       ],
       child: const KafalaApp(),
     ),

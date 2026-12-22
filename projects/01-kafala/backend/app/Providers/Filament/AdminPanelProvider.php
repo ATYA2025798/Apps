@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Auth\Login;
+use App\Filament\Pages\Dashboard;
 use App\Filament\Support\LocalAvatarProvider;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
@@ -10,10 +11,10 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -37,14 +38,18 @@ class AdminPanelProvider extends PanelProvider
             ->favicon(asset('favicon.svg'))
             ->darkMode(true)
             ->defaultAvatarProvider(LocalAvatarProvider::class)
-            ->font('IBM Plex Sans Arabic', url: asset('fonts/fonts.css'), provider: LocalFontProvider::class)
+            // The theme file imports the font faces and carries the panel styles (docs/DESIGN.md).
+            ->font('IBM Plex Sans Arabic', url: asset('ui/theme.css').'?v='.filemtime(public_path('ui/theme.css')), provider: LocalFontProvider::class)
+            ->renderHook(PanelsRenderHook::SIMPLE_LAYOUT_START, fn () => view('filament.hooks.login-scene'))
+            ->sidebarWidth('16.25rem')
+            ->maxContentWidth('full')
             ->colors([
-                'primary' => Color::hex('#0F766E'),
-                'warning' => Color::hex('#B45309'),
-                'danger' => Color::hex('#B91C1C'),
-                'success' => Color::hex('#15803D'),
-                'info' => Color::hex('#1D4ED8'),
-                'gray' => Color::Stone,
+                'primary' => array_replace(Color::hex('#0F766E'), [500 => '#1B8C82', 600 => '#0F766E', 700 => '#0B5F58']),
+                'warning' => array_replace(Color::Orange, [600 => '#B45309']),
+                'danger' => array_replace(Color::Red, [600 => '#B91C1C']),
+                'success' => array_replace(Color::Green, [600 => '#15803D']),
+                'info' => array_replace(Color::Sky, [600 => '#0369A1']),
+                'gray' => Color::Zinc,
             ])
             ->navigationGroups([
                 NavigationGroup::make('orphans')->label(fn () => __('admin.nav.orphans')),

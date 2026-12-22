@@ -2,39 +2,27 @@
 
 namespace App\Filament\Widgets;
 
-use App\Filament\Resources\Deliveries\DeliveryResource;
-use App\Filament\Resources\Orphans\OrphanResource;
-use App\Filament\Resources\Sponsorships\SponsorshipResource;
+use App\Models\Payment;
 use App\Queries\DashboardStats;
-use Filament\Support\Icons\Heroicon;
-use Filament\Widgets\StatsOverviewWidget;
-use Filament\Widgets\StatsOverviewWidget\Stat;
+use App\Support\Period;
+use Filament\Widgets\Widget;
 
-class KafalaStats extends StatsOverviewWidget
+/** Standing numbers that do not belong to one month: who waits for a sponsor and what is running. */
+class KafalaStats extends Widget
 {
-    protected static ?int $sort = 1;
+    protected static ?int $sort = 5;
 
-    protected ?string $pollingInterval = '60s';
+    protected static bool $isLazy = false;
 
-    protected int|array|null $columns = ['md' => 3, 'xl' => 5];
+    protected int|string|array $columnSpan = ['default' => 'full', 'xl' => 4];
 
-    protected function getStats(): array
+    protected string $view = 'filament.widgets.kafala-stats';
+
+    protected function getViewData(): array
     {
-        $s = app(DashboardStats::class)->get();
-        $total = $s['month_done'] + $s['month_left'];
-
         return [
-            Stat::make(__('admin.widgets.waiting_orphans'), $s['waiting'])->icon(Heroicon::OutlinedUserGroup)
-                ->color('warning')->url(OrphanResource::getUrl('index', ['tab' => 'awaiting_sponsor'])),
-            Stat::make(__('admin.widgets.active_sponsorships'), $s['active'])->icon(Heroicon::OutlinedHeart)
-                ->color('primary')->url(SponsorshipResource::getUrl('index')),
-            Stat::make(__('admin.widgets.deliveries_month'), $total ? round($s['month_done'] * 100 / $total).'%' : '—')
-                ->description(__('admin.widgets.deliveries_month_desc', ['done' => $s['month_done'], 'left' => $s['month_left']]))
-                ->icon(Heroicon::OutlinedTruck)->color('success'),
-            Stat::make(__('admin.widgets.videos_pending'), $s['pending_review'])->icon(Heroicon::OutlinedVideoCamera)
-                ->color($s['pending_review'] ? 'warning' : 'success')->url(DeliveryResource::getUrl('index')),
-            Stat::make(__('admin.widgets.not_viewed'), $s['not_viewed'])->description(__('admin.widgets.not_viewed_desc'))
-                ->icon(Heroicon::OutlinedEyeSlash)->color('gray'),
+            'stats' => app(DashboardStats::class)->get(),
+            'paid' => (int) Payment::query()->where('period_month', Period::currentMonth())->sum('amount_ils_minor'),
         ];
     }
 }

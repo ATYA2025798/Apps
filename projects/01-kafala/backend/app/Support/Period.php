@@ -50,6 +50,12 @@ final class Period
         return [$start->format('Y-m'), $start->addMonth()->format('Y-m'), $start->addMonths(2)->format('Y-m')];
     }
 
+    /** Month name in the current language: Levantine names in Arabic, plain English otherwise. */
+    public static function label(string $month): string
+    {
+        return app()->getLocale() === 'ar' ? self::arabicMonth($month) : self::startOfMonth($month)->format('F Y');
+    }
+
     public static function arabicMonth(string $month): string
     {
         $names = [1 => 'كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];

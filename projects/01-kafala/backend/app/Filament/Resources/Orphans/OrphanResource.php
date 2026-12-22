@@ -31,6 +31,7 @@ use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -96,8 +97,8 @@ class OrphanResource extends Resource
 
     public static function infolist(Schema $schema): Schema
     {
-        return $schema->components([
-            Section::make(__('admin.sections.identity'))->columns(3)->schema([
+        return $schema->columns(['default' => 1, 'xl' => 5])->components([
+            Section::make(__('admin.sections.identity'))->columnSpan(['xl' => 3])->columns(3)->schema([
                 ImageEntry::make('photo_path')->label(__('admin.fields.photo'))->disk('local')->visibility('private')->circular()->placeholder('-'),
                 TextEntry::make('code')->label(__('admin.fields.code'))->copyable(),
                 TextEntry::make('full_name')->label(__('admin.fields.full_name')),
@@ -108,20 +109,22 @@ class OrphanResource extends Resource
                 TextEntry::make('education_stage')->label(__('admin.fields.education_stage'))->placeholder('-'),
                 TextEntry::make('health_summary')->label(__('admin.fields.health_summary'))->placeholder('-')->columnSpan(2),
             ]),
-            Section::make(__('admin.sections.family'))->columns(3)->schema([
-                TextEntry::make('guardian.name')->label(__('admin.fields.guardian'))
-                    ->suffix(fn (Orphan $r) => ' — '.$r->guardian?->relationship),
-                TextEntry::make('guardian.phone')->label(__('admin.fields.phone')),
-                TextEntry::make('guardian.region')->label(__('admin.fields.region')),
-                TextEntry::make('agent.name')->label(__('admin.fields.agent'))->placeholder('-'),
-                TextEntry::make('father_status')->label(__('admin.fields.father_status'))->badge(),
-                TextEntry::make('mother_status')->label(__('admin.fields.mother_status'))->badge(),
-            ]),
-            Section::make(__('admin.sections.status'))->columns(3)->schema([
-                TextEntry::make('status')->label(__('admin.fields.status'))->badge(),
-                TextEntry::make('privacy_level')->label(__('admin.fields.privacy_level'))->badge(),
-                TextEntry::make('documents_reviewed_at')->label(__('admin.fields.documents_reviewed_at'))->dateTime()->placeholder('—'),
-            ]),
+            Group::make([
+                Section::make(__('admin.sections.family'))->columns(2)->schema([
+                    TextEntry::make('guardian.name')->label(__('admin.fields.guardian'))
+                        ->suffix(fn (Orphan $r) => ' ('.$r->guardian?->relationship.')'),
+                    TextEntry::make('guardian.phone')->label(__('admin.fields.phone')),
+                    TextEntry::make('guardian.region')->label(__('admin.fields.region')),
+                    TextEntry::make('agent.name')->label(__('admin.fields.agent'))->placeholder('-'),
+                    TextEntry::make('father_status')->label(__('admin.fields.father_status'))->badge(),
+                    TextEntry::make('mother_status')->label(__('admin.fields.mother_status'))->badge(),
+                ]),
+                Section::make(__('admin.sections.status'))->columns(2)->schema([
+                    TextEntry::make('status')->label(__('admin.fields.status'))->badge(),
+                    TextEntry::make('privacy_level')->label(__('admin.fields.privacy_level'))->badge(),
+                    TextEntry::make('documents_reviewed_at')->label(__('admin.fields.documents_reviewed_at'))->dateTime()->placeholder('-'),
+                ]),
+            ])->columnSpan(['xl' => 2]),
         ]);
     }
 
@@ -131,7 +134,7 @@ class OrphanResource extends Resource
             ->emptyStateHeading(static::getEmptyStateHeading())->emptyStateDescription(null)
             ->columns([
                 TextColumn::make('code')->label(__('admin.fields.code'))->searchable()->toggleable(),
-                TextColumn::make('full_name')->label(__('admin.fields.full_name'))->searchable()->sortable(),
+                TextColumn::make('full_name')->label(__('admin.fields.full_name'))->extraAttributes(['class' => 'ui-name'])->searchable()->sortable(),
                 TextColumn::make('birth_date')->label(__('admin.fields.age'))->sortable()
                     ->formatStateUsing(fn (Orphan $record) => $record->age()),
                 TextColumn::make('gender')->label(__('admin.fields.gender'))->badge()->toggleable(),
@@ -140,7 +143,7 @@ class OrphanResource extends Resource
                 TextColumn::make('agent.name')->label(__('admin.fields.agent'))->placeholder('-')->toggleable(),
                 TextColumn::make('privacy_level')->label(__('admin.fields.privacy_level'))->badge()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('status')->label(__('admin.fields.status'))->badge()->sortable(),
-                TextColumn::make('documents_reviewed_at')->label(__('admin.fields.documents_reviewed_at'))->date()->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('documents_reviewed_at')->label(__('admin.fields.documents_reviewed_at'))->date()->placeholder('-')->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('id', 'desc')
             ->filters([

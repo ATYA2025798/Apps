@@ -9,6 +9,7 @@ use App\Filament\Concerns\LocalizedResource;
 use App\Filament\Resources\Payments\Pages\CreatePayment;
 use App\Filament\Resources\Payments\Pages\ListPayments;
 use App\Filament\Support\Fmt;
+use App\Models\Delivery;
 use App\Models\Payment;
 use App\Models\Sponsorship;
 use App\Support\Period;
@@ -25,8 +26,10 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class PaymentResource extends Resource
 {
@@ -85,9 +88,10 @@ class PaymentResource extends Resource
             ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make('receipt_number')->label(__('admin.fields.receipt_number'))->searchable()->copyable(),
-                TextColumn::make('sponsorship.sponsor.name')->label(__('admin.fields.sponsor'))->searchable(),
+                TextColumn::make('sponsorship.sponsor.name')->label(__('admin.fields.sponsor'))->searchable()->extraAttributes(['class' => 'ui-name']),
                 TextColumn::make('sponsorship.orphan.full_name')->label(__('admin.fields.orphan'))->searchable(),
-                TextColumn::make('period_month')->label(__('admin.fields.period_month'))->sortable(),
+                TextColumn::make('period_month')->label(__('admin.fields.period_month'))->sortable()
+                    ->formatStateUsing(fn (string $state) => Period::label($state)),
                 TextColumn::make('amount_minor')->label(__('admin.fields.amount'))
                     ->formatStateUsing(fn (Payment $record) => Fmt::money($record->amount_minor, $record->currency)),
                 TextColumn::make('exchange_rate')->label(__('admin.fields.exchange_rate'))->toggleable(isToggledHiddenByDefault: true),
@@ -97,6 +101,8 @@ class PaymentResource extends Resource
                 TextColumn::make('method')->label(__('admin.fields.method'))->badge()->toggleable(),
             ])
             ->filters([
+                Filter::make('due')->label(__('admin.filters.due'))->toggle()
+                    ->query(fn (Builder $query) => $query->whereDoesntHave('deliveries', fn (Builder $q) => $q->whereIn('status', Delivery::BLOCKING_STATUSES))),
                 SelectFilter::make('period_month')->label(__('admin.fields.period_month'))
                     ->options(fn () => Payment::query()->distinct()->orderByDesc('period_month')->pluck('period_month', 'period_month')->all()),
                 SelectFilter::make('currency')->label(__('admin.fields.currency'))->options(Currency::class),

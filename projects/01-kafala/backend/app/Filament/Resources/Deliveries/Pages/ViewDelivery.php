@@ -9,6 +9,11 @@ class ViewDelivery extends ViewRecord
 {
     protected static string $resource = DeliveryResource::class;
 
+    public function getTitle(): string
+    {
+        return $this->getRecord()->payment->sponsorship->orphan->full_name;
+    }
+
     protected function getHeaderActions(): array
     {
         return [

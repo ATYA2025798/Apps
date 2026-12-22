@@ -32,6 +32,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -76,7 +77,7 @@ class DeliveryResource extends Resource
                     TextEntry::make('sponsorship.orphan.full_name')->label(__('admin.fields.orphan')),
                     TextEntry::make('sponsorship.sponsor.name')->label(__('admin.fields.sponsor')),
                     TextEntry::make('period_month')->label(__('admin.fields.period_month'))
-                        ->formatStateUsing(fn (string $state) => Period::arabicMonth($state)),
+                        ->formatStateUsing(fn (string $state) => Period::label($state)),
                     TextEntry::make('amount_ils_minor')->label(__('admin.fields.amount_ils'))
                         ->formatStateUsing(fn (Delivery $record) => Fmt::money($record->amount_ils_minor, 'ILS')),
                     TextEntry::make('session.agent.name')->label(__('admin.fields.agent')),
@@ -104,7 +105,7 @@ class DeliveryResource extends Resource
                     TextEntry::make('shareLink.url')->label(__('admin.fields.share_link'))
                         ->getStateUsing(fn (Delivery $record) => $record->shareLink?->url())->copyable()->limit(60),
                     TextEntry::make('shareLink.views_count')->label(__('admin.fields.views')),
-                    TextEntry::make('shareLink.first_viewed_at')->label(__('admin.fields.first_viewed_at'))->placeholder('—')
+                    TextEntry::make('shareLink.first_viewed_at')->label(__('admin.fields.first_viewed_at'))->placeholder('-')
                         ->formatStateUsing(fn (Delivery $record) => Fmt::local($record->shareLink?->first_viewed_at)),
                 ]),
         ]);
@@ -116,25 +117,30 @@ class DeliveryResource extends Resource
             ->emptyStateHeading(static::getEmptyStateHeading())->emptyStateDescription(null)
             ->defaultSort('delivered_at', 'desc')
             ->columns([
-                TextColumn::make('sponsorship.orphan.full_name')->label(__('admin.fields.orphan'))->searchable(),
+                TextColumn::make('sponsorship.orphan.full_name')->label(__('admin.fields.orphan'))->searchable()->extraAttributes(['class' => 'ui-name']),
                 TextColumn::make('sponsorship.sponsor.name')->label(__('admin.fields.sponsor'))->searchable()->toggleable(),
-                TextColumn::make('period_month')->label(__('admin.fields.period_month'))->sortable(),
+                TextColumn::make('period_month')->label(__('admin.fields.period_month'))->sortable()
+                    ->formatStateUsing(fn (string $state) => Period::label($state)),
                 TextColumn::make('amount_ils_minor')->label(__('admin.fields.amount_ils'))
                     ->formatStateUsing(fn (Delivery $record) => Fmt::money($record->amount_ils_minor, 'ILS')),
                 TextColumn::make('session.agent.name')->label(__('admin.fields.agent'))->toggleable(),
                 TextColumn::make('delivered_at')->label(__('admin.fields.delivered_at'))->dateTime('Y-m-d')->sortable(),
                 TextColumn::make('status')->label(__('admin.fields.status'))->badge(),
-                TextColumn::make('shareLink.views_count')->label(__('admin.fields.views'))->placeholder('—')->toggleable(),
+                TextColumn::make('shareLink.views_count')->label(__('admin.fields.views'))->placeholder('-')->toggleable(),
             ])
             ->filters([
                 SelectFilter::make('period_month')->label(__('admin.fields.period_month'))
                     ->options(fn () => Delivery::query()->distinct()->orderByDesc('period_month')->pluck('period_month', 'period_month')->all()),
+                TernaryFilter::make('watched')->label(__('admin.filters.watched'))->queries(
+                    true: fn (Builder $q) => $q->whereHas('shareLink', fn (Builder $l) => $l->whereNotNull('first_viewed_at')),
+                    false: fn (Builder $q) => $q->whereDoesntHave('shareLink', fn (Builder $l) => $l->whereNotNull('first_viewed_at')),
+                ),
                 SelectFilter::make('agent')->label(__('admin.fields.agent'))
                     ->options(fn () => User::role(Role::Agent->value)->pluck('name', 'id'))
                     ->query(fn (Builder $q, array $data) => $data['value'] ? $q->whereHas('session', fn ($s) => $s->where('agent_id', $data['value'])) : $q),
             ])
             ->recordActions([
-                ViewAction::make()->label(fn (Delivery $record) => $record->status === DeliveryStatus::Uploaded ? __('admin.actions.approve').' / '.__('admin.actions.reject') : null),
+                ViewAction::make()->label(fn (Delivery $record) => $record->status === DeliveryStatus::Uploaded ? __('admin.actions.review') : null),
                 static::whatsappAction(),
             ]);
     }

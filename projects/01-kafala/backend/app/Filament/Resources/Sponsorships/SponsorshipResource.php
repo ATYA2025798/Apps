@@ -60,7 +60,7 @@ class SponsorshipResource extends Resource
                 Select::make('orphan_id')->label(__('admin.fields.orphan'))->required()->searchable()
                     ->options(fn () => Orphan::query()->whereNotNull('documents_reviewed_at')
                         ->whereIn('status', [OrphanStatus::Waiting, OrphanStatus::Sponsored])
-                        ->get()->mapWithKeys(fn (Orphan $o) => [$o->id => $o->full_name.' ('.$o->code.') — '.$o->availableSharePercent().'%'])),
+                        ->get()->mapWithKeys(fn (Orphan $o) => [$o->id => $o->full_name.' ('.$o->code.')، '.$o->availableSharePercent().'%'])),
                 Select::make('sponsor_id')->label(__('admin.fields.sponsor'))->relationship('sponsor', 'name')
                     ->searchable()->preload()->required(),
             ]),
@@ -80,7 +80,7 @@ class SponsorshipResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make()->columns(3)->schema([
+            Section::make()->columnSpanFull()->columns(['default' => 2, 'lg' => 4])->schema([
                 TextEntry::make('orphan.full_name')->label(__('admin.fields.orphan')),
                 TextEntry::make('sponsor.name')->label(__('admin.fields.sponsor')),
                 TextEntry::make('status')->label(__('admin.fields.status'))->badge(),
@@ -89,7 +89,7 @@ class SponsorshipResource extends Resource
                 TextEntry::make('frequency')->label(__('admin.fields.frequency'))->badge(),
                 TextEntry::make('share_percent')->label(__('admin.fields.share_percent'))->suffix('%'),
                 TextEntry::make('start_date')->label(__('admin.fields.start_date'))->date(),
-                TextEntry::make('end_date')->label(__('admin.fields.end_date'))->date()->placeholder('—'),
+                TextEntry::make('end_date')->label(__('admin.fields.end_date'))->date()->placeholder('-'),
             ]),
         ]);
     }
@@ -136,7 +136,7 @@ class SponsorshipResource extends Resource
             });
 
         return [
-            $make('pause', SponsorshipStatus::Paused, 'warning', Heroicon::OutlinedPause, fn ($r) => $r->status === SponsorshipStatus::Active),
+            $make('pause', SponsorshipStatus::Paused, 'gray', Heroicon::OutlinedPause, fn ($r) => $r->status === SponsorshipStatus::Active),
             $make('resume', SponsorshipStatus::Active, 'success', Heroicon::OutlinedPlay, fn ($r) => $r->status === SponsorshipStatus::Paused),
             $make('end', SponsorshipStatus::Ended, 'danger', Heroicon::OutlinedStop, fn ($r) => $r->status !== SponsorshipStatus::Ended),
         ];

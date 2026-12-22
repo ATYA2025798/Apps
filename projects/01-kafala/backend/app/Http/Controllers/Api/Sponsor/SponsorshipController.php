@@ -18,6 +18,8 @@ class SponsorshipController extends Controller
     {
         $sponsorships = $this->sponsor($request)->sponsorships()->with('orphan')
             ->withCount(['deliveries as approved_deliveries_count' => fn ($q) => $q->where('status', DeliveryStatus::Approved)])
+            ->withCount(['deliveries as unwatched_deliveries_count' => fn ($q) => $q->where('status', DeliveryStatus::Approved)
+                ->whereDoesntHave('shareLink', fn ($link) => $link->whereNotNull('first_viewed_at'))])
             ->withMax(['deliveries as last_delivery_at' => fn ($q) => $q->where('status', DeliveryStatus::Approved)], 'delivered_at')
             ->orderByDesc('id')->get();
 

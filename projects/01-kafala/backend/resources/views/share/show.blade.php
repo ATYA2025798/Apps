@@ -1,38 +1,34 @@
 @extends('share._layout')
 @section('title', 'فيديو استلام الكفالة')
 @section('content')
-<div class="card">
-    <p style="margin:0 0 8px">السلام عليكم <b>{{ $sponsorName }}</b> <span class="star">★</span></p>
-    <p style="margin:0" class="muted">وصلت كفالة شهر <b>{{ $month }}</b> إلى الأسرة بحمد الله. هذا فيديو الاستلام.</p>
-    <p style="margin:6px 0 0" class="muted" lang="en" dir="ltr">Your sponsorship for this month was delivered. Here is the delivery video.</p>
-</div>
+<h1>{{ $sponsorName }}، وصلت كفالتك</h1>
+<p>استلمت الأسرة كفالة {{ $month }}، وهذا فيديو الاستلام.</p>
 
-<div class="card">
-    @if ($delivery->video && $delivery->video->path)
-        <video controls playsinline preload="metadata" src="{{ route('share.video', $link->token) }}"></video>
-    @else
-        <p class="muted">الفيديو غير متاح حالياً.</p>
-    @endif
-</div>
-
-<div class="card">
-    <div class="row">
-        @if ($orphan['photo_url'])
-            <img class="avatar" src="{{ $orphan['photo_url'] }}" alt="">
+<div class="envelope">
+    <div class="flap" aria-hidden="true"></div>
+    <div class="letter">
+        @if ($delivery->video && $delivery->video->path)
+            <video controls playsinline preload="metadata" src="{{ route('share.video', $link->token) }}"></video>
         @else
-            <div class="avatar" aria-hidden="true">★</div>
+            <p class="novideo">الفيديو غير متاح حالياً.</p>
         @endif
-        <div>
-            <b style="font-size:18px">{{ $orphan['name'] }}</b><br>
-            <span class="muted">{{ $orphan['age'] }} سنة @if($orphan['education_stage']) · {{ $orphan['education_stage'] }} @endif</span>
+
+        <div class="child">
+            @if ($orphan['photo_url'])
+                <img src="{{ $orphan['photo_url'] }}" alt="">
+            @endif
+            <div>
+                <h2>{{ $orphan['name'] }}</h2>
+                <p>العمر {{ $orphan['age'] }} سنة{{ $orphan['education_stage'] ? '، '.$orphan['education_stage'] : '' }}</p>
+            </div>
         </div>
+        <dl>
+            <div><dt>الشهر</dt><dd>{{ $month }}</dd></div>
+            <div><dt>المبلغ المسلّم</dt><dd><bdi>{{ \App\Enums\Currency::ILS->format($delivery->amount_ils_minor) }}</bdi></dd></div>
+            <div><dt>تاريخ التسليم</dt><dd>{{ $delivery->delivered_at->setTimezone('Asia/Gaza')->format('Y-m-d') }}</dd></div>
+        </dl>
     </div>
-    <hr style="border:0;border-top:1px solid var(--b);margin:12px 0">
-    <dl>
-        <dt>الشهر</dt><dd>{{ $month }}</dd>
-        <dt>المبلغ المسلّم</dt><dd>{{ \App\Enums\Currency::ILS->format($delivery->amount_ils_minor) }}</dd>
-        <dt>تاريخ التسليم</dt><dd>{{ $delivery->delivered_at->setTimezone('Asia/Gaza')->format('Y-m-d') }}</dd>
-    </dl>
 </div>
-<p class="muted" style="text-align:center">الرابط خاص بك، يرجى عدم مشاركته حفاظاً على خصوصية الطفل.</p>
+<p class="private">هذا الرابط لك وحدك. نرجو ألا تشاركه، حفاظاً على خصوصية الطفل.</p>
+<p class="en" lang="en" dir="ltr">Your sponsorship for this month was delivered. Here is the delivery video.</p>
 @endsection

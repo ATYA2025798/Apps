@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Kafala';
 
   @override
-  String get tagline => 'Your sponsorship arrived — here is the proof';
+  String get tagline => 'Your sponsorship arrived. Here is the proof';
 
   @override
   String get login => 'Sign in';
@@ -94,7 +94,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineBanner =>
-      'You are offline — saved on the device and uploaded automatically';
+      'You are offline. Everything is saved on the device and uploads automatically';
 
   @override
   String pendingSync(Object count) {
@@ -123,7 +123,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String sessionActive(Object region) {
-    return 'Open session · $region';
+    return 'Delivery session open in $region';
   }
 
   @override
@@ -172,7 +172,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hiddenFaceHint =>
-      'Privacy for this child: hide face — film hands and the money only.';
+      'Privacy for this child: hide face. Film hands and the money only.';
 
   @override
   String get signatureHint => 'Guardian signs here';
@@ -267,8 +267,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noSponsorships => 'No sponsorships are linked to your account yet';
 
   @override
-  String ageYears(Object age) {
-    return '$age years';
+  String ageYears(int age) {
+    String _temp0 = intl.Intl.pluralLogic(
+      age,
+      locale: localeName,
+      other: '$age years',
+      one: '1 year',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -281,7 +287,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get watched => 'Watched';
 
   @override
-  String get notWatched => 'New';
+  String get notWatched => 'Not watched yet';
 
   @override
   String get receipts => 'Receipts';
@@ -303,6 +309,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openPdf => 'Open PDF';
+
+  @override
+  String get hiddenFace => 'Hide face';
+
+  @override
+  String get play => 'Play';
+
+  @override
+  String get pause => 'Pause';
+
+  @override
+  String get frequency => 'Paid';
+
+  @override
+  String get share => 'Your share';
+
+  @override
+  String watchVideo(Object month) {
+    return 'Watch the $month video';
+  }
+
+  @override
+  String dueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sponsorships to deliver',
+      one: '1 sponsorship to deliver',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String newVideos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count videos you have not watched',
+      one: '1 video you have not watched',
+      zero: 'You have watched every delivery video',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get home => 'Home';

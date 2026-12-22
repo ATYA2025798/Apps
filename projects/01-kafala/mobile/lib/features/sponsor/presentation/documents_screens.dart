@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/util/bidi.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../data/sponsor_repository.dart';
 
 class ReceiptsScreen extends ConsumerWidget {
@@ -21,27 +23,28 @@ class ReceiptsScreen extends ConsumerWidget {
             error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(paymentsProvider)),
             data: (items) => items.isEmpty
                 ? EmptyView(icon: Icons.receipt_long_rounded, message: t.noReceipts)
-                : ListView.separated(
-                    itemCount: items.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
-                    itemBuilder: (_, i) {
-                      final p = items[i];
-                      return ListTile(
-                        minTileHeight: 64,
-                        leading: const Icon(Icons.receipt_long_rounded, color: AppTokens.primary),
-                        title: Text('${p['period_label']} · ${p['amount']}'),
-                        subtitle: Text(
-                          '${p['receipt_number']} · ${p['paid_at']}',
-                          textDirection: TextDirection.ltr,
-                          textAlign: TextAlign.start,
-                        ),
-                        trailing: IconButton(
-                          tooltip: t.openPdf,
-                          icon: const Icon(Icons.picture_as_pdf_rounded),
-                          onPressed: () => _open(context, ref, p['receipt_url'] as String, '${p['receipt_number']}.pdf'),
-                        ),
-                      );
-                    },
+                : ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      Sheet(
+                        children: [
+                          for (final p in items)
+                            SheetRow(
+                              title: p['period_label'] as String,
+                              facts: joinFacts('، ', [p['receipt_number'] as String?, p['paid_at'] as String?]),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text('${p['amount']}', style: UiType.amount.copyWith(color: context.ui.ink)),
+                                  const SizedBox(width: 12),
+                                  Icon(Icons.file_open_outlined, color: context.ui.link, semanticLabel: t.openPdf),
+                                ],
+                              ),
+                              onTap: () => _open(context, ref, p['receipt_url'] as String, '${p['receipt_number']}.pdf'),
+                            ),
+                        ],
+                      ),
+                    ],
                   ),
           ),
     );
@@ -63,20 +66,21 @@ class ReportsScreen extends ConsumerWidget {
             error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(reportsProvider)),
             data: (items) => items.isEmpty
                 ? EmptyView(icon: Icons.description_outlined, message: t.noReports)
-                : ListView.separated(
-                    itemCount: items.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
-                    itemBuilder: (_, i) {
-                      final r = items[i];
-                      return ListTile(
-                        minTileHeight: 64,
-                        leading: const Icon(Icons.insert_chart_outlined_rounded, color: AppTokens.primary),
-                        title: Text(r['orphan_name'] as String),
-                        subtitle: Text(r['period'] as String),
-                        trailing: const Icon(Icons.picture_as_pdf_rounded),
-                        onTap: () => _open(context, ref, r['pdf_url'] as String, 'report-${r['id']}.pdf'),
-                      );
-                    },
+                : ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      Sheet(
+                        children: [
+                          for (final r in items)
+                            SheetRow(
+                              title: r['orphan_name'] as String,
+                              facts: r['period'] as String,
+                              trailing: Icon(Icons.file_open_outlined, color: context.ui.link, semanticLabel: t.openPdf),
+                              onTap: () => _open(context, ref, r['pdf_url'] as String, 'report-${r['id']}.pdf'),
+                            ),
+                        ],
+                      ),
+                    ],
                   ),
           ),
     );

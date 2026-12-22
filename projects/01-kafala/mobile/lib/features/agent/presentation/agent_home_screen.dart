@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/envelope_scene.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/sync_widgets.dart';
 import '../data/agent_providers.dart';
 
@@ -21,37 +23,70 @@ class AgentHomeScreen extends ConsumerWidget {
     final due = ref.watch(dueProvider);
     final session = ref.watch(openSessionProvider).value;
 
+    final items = due.value ?? const <DuePayment>[];
+    // The agent walks region by region, so the list is split the same way.
+    final regions = <String, List<DuePayment>>{};
+    for (final d in items) {
+      regions.putIfAbsent(d.region, () => []).add(d);
+    }
+
     return Scaffold(
-      appBar: AppBar(title: Text(t.agentHomeTitle), actions: const [SyncBadge()]),
       body: Column(
         children: [
-          const OfflineBanner(),
-          if (session != null)
-            ListTile(
-              tileColor: AppTokens.primary50,
-              leading: const Icon(Icons.event_available_rounded, color: AppTokens.primary),
-              title: Text(t.sessionActive(session.region)),
-              subtitle: Text(session.date),
-            ),
           Expanded(
             child: RefreshIndicator(
               onRefresh: () => ref.read(syncServiceProvider).run(),
-              child: due.when(
-                loading: () => const LoadingList(),
-                error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(dueProvider)),
-                data: (items) => items.isEmpty
-                    ? ListView(
-                        children: [
-                          const SizedBox(height: 80),
-                          EmptyView(icon: Icons.task_alt_rounded, message: t.noDue),
-                        ],
-                      )
-                    : ListView.separated(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: items.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 12),
-                        itemBuilder: (_, i) => DueCard(due: items[i]),
+              child: ListView(
+                padding: EdgeInsets.zero,
+                children: [
+                  Stage(
+                    title: t.agentHomeTitle,
+                    note: items.isEmpty ? null : t.dueCount(items.length),
+                    actions: const [SyncBadge()],
+                    scene: items.isEmpty ? null : PileScene(count: items.length),
+                    sceneHeight: 180,
+                    footer: session == null
+                        ? null
+                        : Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    t.sessionActive(session.region),
+                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14),
+                                  ),
+                                ),
+                                Text(
+                                  session.date,
+                                  style: const TextStyle(color: UiColors.nightText, fontSize: 14, fontFeatures: UiType.digits),
+                                ),
+                              ],
+                            ),
+                          ),
+                  ),
+                  const OfflineBanner(),
+                  if (due.hasError && !due.hasValue)
+                    ErrorView(error: due.error!, onRetry: () => ref.invalidate(dueProvider))
+                  else if (!due.hasValue)
+                    const SizedBox(height: 420, child: LoadingList())
+                  else if (items.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 80),
+                      child: EmptyView(icon: Icons.task_alt_rounded, message: t.noDue),
+                    )
+                  else
+                    for (final r in regions.entries)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                        child: Sheet(
+                          title: r.key,
+                          trailing: Text('${r.value.length}', style: UiType.amount.copyWith(color: context.ui.mute)),
+                          children: [for (final d in r.value) DueRow(due: d)],
+                        ),
                       ),
+                  const SizedBox(height: 16),
+                ],
               ),
             ),
           ),
@@ -61,59 +96,37 @@ class AgentHomeScreen extends ConsumerWidget {
   }
 }
 
-class DueCard extends StatelessWidget {
-  const DueCard({super.key, required this.due});
+class DueRow extends StatelessWidget {
+  const DueRow({super.key, required this.due});
 
   final DuePayment due;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppTokens.radiusLG),
-        onTap: () => context.push('/agent/deliver/${due.paymentId}'),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 24,
-                backgroundColor: AppTokens.primary100,
-                child: Text(
-                  due.orphanName.characters.first,
-                  style: const TextStyle(color: AppTokens.primary800, fontWeight: FontWeight.w700),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(due.orphanName, style: theme.textTheme.titleMedium),
-                    Text('${t.guardian}: ${due.guardianName} · ${due.region}', style: theme.textTheme.bodySmall),
-                    const SizedBox(height: 4),
-                    Wrap(
-                      spacing: 6,
-                      children: [
-                        Chip(label: Text(due.amountIls), visualDensity: VisualDensity.compact),
-                        if (due.isShared) Chip(label: Text(t.sharedSponsorship), visualDensity: VisualDensity.compact),
-                        if (due.privacyLevel == 'hidden_face')
-                          const Chip(
-                            avatar: Icon(Icons.face_retouching_off_rounded, size: 16),
-                            label: Text('—'),
-                            visualDensity: VisualDensity.compact,
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              FilledButton(onPressed: () => context.push('/agent/deliver/${due.paymentId}'), child: Text(t.deliver)),
-            ],
-          ),
+    final c = context.ui;
+    void open() => context.push('/agent/deliver/${due.paymentId}');
+    return SheetRow(
+      title: due.orphanName,
+      facts: '${t.guardian}: ${due.guardianName}',
+      onTap: open,
+      below: Wrap(
+        spacing: 14,
+        children: [
+          Text(due.amountIls, style: UiType.amount.copyWith(fontSize: 15, color: c.ink)),
+          if (due.isShared) StateWord(t.sharedSponsorship, c.mute),
+          if (due.privacyLevel == 'hidden_face') StateWord(t.hiddenFace, c.warn),
+        ],
+      ),
+      trailing: FilledButton(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(72, 48),
+          backgroundColor: c.select,
+          foregroundColor: c.link,
+          padding: const EdgeInsets.symmetric(horizontal: 18),
         ),
+        onPressed: open,
+        child: Text(t.deliver),
       ),
     );
   }

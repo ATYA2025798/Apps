@@ -39,7 +39,8 @@ void main() {
     );
     expect(find.text('كفالاتي'), findsWidgets);
     expect(find.text('س. ي.'), findsOneWidget);
-    expect(find.text('50.00 USD · شهري'), findsOneWidget);
+    expect(find.text('50.00 USD'), findsOneWidget);
+    expect(find.text('شهري'), findsOneWidget);
   });
 
   testWidgets('the app switches to English (LTR)', (tester) async {

@@ -26,6 +26,7 @@ class SponsorSponsorshipResource extends JsonResource
             'end_date' => $this->end_date?->toDateString(),
             'orphan' => OrphanPrivacy::forSponsor($this->orphan),
             'approved_deliveries_count' => $this->whenCounted('approved_deliveries_count', fn () => $this->approved_deliveries_count),
+            'unwatched_deliveries_count' => $this->whenCounted('unwatched_deliveries_count', fn () => $this->unwatched_deliveries_count),
             'last_delivery_at' => $this->when(isset($this->last_delivery_at), fn () => $this->last_delivery_at),
         ];
     }

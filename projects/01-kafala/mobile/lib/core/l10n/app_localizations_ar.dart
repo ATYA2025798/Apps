@@ -13,7 +13,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appName => 'كفالة';
 
   @override
-  String get tagline => 'كفالتك وصلت… وهذا هو الدليل';
+  String get tagline => 'كفالتك وصلت، وهذا هو الدليل';
 
   @override
   String get login => 'تسجيل الدخول';
@@ -93,7 +93,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get offlineBanner =>
-      'أنت غير متصل — يتم الحفظ على الجهاز وسيُرفع تلقائياً';
+      'أنت غير متصل. كل شيء يُحفظ على الجهاز ويُرفع تلقائياً';
 
   @override
   String pendingSync(Object count) {
@@ -122,7 +122,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String sessionActive(Object region) {
-    return 'جلسة مفتوحة · $region';
+    return 'جلسة تسليم مفتوحة في $region';
   }
 
   @override
@@ -171,7 +171,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hiddenFaceHint =>
-      'خصوصية هذا اليتيم: إخفاء الوجه — صوّر اليدين والمبلغ فقط.';
+      'خصوصية هذا اليتيم: إخفاء الوجه. صوّر اليدين والمبلغ فقط.';
 
   @override
   String get signatureHint => 'يوقّع ولي الأمر هنا';
@@ -265,8 +265,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noSponsorships => 'لا توجد كفالات مرتبطة بحسابك بعد';
 
   @override
-  String ageYears(Object age) {
-    return '$age سنة';
+  String ageYears(int age) {
+    String _temp0 = intl.Intl.pluralLogic(
+      age,
+      locale: localeName,
+      other: '$age سنة',
+      few: '$age سنوات',
+      two: 'سنتان',
+      one: 'سنة واحدة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -279,7 +287,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get watched => 'تمت المشاهدة';
 
   @override
-  String get notWatched => 'جديد';
+  String get notWatched => 'لم تُشاهد بعد';
 
   @override
   String get receipts => 'الإيصالات';
@@ -301,6 +309,53 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get openPdf => 'فتح PDF';
+
+  @override
+  String get hiddenFace => 'إخفاء الوجه';
+
+  @override
+  String get play => 'تشغيل';
+
+  @override
+  String get pause => 'إيقاف مؤقت';
+
+  @override
+  String get frequency => 'الدفع';
+
+  @override
+  String get share => 'نسبة الكفالة';
+
+  @override
+  String watchVideo(Object month) {
+    return 'شاهد فيديو $month';
+  }
+
+  @override
+  String dueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count كفالة بانتظار التسليم',
+      few: '$count كفالات بانتظار التسليم',
+      two: 'كفالتان بانتظار التسليم',
+      one: 'كفالة واحدة بانتظار التسليم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String newVideos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فيديو لم تشاهده بعد',
+      few: '$count فيديوهات لم تشاهدها بعد',
+      two: 'فيديوهان لم تشاهدهما بعد',
+      one: 'فيديو واحد لم تشاهده بعد',
+      zero: 'شاهدت كل فيديوهات التسليم',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get home => 'الرئيسية';

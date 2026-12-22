@@ -12,6 +12,7 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 
@@ -51,14 +52,14 @@ class Settings extends Page
 
     public function form(Schema $schema): Schema
     {
-        return $schema->statePath('data')->columns(2)->components([
+        return $schema->statePath('data')->components([Section::make()->columns(2)->schema([
             TextInput::make('org_name')->label(__('admin.fields.org_name'))->required()->maxLength(120),
             TextInput::make('org_phone')->label(__('admin.fields.org_phone'))->required()->maxLength(20)->extraInputAttributes(['dir' => 'ltr']),
             TextInput::make('share_link_ttl_days')->label(__('admin.fields.share_link_ttl_days'))->numeric()->integer()->minValue(0)->maxValue(3650)->required(),
             TextInput::make('video_max_seconds')->label(__('admin.fields.video_max_seconds'))->numeric()->integer()->minValue(30)->maxValue(600)->required(),
             Textarea::make('whatsapp_template')->label(__('admin.fields.whatsapp_template'))->rows(5)->required()
                 ->helperText(__('admin.fields.whatsapp_template_help'))->columnSpanFull(),
-        ]);
+        ])]);
     }
 
     public function content(Schema $schema): Schema

@@ -10,6 +10,11 @@ class ViewOrphan extends ViewRecord
 {
     protected static string $resource = OrphanResource::class;
 
+    public function getTitle(): string
+    {
+        return $this->getRecord()->full_name;
+    }
+
     protected function getHeaderActions(): array
     {
         return [OrphanResource::markReviewedAction(), EditAction::make()];

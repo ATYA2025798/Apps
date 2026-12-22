@@ -104,7 +104,7 @@ abstract class AppLocalizations {
   /// No description provided for @tagline.
   ///
   /// In ar, this message translates to:
-  /// **'كفالتك وصلت… وهذا هو الدليل'**
+  /// **'كفالتك وصلت، وهذا هو الدليل'**
   String get tagline;
 
   /// No description provided for @login.
@@ -260,7 +260,7 @@ abstract class AppLocalizations {
   /// No description provided for @offlineBanner.
   ///
   /// In ar, this message translates to:
-  /// **'أنت غير متصل — يتم الحفظ على الجهاز وسيُرفع تلقائياً'**
+  /// **'أنت غير متصل. كل شيء يُحفظ على الجهاز ويُرفع تلقائياً'**
   String get offlineBanner;
 
   /// No description provided for @pendingSync.
@@ -308,7 +308,7 @@ abstract class AppLocalizations {
   /// No description provided for @sessionActive.
   ///
   /// In ar, this message translates to:
-  /// **'جلسة مفتوحة · {region}'**
+  /// **'جلسة تسليم مفتوحة في {region}'**
   String sessionActive(Object region);
 
   /// No description provided for @region.
@@ -392,7 +392,7 @@ abstract class AppLocalizations {
   /// No description provided for @hiddenFaceHint.
   ///
   /// In ar, this message translates to:
-  /// **'خصوصية هذا اليتيم: إخفاء الوجه — صوّر اليدين والمبلغ فقط.'**
+  /// **'خصوصية هذا اليتيم: إخفاء الوجه. صوّر اليدين والمبلغ فقط.'**
   String get hiddenFaceHint;
 
   /// No description provided for @signatureHint.
@@ -572,8 +572,8 @@ abstract class AppLocalizations {
   /// No description provided for @ageYears.
   ///
   /// In ar, this message translates to:
-  /// **'{age} سنة'**
-  String ageYears(Object age);
+  /// **'{age, plural, =1{سنة واحدة} =2{سنتان} few{{age} سنوات} other{{age} سنة}}'**
+  String ageYears(int age);
 
   /// No description provided for @deliveries.
   ///
@@ -596,7 +596,7 @@ abstract class AppLocalizations {
   /// No description provided for @notWatched.
   ///
   /// In ar, this message translates to:
-  /// **'جديد'**
+  /// **'لم تُشاهد بعد'**
   String get notWatched;
 
   /// No description provided for @receipts.
@@ -640,6 +640,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'فتح PDF'**
   String get openPdf;
+
+  /// No description provided for @hiddenFace.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء الوجه'**
+  String get hiddenFace;
+
+  /// No description provided for @play.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل'**
+  String get play;
+
+  /// No description provided for @pause.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف مؤقت'**
+  String get pause;
+
+  /// No description provided for @frequency.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع'**
+  String get frequency;
+
+  /// No description provided for @share.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسبة الكفالة'**
+  String get share;
+
+  /// No description provided for @watchVideo.
+  ///
+  /// In ar, this message translates to:
+  /// **'شاهد فيديو {month}'**
+  String watchVideo(Object month);
+
+  /// No description provided for @dueCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{كفالة واحدة بانتظار التسليم} =2{كفالتان بانتظار التسليم} few{{count} كفالات بانتظار التسليم} other{{count} كفالة بانتظار التسليم}}'**
+  String dueCount(int count);
+
+  /// No description provided for @newVideos.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{شاهدت كل فيديوهات التسليم} =1{فيديو واحد لم تشاهده بعد} =2{فيديوهان لم تشاهدهما بعد} few{{count} فيديوهات لم تشاهدها بعد} other{{count} فيديو لم تشاهده بعد}}'**
+  String newVideos(int count);
 
   /// No description provided for @home.
   ///

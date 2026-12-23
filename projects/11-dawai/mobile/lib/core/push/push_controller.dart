@@ -1,0 +1,130 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../features/auth/data/app_user.dart';
+import '../../features/patient/presentation/inbox_screen.dart';
+import '../l10n/app_localizations.dart';
+import '../providers.dart';
+import '../router/app_router.dart';
+import 'push_service.dart';
+
+final messengerKey = GlobalKey<ScaffoldMessengerState>();
+
+/// Keeps this phone registered for the signed-in patient or pharmacist, and reacts to notifications. Watched by the app widget.
+/// Nobody else is asked: a guest and the network admin receive nothing.
+final pushProvider = Provider<void>((ref) {
+  final c = _PushController(ref);
+  ref.onDispose(c.dispose);
+  ref.listen(authProvider, (_, next) => c.onAuth(next), fireImmediately: true);
+  ref.listen(connectivityProvider, (_, next) {
+    if (next.value == true) c.onOnline();
+  });
+});
+
+class _PushController {
+  _PushController(this.ref);
+
+  final Ref ref;
+  final _subs = <StreamSubscription<Object?>>[];
+  Future<void> _last = Future.value();
+  AppUser? _user;
+
+  /// The id the server has for this person, null until it answered.
+  String? _sent;
+  bool _silenced = false;
+
+  static bool _nobody(AuthState auth) => auth is SignedOut || auth is Guest;
+
+  void onAuth(AuthState auth) {
+    if (_nobody(auth)) {
+      _user = null;
+      _sent = null;
+      _silenced = false;
+      _then(_forget);
+    } else if (auth is SignedIn && (auth.user.isPatient || auth.user.isStaff) && auth.user.id != _user?.id) {
+      _user = auth.user;
+      _sent = null;
+      _then(_begin);
+    }
+  }
+
+  /// The first try may have failed without a network.
+  void onOnline() {
+    if (_user != null && _sent == null) _then(_register);
+    if (_nobody(ref.read(authProvider)) && !_silenced) _then(_forget);
+  }
+
+  void dispose() {
+    for (final s in _subs) {
+      unawaited(s.cancel());
+    }
+  }
+
+  /// One step at a time: signing out and in again must not cross each other.
+  void _then(Future<void> Function() step) {
+    _last = _last.then((_) async {
+      try {
+        if (ref.mounted && await ref.read(pushServiceProvider).start()) await step();
+      } catch (_) {
+        // Push is an extra: the list inside the app always works.
+      }
+    });
+  }
+
+  Future<void> _begin() async {
+    final push = ref.read(pushServiceProvider);
+    if (_subs.isEmpty) {
+      _subs
+        ..add(push.tapped.listen(_open))
+        ..add(push.received.listen(_show))
+        ..add(push.registered.listen((id) => _then(() => _send(id))));
+      final launch = await push.launchedBy();
+      if (launch != null) _open(launch);
+    }
+    await push.askPermission();
+    await _register();
+  }
+
+  Future<void> _register() async {
+    if (_user == null || _sent != null) return;
+    await _send(await ref.read(pushServiceProvider).register());
+  }
+
+  Future<void> _send(String id) async {
+    final user = _user;
+    if (user == null || id == _sent || !ref.mounted) return;
+    await ref.read(apiClientProvider).post('/push-devices', data: {'installation_id': id});
+    if (user == _user) _sent = id;
+  }
+
+  /// Also runs at every signed-out start, for a sign-out that happened without a network.
+  Future<void> _forget() async {
+    if (_user != null || _silenced) return;
+    await ref.read(pushServiceProvider).forget();
+    _silenced = true;
+  }
+
+  void _open(PushMessage m) {
+    final user = _user;
+    if (user == null || !ref.mounted) return;
+    ref.read(routerProvider).go(user.isStaff ? '/s/expiry' : '/p/inbox');
+  }
+
+  void _show(PushMessage m) {
+    final user = _user;
+    if (user == null || !ref.mounted) return;
+    if (user.isPatient) ref.invalidate(inboxProvider);
+    final messenger = messengerKey.currentState;
+    final title = m.title;
+    if (messenger == null || title == null) return;
+    final t = AppLocalizations.of(messenger.context);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(title),
+        action: SnackBarAction(label: user.isStaff ? t.tabExpiry : t.tabInbox, onPressed: () => _open(m)),
+      ),
+    );
+  }
+}

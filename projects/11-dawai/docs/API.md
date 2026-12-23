@@ -12,7 +12,7 @@ curl $API/auth/me -H "Authorization: Bearer $TOKEN"
 ```
 Deactivating an account in the dashboard revokes all of its tokens.
 
-## Endpoints (26)
+## Endpoints (27)
 | Method | Path | Role | Notes |
 |---|---|---|---|
 | POST | `/auth/login` | — | `{phone, password, device_name?}` → token |
@@ -21,6 +21,7 @@ Deactivating an account in the dashboard revokes all of its tokens.
 | GET | `/auth/me` | any | user, role, pharmacy |
 | GET | `/me/notifications` | any | database notifications (availability alerts, expiry warnings), paginated |
 | POST | `/me/notifications/read` | any | `{ids?}` — all when omitted |
+| POST | `/push-devices` | any | `{installation_id}` — this phone rings for the signed-in user; signing out removes it |
 | GET | `/medicines/search?q=&district=` | public | name (ar/en), active ingredient or barcode; `pharmacies_count` only from listed pharmacies; logged for the unmet-demand report |
 | GET | `/medicines/{id}/availability?lat=&lng=&radius=&district=` | public | listed pharmacies with `availability: available \| limited`, `distance_km`, phone — never quantities or prices |
 | GET | `/medicines/{id}/alternatives` | public | same active ingredient + strength, `same_form` first |

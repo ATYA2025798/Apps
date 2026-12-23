@@ -4,17 +4,45 @@ namespace App\Notifications;
 
 use App\Models\Medicine;
 use App\Models\Pharmacy;
+use App\Push\FcmChannel;
+use App\Push\FcmClient;
+use App\Push\RingsPhone;
+use DateTimeInterface;
 use Illuminate\Notifications\Notification;
 
-/** Stored in the database; the app polls GET me/notifications. (Push via FCM needs the owner's Firebase project.) */
-class MedicineAvailable extends Notification
+/** Stored in the database for GET me/notifications, and rings the phone (discreetly) once Firebase is set up. */
+class MedicineAvailable extends Notification implements RingsPhone
 {
     public function __construct(public Medicine $medicine, public Pharmacy $pharmacy, public int $alertId) {}
 
     /** @return list<string> */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return FcmClient::enabled() ? ['database', FcmChannel::class] : ['database'];
+    }
+
+    public function pushText(object $notifiable): array
+    {
+        return [
+            'title' => __('dawai.notifications.available_push_title', [], $notifiable->locale ?? 'ar'),
+            'body' => __('dawai.notifications.available_push_body', [], $notifiable->locale ?? 'ar'),
+        ];
+    }
+
+    public function isUrgent(): bool
+    {
+        return true;
+    }
+
+    /** Stock seen yesterday may be gone. */
+    public function pushExpiresAt(): DateTimeInterface
+    {
+        return now()->addDay();
+    }
+
+    public function pushTag(object $notifiable): string
+    {
+        return 'alert-'.$this->alertId;
     }
 
     /** @return array<string, mixed> */

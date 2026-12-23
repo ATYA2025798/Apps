@@ -33,7 +33,7 @@ docker compose exec app php artisan migrate --seed
 |---|---|
 | `php artisan dawai:expire-batches` | write off expired lots (expire movement to zero, close their offers, cancel unshipped transfers) and send the 90/30-day warnings — scheduled daily 00:15 Asia/Gaza |
 | `php artisan scramble:export --path=../docs/openapi.json` | regenerate the OpenAPI file (`/docs/api` serves the UI in local env) |
-| `php artisan test` | 152 Pest tests (SQLite in memory) |
+| `php artisan test` | 172 Pest tests (SQLite in memory) |
 | `vendor/bin/pint --test` | code style |
 
 ## Demo accounts (password `password`)

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\ExchangeController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PharmacyController;
 use App\Http\Controllers\Api\PublicSearchController;
+use App\Http\Controllers\Api\PushDeviceController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -24,6 +25,7 @@ Route::prefix('v1')->group(function () {
         Route::get('auth/me', [AuthController::class, 'me']);
         Route::get('me/notifications', [NotificationController::class, 'index']);
         Route::post('me/notifications/read', [NotificationController::class, 'markRead']);
+        Route::post('push-devices', [PushDeviceController::class, 'store']);
 
         Route::middleware('role:patient')->group(function () {
             Route::get('availability-alerts', [AlertController::class, 'index']);

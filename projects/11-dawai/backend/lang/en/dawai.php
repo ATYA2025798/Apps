@@ -43,6 +43,11 @@ return [
         'available_body' => ':medicine is available at :pharmacy.',
         'expiry_title' => 'Batches expiring within :days days',
         'expiry_body' => ':count batch(es) will expire within :days days.',
+        // Shown on a locked phone: never a medicine or a pharmacy.
+        'available_push_title' => 'Your medicine is available',
+        'available_push_body' => 'Open the app to see where.',
+        'expiry_push_title' => 'Batches are close to expiry',
+        'expiry_push_body' => 'Open the app to see them.',
     ],
     'invoice' => [
         'title' => 'Dispense invoice',

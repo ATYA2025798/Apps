@@ -4,6 +4,7 @@ import 'package:dawai/core/location/location_service.dart';
 import 'package:dawai/core/network/api_client.dart';
 import 'package:dawai/core/network/api_exception.dart';
 import 'package:dawai/core/providers.dart';
+import 'package:dawai/core/push/push_service.dart';
 import 'package:dawai/core/storage/prefs.dart';
 import 'package:dawai/core/sync/sync_service.dart';
 import 'package:dawai/core/util/money.dart';
@@ -16,6 +17,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Size;
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fake_push.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -87,6 +90,7 @@ Future<AppDatabase> pumpDawai(
   String locale = 'ar',
   MockApi? api,
   bool seeded = true,
+  FakePush? push,
   Map<String, Object> prefs = const {},
 }) async {
   SharedPreferences.setMockInitialValues({'locale': locale, ...prefs});
@@ -110,6 +114,7 @@ Future<AppDatabase> pumpDawai(
         connectivityProvider.overrideWith((ref) => Stream.value(online)),
         autoSyncProvider.overrideWithValue(null),
         syncNowProvider.overrideWithValue(() async => SyncState.idle),
+        pushServiceProvider.overrideWithValue(push ?? FakePush()),
         if (api != null) apiClientProvider.overrideWithValue(api),
       ],
       child: const DawaiApp(),

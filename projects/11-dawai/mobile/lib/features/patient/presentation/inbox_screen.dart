@@ -13,7 +13,7 @@ import 'alerts_screen.dart';
 
 final inboxProvider = FutureProvider.autoDispose<(List<InboxItem>, int)>((ref) => ref.read(patientRepositoryProvider).notifications());
 
-/// Notifications ("your medicine is available now"). Polled on open / pull-to-refresh (push needs Firebase).
+/// Notifications ("your medicine is available now"). Loaded on open, on pull-to-refresh and when a push arrives.
 class InboxScreen extends ConsumerWidget {
   const InboxScreen({super.key});
 

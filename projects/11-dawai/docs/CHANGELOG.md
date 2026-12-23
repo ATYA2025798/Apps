@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Phone notifications while the app is closed (Firebase Cloud Messaging): availability alerts for the patient, expiry warnings for the pharmacy staff. The text on the phone never names a medicine or a pharmacy. Off until the owner adds the Firebase files, see `docs/PUSH.ar.md`. New endpoint `POST push-devices`, command `push:test`, queued sending with retries.
+
 ## 1.0.0 — 2026-12-21
 - First release (MVP per `docs/specs/11-dawai.md`): brand, Laravel 13 backend (lots, FEFO dispensing, offline sync with conflicts, receiving, daily expiry job, exchange cycle, availability alerts, unmet-demand log), Filament 5 dashboard (KPIs, lots by expiry, Arabic PDF invoice, expiry and unmet-demand reports, CSV import), REST API v1 (26 endpoints), Flutter app (offline pharmacist POS, receiving, expiry, exchange, sync queue; patient search, availability, alternatives, alerts; web build), docs.
 - Independent review before release, fixed with regression tests:

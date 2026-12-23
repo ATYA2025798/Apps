@@ -96,4 +96,10 @@ class User extends Authenticatable implements FilamentUser
     {
         return $this->hasMany(AvailabilityAlert::class);
     }
+
+    /** Phones that ring for this person. @return HasMany<PushDevice, $this> */
+    public function pushDevices(): HasMany
+    {
+        return $this->hasMany(PushDevice::class);
+    }
 }

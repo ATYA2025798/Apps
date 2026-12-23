@@ -25,6 +25,7 @@ Dawai brings the pharmacies around you together. Type a medicine name or scan th
 | App activity | Search terms are logged without the user's identity (unmet-demand statistics) |
 | Camera | Barcode scanning only; no images stored |
 | Shared with third parties | No |
+| Device or other IDs | Yes: Firebase installation ID, for notifications only. Notifications pass through Google Firebase with a generic text, never a medicine name |
 | Encrypted in transit | Yes (HTTPS required in production) |
 | Users can request deletion | Yes, alerts in the app; account through the network |
 | Ads | No |

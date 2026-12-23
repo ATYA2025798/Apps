@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_urgent">توفّر دوائي</string>
+    <string name="channel_urgent_about">دواء طلبت التنبيه عنه صار متوفراً</string>
+    <string name="channel_updates">الصلاحية</string>
+    <string name="channel_updates_about">دفعات في صيدليتك تقترب من الانتهاء</string>
+</resources>

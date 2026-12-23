@@ -7,7 +7,7 @@
 <img alt="Laravel 13" src="https://img.shields.io/badge/Laravel-13-FF2D20">
 <img alt="Filament 5" src="https://img.shields.io/badge/Filament-5-F59E0B">
 <img alt="Flutter 3.50" src="https://img.shields.io/badge/Flutter-3.50-02569B">
-<img alt="Tests" src="https://img.shields.io/badge/tests-152%20backend%20%C2%B7%2036%20mobile-0F766E">
+<img alt="Tests" src="https://img.shields.io/badge/tests-172%20backend%20%C2%B7%2049%20mobile-0F766E">
 <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-0F766E">
 </p>
 
@@ -94,12 +94,12 @@ cd ../mobile && flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/
 البيانات التجريبية خيالية بالكامل: 12 صيدلية في أحياء وهمية، 300 دواء، نحو 1,700 دفعة بانتهاءات متنوعة (بعضها منتهٍ وبعضها خلال 30/90 يوماً)، 3 أشهر صرف، 8 عروض تبادل، 40 مريضاً وتنبيهات.
 
 ## الاختبارات
-- `cd backend && php artisan test` → **152 اختبار / 593 تأكيد** (قواعد العمل، كل endpoint، الصلاحيات، صفحات اللوحة وإجراءاتها، معايير القبول الستة في `tests/Feature/Acceptance`، واختبارات إصلاحات المراجعة في `tests/Feature/Rules/ReviewFixesTest.php`).
+- `cd backend && php artisan test` → **172 اختبار / 676 تأكيد** (قواعد العمل، كل endpoint، الصلاحيات، صفحات اللوحة وإجراءاتها، معايير القبول الستة في `tests/Feature/Acceptance`، واختبارات إصلاحات المراجعة في `tests/Feature/Rules/ReviewFixesTest.php`).
 - `vendor/bin/pint --test` نظيف.
-- `cd mobile && flutter analyze` (0 ملاحظات) و`flutter test` → **36 اختبار** (FEFO، السلة، طابور المزامنة، تدفقات الصرف والدخول والمريض).
+- `cd mobile && flutter analyze` (0 ملاحظات) و`flutter test` → **49 اختبار** (FEFO، السلة، طابور المزامنة، تدفقات الصرف والدخول والمريض).
 
 ## خارطة الطريق
-- إشعارات Push (FCM) لتنبيه التوفر — يحتاج مشروع Firebase الخاص بالمالك (الواجهة جاهزة).
+- تجربة إشعارات الجوال (FCM) على جوال حقيقي — الكود جاهز ويعمل بعد وضع ملفي Firebase (انظر `docs/PUSH.ar.md`).
 - خريطة داخل التطبيق بدل فتح تطبيق الخرائط.
 - طباعة فاتورة حرارية من الجوال، وربط أجهزة باركود بلوتوث.
 - تقارير ربحية لكل دواء وطلب شراء مقترح من الطلب غير الملبّى.
@@ -148,10 +148,10 @@ Laravel 13 · PHP 8.3 · Filament 5 · Sanctum · spatie/permission · spatie/ac
 See the commands above and [`docs/SETUP.md`](docs/SETUP.md). Demo logins (password `password`): 0590000001 admin · 0590000002 owner · 0590000003 pharmacist · 0590000004 patient.
 
 ### Tests
-Backend **152 Pest tests / 593 assertions** (rules, every endpoint, policies, dashboard pages and actions, the six acceptance criteria, review-fix regressions), Pint clean. Mobile `flutter analyze` 0 issues, **36 tests**.
+Backend **172 Pest tests / 676 assertions** (rules, every endpoint, policies, dashboard pages and actions, the six acceptance criteria, review-fix regressions), Pint clean. Mobile `flutter analyze` 0 issues, **49 tests**.
 
 ### Roadmap
-FCM push for availability alerts (needs the owner's Firebase project) · in-app map · thermal receipt printing and Bluetooth scanners · per-medicine profit and suggested purchase orders from unmet demand · WhatsApp Cloud API.
+Phone push tried on a real phone (code ready, needs the owner's Firebase files, see `docs/PUSH.ar.md`) · in-app map · thermal receipt printing and Bluetooth scanners · per-medicine profit and suggested purchase orders from unmet demand · WhatsApp Cloud API.
 
 ### Credits
 IBM Plex Sans Arabic (SIL OFL 1.1) · Heroicons (MIT) · Material Icons (Apache 2.0). All demo data is fictional. License: MIT.

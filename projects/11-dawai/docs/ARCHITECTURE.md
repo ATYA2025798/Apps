@@ -67,7 +67,7 @@ Public endpoints never return quantities or prices: only `available` (≥ 5 sell
 
 ## Key decisions
 - Server is the source of truth for stock and prices; the device decision is for speed and offline use.
-- Availability notifications are database notifications pulled by the app; FCM push needs the owner's Firebase project.
+- Notifications are stored in the database and pulled by the app. With the owner's Firebase files they also ring the phone (`App\Push`: one queued `SendPush` per phone, generic text, no medicine name); see `PUSH.ar.md`.
 - The map is a `geo:` link to the phone's map app instead of in-app tiles; distance by Haversine (works on SQLite and MySQL).
 - PDFs with mPDF and IBM Plex Sans Arabic; browser-free rendering suits shared hosting.
 - Policies: admin all; owner own pharmacy (dashboard + app); pharmacist app only, own pharmacy; patient app only, own alerts (404 for others).

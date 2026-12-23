@@ -43,6 +43,11 @@ return [
         'available_body' => ':medicine متوفر في :pharmacy.',
         'expiry_title' => 'دفعات تنتهي خلال :days يوماً',
         'expiry_body' => ':count دفعة ستنتهي صلاحيتها خلال :days يوماً.',
+        // Shown on a locked phone: never a medicine or a pharmacy.
+        'available_push_title' => 'دواؤك توفّر',
+        'available_push_body' => 'افتح التطبيق لترى أين.',
+        'expiry_push_title' => 'دفعات تقترب من انتهاء الصلاحية',
+        'expiry_push_body' => 'افتح التطبيق لترى الدفعات.',
     ],
     'invoice' => [
         'title' => 'فاتورة صرف',

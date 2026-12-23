@@ -89,7 +89,7 @@ class CollectorController extends Controller
                 ], ['photo_taken.accepted' => __('muwalledi.errors.photo_required')])->validate();
 
                 $subscriber = $this->subscriberOnMyLines($user, (int) $v['subscriber_id']);
-                $reading = $action->handle($subscriber, (int) $v['value'], Carbon::parse($v['read_at']), $user, ReadingSource::App,
+                $reading = $action->handle($subscriber, (int) $v['value'], $this->phoneTime($v['read_at']), $user, ReadingSource::App,
                     $v['client_uuid'], $v['lat'] ?? null, $v['lng'] ?? null, notes: $v['notes'] ?? null);
 
                 $results[] = ['client_uuid' => $uuid, 'status' => $reading->wasRecentlyCreated ? 'created' : 'duplicate', 'id' => $reading->id,
@@ -144,7 +144,7 @@ class CollectorController extends Controller
 
                 $subscriber = $this->subscriberOnMyLines($user, (int) $v['subscriber_id']);
                 $payment = $action->handle($subscriber, (int) $v['amount_minor'], PaymentMethod::from($v['method']), $user,
-                    isset($v['currency']) ? Currency::from($v['currency']) : null, Carbon::parse($v['paid_at']), $v['client_uuid'],
+                    isset($v['currency']) ? Currency::from($v['currency']) : null, $this->phoneTime($v['paid_at']), $v['client_uuid'],
                     $v['reference'] ?? null, $v['notes'] ?? null);
 
                 $results[] = ['client_uuid' => $uuid, 'status' => $payment->wasRecentlyCreated ? 'created' : 'duplicate', 'id' => $payment->id,
@@ -183,12 +183,12 @@ class CollectorController extends Controller
     public function completeOrder(Request $request, ServiceOrder $order, CompleteServiceOrder $action): ServiceOrderResource
     {
         $data = $request->validate([
-            'done_at' => ['nullable', 'date', 'before_or_equal:'.now()->addMinutes(10)->toIso8601String()],
+            'done_at' => ['nullable', 'date'],
             'notes' => ['nullable', 'string', 'max:255'],
         ]);
         abort_unless($this->onMyLines($request->user(), $order->subscriber_id), 403, __('muwalledi.errors.not_your_line'));
 
-        $order = $action->handle($order, $request->user(), isset($data['done_at']) ? Carbon::parse($data['done_at']) : null, $data['notes'] ?? null);
+        $order = $action->handle($order, $request->user(), isset($data['done_at']) ? $this->phoneTime($data['done_at']) : null, $data['notes'] ?? null);
 
         return new ServiceOrderResource($order->load('subscriber.line'));
     }
@@ -223,6 +223,14 @@ class CollectorController extends Controller
         ]);
 
         return new CollectionSessionResource($action->handle($request->user(), $data['day'], (int) $data['handed_over_minor'], $data['client_uuid'] ?? null, $data['notes'] ?? null));
+    }
+
+    /** A phone clock running ahead must not lose the cash or the reading: a future time is stored as "now". */
+    private function phoneTime(string $value): Carbon
+    {
+        $at = Carbon::parse($value);
+
+        return $at->isFuture() ? now() : $at;
     }
 
     private function onMyLines(User $user, int $subscriberId): bool

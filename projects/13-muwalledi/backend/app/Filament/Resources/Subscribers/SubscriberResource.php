@@ -35,6 +35,7 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
@@ -45,6 +46,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -194,12 +196,21 @@ class SubscriberResource extends Resource
             ->visible(fn () => auth()->user()->can('create', Payment::class))
             ->schema([
                 Radio::make('currency')->label(__('admin.fields.currency'))->options(fn () => collect(Currency::cases())->mapWithKeys(fn ($c) => [$c->value => $c->symbol().' '.$c->label()]))
-                    ->default(fn () => Setting::currency()->value)->inline()->live(),
-                TextInput::make('amount')->label(__('admin.fields.amount'))->required()->regex('/^\d+(\.\d{1,2})?$/')->extraInputAttributes(['dir' => 'ltr']),
+                    ->default(fn () => Setting::currency()->value)->inline()->live()->afterStateUpdated(fn (Set $set) => $set('confirm_extra', false)),
+                TextInput::make('amount')->label(__('admin.fields.amount'))->required()->regex('/^\d+(\.\d{1,2})?$/')->extraInputAttributes(['dir' => 'ltr'])
+                    ->live(onBlur: true)->afterStateUpdated(fn (Set $set) => $set('confirm_extra', false)),
                 TextInput::make('rate')->label(__('admin.fields.exchange_rate'))->regex('/^\d+(\.\d{1,6})?$/')->default(fn () => Setting::get('usd_rate'))
+                    ->live(onBlur: true)->afterStateUpdated(fn (Set $set) => $set('confirm_extra', false))
                     ->visible(fn (Get $get) => $get('currency') !== Setting::currency()->value)->required(fn (Get $get) => $get('currency') !== Setting::currency()->value),
                 Select::make('method')->label(__('admin.fields.method'))->options(PaymentMethod::class)->default('cash')->required(),
                 TextInput::make('reference')->label(__('admin.fields.reference'))->maxLength(100),
+                // Same second look as the collector app: a slipped zero is the costliest mistake.
+                Checkbox::make('confirm_extra')->label(__('admin.fields.confirm_extra'))
+                    ->visible(fn (Get $get, Subscriber $record) => self::paymentExtra($record, $get) > 0)
+                    ->helperText(fn (Get $get, Subscriber $record) => __('admin.messages.payment_extra', [
+                        'balance' => Fmt::money(max(0, $record->balance())), 'extra' => Fmt::money(self::paymentExtra($record, $get)),
+                    ]))
+                    ->accepted()->validationMessages(['accepted' => __('admin.messages.payment_extra_confirm')]),
             ])
             ->action(function (Subscriber $record, array $data) {
                 try {
@@ -211,6 +222,19 @@ class SubscriberResource extends Resource
                     Notification::make()->danger()->title($e->getMessage())->send();
                 }
             });
+    }
+
+    /** How much of the typed payment (in the base currency) is above what he owes; 0 while the form is incomplete. */
+    private static function paymentExtra(Subscriber $record, Get $get): int
+    {
+        $amount = trim((string) $get('amount'));
+        $rate = trim((string) ($get('rate') ?: Setting::get('usd_rate')));
+        $currency = $get('currency') instanceof Currency ? $get('currency') : Currency::tryFrom((string) $get('currency'));
+        if (! $currency || ! preg_match('/^\d+(\.\d{1,2})?$/', $amount) || ! preg_match('/^\d+(\.\d{1,6})?$/', $rate) || (float) $rate <= 0) {
+            return 0;
+        }
+
+        return max(0, Money::convert(Money::parse($amount), $currency, Setting::currency(), $rate) - max(0, $record->balance()));
     }
 
     public static function adjustmentAction(): Action

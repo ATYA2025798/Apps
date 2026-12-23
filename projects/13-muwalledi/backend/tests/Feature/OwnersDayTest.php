@@ -1,8 +1,10 @@
 <?php
 
 use App\Actions\Collection\CloseSession;
+use App\Actions\Ledger\RecordAdjustment;
 use App\Actions\Ledger\RecordPayment;
 use App\Actions\Ledger\ReversePayment;
+use App\Actions\Service\CompleteServiceOrder;
 use App\Actions\Service\CreateServiceOrder;
 use App\Enums\BillingType;
 use App\Enums\PaymentMethod;
@@ -12,10 +14,13 @@ use App\Enums\ServiceOrderType;
 use App\Enums\SubscriberStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Filament\Resources\Payments\Pages\ListPayments;
+use App\Filament\Resources\Subscribers\Pages\ViewSubscriber;
 use App\Filament\Widgets\ReconnectReady;
 use App\Models\Bill;
 use App\Models\Subscriber;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
+use Laravel\Sanctum\Sanctum;
 use Livewire\Livewire;
 
 /** Situations met while living an owner's and a collector's day (2026-12-22). */
@@ -154,4 +159,71 @@ it("tells the collector's phone which of today's payments were cancelled", funct
     app(ReversePayment::class)->handle($p, 'مبلغ خطأ', admin());
     $this->actingAs($s->line->collector, 'sanctum')->getJson('/api/v1/collector/session')->assertOk()
         ->assertJsonPath('data.collected_cash_minor', 700)->assertJsonPath('data.reversed_receipts', [$p->receipt_no]);
+});
+
+it('bills a cut-off subscriber whose reading synced after its week was closed, once', function () {
+    tariff(BillingType::Metered, 3000);
+    $s = subscriber(line(collector()));
+    $start = (int) $s->activeMeter->start_reading;
+    [$w1, $w2, $w3, $w4] = [period(28), period(21), period(14), period(7)];
+    reading($s, $start + 10, daysAgo(24));
+    issue($w1);
+    issue($w2);
+    $w2->update(['status' => PeriodStatus::Closed]);
+    $s->update(['status' => SubscriberStatus::Disconnected]);
+    reading($s, $start + 25, daysAgo(17)); // week 2, arrives after the close and after the cut
+
+    expect(issue($w3)['issued'])->toBe(1);
+    $w3->update(['status' => PeriodStatus::Closed]);
+    expect(issue($w4)['issued'])->toBe(0)
+        ->and(Bill::query()->where('subscriber_id', $s->id)->orderBy('id')->pluck('consumption_kwh')->all())->toBe([10, 15]);
+});
+
+it('lists a subscriber who was cut off without a reading as missing, only for the week of the cut', function () {
+    tariff(BillingType::Metered, 3000);
+    $s = subscriber(line($collector = collector()));
+    $order = app(CreateServiceOrder::class)->handle($s, ServiceOrderType::Disconnect, admin(), 'debt');
+    app(CompleteServiceOrder::class)->handle($order, $collector, daysAgo(10));
+
+    expect($s->fresh()->status)->toBe(SubscriberStatus::Disconnected)
+        ->and(issue(period(14))['missing_readings'])->toBe([$s->account_no])
+        ->and(issue(period(7))['missing_readings'])->toBe([]);
+});
+
+it('keeps the cash, the reading and the order of a collector whose phone clock runs ahead', function () {
+    $collector = collector();
+    $s = subscriber(line($collector));
+    $order = app(CreateServiceOrder::class)->handle($s, ServiceOrderType::Disconnect, admin(), 'debt');
+    Sanctum::actingAs($collector);
+    $ahead = now()->addHours(26)->toIso8601String();
+
+    $this->postJson('/api/v1/collector/readings/batch', ['items' => [['client_uuid' => (string) Str::uuid(), 'subscriber_id' => $s->id,
+        'value' => $s->activeMeter->start_reading + 5, 'read_at' => $ahead, 'photo_taken' => true]]])->assertJsonPath('results.0.status', 'created');
+    $this->postJson('/api/v1/collector/payments/batch', ['items' => [['client_uuid' => (string) Str::uuid(), 'subscriber_id' => $s->id,
+        'amount_minor' => 1000, 'method' => 'cash', 'paid_at' => $ahead]]])->assertJsonPath('results.0.status', 'created');
+    $this->postJson("/api/v1/collector/service-orders/{$order->id}/done", ['done_at' => $ahead])->assertOk();
+
+    expect($s->readings()->first()->read_at->isFuture())->toBeFalse()
+        ->and($s->payments()->first()->paid_at->isFuture())->toBeFalse()
+        ->and($order->fresh()->done_at->isFuture())->toBeFalse();
+});
+
+it('asks the accountant to confirm a dashboard payment above the balance', function () {
+    $s = subscriber(line(collector()));
+    app(RecordAdjustment::class)->handle($s, 5000, 'opening', admin());
+    $this->actingAs(accountant());
+    $page = fn () => Livewire::test(ViewSubscriber::class, ['record' => $s->id]);
+
+    $page()->callAction('payment', data: ['currency' => 'ILS', 'amount' => '5000', 'method' => 'cash'])->assertHasActionErrors(['confirm_extra']);
+    expect($s->payments()->count())->toBe(0);
+    // 20 USD × 3.65 = 73 ILS, also above the 50 he owes
+    $page()->callAction('payment', data: ['currency' => 'USD', 'amount' => '20', 'rate' => '3.65', 'method' => 'cash'])->assertHasActionErrors(['confirm_extra']);
+    // the tick belongs to the amount it was given for
+    $page()->mountAction('payment')->fillForm(['amount' => '60'])->fillForm(['confirm_extra' => true])->fillForm(['amount' => '6000'])
+        ->callMountedAction()->assertHasActionErrors(['confirm_extra']);
+    expect($s->payments()->count())->toBe(0);
+
+    $page()->callAction('payment', data: ['currency' => 'ILS', 'amount' => '50', 'method' => 'cash'])->assertHasNoActionErrors();
+    $page()->mountAction('payment')->fillForm(['amount' => '60'])->fillForm(['confirm_extra' => true])->callMountedAction()->assertHasNoActionErrors();
+    expect($s->fresh()->balance())->toBe(-6000);
 });

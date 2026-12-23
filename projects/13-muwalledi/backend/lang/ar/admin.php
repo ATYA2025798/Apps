@@ -22,6 +22,7 @@ return [
     ],
     'sections' => ['identity' => 'بيانات المشترك', 'connection' => 'الاشتراك والتوصيل', 'statement' => 'كشف الحساب'],
     'fields' => [
+        'confirm_extra' => 'نعم، استلمت هذا المبلغ فعلاً',
         'account_no' => 'رقم الاشتراك', 'address' => 'العنوان / وصف المكان', 'adjust_add' => 'إضافة على الرصيد (مدين)', 'adjust_sub' => 'خصم من الرصيد (دائن)',
         'amount' => 'المبلغ', 'app_login' => 'دخول التطبيق', 'applied_to' => 'سُدّد من', 'area' => 'المنطقة', 'balance' => 'الرصيد',
         'balance_after' => 'الرصيد بعد الدفع', 'bill' => 'الفاتورة', 'billing_type' => 'نوع الفوترة', 'body' => 'النص', 'by' => 'بواسطة',
@@ -93,6 +94,7 @@ return [
         'missing_tariffs' => ':n مشترك بلا تعرفة مطابقة',
         'order_created' => 'أُنشئ الأمر وأُسند لمحصّل الخط.',
         'outstanding_total' => 'إجمالي المستحق على المشتركين: :amount',
+        'payment_extra' => 'المبلغ أكبر من الرصيد. عليه :balance، والزيادة :extra تُحفظ رصيداً له.', 'payment_extra_confirm' => 'المبلغ أكبر من الرصيد: عدّله أو أكّد أنك استلمته فعلاً.',
         'payment_saved' => 'سُجّلت الدفعة (إيصال :receipt). الرصيد الآن :balance',
         'reading_saved' => 'حُفظت القراءة: استهلاك :consumption kWh — :flag',
         'reading_summary' => 'القراءة :value kWh · الاستهلاك :consumption · :flag',

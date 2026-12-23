@@ -8,6 +8,8 @@ use App\Enums\BillingType;
 use App\Enums\BillStatus;
 use App\Enums\LedgerType;
 use App\Enums\PeriodStatus;
+use App\Enums\ServiceOrderStatus;
+use App\Enums\ServiceOrderType;
 use App\Enums\SubscriberStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Bill;
@@ -17,13 +19,15 @@ use App\Models\Setting;
 use App\Models\Subscriber;
 use App\Models\User;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Spec §3 «الفاتورة»: one bill per active subscriber for the period —
  * metered = Σ consumption of the period's readings × the kWh tariff in force at the period end;
  * ampere = contracted amperes × ampere price; flat = flat amount.
- * Metered subscribers cut off during the period still pay for the power used before the cut.
+ * Metered subscribers who are cut off still pay for the power used before the cut, also when that reading synced late;
+ * cut during or after the period without any reading → reported as missing. Already off → skipped.
  * Readings that reached the server after their period was closed are billed with the next one (see unbilledSince).
  * Metered subscribers without a reading in the period, and subscribers without a tariff, are skipped and reported.
  * Can be re-run while the period is not closed: it only bills subscribers that have no bill yet (late readings).
@@ -44,7 +48,6 @@ class IssuePeriod
         }
 
         $from = $period->startsAtUtc();
-        $to = $period->endsAtUtc();
         $cap = Setting::int('official_cap_per_kwh');
         $dueDays = Setting::int('due_days');
         $currency = Setting::currency();
@@ -55,12 +58,21 @@ class IssuePeriod
         Subscriber::query()
             ->where(fn ($q) => $q->where('status', SubscriberStatus::Active->value)
                 ->orWhere(fn ($w) => $w->where('status', SubscriberStatus::Disconnected->value)
-                    ->where('billing_type', BillingType::Metered->value)
-                    ->whereHas('readings', fn ($r) => $r->whereBetween('read_at', [$from, $to])->where('consumption', '>', 0))))
+                    ->where('billing_type', BillingType::Metered->value)))
+            ->withExists(['serviceOrders as cut_since_start' => fn ($o) => $o->where('type', ServiceOrderType::Disconnect->value)
+                ->where('status', ServiceOrderStatus::Done->value)->where('done_at', '>=', $from)])
             ->with('activeMeter')->orderBy('id')
-            ->chunkById(200, function ($subscribers) use ($period, $by, $from, $to, $cap, $dueDays, $currency, &$report, $alreadyBilled) {
+            ->chunkById(200, function ($subscribers) use ($period, $by, $cap, $dueDays, $currency, &$report, $alreadyBilled) {
                 foreach ($subscribers as $subscriber) {
                     if ($alreadyBilled->has($subscriber->id)) {
+                        continue;
+                    }
+                    $readings = $subscriber->billing_type === BillingType::Metered ? $this->readingsToBill($subscriber, $period) : null;
+                    if ($subscriber->status === SubscriberStatus::Disconnected && $readings->sum('consumption') <= 0) {
+                        if ($readings->isEmpty() && $subscriber->cut_since_start) {
+                            $report['missing_readings'][] = $subscriber->account_no;
+                        }
+
                         continue;
                     }
                     $tariff = $this->tariffs->handle($subscriber->billing_type, $subscriber->category, $period->type, $period->ends_on);
@@ -73,8 +85,6 @@ class IssuePeriod
                     $line = ['previous_reading' => null, 'current_reading' => null, 'consumption_kwh' => null, 'amperes' => null];
                     switch ($subscriber->billing_type) {
                         case BillingType::Metered:
-                            $readings = MeterReading::query()->where('subscriber_id', $subscriber->id)
-                                ->whereBetween('read_at', [$this->unbilledSince($subscriber, $period) ?? $from, $to])->orderBy('read_at')->orderBy('id')->get(['meter_id', 'value', 'consumption']);
                             if ($readings->isEmpty()) {
                                 $report['missing_readings'][] = $subscriber->account_no;
 
@@ -134,6 +144,14 @@ class IssuePeriod
         ]);
 
         return $report;
+    }
+
+    /** @return Collection<int, MeterReading> */
+    private function readingsToBill(Subscriber $subscriber, BillingPeriod $period): Collection
+    {
+        return MeterReading::query()->where('subscriber_id', $subscriber->id)
+            ->whereBetween('read_at', [$this->unbilledSince($subscriber, $period) ?? $period->startsAtUtc(), $period->endsAtUtc()])
+            ->orderBy('read_at')->orderBy('id')->get(['meter_id', 'value', 'consumption']);
     }
 
     /**

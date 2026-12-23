@@ -22,6 +22,7 @@ return [
     ],
     'sections' => ['identity' => 'Subscriber details', 'connection' => 'Subscription & connection', 'statement' => 'Account statement'],
     'fields' => [
+        'confirm_extra' => 'Yes, I really received this amount',
         'account_no' => 'Account no.', 'address' => 'Address / place', 'adjust_add' => 'Add to balance (debit)', 'adjust_sub' => 'Deduct from balance (credit)',
         'amount' => 'Amount', 'app_login' => 'App login', 'applied_to' => 'Applied to', 'area' => 'Area', 'balance' => 'Balance',
         'balance_after' => 'Balance after payment', 'bill' => 'Bill', 'billing_type' => 'Billing type', 'body' => 'Text', 'by' => 'By',
@@ -93,6 +94,7 @@ return [
         'missing_tariffs' => ':n subscribers without a matching tariff',
         'order_created' => 'Order created and assigned to the line collector.',
         'outstanding_total' => 'Total owed by subscribers: :amount',
+        'payment_extra' => 'More than the balance. He owes :balance; the extra :extra stays as his credit.', 'payment_extra_confirm' => 'The amount is more than the balance: change it, or confirm you really received it.',
         'payment_saved' => 'Payment recorded (receipt :receipt). Balance now :balance',
         'reading_saved' => 'Reading saved: :consumption kWh — :flag',
         'reading_summary' => 'Reading :value kWh · consumption :consumption · :flag',

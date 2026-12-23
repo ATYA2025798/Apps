@@ -7,6 +7,7 @@ use App\Enums\OrderStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Order;
 use App\Models\User;
+use App\Notifications\OrderUnassigned;
 use Illuminate\Support\Facades\DB;
 
 /** Dispatcher takes an assigned (not yet picked up) order back to "new". */
@@ -30,6 +31,7 @@ class UnassignOrder
             $order->save();
             if ($driver) {
                 $this->sync->handle($driver);
+                $driver->user?->notify(new OrderUnassigned($order));
             }
 
             return $order->refresh();

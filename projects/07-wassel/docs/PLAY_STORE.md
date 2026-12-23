@@ -19,11 +19,12 @@
 | Location (fine/coarse, foreground) | the customer's tracking link and the dispatcher's live map, **only while an order is on the way** | Location permission form: "foreground only"; no background location permission requested |
 | FOREGROUND_SERVICE_LOCATION | keep sharing with the screen off during a delivery; ongoing notification | Foreground service declaration: type *location*, user-visible task "delivering an order" — video of the notification to be recorded |
 | Camera (via system picker) | proof-of-delivery photo | — |
-| Notifications | the ongoing "sharing location" notification (Android 13+) | — |
+| Notifications | the ongoing "sharing location" notification, and orders assigned to or taken from the driver (Android 13+) | — |
 
 ## Data safety (draft)
 - **Collected:** name and phone (account), precise location (only during deliveries; deleted from the server after 7 days), photos (proof of
-  delivery), app activity (order status changes). **Not collected:** contacts, messages, files, financial accounts.
+  delivery), app activity (order status changes), device or other IDs (Firebase installation ID, for notifications only; the notification text passes
+  through Google Firebase). **Not collected:** contacts, messages, files, financial accounts.
 - **Purpose:** app functionality (deliveries, cash settlement), fraud prevention (delivery proof). **Not** advertising or analytics. **Not shared**
   with third parties (the merchant sees the order status; the customer sees the driver's first name, phone during delivery and approximate position).
 - Encrypted in transit (HTTPS); users can ask the company to delete their account.

@@ -35,6 +35,12 @@ return [
         'auto_returned' => 'مرتجع تلقائياً بعد :n محاولات فاشلة',
         'returned_by_staff' => 'أعيد للمتجر بقرار الموزع',
     ],
+    // On a locked screen: never the customer's name, phone or address.
+    'push' => [
+        'order_assigned' => ['title' => 'طلب جديد لك', 'body' => 'الطلب :number من :merchant، منطقة :zone. افتح التطبيق لاستلامه.'],
+        'order_unassigned' => ['title' => 'سُحب منك طلب', 'body' => 'الطلب :number من :merchant لم يعد معك.'],
+        'order_cancelled' => ['title' => 'أُلغي طلب معك', 'body' => 'الطلب :number من :merchant أُلغي، لا تذهب لاستلامه.'],
+    ],
     'public' => [
         'title' => 'تتبع طلبك',
         'order' => 'الطلب :number',

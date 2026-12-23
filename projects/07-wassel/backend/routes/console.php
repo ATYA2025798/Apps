@@ -11,3 +11,6 @@ Artisan::command('wassel:prune-locations', function () {
 })->purpose('Delete driver location points older than the retention period');
 
 Schedule::command('wassel:prune-locations')->dailyAt('03:10');
+
+// Sends queued phone notifications even where no permanent worker runs (at most a minute late).
+Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute()->withoutOverlapping(5);

@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Driver\DriverController;
 use App\Http\Controllers\Api\Driver\DriverOrderController;
 use App\Http\Controllers\Api\Merchant\MerchantOrderController;
+use App\Http\Controllers\Api\PushDeviceController;
 use App\Http\Controllers\Api\RealtimeController;
 use App\Http\Controllers\Api\TrackingController;
 use App\Http\Controllers\Api\ZoneController;
@@ -28,6 +29,7 @@ Route::prefix('v1')->group(function () {
             Route::post('driver/location', [DriverController::class, 'location'])->middleware('throttle:location');
             Route::get('driver/settlement/today', [DriverController::class, 'today']);
             Route::get('driver/settlements', [DriverController::class, 'settlements']);
+            Route::post('push-devices', [PushDeviceController::class, 'store']);
         });
 
         // ---- Merchant (portal users / integrations) ----

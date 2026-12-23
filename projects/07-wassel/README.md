@@ -8,7 +8,7 @@
 <img alt="Filament 5" src="https://img.shields.io/badge/Filament-5-F59E0B">
 <img alt="Reverb" src="https://img.shields.io/badge/Reverb-WebSockets-0A0A0A">
 <img alt="Flutter 3.50" src="https://img.shields.io/badge/Flutter-3.50-02569B">
-<img alt="Tests" src="https://img.shields.io/badge/tests-151%20backend%20%C2%B7%2033%20mobile-15803D">
+<img alt="Tests" src="https://img.shields.io/badge/tests-186%20backend%20%C2%B7%2052%20mobile-15803D">
 <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-FACC15">
 </p>
 
@@ -109,17 +109,17 @@ docker compose exec app php artisan migrate --seed
 
 ## الاختبارات
 ```bash
-cd backend && php artisan test         # 151 اختباراً / 559 تأكيداً — ناجحة
+cd backend && php artisan test         # 186 اختباراً / 708 تأكيدات — ناجحة
 ./vendor/bin/pint --test               # نظيف
 cd ../mobile && flutter analyze        # 0 مشاكل
-flutter test                           # 33 اختباراً — ناجحة
+flutter test                           # 52 اختباراً — ناجحة
 ```
 كل معيار قبول في المواصفة له اختبار باسمه في `backend/tests/Feature/AcceptanceCriteriaTest.php`.
 
 ## خارطة الطريق
 - ETA محسوب عند توفر دبابيس كافية · تحسين ترتيب التوصيل لعدة طلبات مع السائق.
 - توقيع المستلم على الشاشة (الحقل موجود في `proofs.signature_path`).
-- إشعارات Push للسائق عند التعيين (FCM) · قناة واتساب Cloud API بدل `wa.me` (الواجهة `MessagingChannel` جاهزة).
+- قناة واتساب Cloud API بدل `wa.me` (الواجهة `MessagingChannel` جاهزة). (إشعارات جوال السائق جاهزة وتنتظر حساب Firebase: `docs/PUSH.ar.md`)
 - تكامل مع منصات المتاجر (Webhook لإنشاء الطلبات) · تعدد العملات.
 
 ## الإسناد
@@ -151,8 +151,8 @@ settlements, reports, users. Realtime via Reverb (private `dispatch`, public `tr
 
 **Driver app.** Availability switch, my orders, one big next-step button, camera proof, failure reasons, today's custody, history; Arabic/English,
 dark mode; Drift outbox (ordered, idempotent by `client_uuid`); location shared every 30 s only while an order is on the way, with a visible
-foreground notification.
+foreground notification. The phone rings when an order is assigned, taken back or cancelled, once the owner adds a Firebase account (`docs/PUSH.ar.md`).
 
-**Quick start** — see the commands and demo accounts above (password `password`). **Tests:** 151 Pest tests / 559 assertions, Pint clean,
-`flutter analyze` 0 issues, 33 Flutter tests. **Docs:** [`docs/`](docs/) — USER_GUIDE.ar, ARCHITECTURE, API (+ openapi.json), SETUP, DEPLOYMENT,
+**Quick start** — see the commands and demo accounts above (password `password`). **Tests:** 186 Pest tests / 708 assertions, Pint clean,
+`flutter analyze` 0 issues, 52 Flutter tests. **Docs:** [`docs/`](docs/) — USER_GUIDE.ar, ARCHITECTURE, API (+ openapi.json), SETUP, DEPLOYMENT,
 PLAY_STORE, PRIVACY_POLICY.ar, CHANGELOG. **License:** MIT. Fonts: Cairo (OFL). Map data © OpenStreetMap contributors.

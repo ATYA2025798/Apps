@@ -7,7 +7,9 @@
 4. First admin: `php artisan tinker` → `User::create([...])->assignRole('admin')`. **Do not run the demo seeder in production.**
 5. `php artisan filament:assets && php artisan storage:link && php artisan optimize`
 6. Nginx root → `backend/public`, HTTPS with Let's Encrypt. `client_max_body_size 8m;` (proof photos ≤ 6 MB).
-7. **Scheduler:** `* * * * * cd /path/backend && php artisan schedule:run >> /dev/null 2>&1` (daily pruning of location points).
+7. **Scheduler:** `* * * * * cd /path/backend && php artisan schedule:run >> /dev/null 2>&1` (daily pruning of location points, and phone notifications).
+   Notifications are queued (four tries) and the scheduler empties the queue every minute, so no separate worker is needed; for no delay run
+   `php artisan queue:work` under Supervisor. Firebase setup: `docs/PUSH.ar.md`, check with `php artisan push:test {phone}`.
 8. **Reverb** under Supervisor: `php artisan reverb:start --host=0.0.0.0 --port=8080`, proxied at `wss://your-domain/app`;
    `REVERB_CLIENT_HOST=your-domain`, `REVERB_CLIENT_PORT=443`, `REVERB_CLIENT_SCHEME=https`. If Reverb is down every page polls.
 9. **Proof photos** are on the private `local` disk (`storage/app/private/proofs`) and served only to signed-in users allowed to see the order. Back them up with the database.

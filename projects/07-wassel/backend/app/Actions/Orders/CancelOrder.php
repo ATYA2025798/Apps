@@ -7,6 +7,7 @@ use App\Enums\OrderStatus;
 use App\Events\OrderChanged;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Order;
+use App\Notifications\OrderCancelled;
 use Illuminate\Support\Facades\DB;
 
 /** Cancels an order nobody picked up yet: frees its driver, and the board and the customer's page learn about it. */
@@ -24,6 +25,7 @@ class CancelOrder
             $order->delete();
             if ($order->driver) {
                 $this->sync->handle($order->driver);
+                $order->driver->user?->notify(new OrderCancelled($order));
             }
             OrderChanged::dispatch($order);
 

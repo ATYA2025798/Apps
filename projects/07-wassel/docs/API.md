@@ -24,6 +24,7 @@ Base URL: `https://your-domain/api/v1` · OpenAPI: [`openapi.json`](openapi.json
 | POST | `/driver/location` | driver | `{lat, lng, accuracy?, recorded_at?}` → 200 `{tracking: true, interval: 30}` or **409** `{tracking: false}` outside on_the_way; 20/min |
 | GET | `/driver/settlement/today` | driver | cash on hand, commission, to hand over, open settlement + orders, closed today |
 | GET | `/driver/settlements` | driver | history |
+| POST | `/push-devices` | driver | `{installation_id}` registers this phone for push; it stops with the session. Push data: `kind` = order_assigned\|order_unassigned\|order_cancelled, `order_id` |
 | GET/POST | `/merchant/orders` | merchant | list (filters `status`, `updated_since`) / create |
 | GET | `/merchant/orders/{id}` | merchant (own) | includes `tracking_url` |
 | GET | `/merchant/customers/lookup?phone=` | merchant | saved addresses of own customers only |

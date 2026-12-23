@@ -13,6 +13,7 @@ import 'package:wassel/core/location/location_tracker.dart';
 import 'package:wassel/core/network/api_client.dart';
 import 'package:wassel/core/network/api_exception.dart';
 import 'package:wassel/core/providers.dart';
+import 'package:wassel/core/push/push_service.dart';
 import 'package:wassel/core/storage/prefs.dart';
 import 'package:wassel/core/sync/sync_service.dart';
 import 'package:wassel/features/auth/data/app_user.dart';
@@ -21,6 +22,8 @@ import 'package:wassel/features/custody/data/custody_repository.dart';
 import 'package:wassel/features/orders/data/driver_order.dart';
 import 'package:wassel/features/orders/data/orders_repository.dart';
 import 'package:wassel/features/orders/presentation/deliver_screen.dart';
+
+import 'fake_push.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -135,8 +138,10 @@ class SpyOrdersRepository extends OrdersRepository {
   }
 
   /// Offline in widget tests: details come from the cache.
+  ApiErrorKind fetchError = ApiErrorKind.network;
+
   @override
-  Future<DriverOrder> fetch(int id) async => throw ApiException(ApiErrorKind.network);
+  Future<DriverOrder> fetch(int id) async => throw ApiException(fetchError);
 }
 
 class TestHarness {
@@ -159,6 +164,8 @@ Future<TestHarness> pumpWassel(
   bool online = true,
   Custody? custody,
   String? photoPath,
+  FakePush? push,
+  MockApi? api,
 }) async {
   // The size of the phone in a driver's hand (412×915 dp), not the 800×600 test default.
   tester.view.physicalSize = const Size(1236, 2745);
@@ -187,6 +194,8 @@ Future<TestHarness> pumpWassel(
         authRepositoryProvider.overrideWithValue(auth),
         custodyRepositoryProvider.overrideWithValue(custodyRepo),
         ordersRepositoryProvider.overrideWithValue(spy),
+        pushServiceProvider.overrideWithValue(push ?? FakePush()),
+        if (api != null) apiClientProvider.overrideWithValue(api),
         connectivityProvider.overrideWith((ref) => Stream.value(online)),
         positionSourceProvider.overrideWithValue(source),
         locationTrackerProvider.overrideWith((ref) => LocationTracker(api: MockApi(), source: source)),

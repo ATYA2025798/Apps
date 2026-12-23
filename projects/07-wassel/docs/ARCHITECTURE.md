@@ -115,6 +115,10 @@ sequenceDiagram
 Sync runs on start, when connectivity returns, every 45 s and after each action. `LocationTracker` listens to the active orders: it starts the
 geolocator stream (Android foreground-service notification) only when one is `on_the_way`, posts every 30 s, and stops on 409 or when none is left.
 
+## Phone notifications
+`AssignOrder`, `UnassignOrder` and `CancelOrder` notify the driver's user; `FcmChannel` queues one `SendPush` per registered phone after commit. Nothing is stored:
+the order list is the record. Without a Firebase file nothing is sent (`PUSH.ar.md`).
+
 ## Realtime
 `OrderChanged` (after commit) and `DriverMoved` broadcast on `private-dispatch` (staff, authorised in `routes/channels.php`) and
 `track.{token}` (public; payload = id, number, status, driver id / position — no names, phones or addresses). The dashboard script

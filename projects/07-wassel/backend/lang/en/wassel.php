@@ -35,6 +35,12 @@ return [
         'auto_returned' => 'Returned automatically after :n failed attempts',
         'returned_by_staff' => 'Returned to the merchant by the dispatcher',
     ],
+    // On a locked screen: never the customer's name, phone or address.
+    'push' => [
+        'order_assigned' => ['title' => 'New order for you', 'body' => 'Order :number from :merchant, zone :zone. Open the app to pick it up.'],
+        'order_unassigned' => ['title' => 'An order was taken back', 'body' => 'Order :number from :merchant is no longer with you.'],
+        'order_cancelled' => ['title' => 'An order was cancelled', 'body' => 'Order :number from :merchant was cancelled, do not go to pick it up.'],
+    ],
     'public' => [
         'title' => 'Track your order',
         'order' => 'Order :number',

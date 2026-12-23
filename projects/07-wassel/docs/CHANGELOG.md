@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased — phone notifications
+- The driver's phone rings while the app is closed when an order is assigned to them, taken back, or cancelled (Firebase Cloud Messaging). Off until the owner adds the Firebase files, see `docs/PUSH.ar.md`. New endpoint `POST push-devices`, command `push:test`, queued sending with retries; the scheduler now empties the queue every minute.
+
 ## Unreleased — 2026-12-17 (UI fixes)
 - Dashboard: status/timeline badges no longer clip Arabic labels (Cairo is 1.874em tall; Filament's badge line height was 1.333 with overflow hidden) — small unlayered CSS override on every panel page.
 - Tracking page: status badge line height covers Cairo glyphs.

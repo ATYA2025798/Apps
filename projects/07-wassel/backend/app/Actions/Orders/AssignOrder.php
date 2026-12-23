@@ -9,6 +9,8 @@ use App\Exceptions\BusinessRuleException;
 use App\Models\Driver;
 use App\Models\Order;
 use App\Models\User;
+use App\Notifications\OrderAssigned;
+use App\Notifications\OrderUnassigned;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -35,13 +37,18 @@ class AssignOrder
 
         return DB::transaction(function () use ($order, $driver, $actor) {
             $previous = $order->driver;
+            $takenAway = $order->status === OrderStatus::Assigned; // a failed order was no longer waiting with him
             $order->driver_id = $driver->id;
             $order->failure_reason = null;
             $this->moveTo($order, OrderStatus::Assigned, $actor);
             $this->sync->handle($driver);
             if ($previous && $previous->id !== $driver->id) {
                 $this->sync->handle($previous);
+                if ($takenAway) {
+                    $previous->user?->notify(new OrderUnassigned($order));
+                }
             }
+            $driver->user?->notify(new OrderAssigned($order));
 
             return $order->refresh();
         });

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_urgent">طلباتي</string>
+    <string name="channel_urgent_about">طلب جديد لك، أو طلب سُحب منك أو أُلغي</string>
+</resources>

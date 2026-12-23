@@ -29,4 +29,8 @@ return [
         'invalid_credentials' => 'Wrong phone number or password.',
         'inactive_account' => 'This account is disabled.',
     ],
+    // On a locked screen: never the orphan's name, photo, place or any detail.
+    'push' => [
+        'video_ready' => ['title' => 'Your sponsorship video is ready', 'body' => 'Open the app to watch it.'],
+    ],
 ];

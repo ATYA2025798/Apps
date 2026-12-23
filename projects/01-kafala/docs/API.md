@@ -8,7 +8,7 @@
 - Create endpoints used offline are **idempotent by `client_uuid`**: first call → 201, repeat → 200 with the same record.
 - Rate limits: login 10/min/IP and 5/min/phone · API 120/min/user · uploads 600/min/user.
 
-## Endpoints (27)
+## Endpoints (28)
 | Method | Path | Role | Notes |
 |---|---|---|---|
 | POST | `/auth/login` | — | `{phone, password, device_name?}` → `{token, user}` |
@@ -38,6 +38,7 @@
 | GET | `/sponsor/orphans/{id}/updates` | sponsor | updates with `visible_to_sponsor = true` |
 | GET | `/sponsor/reports` | sponsor | quarterly reports of own orphans |
 | GET | `/sponsor/reports/{id}.pdf` | sponsor | PDF |
+| POST | `/push-devices` | sponsor | `{installation_id}` registers this phone for push; it stops with the session. Push data: `kind` = video_ready, `sponsorship_id` (nothing about the child) |
 
 Public (web, not API): `GET /v/{token}` sponsor page, `GET /v/{token}/video` — throttled 60/min, 404 for unknown/malformed tokens, 410 after expiry.
 

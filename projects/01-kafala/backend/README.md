@@ -6,5 +6,5 @@ See [`../README.md`](../README.md), [`../docs/SETUP.md`](../docs/SETUP.md), [`..
 ```bash
 composer install && cp .env.example .env && php artisan key:generate
 php artisan migrate --seed && php artisan serve
-./vendor/bin/pest     # 121 tests
+./vendor/bin/pest     # 169 tests
 ```

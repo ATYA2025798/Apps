@@ -1,5 +1,10 @@
 # Changelog — كفالة
 
+## Unreleased — phone notifications
+### Added
+- The sponsor's phone rings while the app is closed when a delivery video of their sponsorship is approved (Firebase Cloud Messaging). The text never mentions the child. Off until the owner adds the Firebase files, see `docs/PUSH.ar.md`. New endpoint `POST /push-devices` (sponsors), command `push:test`, sending with retries on its own `push` queue, which the scheduler empties every minute.
+- Tests: 169 Pest, 44 Flutter.
+
 ## [1.0.2] — 2026-12-17
 ### Fixed
 - Empty states in the dashboard read as broken Arabic («لا يوجد orphan documents», «لا يوجد الأيتام»). Every resource table and orphan relation manager now has its own Arabic empty state («لا توجد وثائق مرفوعة بعد», «لا يوجد أيتام بعد»…), and the relation managers set their labels on the table instead of the deprecated static overrides.

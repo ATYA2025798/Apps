@@ -86,6 +86,9 @@ sequenceDiagram
   App->>API: GET /sync/changes?since=server_time → orphans, due payments, delivery statuses
 ```
 
+## Phone notifications
+`ReviewDelivery::approve` notifies the sponsor's user (`VideoReady`); `FcmChannel` queues one `SendPush` per registered phone after commit, on the `push` queue. Nothing is stored: the sponsorship page is the record. The message holds a fixed text and the sponsorship id, never anything about the child. Without a Firebase file nothing is sent (`PUSH.ar.md`).
+
 ## Key decisions
 - **Own tus server** instead of a package (see spec §10): small surface (POST/HEAD/PATCH/DELETE), and AC1 is tested end-to-end with a real 50MB body cut mid-chunk. The bytes on disk are the source of truth for the offset.
 - **wa.me deep links** behind `MessagingChannel` (free, officer taps send). A Cloud API driver can be bound in `AppServiceProvider`.

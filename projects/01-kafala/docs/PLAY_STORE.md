@@ -24,6 +24,7 @@ Kafala is for charities that run orphan sponsorships. Field agents see this mont
 | Name, phone (account) | Yes | No | Account management | No |
 | Photos and videos (delivery proof) | Yes (agent role) | Shared with the sponsor of that child only | App functionality | No (agent) |
 | Signature image | Yes (agent role) | No | App functionality | No |
+| Device or other IDs (Firebase installation ID) | Yes (sponsor role) | No (processed by Google Firebase to deliver notifications) | App functionality | Yes (notifications can be refused) |
 | Approximate/precise location | No (field exists in API, not used by the app yet) | — | — | — |
 - Data encrypted in transit: Yes (HTTPS in release). Users can request deletion: Yes, via the organisation.
 

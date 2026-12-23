@@ -38,7 +38,7 @@ admin `0590000001` · officer `0590000002` · agent `0590000003` · agent 2 `059
 ## Tests
 ```bash
 cd backend
-./vendor/bin/pest                  # 131 tests / 499 assertions (≈10 s)
+./vendor/bin/pest                  # 169 tests / 1489 assertions
 ./vendor/bin/pest --group=slow     # only the 50MB tus acceptance test
 ./vendor/bin/pint --test           # code style
 ```
@@ -50,7 +50,7 @@ cd mobile
 flutter pub get
 dart run build_runner build        # only if you change Drift tables (generated file is committed)
 flutter analyze                    # 0 issues
-flutter test                       # 26 tests
+flutter test                       # 44 tests
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1   # Android emulator → host machine
 ```
 On a real phone use your computer's LAN IP (`http://192.168.x.x:8000/api/v1`) and run `php artisan serve --host=0.0.0.0`. Debug builds allow plain HTTP; release builds require HTTPS.

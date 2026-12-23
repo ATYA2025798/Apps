@@ -29,4 +29,8 @@ return [
         'invalid_credentials' => 'رقم الهاتف أو كلمة المرور غير صحيحة.',
         'inactive_account' => 'الحساب موقوف.',
     ],
+    // On a locked screen: never the orphan's name, photo, place or any detail.
+    'push' => [
+        'video_ready' => ['title' => 'فيديو كفالتك جاهز', 'body' => 'افتح التطبيق لمشاهدته.'],
+    ],
 ];

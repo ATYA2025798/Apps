@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\Agent;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\PushDeviceController;
 use App\Http\Controllers\Api\Sponsor;
 use App\Http\Controllers\Api\SyncController;
 use App\Http\Controllers\Api\TusController;
@@ -39,6 +40,7 @@ Route::prefix('v1')->group(function () {
         });
 
         // ---- Sponsor ----
+        Route::post('push-devices', [PushDeviceController::class, 'store'])->middleware(['role:sponsor', 'throttle:api']);
         Route::middleware(['role:sponsor', 'throttle:api'])->prefix('sponsor')->group(function () {
             Route::get('sponsorships', [Sponsor\SponsorshipController::class, 'index']);
             Route::get('sponsorships/{sponsorship}', [Sponsor\SponsorshipController::class, 'show']);

@@ -7,6 +7,7 @@ import 'package:kafala/core/db/app_database.dart';
 import 'package:kafala/core/network/api_client.dart';
 import 'package:kafala/core/network/api_exception.dart';
 import 'package:kafala/core/providers.dart';
+import 'package:kafala/core/push/push_service.dart';
 import 'package:kafala/core/storage/prefs.dart';
 import 'package:kafala/core/sync/sync_service.dart';
 import 'package:kafala/features/auth/data/app_user.dart';
@@ -15,15 +16,25 @@ import 'package:kafala/features/sponsor/data/sponsor_repository.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fake_push.dart';
+
 class MockAuthRepository extends Mock implements AuthRepository {}
+
+class MockApi extends Mock implements ApiClient {}
 
 class FakeSponsorRepository implements SponsorRepository {
   FakeSponsorRepository(this.items, {this.delivered = const [], this.news = const []});
 
   final List<Json> items, delivered, news;
+  int asked = 0;
+  bool offline = false;
 
   @override
-  Future<List<Json>> sponsorships() async => items;
+  Future<List<Json>> sponsorships() async {
+    asked++;
+    if (offline) throw ApiException(ApiErrorKind.network);
+    return items;
+  }
 
   @override
   Future<List<Json>> deliveries(int sponsorshipId) async => delivered;
@@ -67,6 +78,9 @@ Future<AppDatabase> pumpKafala(
   List<Json> news = const [],
   String locale = 'ar',
   SyncService? sync,
+  FakePush? push,
+  MockApi? api,
+  FakeSponsorRepository? sponsor,
 }) async {
   SharedPreferences.setMockInitialValues({'locale': locale});
   final prefs = await Prefs.load();
@@ -82,8 +96,10 @@ Future<AppDatabase> pumpKafala(
         authRepositoryProvider.overrideWithValue(auth),
         connectivityProvider.overrideWith((ref) => Stream.value(true)),
         autoSyncProvider.overrideWithValue(null),
+        pushServiceProvider.overrideWithValue(push ?? FakePush()),
+        if (api != null) apiClientProvider.overrideWithValue(api),
         if (sync != null) syncServiceProvider.overrideWithValue(sync),
-        sponsorRepositoryProvider.overrideWithValue(FakeSponsorRepository(sponsorships, delivered: deliveries, news: news)),
+        sponsorRepositoryProvider.overrideWithValue(sponsor ?? FakeSponsorRepository(sponsorships, delivered: deliveries, news: news)),
       ],
       child: const KafalaApp(),
     ),

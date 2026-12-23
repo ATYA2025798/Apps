@@ -63,6 +63,12 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasOne(Sponsor::class);
     }
 
+    /** Phones that ring for this person. @return HasMany<PushDevice, $this> */
+    public function pushDevices(): HasMany
+    {
+        return $this->hasMany(PushDevice::class);
+    }
+
     /** @return HasMany<Orphan, $this> */
     public function assignedOrphans(): HasMany
     {

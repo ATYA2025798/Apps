@@ -7,7 +7,7 @@
 <img alt="Laravel 13" src="https://img.shields.io/badge/Laravel-13-FF2D20">
 <img alt="Filament 5" src="https://img.shields.io/badge/Filament-5-F59E0B">
 <img alt="Flutter 3.50" src="https://img.shields.io/badge/Flutter-3.50-02569B">
-<img alt="Tests" src="https://img.shields.io/badge/tests-131%20backend%20%C2%B7%2026%20mobile-15803D">
+<img alt="Tests" src="https://img.shields.io/badge/tests-169%20backend%20%C2%B7%2044%20mobile-15803D">
 <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-0F766E">
 </p>
 
@@ -63,7 +63,7 @@
 | PDF | mPDF 8 مع تشكيل عربي (OTL) |
 | الرفع | خادم tus 1.0.0 مدمج (creation + termination) |
 | الجوال | Flutter 3.50 · Riverpod 3 · go_router · dio · Drift · camera · signature · video_player · video_compress |
-| الاختبارات | Pest 4 (131 اختباراً) · flutter_test (26 اختباراً) |
+| الاختبارات | Pest 4 (169 اختباراً) · flutter_test (44 اختباراً) |
 
 ```mermaid
 flowchart LR
@@ -98,14 +98,14 @@ cd ../mobile && flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/
 
 ## الاختبارات
 ```bash
-cd backend && ./vendor/bin/pest          # 131 اختباراً، 499 تأكيداً — منها اختبار رفع 50MB مع انقطاع واستئناف
-cd mobile && flutter analyze && flutter test   # 0 مشاكل · 26 اختباراً
+cd backend && ./vendor/bin/pest          # 169 اختباراً، 1489 تأكيداً — منها اختبار رفع 50MB مع انقطاع واستئناف
+cd mobile && flutter analyze && flutter test   # 0 مشاكل · 44 اختباراً
 ```
 كل معيار قبول في المواصفة له اختبار باسمه في `backend/tests/Feature/Acceptance/AcceptanceCriteriaTest.php` (AC1–AC6).
 
 ## خارطة الطريق
 - سائق WhatsApp Cloud API خلف واجهة `MessagingChannel` (إرسال تلقائي بدلاً من wa.me).
-- إشعارات push للكافل عند اعتماد فيديو جديد.
+- تشغيل إشعارات جوال الكافل عند اعتماد فيديو جديد: جاهزة وتنتظر ملفات Firebase (`docs/PUSH.ar.md`).
 - طمس الوجوه تلقائياً في الفيديو عند مستوى "إخفاء الوجه".
 - بصمة الإبهام كبديل للتوقيع، وموقع GPS اختياري للتسليم.
 - بوابة دفع إلكتروني للكافل.
@@ -127,7 +127,7 @@ cd mobile && flutter analyze && flutter test   # 0 مشاكل · 26 اختبار
 
 **Who.** Admin and sponsorship officer (Filament dashboard), field agent (Android, offline-first, only assigned orphans), sponsor (Android + public page, only their own data).
 
-**Features.** Dashboard counters; orphan profiles with documents, updates and a **privacy level** (full / initials / hide face); shared sponsorships by percentage; multi-currency payments with an exchange-rate snapshot; delivery review with video player, signature, approve/reject and a pre-filled WhatsApp button; scheduled quarterly PDF reports; audit log. Agent app: Drift-backed due list, in-app recorder with a 3-minute limit, signature pad, upload queue (720p compression → resumable tus → attach) and an ordered, idempotent outbox. Sponsor app: privacy-filtered orphan card, delivery timeline with video, receipts and reports.
+**Features.** Dashboard counters; orphan profiles with documents, updates and a **privacy level** (full / initials / hide face); shared sponsorships by percentage; multi-currency payments with an exchange-rate snapshot; delivery review with video player, signature, approve/reject and a pre-filled WhatsApp button; scheduled quarterly PDF reports; audit log. Agent app: Drift-backed due list, in-app recorder with a 3-minute limit, signature pad, upload queue (720p compression → resumable tus → attach) and an ordered, idempotent outbox. Sponsor app: privacy-filtered orphan card, delivery timeline with video, receipts and reports; the phone rings when a new video is approved, once the owner adds a Firebase account (`docs/PUSH.ar.md`).
 
 **Screenshots.** See the table above (`screenshots/`). Flutter screenshots were not captured (no Android SDK in the build environment).
 
@@ -135,8 +135,8 @@ cd mobile && flutter analyze && flutter test   # 0 مشاكل · 26 اختبار
 
 **Quick start.** See the five commands above and [docs/SETUP.md](docs/SETUP.md). Demo accounts: admin `0590000001`, officer `0590000002`, agent `0590000003` / `0590000005`, sponsor `0590000004` — password `password`. All seed data is fictional.
 
-**Tests.** Backend: `./vendor/bin/pest` → 131 tests, 499 assertions (includes a 50MB upload interrupted mid-chunk and resumed). Mobile: `flutter analyze` → 0 issues, `flutter test` → 26 tests. Each acceptance criterion (AC1–AC6) has a named test.
+**Tests.** Backend: `./vendor/bin/pest` → 169 tests, 1489 assertions (includes a 50MB upload interrupted mid-chunk and resumed). Mobile: `flutter analyze` → 0 issues, `flutter test` → 44 tests. Each acceptance criterion (AC1–AC6) has a named test.
 
-**Roadmap.** WhatsApp Cloud API driver, push notifications, automatic face blurring, thumbprint/GPS on delivery, online payments.
+**Roadmap.** WhatsApp Cloud API driver, automatic face blurring, thumbprint/GPS on delivery, online payments.
 
 **Credits & license.** IBM Plex Sans Arabic (SIL OFL 1.1). Code under MIT.

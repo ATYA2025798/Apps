@@ -9,12 +9,13 @@ use App\Enums\VideoStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Delivery;
 use App\Models\User;
+use App\Notifications\VideoReady;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Flow 5: officer reviews the delivery video.
  *  - only "uploaded" deliveries (with a video) can be reviewed; one still waiting for its video can only be rejected;
- *  - approve → a share link is created for the sponsor (refused when the video file is unreadable);
+ *  - approve → a share link is created for the sponsor and their phone rings (refused when the video file is unreadable);
  *  - reject → a reason is mandatory and the payment becomes due again;
  *  - when every delivery of the session is reviewed, the session becomes "reviewed".
  */
@@ -39,6 +40,8 @@ class ReviewDelivery
             ]);
             $this->createShareLink->handle($delivery);
             $this->closeSessionIfDone($delivery);
+            // The sponsor can watch from this moment: processing only adds the duration and a thumbnail.
+            $delivery->sponsorship?->sponsor?->user?->notify(new VideoReady($delivery));
 
             return $delivery->refresh();
         });

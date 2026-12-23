@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Phone notification "your turn is near" while the app is closed (Firebase Cloud Messaging): off until the owner adds the Firebase files, see `docs/PUSH.ar.md`. New endpoint `POST push-devices`, command `push:test`, queued sending with retries.
+
 ## 1.0.0 — 2026-12-17
 First version (MVP from docs/specs/04-eyadati.md).
 - Unified queue (appointments + walk-ins, 1-in-N, gap filling, late arrivals as walk-ins, promote/restore), estimated wait from the last 10 visits, auto-skip after 10 minutes.

@@ -87,6 +87,12 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(Patient::class);
     }
 
+    /** Phones that ring for this person. @return HasMany<PushDevice, $this> */
+    public function pushDevices(): HasMany
+    {
+        return $this->hasMany(PushDevice::class);
+    }
+
     /** Users a clinic admin may manage: staff and doctors of the same clinic. */
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {

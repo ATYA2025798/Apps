@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    // Firebase Cloud Messaging: push stays off until this file exists (never commit it).
+    'fcm' => [
+        'credentials' => env('FIREBASE_CREDENTIALS', 'storage/app/private/firebase.json'),
+    ],
+
 ];

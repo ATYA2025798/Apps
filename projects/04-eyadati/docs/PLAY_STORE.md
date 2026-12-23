@@ -23,6 +23,7 @@ Eyadati connects you to your clinic: book a free slot with your doctor, and on t
 | Health info | **No** — appointment times only, no medical records |
 | Location / contacts / photos / audio | No |
 | Shared with third parties | No (WhatsApp reminders are opened by the clinic's reception on its own phone) |
+| Device or other IDs | Yes: Firebase installation ID, for notifications only. Notification text passes through Google Firebase |
 | Encrypted in transit | Yes (HTTPS required in production) |
 | Users can request deletion | Yes, through the clinic |
 | Ads | No |

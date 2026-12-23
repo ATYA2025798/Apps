@@ -2,6 +2,7 @@ import 'package:eyadati/app.dart';
 import 'package:eyadati/core/network/api_client.dart';
 import 'package:eyadati/core/network/api_exception.dart';
 import 'package:eyadati/core/providers.dart';
+import 'package:eyadati/core/push/push_service.dart';
 import 'package:eyadati/core/storage/prefs.dart';
 import 'package:eyadati/features/auth/data/app_user.dart';
 import 'package:eyadati/features/auth/data/auth_repository.dart';
@@ -10,6 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Key;
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fake_push.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -80,6 +83,7 @@ Future<Prefs> pumpEyadati(
   AppUser? restoredUser,
   MockApi? api,
   String locale = 'ar',
+  FakePush? push,
 }) async {
   SharedPreferences.setMockInitialValues({'locale': locale});
   final prefs = await Prefs.load();
@@ -92,6 +96,7 @@ Future<Prefs> pumpEyadati(
         prefsProvider.overrideWithValue(prefs),
         authRepositoryProvider.overrideWithValue(auth),
         apiClientProvider.overrideWithValue(api ?? MockApi()),
+        pushServiceProvider.overrideWithValue(push ?? FakePush()),
         connectivityProvider.overrideWith((ref) => Stream.value(true)),
         queueLiveFactoryProvider.overrideWithValue((channel, onChange) => null),
       ],

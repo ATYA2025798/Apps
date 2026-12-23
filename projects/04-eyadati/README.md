@@ -122,8 +122,7 @@ cd ../mobile && flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/
 - التطبيق: `flutter test` → **23 اختباراً**، `flutter analyze` → 0 ملاحظات.
 
 ## خارطة الطريق
-- إشعارات Push عبر FCM (يحتاج ملف google-services الخاص بالعيادة) بدل التنبيه داخل التطبيق.
-- مزوّد SMS حقيقي لرمز OTP (الواجهة `OtpSender` جاهزة).
+- مزوّد SMS حقيقي لرمز OTP (الواجهة `OtpSender` جاهزة). (إشعارات الجوال جاهزة وتنتظر ملفي Firebase: `docs/PUSH.ar.md`)
 - تذكير واتساب آلي عبر WhatsApp Cloud API (الواجهة `MessagingChannel` جاهزة).
 - تسجيل حضور ذاتي بمسح QR عند باب العيادة.
 - سحب وإفلات في لوحة الطابور (حالياً «تقديم للدور التالي»).
@@ -177,7 +176,7 @@ See the commands above and [docs/SETUP.md](docs/SETUP.md). Demo accounts (passwo
 Backend: **105 Pest tests / 442 assertions**, Pint clean. Mobile: **23 tests**, `flutter analyze` 0 issues.
 
 ## Roadmap
-FCM push notifications · real SMS OTP provider · automatic WhatsApp Cloud API reminders · QR self check-in · drag-and-drop on the queue board · multi-branch owners.
+Real SMS OTP provider (phone push is built and waits for the Firebase files, see `docs/PUSH.ar.md`) · automatic WhatsApp Cloud API reminders · QR self check-in · drag-and-drop on the queue board · multi-branch owners.
 
 ## Attribution
 IBM Plex Sans Arabic (SIL OFL 1.1). Logo and icons made for this project; the medical plus is a generic mark, not the Red Cross/Crescent emblem.

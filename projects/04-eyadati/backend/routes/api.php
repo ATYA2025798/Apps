@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\ClinicController;
 use App\Http\Controllers\Api\Doctor\QueueController;
 use App\Http\Controllers\Api\MyQueueController;
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\PushDeviceController;
 use App\Http\Controllers\Api\RealtimeController;
 use Illuminate\Support\Facades\Route;
 
@@ -44,6 +45,7 @@ Route::prefix('v1')->group(function () {
             Route::post('tickets/{ticket}/finish', [QueueController::class, 'finish']);
         });
 
+        Route::post('push-devices', [PushDeviceController::class, 'store']);
         Route::get('notifications', [NotificationController::class, 'index']);
         Route::post('notifications/{id}/read', [NotificationController::class, 'read']);
         Route::post('notifications/read-all', [NotificationController::class, 'readAll']);

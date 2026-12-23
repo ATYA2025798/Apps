@@ -23,6 +23,7 @@ Base URL: `/api/v1` · JSON · Arabic messages by default (`Accept-Language: en`
 | POST | `/doctor/queue/next` | doctor | finish current + call next; 422 if a called patient has not come in |
 | POST | `/doctor/queue/tickets/{id}/start\|skip\|recall\|finish` | doctor | own tickets only (404) |
 | GET | `/notifications`, POST `/notifications/{id}/read`, `/notifications/read-all` | any | `turn_approaching` alerts |
+| POST | `/push-devices {installation_id}` | any | registers this phone for push for the signed-in user; it stops with the session. Push data: `type`, `ticket_id` |
 
 ## Realtime
 Channel `queue.{doctor}.{Y-m-d}` (and `clinic.{id}.display` for the TV), event `queue.changed`, payload `{snapshot:{doctor, current, next[], waiting_count, done_count, avg_visit_minutes}, announce:{number, doctor, text}|null}`. Public channels — numbers only. When the socket is unavailable clients poll every 15 s.

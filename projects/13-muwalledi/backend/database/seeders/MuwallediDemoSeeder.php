@@ -52,6 +52,7 @@ class MuwallediDemoSeeder extends Seeder
 
     public function run(): void
     {
+        config(['services.fcm.credentials' => null]); // three months of demo bills and payments ring nobody
         mt_srand(13);
         $scale = (float) config('muwalledi.seed_scale', 1.0);
         $subscriberCount = max(12, (int) round(400 * $scale));

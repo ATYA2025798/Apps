@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_urgent">قطع ووصل</string>
+    <string name="channel_urgent_about">للمشترك: فُصل خطه أو عاد. للمحصّل: أمر قطع أو وصل جديد</string>
+    <string name="channel_updates">فواتير ودفعات</string>
+    <string name="channel_updates_about">فاتورة جديدة، ودفعة سُجّلت أو أُلغيت</string>
+</resources>

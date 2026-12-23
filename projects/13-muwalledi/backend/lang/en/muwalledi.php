@@ -43,6 +43,16 @@ return [
         'reason_overdue' => 'Bill overdue since :date',
         'cancelled_paid' => 'Cancelled automatically: the subscriber paid the full balance before the cut.',
     ],
+    // On a locked screen: never an amount, a debt, an address or a person's name.
+    'push' => [
+        'bill_issued' => ['title' => 'Your new bill is out', 'body' => 'Bill :number is ready. Open the app to see it.'],
+        'payment_recorded' => ['title' => 'Your payment was recorded', 'body' => 'Payment of :day, receipt :receipt. Thank you.'],
+        'payment_cancelled' => ['title' => 'A receipt in your account was cancelled', 'body' => 'Receipt :receipt of :day was cancelled. Open the app or ask the generator owner.'],
+        'power_off' => ['title' => 'Your line was disconnected', 'body' => 'Open the app for details, or contact the generator owner.'],
+        'power_on' => ['title' => 'Your line is connected again', 'body' => 'Power follows the running schedule.'],
+        'order_disconnect' => ['title' => 'New disconnection order for you', 'body' => 'Account :account. Open the app for details before you act.'],
+        'order_reconnect' => ['title' => 'New reconnection order for you', 'body' => 'Account :account. Open the app for details.'],
+    ],
     'meter_final_reading' => 'Final reading before meter replacement',
     'receipt' => [
         'title' => 'Payment receipt',

@@ -11,6 +11,7 @@ use App\Exceptions\BusinessRuleException;
 use App\Models\ServiceOrder;
 use App\Models\Subscriber;
 use App\Models\User;
+use App\Notifications\PowerChanged;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
@@ -45,6 +46,7 @@ class CompleteServiceOrder
                     $this->ledger->handle($subscriber, LedgerType::ReconnectFee, $order->fee_minor, $order, __('muwalledi.ledger.reconnect_fee'), $by->id);
                 }
             }
+            $subscriber->user?->notify(new PowerChanged($order));
 
             return $order->refresh();
         });

@@ -7,6 +7,7 @@ use App\Enums\LedgerType;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Payment;
 use App\Models\User;
+use App\Notifications\PaymentCancelled;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -36,6 +37,7 @@ class ReversePayment
                 __('muwalledi.ledger.reversal', ['receipt' => $payment->receipt_no, 'reason' => trim($reason)]), $by->id);
             $this->allocate->handle($payment->subscriber);
             $this->sessions->refreshFor($payment);
+            $payment->subscriber->user?->notify(new PaymentCancelled($payment));
 
             return $payment;
         });

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CollectorController;
+use App\Http\Controllers\Api\PushDeviceController;
 use App\Http\Controllers\Api\SubscriberController;
 use App\Http\Controllers\DocumentController;
 use Illuminate\Support\Facades\Route;
@@ -12,6 +13,7 @@ Route::prefix('v1')->group(function () {
     Route::middleware(['auth:sanctum', 'role:collector,subscriber', 'throttle:api'])->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('auth/me', [AuthController::class, 'me']);
+        Route::post('push-devices', [PushDeviceController::class, 'store']);
 
         Route::get('bills/{bill}/receipt.pdf', [DocumentController::class, 'bill'])->whereNumber('bill');
         Route::get('payments/{payment}/receipt.pdf', [DocumentController::class, 'payment'])->whereNumber('payment');

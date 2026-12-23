@@ -9,12 +9,15 @@ import 'package:muwalledi/core/db/app_database.dart';
 import 'package:muwalledi/core/network/api_client.dart';
 import 'package:muwalledi/core/network/api_exception.dart';
 import 'package:muwalledi/core/providers.dart';
+import 'package:muwalledi/core/push/push_service.dart';
 import 'package:muwalledi/core/storage/prefs.dart';
 import 'package:muwalledi/core/sync/sync_service.dart';
 import 'package:muwalledi/features/auth/data/app_user.dart';
 import 'package:muwalledi/features/auth/data/auth_repository.dart';
 import 'package:muwalledi/features/collector/presentation/reading_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fake_push.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -79,6 +82,8 @@ Future<AppDatabase> pumpApp(
   MockApi? api,
   bool seeded = true,
   String? photoPath = '/tmp/meter.jpg',
+  FakePush? push,
+  void Function()? onSync,
 }) async {
   SharedPreferences.setMockInitialValues({'locale': locale});
   final p = await Prefs.load();
@@ -99,7 +104,11 @@ Future<AppDatabase> pumpApp(
         authRepositoryProvider.overrideWithValue(auth),
         connectivityProvider.overrideWith((ref) => Stream.value(online)),
         autoSyncProvider.overrideWithValue(null),
-        syncNowProvider.overrideWithValue(() async => SyncState.idle),
+        syncNowProvider.overrideWithValue(() async {
+          onSync?.call();
+          return SyncState.idle;
+        }),
+        pushServiceProvider.overrideWithValue(push ?? FakePush()),
         photoTakerProvider.overrideWithValue(() async => photoPath),
         if (api != null) apiClientProvider.overrideWithValue(api),
       ],

@@ -25,6 +25,7 @@
 - اقتراح القطع للمتأخرين، وقائمة بمن سدد وينتظر الوصل.
 - تسوية يومية لكل محصّل، وتكلفة الكيلوواط الحقيقية وربح الفترة.
 - إيصالات وكشف حساب PDF بالعربية.
+- إشعارات على الجوال والتطبيق مغلق: للمشترك فاتورة جديدة ودفعة سُجّلت أو أُلغيت وفصل خطه أو عودته، وللمحصّل أمر قطع أو وصل. جاهزة في الكود وتعمل بعد إضافة حساب Firebase: [`docs/PUSH.ar.md`](docs/PUSH.ar.md).
 
 ## التقنية
 الخادم: Laravel 13 · PHP 8.3 · Filament 5 · Sanctum · spatie/permission · spatie/activitylog · mPDF · Scramble. التطبيق: Flutter 3.50 · Riverpod · go_router · dio · Drift. قاعدة البيانات MySQL 8، وSQLite للتطوير والاختبار.
@@ -48,9 +49,9 @@ cd ../mobile && flutter analyze && flutter test
 ```
 
 ## مستندات أخرى
-[المنتج](PRODUCT.md) · [التحليل](docs/ANALYSIS.md) · [التصميم](docs/DESIGN.md) · [واجهات الخادم](docs/openapi.json) · [الهوية](brand/BRAND.md)
+[المنتج](PRODUCT.md) · [التحليل](docs/ANALYSIS.md) · [التصميم](docs/DESIGN.md) · [واجهات الخادم](docs/openapi.json) · [إشعارات الجوال](docs/PUSH.ar.md) · [الهوية](brand/BRAND.md)
 
 ---
 
 ## English
-**Muwalledi** runs a neighbourhood generator or solar supplier: meter readings with photos, billing by kWh, ampere or flat fee, cash collection that works offline, disconnection orders, daily collector reconciliation and the real cost per kWh. Admin dashboard in Laravel 13 and Filament 5; Flutter app for collectors and subscribers. Setup commands are above; demo data is fictional.
+**Muwalledi** runs a neighbourhood generator or solar supplier: meter readings with photos, billing by kWh, ampere or flat fee, cash collection that works offline, disconnection orders, daily collector reconciliation and the real cost per kWh. Admin dashboard in Laravel 13 and Filament 5; Flutter app for collectors and subscribers. Phones ring for new bills, payments, line cuts and collector orders once the owner adds a Firebase account ([`docs/PUSH.ar.md`](docs/PUSH.ar.md)). Setup commands are above; demo data is fictional.

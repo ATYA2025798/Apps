@@ -12,6 +12,7 @@ use App\Models\Payment;
 use App\Models\Setting;
 use App\Models\Subscriber;
 use App\Models\User;
+use App\Notifications\PaymentRecorded;
 use App\Support\Money;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
@@ -80,6 +81,7 @@ class RecordPayment
             $this->allocate->handle($subscriber);
             $this->sessions->refreshFor($payment);
             $this->orders->cancelPaidDisconnects($subscriber);
+            $subscriber->user?->notify(new PaymentRecorded($payment));
 
             return $payment->refresh();
         });

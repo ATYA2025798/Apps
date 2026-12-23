@@ -43,6 +43,16 @@ return [
         'reason_overdue' => 'فاتورة متأخرة منذ :date',
         'cancelled_paid' => 'أُلغي تلقائياً: سدّد المشترك كامل رصيده قبل القطع.',
     ],
+    // On a locked screen: never an amount, a debt, an address or a person's name.
+    'push' => [
+        'bill_issued' => ['title' => 'صدرت فاتورتك الجديدة', 'body' => 'الفاتورة :number جاهزة. افتح التطبيق لتراها.'],
+        'payment_recorded' => ['title' => 'سُجّلت دفعتك', 'body' => 'دفعة يوم :day، إيصال :receipt. شكراً لك.'],
+        'payment_cancelled' => ['title' => 'أُلغي إيصال في حسابك', 'body' => 'الإيصال :receipt ليوم :day أُلغي. افتح التطبيق أو راجع صاحب المولّد.'],
+        'power_off' => ['title' => 'فُصل خط الكهرباء عن اشتراكك', 'body' => 'افتح التطبيق للتفاصيل، أو تواصل مع صاحب المولّد.'],
+        'power_on' => ['title' => 'عاد خط الكهرباء إلى اشتراكك', 'body' => 'تستفيد من الكهرباء حسب جدول التشغيل.'],
+        'order_disconnect' => ['title' => 'أمر قطع جديد لك', 'body' => 'الاشتراك :account. افتح التطبيق للتفاصيل قبل التنفيذ.'],
+        'order_reconnect' => ['title' => 'أمر وصل جديد لك', 'body' => 'الاشتراك :account. افتح التطبيق للتفاصيل.'],
+    ],
     'meter_final_reading' => 'القراءة الأخيرة قبل استبدال العداد',
     'receipt' => [
         'title' => 'إيصال دفع',

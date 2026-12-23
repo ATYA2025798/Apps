@@ -18,6 +18,7 @@ use App\Models\MeterReading;
 use App\Models\Setting;
 use App\Models\Subscriber;
 use App\Models\User;
+use App\Notifications\BillIssued;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -61,7 +62,7 @@ class IssuePeriod
                     ->where('billing_type', BillingType::Metered->value)))
             ->withExists(['serviceOrders as cut_since_start' => fn ($o) => $o->where('type', ServiceOrderType::Disconnect->value)
                 ->where('status', ServiceOrderStatus::Done->value)->where('done_at', '>=', $from)])
-            ->with('activeMeter')->orderBy('id')
+            ->with(['activeMeter', 'user'])->orderBy('id')
             ->chunkById(200, function ($subscribers) use ($period, $by, $cap, $dueDays, $currency, &$report, $alreadyBilled) {
                 foreach ($subscribers as $subscriber) {
                     if ($alreadyBilled->has($subscriber->id)) {
@@ -130,6 +131,7 @@ class IssuePeriod
                             // Existing credit settles the new bill straight away.
                             $this->allocate->handle($subscriber);
                         }
+                        $subscriber->user?->notify(new BillIssued($bill, $period));
                         $report['issued']++;
                         $report['total_minor'] += $amount;
                     });

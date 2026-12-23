@@ -15,7 +15,7 @@ flowchart TB
     ACT[Actions — business rules]
     DOM[Domain: AccessRules · OpeningHours — pure]
     POL[Policies + role middleware]
-    SCH[Scheduler: liyaqa:daily · no-shows]
+    SCH[Scheduler: liyaqa:daily · no-shows · phone reminders]
     PDF[mPDF: member cards · receipts]
   end
   MB & TR -->|Sanctum token| API
@@ -62,6 +62,7 @@ Credits are computed, not stored: used = bookings of the subscription that are n
 
 ## Key decisions
 - Server stays the source of truth for the door; the device decision is for speed and offline use only.
-- No push notifications (needs the owner's Firebase project); reminders are `wa.me` links behind `MessagingChannel`.
+- Phone notifications: `liyaqa:push-reminders` (every minute) and cancelling a session notify the member's user; `FcmChannel` queues one `SendPush` per registered phone. `push_reminded_for` on the subscription / booking holds the end date / start time already announced and is claimed by a conditional update before sending, so overlapping runs ring once and a moved date rings again. Nothing else is stored. Without a Firebase file nothing is sent or marked (`PUSH.ar.md`).
+- WhatsApp reminders are `wa.me` links behind `MessagingChannel`, independent of push.
 - PDFs with mPDF + a Cairo copy without GDEF MarkGlyphSets (mPDF limitation); browser-free rendering suits shared hosting.
 - Policies: admin all; reception front desk (no plans/trainers/classes/sections/users editing); the check-in log is append-only for everyone; trainers and members have no dashboard access and API access scoped to their own records (404 for others).

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_urgent">حصصي</string>
+    <string name="channel_urgent_about">تذكير قبل حصة حجزتها، أو حصة أُلغيت</string>
+    <string name="channel_updates">اشتراكي</string>
+    <string name="channel_updates_about">تذكير بقرب انتهاء الاشتراك</string>
+</resources>

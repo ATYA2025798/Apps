@@ -37,6 +37,7 @@ class Subscription extends Model
             'end_date' => DateString::class,
             'cancelled_at' => 'datetime',
             'reminded_at' => 'datetime',
+            'push_reminded_for' => DateString::class,
             'price_minor' => 'integer',
             'discount_minor' => 'integer',
             'frozen_days_used' => 'integer',

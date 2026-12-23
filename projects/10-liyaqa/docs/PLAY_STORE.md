@@ -22,6 +22,7 @@ Liyaqa is your gym's app: show your membership QR at reception, see your subscri
 | Collects personal info | Yes: name, phone number, gender, birth date (membership); optional photo uploaded by the gym |
 | Health & fitness info | Yes: body measurements (weight, body fat, circumferences) entered by the trainer; optional short health note visible to the trainer |
 | Location / contacts / audio | No |
+| Device or other IDs | Yes: Firebase installation ID, members only, for notifications (renewal, booked classes); the notification text passes through Google Firebase and holds no health data |
 | Camera | Reception/admin accounts only, to scan membership QR codes; no images stored |
 | Shared with third parties | No (WhatsApp reminders are opened by the gym's reception on its own phone) |
 | Encrypted in transit | Yes (HTTPS required in production) |

@@ -10,6 +10,7 @@ use App\Models\ClassSession;
 use App\Models\Member;
 use App\Models\Section;
 use App\Models\Setting;
+use App\Notifications\ClassCancelled;
 use App\Support\Clock;
 use BackedEnum;
 use Carbon\CarbonImmutable;
@@ -91,7 +92,7 @@ class WeeklySchedule extends Page
     {
         abort_unless(auth()->user()->can('update', ClassSession::find($sessionId) ?? new ClassSession), 403);
         $session = ClassSession::query()->findOrFail($sessionId);
-        $booked = $session->bookings()->where('status', BookingStatus::Booked->value)->with('member')->get()->pluck('member')->filter();
+        $booked = $session->bookings()->where('status', BookingStatus::Booked->value)->with('member.user')->get()->pluck('member')->filter();
         DB::transaction(function () use ($session) {
             $session->update(['is_cancelled' => ! $session->is_cancelled]);
             if ($session->is_cancelled) {
@@ -99,7 +100,10 @@ class WeeklySchedule extends Page
                     ->update(['status' => BookingStatus::Cancelled->value, 'credit_refunded' => true, 'cancelled_at' => now()]);
             }
         });
-        // The app sends no push: the front desk tells the booked members, so their names and WhatsApp links stay on screen.
+        if ($session->is_cancelled) {
+            $booked->each(fn (Member $m) => $m->user?->notify(new ClassCancelled($session)));
+        }
+        // Not everyone has the app or allows notifications: the front desk still tells the booked members, so their names and WhatsApp links stay on screen.
         Notification::make()->title($session->is_cancelled ? __('admin.messages.session_cancelled') : __('admin.messages.session_restored'))->success()
             ->when($session->is_cancelled && $booked->isNotEmpty(), fn (Notification $n) => $n->persistent()->body(__('admin.messages.tell_booked'))
                 // Buttons, not links in the body: Filament removes the address of a link whose message has line breaks.

@@ -5,6 +5,12 @@ return [
     'welcome' => 'Welcome, :days days left',
     'login_message' => "Hello :name,\nYour :gym app account is ready.\nSign-in number: :phone\nPassword: :password\nThis password is yours alone, please do not share it.",
     'session_cancelled' => "Hello :name,\nSorry, the class :class (:time) is cancelled. Your class credit is back and you can book another time in the app.\n:gym",
+    // On a locked screen: never health notes, measurements or money.
+    'push' => [
+        'renewal_due' => ['title' => 'Your membership ends soon', 'body' => 'Your :gym membership ends on :date. Renew at the front desk to keep training.'],
+        'class_soon' => ['title' => 'Your class starts soon', 'body' => ':class starts at :time at :gym.'],
+        'class_cancelled' => ['title' => 'Your class is cancelled', 'body' => ':class on :date at :time is cancelled. Your class credit is back and you can book another time.'],
+    ],
     'errors' => [
         'no_freeze' => 'There is no current or upcoming freeze on this subscription.',
         'above_balance' => 'The amount is above what is left to pay (:left). Check the number.',

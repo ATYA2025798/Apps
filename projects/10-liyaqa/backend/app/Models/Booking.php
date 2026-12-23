@@ -16,7 +16,7 @@ class Booking extends Model
 
     protected function casts(): array
     {
-        return ['status' => BookingStatus::class, 'credit_refunded' => 'boolean', 'cancelled_at' => 'datetime'];
+        return ['status' => BookingStatus::class, 'credit_refunded' => 'boolean', 'cancelled_at' => 'datetime', 'push_reminded_for' => 'datetime'];
     }
 
     /** @return BelongsTo<ClassSession, $this> */

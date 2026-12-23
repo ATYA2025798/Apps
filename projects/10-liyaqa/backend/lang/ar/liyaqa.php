@@ -5,6 +5,12 @@ return [
     'welcome' => 'مرحباً، متبقٍ :days يوماً',
     'login_message' => "مرحباً :name،\nحسابك في تطبيق :gym جاهز.\nرقم الدخول: :phone\nكلمة المرور: :password\nهذه الكلمة لك وحدك، فلا تشاركها.",
     'session_cancelled' => "مرحباً :name،\nنعتذر، أُلغيت حصة :class (:time). رصيد الحصة عاد إليك ويمكنك حجز موعد آخر من التطبيق.\n:gym",
+    // On a locked screen: never health notes, measurements or money.
+    'push' => [
+        'renewal_due' => ['title' => 'اشتراكك قارب على الانتهاء', 'body' => 'ينتهي اشتراكك في :gym بتاريخ :date. جدّده من الاستقبال ليستمر تمرينك.'],
+        'class_soon' => ['title' => 'حصتك بعد قليل', 'body' => 'حصة :class تبدأ الساعة :time في :gym.'],
+        'class_cancelled' => ['title' => 'أُلغيت حصتك', 'body' => 'أُلغيت حصة :class يوم :date الساعة :time. رصيد الحصة عاد إليك ويمكنك حجز موعد آخر.'],
+    ],
     'errors' => [
         'no_freeze' => 'لا يوجد تجميد قائم أو قادم على هذا الاشتراك.',
         'above_balance' => 'المبلغ أكبر من المتبقي على الاشتراك (:left). راجع الرقم.',

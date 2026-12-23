@@ -22,6 +22,7 @@ curl $API/me -H "Authorization: Bearer $TOKEN"
 | GET | `/classes?from=Y-m-d&to=Y-m-d` | member | sessions of the member's section + mixed sections (≤ 31 days) with seats left and `my_booking` |
 | POST | `/bookings` | member | `{class_session_id, client_uuid}` → 201 new, 200 same uuid repeated; rule violations 422 |
 | DELETE | `/bookings/{id}` | member | cancel; `credit_refunded` true when ≥ 2 h before; idempotent; others' bookings → 404 |
+| POST | `/push-devices` | member | `{installation_id}` registers this phone for push; it stops with the session. Push data: `kind` = renewal_due\|class_soon\|class_cancelled |
 | GET | `/reception/sections` | reception, admin | sections with `opening_hours` (local Asia/Gaza) |
 | GET | `/reception/members?updated_since=&per_page=` | reception, admin | offline mirror: qr_token, section, subscriptions (+freezes), rows changed at or after `updated_since`; `deleted:true` rows in deltas; `server_time` = next cursor |
 | POST | `/reception/check-ins/batch` | reception, admin | `{items:[{client_uuid, qr_token \| member_id, section_id, checked_at, device_id?, client_result?}]}` (≤ 500; a `qr_token` that is no member card is answered `denied`, it never fails the batch) → per item `{client_uuid, status: created\|duplicate\|error, id, result, reason, counted, mismatch, error}` |

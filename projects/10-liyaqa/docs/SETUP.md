@@ -14,7 +14,7 @@ touch database/database.sqlite
 php artisan migrate --seed        # 2 sections, 4 plans, 250 members, ~3 months of check-ins (~8 s)
 php artisan filament:assets
 php artisan serve                 # http://localhost:8000/admin
-php artisan schedule:work         # optional: liyaqa:daily at 00:05 Gaza + no-shows every 15 min
+php artisan schedule:work         # optional: liyaqa:daily at 00:05 Gaza + no-shows every 15 min + phone notifications every minute
 ```
 The seeder builds dates relative to "today"; re-run `php artisan migrate:fresh --seed` for fresh demo data.
 
@@ -32,7 +32,7 @@ docker compose exec app php artisan migrate --seed
 |---|---|
 | `php artisan liyaqa:daily` | expire / freeze / unfreeze subscriptions, generate 14 days of class sessions, mark no-shows, renewal reminders — scheduled daily 00:05 Asia/Gaza |
 | `php artisan scramble:export --path=../docs/openapi.json` | regenerate the OpenAPI file (`/docs/api` serves the UI in local env) |
-| `php artisan test` | 107 Pest tests (SQLite in memory, fixed clock Saturday 2026-12-19 10:00 Gaza) |
+| `php artisan test` | 172 Pest tests (SQLite in memory, fixed clock Saturday 2026-12-19 10:00 Gaza) |
 | `vendor/bin/pint --test` | code style |
 
 ## Demo accounts (password `password`)

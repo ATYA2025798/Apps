@@ -7,7 +7,7 @@
 <img alt="Laravel 13" src="https://img.shields.io/badge/Laravel-13-FF2D20">
 <img alt="Filament 5" src="https://img.shields.io/badge/Filament-5-F59E0B">
 <img alt="Flutter 3.50" src="https://img.shields.io/badge/Flutter-3.50-02569B">
-<img alt="Tests" src="https://img.shields.io/badge/tests-107%20backend%20%C2%B7%2031%20mobile-15803D">
+<img alt="Tests" src="https://img.shields.io/badge/tests-172%20backend%20%C2%B7%2051%20mobile-15803D">
 <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-15803D">
 </p>
 
@@ -74,7 +74,7 @@ flowchart LR
   A[لوحة Filament] --> L
   API[Laravel API + Sanctum] --> L[Actions: قواعد العمل]
   L --> DB[(MySQL)]
-  S[Scheduler: liyaqa:daily + no-shows] --> L
+  S[Scheduler: liyaqa:daily + no-shows + phone reminders] --> L
 ```
 
 ## التشغيل السريع
@@ -97,13 +97,13 @@ cd ../mobile && flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/
 البيانات التجريبية خيالية بالكامل: قسمان، 4 باقات، 250 عضواً، اشتراكات بكل الحالات، ~3 أشهر دخول، 6 مدربين، 12 حصة أسبوعية، قياسات لـ40 عضواً.
 
 ## الاختبارات
-- `cd backend && php artisan test` → **107 اختبار / 454 تأكيد** (قواعد العمل، كل endpoint، الصلاحيات، صفحات اللوحة وإجراءاتها، ومعايير القبول الستة في `tests/Feature/Acceptance`).
+- `cd backend && php artisan test` → **172 اختبار / 751 تأكيد** (قواعد العمل، كل endpoint، الصلاحيات، صفحات اللوحة وإجراءاتها، ومعايير القبول الستة في `tests/Feature/Acceptance`).
 - `vendor/bin/pint --test` نظيف.
-- `cd mobile && flutter analyze` (0 ملاحظات) و`flutter test` → **31 اختبار** (قاعدة الباب، المستودع بدون اتصال، المزامنة، وتدفقات الأدوار الثلاثة).
+- `cd mobile && flutter analyze` (0 ملاحظات) و`flutter test` → **51 اختبار** (قاعدة الباب، المستودع بدون اتصال، المزامنة، وتدفقات الأدوار الثلاثة).
 
 ## خارطة الطريق
 - دفع إلكتروني (محافظ محلية) وتجديد ذاتي من التطبيق.
-- إشعارات push (FCM) لتذكير التجديد والحصص — يحتاج مشروع Firebase الخاص بالنادي.
+- تشغيل إشعارات جوال العضو (التجديد والحصص): الكود جاهز وينتظر حساب Firebase، انظر `docs/PUSH.ar.md`.
 - WhatsApp Cloud API كقناة بديلة لـ`wa.me` (مدفوعة لكل رسالة).
 - قارئ QR ثابت على الباب/بوابة دوّارة، وفروع متعددة.
 - قوائم انتظار للحصص الممتلئة.
@@ -139,7 +139,7 @@ An Arabic (RTL) dashboard plus one Flutter app with three role shells (member, r
 - **Subscriptions**: renewals start the day after the running one; **freezes** start today or later, inside the period, no overlap, total ≤ plan limit, added to the end date and shifting queued renewals. Cash-first payments in ILS/USD/JOD with an **exchange-rate snapshot**, sequential receipt numbers and an **Arabic PDF receipt**. Daily job: expiry, freeze/unfreeze, session generation, 3-day reminders (`wa.me` behind a `MessagingChannel` interface).
 - **Classes**: capacity, limited credits, subscription on the class day, section; cancel ≥ 2 h before refunds the credit; started sessions turn `booked` into `no_show`, trainers correct attendance.
 - **Dashboard** (Filament 5): KPIs, check-ins by hour, ending-within-7-days with WhatsApp, today's sessions, members (QR card PDFs), subscriptions, payments, check-in log, weekly schedule, reports (revenue by plan/month, renewal rate, peak hours), sections & hours, users, settings, audit log.
-- **App**: member card (cached for offline), classes, bookings, progress charts, plan; reception scanner, manual search, counters, sync queue; trainer trainees, measurements, plan editor, attendance.
+- **App**: member card (cached for offline), classes, bookings, progress charts, plan; reception scanner, manual search, counters, sync queue; trainer trainees, measurements, plan editor, attendance. The member's phone rings before the subscription ends, before a booked class and when it is cancelled, once the owner adds a Firebase account (`docs/PUSH.ar.md`).
 
 ### Screenshots
 See the table above and `screenshots/`.
@@ -151,10 +151,10 @@ Laravel 13 · Filament 5 · Sanctum · spatie/permission · activitylog · mPDF 
 See the commands above and `docs/SETUP.md`. Demo accounts: 0590000001 admin · 0590000002 reception · 0590000003 trainer · 0590000004 / 0590000005 members — password `password`. All seed data is fictional.
 
 ### Tests
-Backend **107 tests / 454 assertions** (rules, every endpoint, policies, dashboard pages and actions, the six spec acceptance criteria), Pint clean. Mobile `flutter analyze` 0 issues, **31 tests**.
+Backend **172 tests / 751 assertions** (rules, every endpoint, policies, dashboard pages and actions, the six spec acceptance criteria), Pint clean. Mobile `flutter analyze` 0 issues, **51 tests**.
 
 ### Roadmap
-Online payments, FCM push, WhatsApp Cloud API driver, fixed door reader/turnstile, multiple branches, class wait-lists.
+Online payments, WhatsApp Cloud API driver, fixed door reader/turnstile, multiple branches, class wait-lists.
 
 ### Credits
 Cairo font (SIL OFL 1.1), Heroicons (MIT), Material Icons (Apache 2.0). License: MIT.

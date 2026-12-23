@@ -9,6 +9,7 @@ import 'package:liyaqa/core/db/app_database.dart';
 import 'package:liyaqa/core/network/api_client.dart';
 import 'package:liyaqa/core/network/api_exception.dart';
 import 'package:liyaqa/core/providers.dart';
+import 'package:liyaqa/core/push/push_service.dart';
 import 'package:liyaqa/core/storage/prefs.dart';
 import 'package:liyaqa/core/sync/sync_service.dart';
 import 'package:liyaqa/features/auth/data/app_user.dart';
@@ -19,6 +20,8 @@ import 'package:liyaqa/features/trainer/data/trainer_repository.dart';
 import 'package:material_ui/material_ui.dart' show Size;
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fake_push.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -108,6 +111,8 @@ Future<AppDatabase> pumpLiyaqa(
   TrainerRepository? trainerRepo,
   String locale = 'ar',
   Future<SyncState> Function()? push,
+  FakePush? phone,
+  MockApi? api,
 }) async {
   SharedPreferences.setMockInitialValues({'locale': locale, 'section_id': ?sectionId});
   final prefs = await Prefs.load();
@@ -122,6 +127,8 @@ Future<AppDatabase> pumpLiyaqa(
         prefsProvider.overrideWithValue(prefs),
         dbProvider.overrideWithValue(db),
         authRepositoryProvider.overrideWithValue(auth),
+        pushServiceProvider.overrideWithValue(phone ?? FakePush()),
+        if (api != null) apiClientProvider.overrideWithValue(api),
         connectivityProvider.overrideWith((ref) => Stream.value(true)),
         autoSyncProvider.overrideWithValue(null),
         syncNowProvider.overrideWithValue(() async => SyncState.idle),

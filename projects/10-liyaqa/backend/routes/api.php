@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Member;
+use App\Http\Controllers\Api\PushDeviceController;
 use App\Http\Controllers\Api\Reception;
 use App\Http\Controllers\Api\Trainer;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +22,7 @@ Route::prefix('v1')->group(function () {
             Route::get('classes', [Member\ClassController::class, 'index']);
             Route::post('bookings', [Member\BookingController::class, 'store']);
             Route::delete('bookings/{booking}', [Member\BookingController::class, 'destroy']);
+            Route::post('push-devices', [PushDeviceController::class, 'store']);
         });
 
         // ---- Reception (offline-first scanner) ----

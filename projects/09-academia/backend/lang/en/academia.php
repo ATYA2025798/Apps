@@ -16,10 +16,19 @@ return [
         'not_today' => 'The day of this session has not come yet.',
         'not_open' => 'The session is not open.',
         'tell_students' => 'Session cancelled. The app sends no notification, so tell the students:',
+        'tell_students_push' => 'Session cancelled. Students signed in to the app get a notification. To be sure, tell the students:',
         'cancelled_message' => 'Hello :name, the session of ":course" on :date at :time is cancelled. We will tell you about any replacement. :academy',
         'not_started' => 'The session has not started yet.',
         'opened' => 'Session opened.',
         'closed' => 'Session closed; :count absences recorded.',
+    ],
+    // On a locked screen: never a name, an amount or anything about being late.
+    'push' => [
+        'session_soon' => ['title' => 'Your session is at :time', 'body' => '":course" starts at :time.'],
+        'session_cancelled' => ['title' => 'Your session is cancelled', 'body' => 'The session of ":course" on :date at :time is cancelled, please do not come.'],
+        'session_restored' => ['title' => 'Your session is on', 'body' => 'The session of ":course" on :date at :time takes place after all.'],
+        'schedule_changed' => ['title' => 'Your course times changed', 'body' => '":course": open the app to see the new schedule.'],
+        'installment_due' => ['title' => 'Installment date reminder', 'body' => '":course": the date is :date. Details are in the app.'],
     ],
     'enroll' => [
         'group_finished' => 'The group has finished.',

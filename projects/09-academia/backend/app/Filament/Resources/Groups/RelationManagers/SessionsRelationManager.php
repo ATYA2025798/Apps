@@ -10,6 +10,8 @@ use App\Filament\Pages\SessionAttendance;
 use App\Messaging\MessagingChannel;
 use App\Models\GroupSession;
 use App\Models\Student;
+use App\Notifications\SessionPush;
+use App\Push\FcmClient;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
@@ -82,7 +84,14 @@ class SessionsRelationManager extends RelationManager
                     ->url(fn (GroupSession $s) => SessionAttendance::getUrl(['session' => $s->id])),
                 EditAction::make()->authorize(fn (GroupSession $record) => auth()->user()->can('update', $record))
                     ->after(function (GroupSession $record) {
-                        if ($record->wasChanged('status') && $record->status === SessionStatus::Cancelled) {
+                        if (! $record->wasChanged('status')) {
+                            return;
+                        }
+                        $cancelled = $record->status === SessionStatus::Cancelled;
+                        if ($record->startsAt()->isFuture()) {
+                            $record->group->ringStudents(new SessionPush($record, $cancelled ? SessionPush::CANCELLED : SessionPush::RESTORED));
+                        }
+                        if ($cancelled) {
                             static::notifyCancelled($record);
                         }
                     }),
@@ -90,7 +99,7 @@ class SessionsRelationManager extends RelationManager
             ->paginated([10, 25, 50]);
     }
 
-    /** The app sends no push: the office tells the students, so their names and WhatsApp links stay on screen. */
+    /** Not every student has the app, and a push may not arrive: the names and WhatsApp links stay on screen for the office. */
     private static function notifyCancelled(GroupSession $session): void
     {
         $students = $session->group->attendingEnrollments()->with('student')->get()->pluck('student')->filter();
@@ -106,6 +115,6 @@ class SessionsRelationManager extends RelationManager
 
             return Action::make('tell'.$s->id)->link()->label($s->name.' '.$s->phone)->url($url ?? 'tel:'.$s->phone, shouldOpenInNewTab: true);
         });
-        Notification::make()->warning()->persistent()->title(__('academia.session.tell_students'))->actions($links->values()->all())->send();
+        Notification::make()->warning()->persistent()->title(__(FcmClient::enabled() ? 'academia.session.tell_students_push' : 'academia.session.tell_students'))->actions($links->values()->all())->send();
     }
 }

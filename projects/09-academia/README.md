@@ -7,7 +7,7 @@
 <img alt="Laravel 13" src="https://img.shields.io/badge/Laravel-13-FF2D20">
 <img alt="Filament 5" src="https://img.shields.io/badge/Filament-5-F59E0B">
 <img alt="Flutter 3.50" src="https://img.shields.io/badge/Flutter-3.50-02569B">
-<img alt="Tests" src="https://img.shields.io/badge/tests-132%20backend%20%C2%B7%2025%20mobile-15803D">
+<img alt="Tests" src="https://img.shields.io/badge/tests-183%20backend%20%C2%B7%2037%20mobile-15803D">
 <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-3730A3">
 </p>
 
@@ -52,6 +52,8 @@
 **صفحات عامة:** `/courses` (كتالوج بتصنيفات) · `/courses/{slug}` (تفاصيل + نموذج تسجيل مبدئي مع honeypot وحد للطلبات) · `/verify/{token}`. خفيفة (CSS داخلي، بلا JavaScript).
 
 **التطبيق (Flutter):** دخول بالهاتف وكلمة المرور. الطالب: الجلسة القادمة + زر مسح كبير (يرفض أي QR غريب على الجهاز قبل الإرسال)، جدولي، دوراتي (شريطا الحضور والدرجة مقابل الحد، وأسباب عدم الأهلية)، مدفوعاتي، شهاداتي (صفحة التحقق، مشاركة الرابط، PDF)، الكتالوج. المدرب: مجموعاتي ← الجلسات والطلاب ← فتح/إغلاق، QR متجدد بملء الشاشة، حضور يدوي. نسخة محفوظة تُعرض عند الانقطاع؛ المسح يحتاج اتصالاً عمداً.
+
+**إشعارات جوال الطالب:** قبل الجلسة بساعة، وعند إلغائها أو تغيير مواعيد المجموعة، وتذكير بموعد القسط بلا مبلغ. تعمل بعد إضافة ملفي Firebase ([docs/PUSH.ar.md](docs/PUSH.ar.md))، ولم يُجرَّب وصولها على جوال حقيقي بعد.
 
 ## لقطات الشاشة
 | | | |
@@ -102,14 +104,13 @@ cd ../mobile && flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/
 
 ## الاختبارات
 ```bash
-cd backend && php artisan test        # 132 اختباراً · 498 تأكيداً
+cd backend && php artisan test        # 183 اختباراً · 770 تأكيداً
 ./vendor/bin/pint --test               # نظيف
-cd ../mobile && flutter analyze && flutter test   # 0 ملاحظات · 25 اختباراً
+cd ../mobile && flutter analyze && flutter test   # 0 ملاحظات · 37 اختباراً
 ```
 معايير القبول الأربعة في المواصفة لها اختبارات باسمها في `backend/tests/Feature/AcceptanceCriteriaTest.php` (رفض QR المنتهي والمعدّل، لا حضور مزدوج، «ملغاة» في صفحة التحقق، PDF عربي سليم بخطوط مضمّنة).
 
 ## خارطة الطريق
-- إشعارات Push للطالب قبل الجلسة وعند استحقاق القسط (FCM).
 - اختبارات قصيرة داخل التطبيق تُصحَّح آلياً وتدخل في الدرجة.
 - إعلانات للمجموعة واستبيان رضا بعد الدورة.
 - شارة رقمية (Open Badges) ومشاركة مباشرة على LinkedIn.
@@ -148,6 +149,7 @@ One lightweight Arabic-first system: a Filament dashboard (admin, registrar, tra
 - **Dashboard:** KPIs (active students, month revenue in ILS, overdue installments, today's sessions), attendance % per running group, groups starting soon, installments to remind; courses, groups (auto-generated sessions), **weekly calendar**, **live attendance**, session roster, **gradebook** (weighted final grade), students, enrollments, installments, certificates, pre-registrations, trainers, rooms, users. Role policies everywhere; audit log.
 - **Public pages:** catalog, course page with pre-registration form (honeypot + rate limit), certificate verification. No JavaScript, inline CSS.
 - **App (Flutter):** phone + password login; student home with next session and scan button (foreign QR codes are rejected on the device), schedule, courses with attendance/grade meters and certificate blockers, payments, certificates (verify, share, PDF), catalog; trainer groups → sessions/students → open/close, full-screen rotating QR, manual attendance. Read screens keep an offline copy; scanning is online-only by design.
+- **Phone notifications (students):** an hour before a session, when it is cancelled or the group's times change, and a reminder of an installment date (never the amount). Off until the owner adds the Firebase files ([docs/PUSH.ar.md](docs/PUSH.ar.md)); delivery to a real phone is not tested yet.
 
 ### Screenshots
 See the table above and `screenshots/`. Android screenshots were not captured (no emulator in the build environment).
@@ -159,10 +161,10 @@ Laravel 13 · Filament 5 · Sanctum · spatie/permission · spatie/activitylog �
 See the commands above (Docker for the backend, `flutter run` for the app) and [docs/SETUP.md](docs/SETUP.md). Demo logins (password `password`): admin `0590000001`, registrar `0590000002`, trainer `0590000003`, student `0590000004`. All seeded people are fictional.
 
 ### Tests
-Backend: **132 Pest tests, 498 assertions**, Pint clean. Mobile: **25 tests**, `flutter analyze` 0 issues. Each spec acceptance criterion has a named test in `backend/tests/Feature/AcceptanceCriteriaTest.php`.
+Backend: **183 Pest tests, 770 assertions**, Pint clean. Mobile: **37 tests**, `flutter analyze` 0 issues. Each spec acceptance criterion has a named test in `backend/tests/Feature/AcceptanceCriteriaTest.php`.
 
 ### Roadmap
-Push notifications (FCM), in-app quizzes, group announcements and surveys, Open Badges / LinkedIn sharing, local e-wallet payments, WhatsApp Cloud API reminders.
+In-app quizzes, group announcements and surveys, Open Badges / LinkedIn sharing, local e-wallet payments, WhatsApp Cloud API reminders.
 
 ### Attribution
 Amiri and IBM Plex Sans Arabic under SIL OFL 1.1. PDFs use "Amiri PDF", a modified Amiri (`brand/scripts/amiri_for_mpdf.py`) whose GSUB context lookups are rewritten in a form mPDF supports and whose GPOS contextual kerning is dropped; shaping is unchanged. Icons: Heroicons, Material Symbols Rounded.

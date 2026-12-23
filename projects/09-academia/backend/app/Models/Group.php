@@ -6,6 +6,8 @@ use App\Enums\EnrollmentStatus;
 use App\Enums\GroupStatus;
 use App\Enums\SessionStatus;
 use App\Models\Concerns\Auditable;
+use App\Notifications\StudentPush;
+use App\Push\FcmClient;
 use Database\Factories\GroupFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -80,6 +82,14 @@ class Group extends Model
     public function attendingEnrollments(): HasMany
     {
         return $this->enrollments()->whereIn('status', array_map(fn ($s) => $s->value, EnrollmentStatus::attending()));
+    }
+
+    /** Rings everyone who attends this group and has the app on their phone. */
+    public function ringStudents(StudentPush $push): void
+    {
+        if (FcmClient::enabled()) {
+            User::query()->attendingGroup($this->id)->has('pushDevices')->get()->each(fn (User $user) => $user->notify($push));
+        }
     }
 
     public function seatsTaken(): int

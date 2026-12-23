@@ -16,10 +16,19 @@ return [
         'not_today' => 'لم يأتِ يوم هذه الجلسة بعد.',
         'not_open' => 'الجلسة ليست مفتوحة.',
         'tell_students' => 'أُلغيت الجلسة. التطبيق لا يرسل إشعاراً، فأخبر الطلاب:',
+        'tell_students_push' => 'أُلغيت الجلسة، ويصل إشعار لمن سجّل دخوله في التطبيق. للتأكد أخبر الطلاب:',
         'cancelled_message' => 'مرحباً :name، أُلغيت جلسة دورة «:course» يوم :date الساعة :time. سنخبرك بأي موعد بديل. :academy',
         'not_started' => 'لم تبدأ الجلسة بعد.',
         'opened' => 'تم فتح الجلسة.',
         'closed' => 'تم إغلاق الجلسة وتسجيل :count غائباً.',
+    ],
+    // On a locked screen: never a name, an amount or anything about being late.
+    'push' => [
+        'session_soon' => ['title' => 'جلستك الساعة :time', 'body' => 'دورة «:course» تبدأ الساعة :time.'],
+        'session_cancelled' => ['title' => 'أُلغيت جلستك', 'body' => 'جلسة دورة «:course» يوم :date الساعة :time أُلغيت، لا تحضر.'],
+        'session_restored' => ['title' => 'جلستك قائمة', 'body' => 'جلسة دورة «:course» يوم :date الساعة :time قائمة في موعدها بعد أن كانت ملغاة.'],
+        'schedule_changed' => ['title' => 'تغيّرت مواعيد دورتك', 'body' => 'دورة «:course»: افتح التطبيق لترى الجدول الجديد.'],
+        'installment_due' => ['title' => 'تذكير بموعد القسط', 'body' => 'دورة «:course»: الموعد :date. التفاصيل في التطبيق.'],
     ],
     'enroll' => [
         'group_finished' => 'المجموعة منتهية.',

@@ -2,6 +2,7 @@ import 'package:academia/app.dart';
 import 'package:academia/core/network/api_client.dart';
 import 'package:academia/core/network/api_exception.dart';
 import 'package:academia/core/providers.dart';
+import 'package:academia/core/push/push_service.dart';
 import 'package:academia/core/storage/prefs.dart';
 import 'package:academia/features/auth/data/app_user.dart';
 import 'package:academia/features/auth/data/auth_repository.dart';
@@ -10,6 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fake_push.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -148,6 +151,7 @@ Future<Prefs> pumpAcademia(
   String locale = 'ar',
   ScannerBuilder? scanner,
   DateTime Function()? clock,
+  FakePush? push,
 }) async {
   SharedPreferences.setMockInitialValues({'locale': locale});
   final prefs = await Prefs.load();
@@ -160,6 +164,7 @@ Future<Prefs> pumpAcademia(
         prefsProvider.overrideWithValue(prefs),
         authRepositoryProvider.overrideWithValue(auth),
         apiClientProvider.overrideWithValue(api ?? MockApi()),
+        pushServiceProvider.overrideWithValue(push ?? FakePush()),
         connectivityProvider.overrideWith((ref) => Stream.value(true)),
         clockProvider.overrideWithValue(clock ?? () => testNow),
         scannerBuilderProvider.overrideWithValue(scanner ?? (context, onCode) => const ColoredBox(color: Colors.black)),

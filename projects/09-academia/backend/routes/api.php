@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CourseController;
+use App\Http\Controllers\Api\PushDeviceController;
 use App\Http\Controllers\Api\Student\StudentController;
 use App\Http\Controllers\Api\Trainer\TrainerController;
 use Illuminate\Support\Facades\Route;
@@ -28,6 +29,7 @@ Route::prefix('v1')->group(function () {
             Route::get('me/certificates', [StudentController::class, 'certificates']);
             Route::get('me/certificates/{certificate}/pdf', [StudentController::class, 'certificatePdf']);
             Route::post('attendance/scan', [StudentController::class, 'scan'])->middleware('throttle:scan');
+            Route::post('push-devices', [PushDeviceController::class, 'store']);
         });
 
         // ---- Trainer ----

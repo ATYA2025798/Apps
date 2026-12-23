@@ -70,6 +70,12 @@ sequenceDiagram
 ## Certificate eligibility
 `EnrollmentProgress` computes, per enrollment: held sessions = closed sessions of the group; attended = present + late among them; attendance % = attended / held; final grade = Σ(score/max × weight) / Σ weight (missing score = 0; no assessments = no grade requirement); fully paid = no unpaid installment. `Eligibility::evaluate` returns the list of failed conditions, shown in the dashboard, the bulk-issue report and the app.
 
+## Phone notifications
+`reminders:send` runs every minute and looks at a window (a session within the next hour; an installment due today or tomorrow, 10:00–20:00 Gaza), so a missed run loses nothing.
+Before sending it inserts a row in `push_reminders` (primary key user + item + time); only the run that wrote the row sends, so overlapping runs cannot ring twice.
+Cancelling a session and `GenerateSessions` (days or hours changed) ring the students directly. `FcmChannel` queues one `SendPush` per registered phone after commit.
+The schedule and payment screens are the record, there is no notification list. Without a Firebase file nothing is sent or marked (`PUSH.ar.md`).
+
 ## Key decisions
 - **QR TTL 45 s** with 30 s rotation: tolerant to slow networks, short enough that a shared photo is useless by the time it arrives. Secret derived from `APP_KEY` unless `ACADEMIA_QR_SECRET` is set.
 - **No offline scan queue** (unlike the field apps in this portfolio): a queued scan would always be rejected as expired. Read screens use a cached copy instead.

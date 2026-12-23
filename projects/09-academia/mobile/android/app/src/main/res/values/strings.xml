@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_urgent">الجلسات</string>
+    <string name="channel_urgent_about">اقتراب موعد جلستك، أو إلغاؤها أو تغيير موعدها</string>
+    <string name="channel_updates">الأقساط</string>
+    <string name="channel_updates_about">تذكير بموعد القسط</string>
+</resources>

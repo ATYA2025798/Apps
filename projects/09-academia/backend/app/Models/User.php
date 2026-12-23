@@ -6,7 +6,9 @@ use App\Enums\Role;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -87,5 +89,17 @@ class User extends Authenticatable implements FilamentUser
     public function student(): HasOne
     {
         return $this->hasOne(Student::class);
+    }
+
+    /** Phones that ring for this person. @return HasMany<PushDevice, $this> */
+    public function pushDevices(): HasMany
+    {
+        return $this->hasMany(PushDevice::class);
+    }
+
+    /** Active accounts of the students who attend this group now. @param Builder<User> $query */
+    public function scopeAttendingGroup(Builder $query, int $groupId): Builder
+    {
+        return $query->where('is_active', true)->whereHas('student.enrollments', fn (Builder $e) => $e->attending()->where('group_id', $groupId));
     }
 }

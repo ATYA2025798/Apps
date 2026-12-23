@@ -22,8 +22,10 @@ Academia is the student and trainer app for training centers that use the Academ
 | Collects personal info | Yes: name and phone number (account), attendance, grades and payment records kept by the training center |
 | Financial info | Installment amounts and receipts are shown; **no card or bank data** is collected by the app |
 | Camera | Yes, only to scan the attendance QR; images are not stored or uploaded |
+| Device or other IDs | Yes: Firebase installation ID (students), for notifications only |
+| Notifications (Android 13+ permission) | Students only: sessions, and installment dates without the amount |
 | Location / contacts / photos / audio | No |
-| Shared with third parties | No (WhatsApp reminders are opened by the registrar on the center's own phone) |
+| Shared with third parties | No (WhatsApp reminders are opened by the registrar on the center's own phone). Notification texts pass through Google Firebase as a service provider |
 | Encrypted in transit | Yes (HTTPS required in production) |
 | Users can request deletion | Yes, through the training center |
 | Ads | No |

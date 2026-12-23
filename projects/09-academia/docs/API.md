@@ -18,6 +18,7 @@
 | GET | `/me/schedule` | student | `from` (Y-m-d, default today), `days` (≤ 60, default 14); `my_attendance` per session; cancelled sessions are included with `status: cancelled` |
 | POST | `/attendance/scan` | student | `{payload}` → 201 recorded / 200 already recorded / 422 malformed, bad signature, expired, session closed, not enrolled; throttle 12/min |
 | GET | `/me/installments` | student | `state`: paid, upcoming, due_soon, overdue; unpaid ones of a dropped enrollment are left out |
+| POST | `/push-devices` | student | `{installation_id}` registers this phone for push; it stops with the session. Push data: `kind` = session_soon\|session_cancelled\|session_restored\|schedule_changed\|installment_due |
 | GET | `/me/certificates` | student | `verify_url`, `pdf_url`, `revoked` |
 | GET | `/me/certificates/{id}/pdf` | student (owner) | `application/pdf` |
 | GET | `/trainer/groups` | trainer | own groups, counts, `next_session` |

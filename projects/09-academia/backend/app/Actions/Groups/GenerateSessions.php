@@ -3,10 +3,13 @@
 namespace App\Actions\Groups;
 
 use App\Domain\Schedule\ScheduleExpander;
+use App\Enums\GroupStatus;
 use App\Enums\SessionStatus;
 use App\Models\Group;
 use App\Models\GroupSession;
+use App\Notifications\ScheduleChanged;
 use App\Support\Clock;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -14,14 +17,15 @@ use Illuminate\Support\Facades\DB;
  * Re-running is safe: existing sessions on schedule dates are kept (topic, attendance),
  * once a session was held, a new schedule only counts from today: past days are neither added nor removed,
  * scheduled sessions that no longer match the schedule and have no attendance are removed,
- * and sessions are renumbered in date order.
+ * and sessions are renumbered in date order. Students are rung when a session they were waiting for moved.
  */
 class GenerateSessions
 {
     /** @return int number of sessions after generation */
     public function handle(Group $group): int
     {
-        return DB::transaction(function () use ($group) {
+        $before = $this->upcoming($group);
+        $count = DB::transaction(function () use ($group) {
             $dates = ScheduleExpander::dates($group->start_date->toDateString(), $group->end_date->toDateString(), $group->days ?? []);
             $start = substr((string) $group->start_time, 0, 5).':00';
             $end = substr((string) $group->end_time, 0, 5).':00';
@@ -54,5 +58,21 @@ class GenerateSessions
 
             return $n;
         });
+
+        // Sessions added after the old last one (a longer course) move nothing.
+        $after = $this->upcoming($group)->filter(fn (string $s) => $before->isNotEmpty() && substr($s, 0, 10) <= substr($before->last(), 0, 10));
+        if ($group->status !== GroupStatus::Finished && $before->values()->all() !== $after->values()->all()) {
+            $group->ringStudents(new ScheduleChanged($group));
+        }
+
+        return $count;
+    }
+
+    /** @return Collection<int, string> "2026-12-19 16:00-18:00" */
+    private function upcoming(Group $group): Collection
+    {
+        return $group->sessions()->where('status', SessionStatus::Scheduled->value)->whereDate('date', '>=', Clock::today())->get()
+            ->filter(fn (GroupSession $s) => $s->startsAt()->isFuture())->toBase()
+            ->map(fn (GroupSession $s) => $s->date->toDateString().' '.substr((string) $s->start_time, 0, 5).'-'.substr((string) $s->end_time, 0, 5));
     }
 }

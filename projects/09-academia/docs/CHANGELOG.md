@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — phone notifications
+- The student's phone rings while the app is closed: up to an hour before a session, when the office cancels a session or puts it back, when the group's coming sessions move, and once for an installment due today or tomorrow (from 10:00 Gaza time, without the amount). Firebase Cloud Messaging, off until the owner adds the Firebase files, see `docs/PUSH.ar.md`.
+- New endpoint `POST push-devices`, commands `reminders:send` (every minute, each reminder once) and `push:test`, queued sending with retries. **The server now needs the scheduler cron** (`docs/DEPLOYMENT.md`).
+- 183 Pest tests, 37 Flutter tests.
+
 ## 1.0.2 — 2026-12-17 (UI fixes)
 - Public course page: the registration honeypot is now visually hidden in place (clip) instead of `left:-9999px`, which made the RTL page ~10,000px wide.
 - Attendance method is no longer shown as the raw code "qr" in the trainer app: the API now returns `method_label` («مسح رمز QR» / «يدوي» / «تلقائي»), with an Arabic/English fallback in the app.
